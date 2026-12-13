@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, LoaderCircle, Minus, Plus, Users } from 'lucide-react';
+import { Check, CircleAlert, LoaderCircle, Minus, Plus, Users } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -277,9 +277,14 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
             </div>
             <p
               id="tournament-setup-help"
-              className={setup.valid ? 'new-tournament-form__help' : 'app-field-error'}
+              className={
+                setup.valid
+                  ? 'new-tournament-form__help'
+                  : 'app-field-error new-tournament-form__warning'
+              }
               aria-live="polite"
             >
+              {!setup.valid && <CircleAlert aria-hidden size={16} className="shrink-0" />}
               {setupHelp}
             </p>
           </section>

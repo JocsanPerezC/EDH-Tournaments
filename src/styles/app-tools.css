@@ -371,6 +371,16 @@
   color: var(--primary-strong) !important;
   font-weight: 600;
 }
+.new-tournament-form__section > .new-tournament-form__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
 .new-tournament-form__switches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
