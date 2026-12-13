@@ -221,7 +221,7 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-3xl">
+      <div className="new-tournament-page mx-auto max-w-3xl">
         <h1 className="mb-5 text-3xl font-black">{i18n.t('app.createTournament.title')}</h1>
         {source && (
           <p className="new-tournament-form__note mb-4">
