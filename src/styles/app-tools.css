@@ -290,9 +290,17 @@
   font-weight: 600;
   line-height: 1.35;
 }
+.authenticated-shell__main:has(> .new-tournament-page) {
+  /* Keep horizontal clipping without creating a scroll container for the sticky actions. */
+  overflow-x: clip;
+}
 .new-tournament-form {
+  --new-tournament-actions-bottom: 0px;
   display: grid;
   gap: 1.5rem;
+}
+.new-tournament-form :where(button, input, select) {
+  scroll-margin-bottom: calc(var(--new-tournament-actions-bottom) + 4rem);
 }
 .new-tournament-form__details,
 .new-tournament-form__steppers {
@@ -370,6 +378,16 @@
 .new-tournament-form__help {
   color: var(--primary-strong) !important;
   font-weight: 600;
+}
+.new-tournament-form__section > .new-tournament-form__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 .new-tournament-form__switches {
   display: grid;
@@ -467,10 +485,22 @@
   color: var(--foreground);
 }
 .new-tournament-form__actions {
+  position: sticky;
+  z-index: 1;
+  bottom: var(--new-tournament-actions-bottom);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.65rem;
+  margin-inline: -1.25rem;
+  padding: 0.5rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+@media (max-width: 1023px) {
+  .authenticated-shell__main .new-tournament-form {
+    --new-tournament-actions-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 620px) {
   .new-tournament-form__steppers,
@@ -478,7 +508,8 @@
     grid-template-columns: 1fr;
   }
   .new-tournament-form__actions .app-button {
-    flex: 1 1 10rem;
+    min-height: 2.75rem;
+    flex: 1 1 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
