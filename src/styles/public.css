@@ -61,6 +61,24 @@
   color: var(--ink-soft);
   font-size: var(--app-text-sm);
 }
+@media (max-width: 480px) {
+  /* La hora conserva su propia línea y las dos acciones quedan juntas. */
+  .public-scoreboard__refresh {
+    display: grid;
+    width: 100%;
+    margin-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .public-scoreboard__refresh > span {
+    grid-column: 1 / -1;
+  }
+  .public-scoreboard__refresh > .app-button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+}
 .public-scoreboard__masthead::after {
   content: '';
   position: absolute;
