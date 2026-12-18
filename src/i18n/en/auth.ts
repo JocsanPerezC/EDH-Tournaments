@@ -22,6 +22,11 @@ export const auth = {
     welcomeTitle: 'Your next game starts here.',
     welcomeDescription:
       'Organize tournaments, follow your games, and share the table with your community.',
+    welcomeChips: {
+      organize: 'Organize tournaments',
+      follow: 'Follow your games',
+      share: 'Share the table',
+    },
     loginDescription: 'Sign in to get back to your tournaments and games.',
     registerDescription: 'Create your account and start playing with your community.',
     passwordRequirement: 'At least 8 characters',

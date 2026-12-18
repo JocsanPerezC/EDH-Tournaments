@@ -9,11 +9,11 @@ import {
   ArrowLeft,
   Check,
   Circle,
+  Crown,
   Dices,
   Eye,
   EyeOff,
   LoaderCircle,
-  PlayingCards,
   Trophy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -257,7 +257,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
     labelled(
       name,
       label,
-      <span className="relative mt-[0.4rem] block">
+      <span className="auth-password relative mt-[0.4rem] block">
         <input
           id={name}
           name={name}
@@ -269,7 +269,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
               ? (event) => setPasswordValue(event.currentTarget.value)
               : undefined
           }
-          className={`${field} pr-12`}
+          className={`${field} auth-input pr-12`}
           // El margen de .app-field va en el contenedor para que el ojo quede centrado.
           style={{ marginTop: 0 }}
           {...invalid(name)}
@@ -291,7 +291,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
             showPassword ? i18n.t('app.auth.hidePassword') : i18n.t('app.auth.showPassword')
           }
           title={showPassword ? i18n.t('app.auth.hidePassword') : i18n.t('app.auth.showPassword')}
-          className="absolute inset-y-0 right-0 h-auto w-11 px-0 text-muted-foreground hover:text-accent hover:shadow-none motion-safe:hover:translate-y-0"
+          className="auth-password__toggle absolute inset-y-0 right-0 h-auto w-11 px-0 text-muted-foreground hover:text-accent hover:shadow-none motion-safe:hover:translate-y-0"
           onClick={() => setShowPassword((value) => !value)}
         >
           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -322,7 +322,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
 
   const consent = (
     <fieldset
-      className={`rounded-2xl border ${errors.legalConsent ? 'border-danger-text bg-secondary/40' : 'border-border bg-secondary/40'}`}
+      className={`auth-consent rounded-2xl border ${errors.legalConsent ? 'border-danger-text bg-secondary/40' : 'border-border bg-secondary/40'}`}
     >
       <legend className="sr-only">{i18n.t('app.legalConsent.title')}</legend>
       <label className="flex min-h-11 cursor-pointer items-start gap-3 p-3 text-sm leading-5 text-foreground">
@@ -416,15 +416,17 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
     <Layout showHeader={false} hideNavigation>
       <div className={recovery || reset ? 'mx-auto max-w-md' : 'auth-welcome'}>
         {!recovery && !reset && (
-          <Link to="/" className="auth-welcome__back">
-            <ArrowLeft size={18} aria-hidden />
-            {i18n.t('landing.about.back')}
-          </Link>
-        )}
-        {!recovery && !reset && (
           <aside className="auth-welcome__intro">
             <p className="auth-welcome__title">{i18n.t('app.auth.welcomeTitle')}</p>
             <p>{i18n.t('app.auth.welcomeDescription')}</p>
+            <ul className="auth-welcome__chips">
+              {(['organize', 'follow', 'share'] as const).map((item) => (
+                <li key={item}>
+                  <Check size={17} aria-hidden />
+                  {i18n.t(`app.auth.welcomeChips.${item}`)}
+                </li>
+              ))}
+            </ul>
             <div className="auth-welcome__art" aria-hidden="true">
               <div className="auth-welcome__card auth-welcome__card--back">
                 <Dices />
@@ -435,179 +437,191 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                 <span />
               </div>
               <div className="auth-welcome__badge">
-                <PlayingCards />
+                <Crown />
               </div>
             </div>
           </aside>
         )}
-        <div className={register ? 'auth-welcome__column--register' : undefined}>
-          <div
-            key={screen}
-            className={`${panel}${!recovery && !reset ? ' auth-welcome__form' : ''}${register ? ' auth-welcome__form--register' : ''}`}
-          >
-            <h1 className="text-2xl font-black">{title}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {reset
-                ? i18n.t('app.auth.resetPasswordDescription')
-                : configured
-                  ? recovery
-                    ? ''
-                    : i18n.t(
-                        register ? 'app.auth.registerDescription' : 'app.auth.loginDescription',
-                      )
-                  : i18n.t('app.auth.localMode')}
-            </p>
-            {(notice || errors.form) && (
-              <div className="mt-4" role="alert">
-                <Notice error={!notice}>{notice || i18n.t(errors.form!)}</Notice>
-              </div>
-            )}
-            {!recovery && !reset && (
-              <GoogleAuthButton
-                requiresConsent={register}
-                consentAccepted={legalAccepted}
-                captchaToken={captchaToken}
-                onCaptchaRequired={
-                  turnstileSiteKey
-                    ? () => showErrors({ ...errors, form: 'app.auth.errors.captchaRequired' })
-                    : undefined
-                }
-                onCaptchaUsed={() => {
-                  setCaptchaToken('');
-                  captchaRef.current?.reset();
-                }}
-                redirectPath={returnPath}
-                onConsentRequired={() =>
-                  showErrors({ ...errors, legalConsent: 'app.auth.legalConsentRequired' })
-                }
-              />
-            )}
-            <form
-              ref={formRef}
-              className={register ? 'auth-welcome__register-fields' : 'mt-5 space-y-4'}
-              noValidate
-              onSubmit={submit}
-              onBlur={(event) => recheck(event.target, true)}
-              onInput={(event) => recheck(event.target)}
+        <div
+          className={
+            !recovery && !reset
+              ? `auth-welcome__column${register ? ' auth-welcome__column--register' : ''}`
+              : undefined
+          }
+        >
+          {!recovery && !reset && (
+            <Link to="/" className="auth-welcome__back">
+              <ArrowLeft size={18} aria-hidden />
+              {i18n.t('landing.about.back')}
+            </Link>
+          )}
+          <div className={!recovery && !reset ? 'auth-welcome__content' : 'contents'}>
+            <div
+              key={screen}
+              className={`${panel}${!recovery && !reset ? ' auth-welcome__form' : ''}${register ? ' auth-welcome__form--register' : ''}`}
             >
-              {register && (
-                <div className="auth-welcome__names">
-                  {labelled(
-                    'name',
-                    i18n.t('app.common.name'),
-                    <input
-                      id="name"
-                      name="name"
-                      autoComplete="name"
-                      maxLength={NAME_MAX_LENGTH}
-                      className={field}
-                      placeholder={i18n.t('app.auth.yourName')}
-                      {...invalid('name')}
-                    />,
-                  )}
-                  {labelled(
-                    'nickname',
-                    i18n.t('app.common.nickname'),
-                    <input
-                      id="nickname"
-                      name="nickname"
-                      autoComplete="off"
-                      maxLength={NICKNAME_MAX_LENGTH}
-                      className={field}
-                      {...invalid('nickname')}
-                      aria-describedby={
-                        errors.nickname ? 'nickname-error nickname-help' : 'nickname-help'
-                      }
-                    />,
-                    <span id="nickname-help" className="mt-1 block text-xs text-muted-foreground">
-                      {i18n.t('app.auth.nicknameHelp')}
-                    </span>,
-                  )}
+              <h1 className="text-2xl font-black">{title}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {reset
+                  ? i18n.t('app.auth.resetPasswordDescription')
+                  : configured
+                    ? recovery
+                      ? ''
+                      : i18n.t(
+                          register ? 'app.auth.registerDescription' : 'app.auth.loginDescription',
+                        )
+                    : i18n.t('app.auth.localMode')}
+              </p>
+              {(notice || errors.form) && (
+                <div className="mt-4" role="alert">
+                  <Notice error={!notice}>{notice || i18n.t(errors.form!)}</Notice>
                 </div>
               )}
-              {!reset &&
-                labelled(
-                  'email',
-                  i18n.t('app.common.email'),
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    className={field}
-                    placeholder={i18n.t('app.auth.emailPlaceholder')}
-                    {...invalid('email')}
-                  />,
-                )}
-              {!recovery && (
-                <>
-                  {passwordField(
-                    'password',
-                    reset ? i18n.t('app.auth.newPassword') : i18n.t('app.common.password'),
-                  )}
-                  {screen === 'login' && (
-                    <div className="-mt-2 flex justify-end">
-                      <Link
-                        to="/forgot-password"
-                        className="inline-block py-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline"
-                      >
-                        {i18n.t('app.auth.forgotPassword')}
-                      </Link>
-                    </div>
-                  )}
-                  {(register || reset) &&
-                    passwordField('confirmPassword', i18n.t('app.auth.confirmPassword'))}
-                </>
-              )}
-              {register && consent}
-              {turnstileSiteKey && (
-                <TurnstileCaptcha
-                  ref={captchaRef}
-                  siteKey={turnstileSiteKey}
-                  onSuccess={(token) => {
-                    setCaptchaToken(token);
-                    setErrors((current) => ({ ...current, form: undefined }));
-                  }}
-                  onExpired={() => setCaptchaToken('')}
-                  onError={() => {
+              {!recovery && !reset && (
+                <GoogleAuthButton
+                  requiresConsent={register}
+                  consentAccepted={legalAccepted}
+                  captchaToken={captchaToken}
+                  onCaptchaRequired={
+                    turnstileSiteKey
+                      ? () => showErrors({ ...errors, form: 'app.auth.errors.captchaRequired' })
+                      : undefined
+                  }
+                  onCaptchaUsed={() => {
                     setCaptchaToken('');
-                    setErrors((current) => ({ ...current, form: 'app.auth.errors.captchaFailed' }));
+                    captchaRef.current?.reset();
                   }}
+                  redirectPath={returnPath}
+                  onConsentRequired={() =>
+                    showErrors({ ...errors, legalConsent: 'app.auth.legalConsentRequired' })
+                  }
                 />
               )}
-              <Button disabled={busy} className={`${primary} w-full`}>
-                {busy && <LoaderCircle className="auth-welcome__spinner" size={18} aria-hidden />}
-                {busy
-                  ? i18n.t('app.auth.processing')
-                  : recovery
-                    ? i18n.t('app.auth.sendInstructions')
-                    : reset
-                      ? i18n.t('app.auth.updatePassword')
-                      : i18n.t(register ? 'app.auth.createAccount' : 'app.auth.signIn')}
-              </Button>
-            </form>
-            {(recovery || reset) && (
-              <div className="mt-5 text-center">
+              <form
+                ref={formRef}
+                className={register ? 'auth-welcome__register-fields' : 'mt-5 space-y-4'}
+                noValidate
+                onSubmit={submit}
+                onBlur={(event) => recheck(event.target, true)}
+                onInput={(event) => recheck(event.target)}
+              >
+                {register && (
+                  <div className="auth-welcome__names">
+                    {labelled(
+                      'name',
+                      i18n.t('app.common.name'),
+                      <input
+                        id="name"
+                        name="name"
+                        autoComplete="name"
+                        maxLength={NAME_MAX_LENGTH}
+                        className={`${field} auth-input`}
+                        placeholder={i18n.t('app.auth.yourName')}
+                        {...invalid('name')}
+                      />,
+                    )}
+                    {labelled(
+                      'nickname',
+                      i18n.t('app.common.nickname'),
+                      <input
+                        id="nickname"
+                        name="nickname"
+                        autoComplete="off"
+                        maxLength={NICKNAME_MAX_LENGTH}
+                        className={`${field} auth-input`}
+                        {...invalid('nickname')}
+                        aria-describedby={
+                          errors.nickname ? 'nickname-error nickname-help' : 'nickname-help'
+                        }
+                      />,
+                    )}
+                    <span id="nickname-help" className="block text-xs text-muted-foreground">
+                      {i18n.t('app.auth.nicknameHelp')}
+                    </span>
+                  </div>
+                )}
+                {!reset &&
+                  labelled(
+                    'email',
+                    i18n.t('app.common.email'),
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      className={`${field} auth-input`}
+                      placeholder={i18n.t('app.auth.emailPlaceholder')}
+                      {...invalid('email')}
+                    />,
+                  )}
+                {!recovery && (
+                  <>
+                    {passwordField(
+                      'password',
+                      reset ? i18n.t('app.auth.newPassword') : i18n.t('app.common.password'),
+                    )}
+                    {screen === 'login' && (
+                      <Link to="/forgot-password" className="auth-forgot">
+                        {i18n.t('app.auth.forgotPassword')}
+                      </Link>
+                    )}
+                    {(register || reset) &&
+                      passwordField('confirmPassword', i18n.t('app.auth.confirmPassword'))}
+                  </>
+                )}
+                {register && consent}
+                {turnstileSiteKey && (
+                  <TurnstileCaptcha
+                    ref={captchaRef}
+                    siteKey={turnstileSiteKey}
+                    onSuccess={(token) => {
+                      setCaptchaToken(token);
+                      setErrors((current) => ({ ...current, form: undefined }));
+                    }}
+                    onExpired={() => setCaptchaToken('')}
+                    onError={() => {
+                      setCaptchaToken('');
+                      setErrors((current) => ({
+                        ...current,
+                        form: 'app.auth.errors.captchaFailed',
+                      }));
+                    }}
+                  />
+                )}
+                <Button disabled={busy} className={`${primary} auth-submit w-full`}>
+                  {busy && <LoaderCircle className="auth-welcome__spinner" size={18} aria-hidden />}
+                  {busy
+                    ? i18n.t('app.auth.processing')
+                    : recovery
+                      ? i18n.t('app.auth.sendInstructions')
+                      : reset
+                        ? i18n.t('app.auth.updatePassword')
+                        : i18n.t(register ? 'app.auth.createAccount' : 'app.auth.signIn')}
+                </Button>
+              </form>
+              {(recovery || reset) && (
+                <div className="mt-5 text-center">
+                  <Link
+                    className="text-sm text-accent underline"
+                    to={`/login?next=${encodeURIComponent(returnPath)}`}
+                  >
+                    {i18n.t('app.auth.backToLogin')}
+                  </Link>
+                </div>
+              )}
+            </div>
+            {!recovery && !reset && (
+              <div className="auth-welcome__switch">
+                {screen === 'login' && <>{i18n.t('app.auth.noAccount')} </>}
                 <Link
-                  className="text-sm text-accent underline"
-                  to={`/login?next=${encodeURIComponent(returnPath)}`}
+                  to={`${screen === 'login' ? '/register' : '/login'}?next=${encodeURIComponent(returnPath)}`}
                 >
-                  {i18n.t('app.auth.backToLogin')}
+                  {screen === 'login' ? i18n.t('app.auth.signUp') : i18n.t('app.auth.backToLogin')}
                 </Link>
               </div>
             )}
           </div>
-          {!recovery && !reset && (
-            <div className="auth-welcome__switch">
-              {screen === 'login' && <>{i18n.t('app.auth.noAccount')} </>}
-              <Link
-                to={`${screen === 'login' ? '/register' : '/login'}?next=${encodeURIComponent(returnPath)}`}
-              >
-                {screen === 'login' ? i18n.t('app.auth.signUp') : i18n.t('app.auth.backToLogin')}
-              </Link>
-            </div>
-          )}
         </div>
       </div>
     </Layout>

@@ -22,6 +22,11 @@ export const auth = {
     register: 'Únete a la mesa',
     welcomeTitle: 'Tu próxima partida empieza aquí.',
     welcomeDescription: 'Organiza torneos, sigue tus partidas y comparte la mesa con tu comunidad.',
+    welcomeChips: {
+      organize: 'Organiza torneos',
+      follow: 'Sigue tus partidas',
+      share: 'Comparte la mesa',
+    },
     loginDescription: 'Inicia sesión para volver a tus torneos y partidas.',
     registerDescription: 'Crea tu cuenta y empieza a jugar con tu comunidad.',
     passwordRequirement: 'Al menos 8 caracteres',
