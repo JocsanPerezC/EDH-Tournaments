@@ -112,8 +112,18 @@ export function GoogleAuthButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [identityFailed, setIdentityFailed] = useState(false);
+  const [compactScreen, setCompactScreen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
+  );
   const { t } = useTranslation();
   const navigate = useNavigate();
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 760px)');
+    const update = () => setCompactScreen(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const captchaRequired = onCaptchaRequired !== undefined;
   // El botón de Google abre su ventana al tocarlo: solo aparece cuando ya no falta nada.
   const ready =
@@ -179,19 +189,10 @@ export function GoogleAuthButton({
     }
   }
 
-  const useGoogleButton = Boolean(googleClientId) && !identityFailed && ready;
+  // En pantallas pequeñas, el iframe de Google puede dibujarse recortado.
+  const useGoogleButton = Boolean(googleClientId) && !identityFailed && ready && !compactScreen;
   return (
-    <div className="mt-5">
-      <div className="relative my-5">
-        <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <span className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-card px-3 text-xs text-muted-foreground">
-            {t('app.auth.continueWith')}
-          </span>
-        </div>
-      </div>
+    <div className="auth-google mt-5">
       {useGoogleButton ? (
         <>
           <GoogleIdentityButton
@@ -221,6 +222,16 @@ export function GoogleAuthButton({
               : t('app.auth.signInGoogle')}
         </Button>
       )}
+      <div className="auth-google__divider relative my-5">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <span className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-card px-3 text-xs text-muted-foreground">
+            {t('app.auth.continueWith')}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
