@@ -1,0 +1,103 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[{"id":"siteUrl","type":"string","label":"Dirección de la página","default":"edh-tournaments.vercel.app"}]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EDH Tournaments — tu próxima mesa</title>
+    <link rel="stylesheet" href="video.css" />
+    <script src="assets/gsap.min.js"></script>
+  </head>
+  <body>
+    <main
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="45"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+    >
+      <div
+        id="intro"
+        class="clip"
+        data-composition-id="intro"
+        data-composition-src="compositions/intro.html"
+        data-start="0"
+        data-duration="6"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="create"
+        class="clip"
+        data-composition-id="create"
+        data-composition-src="compositions/create.html"
+        data-start="6"
+        data-duration="7"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="players"
+        class="clip"
+        data-composition-id="players"
+        data-composition-src="compositions/players.html"
+        data-start="13"
+        data-duration="7"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="rounds"
+        class="clip"
+        data-composition-id="rounds"
+        data-composition-src="compositions/rounds.html"
+        data-start="20"
+        data-duration="9"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="standings"
+        class="clip"
+        data-composition-id="standings"
+        data-composition-src="compositions/standings.html"
+        data-start="29"
+        data-duration="9"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="outro"
+        class="clip"
+        data-composition-id="outro"
+        data-composition-src="compositions/outro.html"
+        data-start="38"
+        data-duration="7"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 45 });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = tl;
+    </script>
+  </body>
+</html>

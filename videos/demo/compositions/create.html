@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="create" data-width="1920" data-height="1080">
+    <section class="scene">
+      <div class="texture" data-layout-ignore></div>
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" />
+        <p>EDH <span>Tournaments</span></p>
+      </div>
+      <p class="chapter">DE LA IDEA A LA PRIMERA RONDA</p>
+      <div id="create-copy" class="copy">
+        <p class="eyebrow">01 · CREA</p>
+        <h2>Arma tu<br />próxima mesa.</h2>
+        <p class="description">Elige el formato,<br />las rondas y tus reglas.</p>
+      </div>
+      <div id="create-window" class="window" data-layout-allow-overflow>
+        <div class="window-bar">
+          <i></i><i></i><i></i>
+          <p>Un torneo con tus reglas</p>
+        </div>
+        <div class="screen">
+          <img
+            id="create-form"
+            class="product-image"
+            src="assets/create.png"
+            alt="Configuración real del torneo de prueba"
+          />
+          <img
+            id="create-overview"
+            class="product-image"
+            src="assets/overview.png"
+            alt="Resumen del torneo recién creado"
+          />
+        </div>
+      </div>
+      <p id="create-note" class="note">Casual, cEDH o reglas de la casa.</p>
+      <div class="rule"><div id="create-progress" class="rule-fill"></div></div>
+    </section>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#create-copy',
+      { x: -28, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
+      0,
+    );
+    tl.fromTo(
+      '#create-window',
+      { y: 38, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+      0.1,
+    );
+    tl.fromTo(
+      '#create-form',
+      { scale: 1.35, x: -408, y: -380 },
+      { scale: 1.44, x: -470, y: -405, duration: 3.7, ease: 'none' },
+      0,
+    );
+    tl.set('#create-overview', { opacity: 0, scale: 0.79, x: 0, y: 0 }, 0);
+    tl.to('#create-form', { opacity: 0, duration: 0.25 }, 4);
+    tl.to('#create-overview', { opacity: 1, duration: 0.25 }, 4);
+    tl.to('#create-overview', { scale: 0.86, x: -48, y: -20, duration: 2.5, ease: 'none' }, 4.3);
+    tl.fromTo('#create-note', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.1);
+    tl.fromTo('#create-progress', { scaleX: 0 }, { scaleX: 1, duration: 6.95, ease: 'none' }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.create = tl;
+  </script>
+</template>

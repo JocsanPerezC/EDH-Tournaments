@@ -1,0 +1,56 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="standings" data-width="1920" data-height="1080">
+    <section class="scene">
+      <div class="texture" data-layout-ignore></div>
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" />
+        <p>EDH <span>Tournaments</span></p>
+      </div>
+      <p class="chapter">LAS CUENTAS YA ESTÁN HECHAS</p>
+      <div id="standings-copy" class="copy">
+        <p class="eyebrow">04 · CLASIFICA</p>
+        <h2>El podio,<br />al instante.</h2>
+        <p class="description">Guardas los resultados.<br />La clasificación se actualiza.</p>
+      </div>
+      <div id="standings-window" class="window" data-layout-allow-overflow>
+        <div class="window-bar">
+          <i></i><i></i><i></i>
+          <p>Commander de sábado · Clasificación</p>
+        </div>
+        <div class="screen">
+          <img
+            id="standings-image"
+            class="product-image"
+            src="assets/standings.png"
+            alt="Podio real del torneo de prueba con puntos calculados"
+          />
+        </div>
+      </div>
+      <p id="standings-note" class="note">Menos cuentas. Más partidas.</p>
+      <div class="rule"><div id="standings-progress" class="rule-fill"></div></div>
+    </section>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#standings-copy', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+    tl.fromTo('#standings-window', { x: 32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.1);
+    tl.set('#standings-image', { scale: 0.79, x: 0, y: 0 }, 0);
+    tl.to(
+      '#standings-image',
+      { scale: 1.32, x: -210, y: -510, duration: 0.8, ease: 'power2.inOut' },
+      2,
+    );
+    tl.to('#standings-image', { scale: 1.38, x: -220, y: -535, duration: 3, ease: 'none' }, 2.8);
+    tl.to('#standings-image', { scale: 0.79, x: 0, y: 0, duration: 0.8, ease: 'power2.inOut' }, 6);
+    tl.fromTo('#standings-note', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 1.1);
+    tl.fromTo('#standings-progress', { scaleX: 0 }, { scaleX: 1, duration: 8.95, ease: 'none' }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.standings = tl;
+  </script>
+</template>

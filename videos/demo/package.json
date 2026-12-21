@@ -1,0 +1,11 @@
+{
+  "name": "demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes --package=node@22.22.0 --package=hyperframes@0.10.58 -- hyperframes preview --background",
+    "check": "npx --yes --package=node@22.22.0 --package=hyperframes@0.10.58 -- hyperframes check",
+    "render": "npx --yes --package=node@22.22.0 --package=hyperframes@0.10.58 -- hyperframes render --quality delivery --low-memory-mode --workers 1 -o output/torneos-tcg-45s.mp4",
+    "capture": "node capture.mjs"
+  }
+}

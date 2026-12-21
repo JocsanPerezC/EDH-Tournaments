@@ -1,0 +1,102 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="rounds" data-width="1920" data-height="1080">
+    <section class="scene">
+      <div class="texture" data-layout-ignore></div>
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" />
+        <p>EDH <span>Tournaments</span></p>
+      </div>
+      <p class="chapter">QUE EMPIECE LA PARTIDA</p>
+      <div id="rounds-copy" class="copy">
+        <p class="eyebrow">03 · JUEGA</p>
+        <h2>Reparte.<br />Juega.<br />Anota.</h2>
+        <p class="description">Genera las mesas<br />y guarda los resultados.</p>
+      </div>
+      <div id="rounds-window" class="window" data-layout-allow-overflow>
+        <div class="window-bar">
+          <i></i><i></i><i></i>
+          <p>Commander de sábado · Ronda 1</p>
+        </div>
+        <div class="screen">
+          <img
+            id="rounds-before"
+            class="product-image"
+            src="assets/rounds-empty.png"
+            alt="Acción Generar ronda del torneo real"
+          />
+          <img
+            id="rounds-tables"
+            class="product-image"
+            src="assets/tables.png"
+            alt="Dos mesas de cuatro jugadores generadas por la aplicación"
+          />
+          <img
+            id="rounds-results"
+            class="product-image"
+            src="assets/results.png"
+            alt="Registro real de victoria y puntos de la mesa"
+          />
+          <svg
+            id="rounds-cursor"
+            class="pointer"
+            viewBox="0 0 60 74"
+            aria-hidden="true"
+            data-layout-ignore
+          >
+            <path
+              d="M5 4 L8 60 L23 45 L36 69 L47 62 L34 39 L56 36 Z"
+              fill="#fffdf7"
+              stroke="#111111"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div id="rounds-ring" class="click-ring" data-layout-ignore></div>
+        </div>
+      </div>
+      <p class="note">Mesas de 3 a 5 personas.</p>
+      <div class="rule"><div id="rounds-progress" class="rule-fill"></div></div>
+    </section>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('#rounds-copy', { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45 }, 0);
+    tl.fromTo('#rounds-window', { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
+    tl.set('#rounds-before', { scale: 0.79, x: 0, y: 0 }, 0);
+    tl.set('#rounds-tables', { scale: 0.79, x: 0, y: 0, opacity: 0 }, 0);
+    tl.set('#rounds-results', { scale: 0.79, x: 0, y: 0, opacity: 0 }, 0);
+    tl.fromTo(
+      '#rounds-cursor',
+      { x: 1080, y: 620, opacity: 0 },
+      { x: 960, y: 357, opacity: 1, duration: 0.7, ease: 'power2.out' },
+      0.7,
+    );
+    tl.fromTo(
+      '#rounds-ring',
+      { x: 930, y: 327, scale: 0.4, opacity: 0 },
+      { scale: 1.3, opacity: 0.9, duration: 0.18 },
+      1.7,
+    );
+    tl.to('#rounds-ring', { scale: 1.6, opacity: 0, duration: 0.22 }, 1.88);
+    tl.to('#rounds-tables', { opacity: 1, duration: 0.12 }, 1.7);
+    tl.to('#rounds-before', { opacity: 0, duration: 0.12 }, 1.7);
+    tl.to('#rounds-cursor', { opacity: 0, duration: 0.25 }, 2.1);
+    tl.to(
+      '#rounds-tables',
+      { scale: 1, x: -150, y: -205, duration: 0.7, ease: 'power2.inOut' },
+      3.2,
+    );
+    tl.to('#rounds-results', { opacity: 1, duration: 0.2 }, 5.6);
+    tl.to('#rounds-tables', { opacity: 0, duration: 0.2 }, 5.6);
+    tl.to('#rounds-results', { scale: 0.9, x: -90, y: -20, duration: 2.9, ease: 'none' }, 5.8);
+    tl.fromTo('#rounds-progress', { scaleX: 0 }, { scaleX: 1, duration: 8.95, ease: 'none' }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.rounds = tl;
+  </script>
+</template>

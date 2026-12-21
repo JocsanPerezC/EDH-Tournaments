@@ -1,0 +1,7 @@
+.hyperframes/
+.thumbnails/
+output/
+node_modules/
+!README.md
+!assets/*.png
+!assets/*.svg
