@@ -3,62 +3,85 @@
     #root {
       position: absolute;
       inset: 0;
+      width: 1920px;
+      height: 1080px;
     }
   </style>
-  <div id="root" data-composition-id="players" data-width="1920" data-height="1080">
+  <div
+    id="root"
+    data-composition-id="players"
+    data-duration="9"
+    data-width="1920"
+    data-height="1080"
+  >
     <section class="scene">
       <div class="texture" data-layout-ignore></div>
+      <header id="players-heading" class="heading">
+        <span class="step">03</span>
+        <h2>Añade jugadores</h2>
+      </header>
       <div class="brand">
         <img src="assets/logo.svg" alt="" />
         <p>EDH <span>Tournaments</span></p>
       </div>
-      <p class="chapter">EL GRUPO YA ESTÁ LISTO</p>
-      <div id="players-copy" class="copy">
-        <p class="eyebrow">02 · REÚNE</p>
-        <h2>Suma a<br />tu grupo.</h2>
-        <p class="description">Agrega a tus jugadores.<br />Con su nombre basta.</p>
-      </div>
-      <div id="players-window" class="window" data-layout-allow-overflow>
-        <div class="window-bar">
-          <i></i><i></i><i></i>
-          <p>Commander de sábado · Jugadores</p>
+      <p class="instruction" data-layout-allow-overlap>
+        <span id="players-hint-0">Agrega los nombres, uno por línea.</span
+        ><span id="players-hint-1">Ocho jugadores listos para la primera ronda.</span>
+      </p>
+      <div id="players-browser" class="browser" data-layout-allow-overflow>
+        <div class="browser-bar">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="address">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="4" y="8" width="12" height="9" rx="2" />
+              <path d="M6 8V6a4 4 0 0 1 8 0v2" /></svg
+            ><span>edh-tournaments.vercel.app</span>
+          </div>
         </div>
-        <div class="screen">
-          <img
-            id="players-before"
-            class="product-image"
-            src="assets/players-empty.png"
-            alt="Lista de jugadores antes del alta"
-          />
-          <img
-            id="players-after"
-            class="product-image"
-            src="assets/players.png"
-            alt="Ocho jugadores agregados por su nombre"
-          />
+        <div class="viewport">
+          <div class="screen-base">
+            <div id="players-camera" class="camera" data-layout-allow-overflow>
+              <div
+                id="frames-players"
+                class="clip screen-frame"
+                data-composition-id="capture-players"
+                data-composition-src="compositions/capture-players.html"
+                data-start="0"
+                data-duration="9"
+                data-track-index="0"
+                data-track-kind="graphics"
+                data-width="1440"
+                data-height="640"
+              ></div>
+              <div id="players-focus" class="yt-hl" data-layout-ignore></div>
+              <svg
+                id="players-cursor"
+                class="cursor"
+                viewBox="0 0 34 44"
+                aria-hidden="true"
+                data-layout-ignore
+              >
+                <path d="M4 3L5 34L13 26L20 40L26 37L19 23L31 22Z" />
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
-      <p id="players-proof" class="proof">8 jugadores listos para la ronda.</p>
-      <p class="note">Tus jugadores pueden jugar sin cuenta.</p>
-      <div class="rule"><div id="players-progress" class="rule-fill"></div></div>
     </section>
   </div>
   <script>
-    const tl = gsap.timeline({ paused: true });
-    tl.fromTo('#players-copy', { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 0);
-    tl.fromTo('#players-window', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0);
-    tl.set('#players-before', { scale: 0.79, x: 0, y: 0 }, 0);
-    tl.set('#players-after', { scale: 0.79, x: 0, y: 0, opacity: 0 }, 0);
-    tl.to('#players-after', { opacity: 1, duration: 0.25 }, 1.8);
-    tl.to('#players-before', { opacity: 0, duration: 0.25 }, 1.8);
-    tl.to(
-      '#players-after',
-      { scale: 1.17, x: -170, y: -330, duration: 0.7, ease: 'power2.inOut' },
-      3.5,
-    );
-    tl.fromTo('#players-proof', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 2.3);
-    tl.fromTo('#players-progress', { scaleX: 0 }, { scaleX: 1, duration: 6.95, ease: 'none' }, 0);
-    window.__timelines = window.__timelines || {};
-    window.__timelines.players = tl;
-  </script>
-</template>
+    window.makeTour({
+      id: 'players',
+      duration: 9,
+      hints: [
+        [0.75, 'Agrega los nombres, uno por línea.'],
+        [5.3, 'Ocho jugadores listos para la primera ronda.'],
+      ],
+      actions: [
+        ['add', 0.22, 1.15, 1],
+        ['names', 1.15, 1.17, 1.65],
+        ['confirm', 4.05, 1.2, 4.9],
+      ],
+    });
+  </script></template
+>

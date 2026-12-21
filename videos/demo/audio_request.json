@@ -1,0 +1,13 @@
+{
+  "narration": false,
+  "lines": [
+    {
+      "id": "interaction",
+      "sfx": ["click"]
+    }
+  ],
+  "bgm": {
+    "mode": "retrieve",
+    "query": "soft warm lofi instrumental piano calm tutorial"
+  }
+}

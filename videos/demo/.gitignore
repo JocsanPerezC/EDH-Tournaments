@@ -2,6 +2,13 @@
 .thumbnails/
 output/
 node_modules/
+assets/organizer/
+audio_meta.json
+assets/voice/
+assets/bgm/
+assets/sfx/
+.media/
+.waveform-cache/
 !README.md
 !assets/*.png
 !assets/*.svg

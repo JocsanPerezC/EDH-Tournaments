@@ -1,13 +1,37 @@
-# Revisión de la demo
+# Revisión del video del organizador
 
-Se eligió un recorrido del producto: crear torneo, agregar jugadores, generar dos mesas, registrar resultados y mostrar el podio. Se usa la página real y el modo prueba, con los límites visibles y la identidad visual existente. No se añadió narración, música ni sonido porque se pidió solo texto y animaciones.
+Guion, storyboard y estilo aprobados. La indicación final del usuario elimina la narración; se mantienen música suave y clics.
 
-Primera validación: siete composiciones sin errores de sintaxis, ejecución, desbordamiento o contraste; 37 comprobaciones de contraste correctas. Se revisaron 37 fotogramas: comienzos y puntos medios de las seis escenas, cortes y lámina a 360 px. Se aumentaron los textos auxiliares a 28 px y se corrigió el encuadre inicial para llenar la ventana.
+## Recorrido y diseño
 
-La escena con más información es el registro de resultados: las etiquetas pequeñas de la aplicación aportan contexto y el texto grande explica la acción. Para una versión tutorial más larga se dedicaría un plano completo a cada campo. No se reconstruyó ni simplificó la interfaz real.
+Se muestra un torneo de una ronda: login de demostración, creación, ocho jugadores, dos mesas, resultados, cierre y clasificación real. Se conservan los puestos compartidos calculados por la app.
 
-Validación final: `hyperframes check` correcto, sin errores de lint, ejecución, encuadre o contraste; 37 de 37 comprobaciones de contraste aprobadas. Se revisaron ocho fotogramas adicionales del montaje corregido, incluido el registro de puntos y el último fotograma. Prettier y `node --check capture.mjs` correctos.
+Fredoka, logo, patrón y colores del proyecto; marco de navegador con sombra. Perspectiva y rebote solo en entradas y transiciones, con pantalla recta al escribir y leer. Foco y cursor sobre controles reales. Podio y filas escalonados, celebración de 16 partículas en los márgenes y cierre con clasificación y enlace de 70 px.
 
-Se conserva únicamente la advertencia `film_silent`: el silencio es un requisito. La vista previa local responde HTTP 200.
+## Aislamiento
 
-Exportación comprobada con FFprobe: MP4 H.264, 1920 × 1080, 30 fps, 1350 fotogramas, 45,000 segundos y 14.368.934 bytes (13,7 MiB). El archivo contiene una única pista de video y ninguna pista de audio. Se revisaron fotogramas decodificados del MP4 y su cierre; no se evaluó sonido porque el archivo es intencionalmente mudo.
+103 estados capturados desde los componentes reales, con el proveedor de sesión del muestrario y persistencia local. No se crea una cuenta ni se autentica contra Supabase. Contraseña siempre enmascarada, perfil temporal de Chrome y red limitada al servidor local. El script verifica ocho participantes, dos mesas completas, ronda completada y torneo finalizado. No hubo peticiones externas ni cambios en producción.
+
+## Validación antes del render
+
+HyperFrames 0.10.58 con Node 22.22.0 y Chrome local: check correcto, sin errores de lint, ejecución, encuadre o audio; las 30 comprobaciones de contraste pasaron. Informe: .hyperframes/artifacts/checks/79f9cb30-9f0a-48b0-bea6-dea1bc078b2b.json.
+
+Nueve advertencias sobre la extensión del HTML y cantidad de clips: los estados de captura y los clics se mantienen editables y agrupados por función. Las pausas de mesas y clasificación son deliberadas. La dirección pequeña del marco es contexto; el enlace final es grande.
+
+Se inspeccionaron 64 fotogramas: 16 momentos de escena, 35 alrededor de siete transiciones, ocho del podio y cinco de la entrada de creación y el cierre. Revisadas las láminas de escenas, transiciones y lectura a 360 px. Se corrigió la entrada de creación para conservar la pantalla visible y señalar el control real del panel.
+
+Prettier, Oxlint, sintaxis de scripts y diff correctos. Vista previa persistente comprobada con HTTP 200 en http://localhost:3002/#project/demo.
+
+La escena más densa es registrar resultados: se dedica un plano a ganador, puntos y guardado de cada mesa. Los metadatos pequeños aportan contexto; los controles activos y los rótulos guían la lectura. Una versión más larga permitiría detenerse en cada participante.
+
+## Audio
+
+Música del catálogo de HeyGen, extendida con cruces de 1,2 segundos hasta 90 segundos, base a −24 LUFS y fundidos de entrada y salida. Veintitrés clics suaves sincronizados. Sin narración, según la última indicación del usuario. Procedencia en CREDITS.md.
+
+## Exportación comprobada
+
+MP4 final: output/torneos-tcg-organizador-90s.mp4, 20.898.762 bytes. FFprobe confirma H.264, 1920 × 1080, 30 fps, 2700 fotogramas y duración exacta de 90,000 segundos; audio AAC estéreo de 48 kHz.
+
+Se revisaron ocho fotogramas decodificados del MP4, correspondientes a intro, login, creación, jugadores, mesas, resultados, clasificación y cierre. Coinciden con el montaje revisado.
+
+HyperFrames audio confirma 90 segundos de sonido, −24,1 LUFS integrados, pico real de −9,8 dB y cero muestras con clipping. Sonido presente desde 0,302 hasta 89,947 segundos, con fundidos y clics en los momentos previstos. Las pausas detectadas son breves silencios del arreglo musical. El audio se midió técnicamente, sin escucharlo.

@@ -1,0 +1,80 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+  <div id="root" data-composition-id="login" data-duration="8" data-width="1920" data-height="1080">
+    <section class="scene">
+      <div class="texture" data-layout-ignore></div>
+      <header id="login-heading" class="heading">
+        <span class="step">01</span>
+        <h2>Inicia sesión</h2>
+      </header>
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" />
+        <p>EDH <span>Tournaments</span></p>
+      </div>
+      <p class="instruction" data-layout-allow-overlap>
+        <span id="login-hint-0">Entra con tu cuenta de organizador.</span
+        ><span id="login-hint-1">Tu panel, listo para crear un torneo.</span>
+      </p>
+      <div id="login-browser" class="browser" data-layout-allow-overflow>
+        <div class="browser-bar">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="address">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="4" y="8" width="12" height="9" rx="2" />
+              <path d="M6 8V6a4 4 0 0 1 8 0v2" /></svg
+            ><span>edh-tournaments.vercel.app</span>
+          </div>
+        </div>
+        <div class="viewport">
+          <div class="screen-base">
+            <div id="login-camera" class="camera" data-layout-allow-overflow>
+              <div
+                id="frames-login"
+                class="clip screen-frame"
+                data-composition-id="capture-login"
+                data-composition-src="compositions/capture-login.html"
+                data-start="0"
+                data-duration="8"
+                data-track-index="0"
+                data-track-kind="graphics"
+                data-width="1440"
+                data-height="640"
+              ></div>
+              <div id="login-focus" class="yt-hl" data-layout-ignore></div>
+              <svg
+                id="login-cursor"
+                class="cursor"
+                viewBox="0 0 34 44"
+                aria-hidden="true"
+                data-layout-ignore
+              >
+                <path d="M4 3L5 34L13 26L20 40L26 37L19 23L31 22Z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    window.makeTour({
+      id: 'login',
+      duration: 8,
+      hints: [
+        [0.75, 'Entra con tu cuenta de organizador.'],
+        [5.35, 'Tu panel, listo para crear un torneo.'],
+      ],
+      actions: [
+        ['email', 0.23, 1.2, 0.8],
+        ['login', 4.12, 1.28, 4.9],
+      ],
+    });
+  </script></template
+>

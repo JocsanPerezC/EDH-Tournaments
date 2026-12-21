@@ -1,20 +1,16 @@
-# Demo de EDH Tournaments
+# Video del organizador
 
-- Formato: 1920 × 1080, 16:9, 30 fps, 45 segundos.
-- Idioma: español. Sin música, narración ni pista de audio, por petición del usuario.
-- Fuente: capturas locales de `/` y del recorrido real de `/trial`, con ocho jugadores ficticios.
-- Identidad: Fredoka local; colores, logo y patrón del proyecto.
-- Mensaje: reunir al grupo, jugar y obtener una clasificación calculada; invitación a probar sin cuenta.
-- Mantener los límites reales del modo prueba. No inventar controles ni resultados.
-- Todo recurso de render vive en `assets/`; la composición no requiere red.
+Estado: guion, storyboard y estilo de «Crear torneo» aprobados. La última indicación del usuario elimina la narración; quedan música suave, clics y guías visuales en español.
 
-| Tiempo  | Plano                   | Acción                                                  |
-| ------- | ----------------------- | ------------------------------------------------------- |
-| 0–6 s   | Portada y página real   | «Tú pones las cartas». Acercamiento suave.              |
-| 6–13 s  | Configuración y resumen | Formato, rondas y reglas; torneo creado.                |
-| 13–20 s | Jugadores               | Lista vacía, alta de ocho participantes y acercamiento. |
-| 20–29 s | Ronda                   | Generar ronda, dos mesas y registro de puntos.          |
-| 29–38 s | Clasificación           | Acercamiento al podio y regreso a su contexto.          |
-| 38–45 s | Marca y cierre          | Prueba sin cuenta y dirección de la página.             |
+- 1920 × 1080, 30 fps, duración exacta de 90 segundos.
+- Recorrido: intro 0–4; login 4–12; crear 12–28; jugadores 28–37; ronda 37–48; resultados y cierre 48–73; clasificación 73–86; cierre 86–90.
+- Interfaz: componentes reales de React, logo, Fredoka, crema, verde y azul del repositorio. Marco de navegador de 1520 × 726 px y sombra sobre el patrón original.
+- Perspectiva máxima de 5 grados en entradas, asentamiento en 0,78–1,2 segundos. Cámara recta y estable durante escritura y lectura. Zoom de trabajo entre 1,13 y 1,35; transiciones de 0,3–0,6 segundos.
+- Foco: oscurecimiento de 0,27 alrededor del campo o botón activo; cursor con compresión al hacer clic. Escritura real capturada; ocho nombres acelerados en 2,1 segundos.
+- Clasificación: tarjetas del podio separadas 0,4 segundos; filas separadas 0,14 segundos; celebración de 16 partículas en los márgenes, de aproximadamente 2 segundos. Se conservan los puestos compartidos calculados por la aplicación.
+- Música: fuente de 30 segundos del catálogo de HeyGen, extendida con cruces de 1,2 segundos, normalizada a −24 LUFS y con salida de 2,3 segundos. Clic suave sincronizado con 23 pulsaciones visibles. Sin narración.
+- Cierre: «Menos gestión. Más partidas.», clasificación real visible y enlace de 70 px, sostenido hasta el último fotograma.
+- Datos ficticios: Commander de sábado, Commander, una ronda, ocho participantes y dos mesas de cuatro. Un ganador por mesa con 5 puntos; el resto con 0. El login usa una sesión de prueba, con la contraseña enmascarada desde el primer plano.
+- Aislamiento: Supabase desactivado, proveedor de sesión del muestrario, perfil temporal de Chrome y tráfico limitado al servidor local de captura.
 
-Texto principal de 34–112 px. Movimientos principales de 0,4–0,8 s; sin flashes ni filtros. Las pantallas completas aportan contexto; los acercamientos muestran la acción. Evitar fuentes ajenas a la marca, paneles inventados, inclinaciones 3D y efectos que tapen la interfaz.
+Prohibido: pantallas o funciones inventadas, contraseñas visibles, información de producción, cambios en las posiciones calculadas, filtros de color sobre la interfaz, deriva de cámara al escribir y animaciones ambientales repetitivas que distraigan de los controles.

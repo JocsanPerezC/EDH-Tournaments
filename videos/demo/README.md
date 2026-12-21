@@ -1,32 +1,44 @@
 # Video de EDH Tournaments
 
-Demo en español de **45 segundos, 1920 × 1080, 30 fps, sin audio**, creada con [Hyperframes](https://github.com/heygen-com/hyperframes).
+Tutorial del organizador en español: **90 segundos, 1920 × 1080, 30 fps, música suave y clics, sin narración** por indicación final del usuario.
 
-El MP4 se genera en `output/torneos-tcg-45s.mp4`. El código editable está en `index.html`, `video.css` y `compositions/`; las capturas reales, el logo, el patrón, GSAP y Fredoka están incluidos en `assets/`. El guion está en `SPEC.md`.
+El archivo final se genera en `output/torneos-tcg-organizador-90s.mp4`. El guion aprobado está en `STORYBOARD.md`, los criterios en `SPEC.md` y la validación en `REVIEW.md`.
 
-Desde la raíz del repositorio, en PowerShell:
+La app se presenta dentro de un navegador con sombra. Las entradas usan perspectiva y rebote moderados; la cámara queda recta para escribir y leer. El podio y las filas reales aparecen de forma escalonada y el cierre conserva la clasificación con un enlace grande.
 
-```powershell
-cd videos/demo
-$env:HYPERFRAMES_BROWSER_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-npm.cmd run dev
-```
+## Fuentes y capturas
 
-Abre el enlace local que imprime Hyperframes para ver y editar el montaje. Para validar y exportar:
+`index.html` monta las escenas de `compositions/`; `video.css` conserva el estilo aprobado y `tour.js` controla cámara, cursor, foco y celebración. La muestra de estilo aprobada permanece en `preview-crear/`.
 
-```powershell
-npm.cmd run check
-npm.cmd run render
-```
+`capture-organizer.mjs` usa `organizer-fixture.html` y `organizer-fixture.tsx` para montar los componentes reales de la app con la sesión ficticia del muestrario y la persistencia local. El login es una demostración aislada, no una autenticación contra Supabase. El script bloquea toda petición externa, mantiene la contraseña enmascarada y verifica jugadores, mesas, resultados y estado final. No modifica producción.
 
-Requiere Chrome y FFmpeg/FFprobe. Los comandos usan Hyperframes 0.10.58 y Node 22.22.0 en la caché de npm, sin cambiar las dependencias ni la instalación de Node de la aplicación. La primera ejecución necesita internet para descargar las herramientas; las imágenes, animaciones y fuentes del video son locales. El render usa un solo trabajador para limitar el consumo de memoria.
-
-Para actualizar las pantallas después de cambiar la aplicación:
+Para regenerar las capturas, con las dependencias existentes, Chrome y Node 22.19 o superior:
 
 ```powershell
-npm.cmd run capture
+node capture-organizer.mjs
+node build-captures.mjs
 ```
 
-La captura requiere las dependencias existentes de la aplicación. Usa `/` y un torneo de `/trial` con ocho nombres ficticios; los resultados se guardan solo en memoria y se descartan al cerrar el navegador. En el modo prueba, la clasificación muestra tres puestos y conserva el aviso real para crear una cuenta. No se modifica la aplicación ni se requiere una sesión de Supabase.
+Las capturas y su manifiesto quedan en `assets/organizer/`. `build-captures.mjs` agrupa los estados en composiciones HTML editables y reutiliza la escena de creación aprobada. Los recursos generados, audio, cachés y MP4 quedan fuera de Git.
 
-`output/` y `.hyperframes/` son archivos generados y quedan fuera de Git.
+## Audio y exportación
+
+La música procede del catálogo de HeyGen y el clic de la biblioteca de HyperFrames. Ver `CREDITS.md`. Para regenerar los recursos ignorados por Git, ejecuta estos pasos desde esta carpeta. `<SKILLS>` es el directorio que contiene las skills instaladas de HyperFrames.
+
+1. Recupera la música con el motor de `media-use`, mediante el lanzador de la skill:
+
+   ```powershell
+   node "<SKILLS>/hyperframes/scripts/plugin-cli.mjs" --cli-version 0.10.58 --script "<SKILLS>/media-use/audio/scripts/audio.mjs" --request ./audio_request.json --out ./audio_meta.json --only bgm,sfx --bgm-mode retrieve
+   ```
+
+2. Prepara la base de 90 segundos y copia el clic suave aprobado:
+
+   ```powershell
+   node prepare-audio.mjs --click "<SKILLS>/media-use/audio/assets/sfx/click-soft.mp3"
+   ```
+
+   También puedes ejecutar `prepare-audio.mjs` mediante `--script` del mismo lanzador, pasando su ruta absoluta; en ese caso localiza automáticamente el clic de la biblioteca. Requiere FFmpeg en PATH o `HYPERFRAMES_FFMPEG_PATH`.
+
+`prepare-audio.mjs` aplica los cruces, la normalización y los fundidos documentados en `SPEC.md`; genera exactamente `assets/bgm/organizer-bed.wav` y `assets/sfx/ui-click.mp3`, que utiliza `index.html`. La exportación posterior no requiere conexión.
+
+Usa el lanzador de la skill `hyperframes` para `check --json`, `preview --background` y `render --quality delivery --low-memory-mode --workers 1 -o output/torneos-tcg-organizador-90s.mp4`. Los scripts de esta carpeta conservan HyperFrames 0.10.58 y Node 22.22.0 para la ejecución manual.

@@ -1,0 +1,67 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 640px;
+      overflow: hidden;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="capture-rounds"
+    data-duration="11"
+    data-width="1440"
+    data-height="640"
+  >
+    <div
+      id="capture-rounds-0"
+      class="clip screen-frame"
+      data-start="0"
+      data-duration="1.55"
+      data-track-index="0"
+      data-track-kind="graphics"
+    >
+      <img
+        class="capture"
+        src="assets/organizer/rounds-empty.png"
+        alt="Interfaz real del organizador"
+      />
+    </div>
+    <div
+      id="capture-rounds-1"
+      class="clip screen-frame"
+      data-start="1.55"
+      data-duration="6.45"
+      data-track-index="0"
+      data-track-kind="graphics"
+    >
+      <img
+        class="capture"
+        src="assets/organizer/rounds-tables.png"
+        alt="Interfaz real del organizador"
+      />
+    </div>
+    <div
+      id="capture-rounds-2"
+      class="clip screen-frame"
+      data-start="8"
+      data-duration="3"
+      data-track-index="0"
+      data-track-kind="graphics"
+    >
+      <img
+        class="capture"
+        src="assets/organizer/rounds-active.png"
+        alt="Interfaz real del organizador"
+      />
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.to({}, { duration: 11 });
+    window.__timelines = window.__timelines || {};
+    window.__timelines['capture-rounds'] = tl;
+  </script></template
+>

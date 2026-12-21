@@ -1,0 +1,268 @@
+@font-face {
+  font-family: Fredoka;
+  src: url('assets/fonts/fredoka.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: block;
+}
+:root {
+  --cream: #fcfaec;
+  --paper: #fffdf7;
+  --ink: #111111;
+  --ink-soft: #514d45;
+  --green: #21b876;
+  --blue: #3d5afb;
+  --line: #ded6c5;
+  --accent-soft: #e9edff;
+  --success-soft: #e5f7ec;
+  --secondary: #f2f0e5;
+  --app-radius-lg: 1.35rem 0.65rem;
+  --app-shadow-lg: 8px 9px 0 rgba(17, 17, 17, 0.12);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--cream);
+}
+body {
+  font-family: Fredoka, sans-serif;
+  color: var(--ink);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+#root,
+.clip {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1800px;
+  background: var(--cream);
+}
+.texture {
+  position: absolute;
+  inset: 0;
+  background: url('assets/pattern.svg') center / 1050px;
+  opacity: 0.15;
+}
+.heading {
+  position: absolute;
+  left: 200px;
+  top: 103px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 1rem 0.4rem;
+  background: var(--green);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: var(--app-shadow-lg);
+  font-size: 36px;
+  font-weight: 600;
+}
+.heading h2 {
+  font-size: 62px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.brand {
+  position: absolute;
+  top: 119px;
+  right: 200px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+  font-weight: 600;
+}
+.brand img {
+  width: 44px;
+  height: 44px;
+}
+.brand span {
+  color: var(--blue);
+}
+.instruction {
+  position: absolute;
+  top: 190px;
+  left: 203px;
+  color: var(--ink-soft);
+  font-size: 29px;
+  font-weight: 400;
+}
+.instruction span {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1450px;
+}
+/* Chrome y asentamiento adaptados de browser-device-stage del Registry. */
+.browser {
+  position: absolute;
+  left: 200px;
+  top: 246px;
+  width: 1520px;
+  height: 726px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow:
+    var(--app-shadow-lg),
+    0 25px 55px rgba(17, 17, 17, 0.12);
+  transform-origin: 50% 50%;
+}
+.browser-bar {
+  position: relative;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.address {
+  margin: 0 auto;
+  width: 1030px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-size: 29px;
+}
+.address svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.address span {
+  display: inline-block;
+}
+.browser-bar::after {
+  content: '';
+  width: 54px;
+}
+.viewport {
+  position: absolute;
+  left: 0;
+  top: 48px;
+  width: 1516px;
+  height: 674px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.screen-base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 640px;
+  transform: scale(1.0527777778);
+  transform-origin: 0 0;
+}
+.camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 640px;
+  transform-origin: 0 0;
+}
+.screen-frame {
+  width: 1440px;
+  height: 640px;
+}
+.capture {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 640px;
+  max-width: none;
+}
+/* Feathered Spotlight del Registry: énfasis alrededor del UI, sin graduar sus píxeles. */
+.yt-hl {
+  --yt-hl-x: 58.6%;
+  --yt-hl-y: 36.3%;
+  --yt-hl-rx: 55%;
+  --yt-hl-ry: 18%;
+  --yt-hl-dim: 0.27;
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 640px;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(17, 17, 17, var(--yt-hl-dim));
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--yt-hl-rx) var(--yt-hl-ry) at var(--yt-hl-x) var(--yt-hl-y),
+    transparent 0%,
+    transparent 52%,
+    black 88%
+  );
+  mask-image: radial-gradient(
+    ellipse var(--yt-hl-rx) var(--yt-hl-ry) at var(--yt-hl-x) var(--yt-hl-y),
+    transparent 0%,
+    transparent 52%,
+    black 88%
+  );
+}
+/* Cursor en espacio de pantalla, como cursor-zoom-follow del Registry. */
+.cursor {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 44px;
+  z-index: 3;
+  transform-origin: 4px 4px;
+}
+.cursor path {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
