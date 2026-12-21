@@ -30,6 +30,8 @@
 - [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
 - [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
+- [ ] Landing: revisar la distribución y el mensaje principal para explicar desde el inicio que la página sirve para organizar torneos y llevar las cuentas de puntos, resultados y clasificación. Idea de texto: «Organiza torneos y lleva las cuentas de cada partida».
+- [ ] Video para el landing: rehacer la demo con la interfaz vigente y el recorrido del organizador, e incorporarla al landing como parte de su nueva distribución.
 - [x] Vista pública: botón «Actualizar» y hora de la última carga en `/t/:slug` (no se actualiza sola, por decisión).
 - [x] Idioma del documento: `<html lang>` sigue al idioma elegido.
 - [x] Vista previa al compartir (Open Graph y Twitter): imagen general y tarjeta propia para `/t/:slug`, `/u/:apodo` y `/unirse/:token` con una función de Vercel (`api/share.ts`); «Compartir» en el Resumen del torneo y en la vista pública.
