@@ -1,0 +1,105 @@
+import type { EventSeries } from '@/domain/events';
+import type { Tournament } from '@/domain/types';
+
+export type VenuePoint = { latitude: number | null; longitude: number | null };
+
+export type VenueDraft = VenuePoint & {
+  isPublic?: boolean;
+  name: string;
+  province: string;
+  canton: string;
+  district: string;
+  address: string;
+  phone: string;
+  website: string;
+};
+export type Venue = VenueDraft & { id: string };
+export type VenueTournament = Pick<Tournament,'id'|'name'|'format'|'publicSlug'|'status'|'createdAt'> & {eventDate?:string|null; players:number};
+export type PublicVenue = Venue & { events: EventSeries[]; tournaments: VenueTournament[] };
+
+export function newVenueDraft(): VenueDraft {
+  return {
+    name: '',
+    province: '',
+    canton: '',
+    district: '',
+    address: '',
+    phone: '',
+    website: '',
+    latitude: null,
+    longitude: null,
+  };
+}
+
+export function validPhone(input: string) {
+  const value = input.trim();
+  const digits = value.replace(/\D/g, '').length;
+  return !value || (/^\+?[\d ().-]+$/.test(value) && digits >= 5 && digits <= 15);
+}
+
+export function normalizedWebsite(input: string) {
+  const value = input.trim();
+  if (!value) return '';
+  if (/[\s\\]/.test(value) || (/^[a-z][\w+.-]*:/i.test(value) && !/^https?:\/\//i.test(value)))
+    return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+    const labels = url.hostname.split('.');
+    if (
+      url.username ||
+      url.password ||
+      labels.length < 2 ||
+      labels.includes('') ||
+      url.href.length > 300
+    )
+      return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+export function eventLocation({
+  id,
+  isPublic,
+  name,
+  province,
+  canton,
+  district,
+  address,
+  latitude,
+  longitude,
+  phone,
+  website,
+}: Venue) {
+  return {
+    venueId: id,
+    venuePublic: isPublic,
+    venue: name,
+    province,
+    canton,
+    district,
+    address,
+    latitude,
+    longitude,
+    phone,
+    website,
+  };
+}
+
+export function venueAddress(place: {
+  address: string;
+  district?: string;
+  canton: string;
+  province: string;
+}) {
+  return [place.address, place.district, place.canton, place.province].filter(Boolean).join(', ');
+}
+
+export function directionsUrl(place: VenuePoint, description: string) {
+  const point =
+    place.latitude !== null && place.longitude !== null
+      ? place.latitude + ',' + place.longitude
+      : description;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(point);
+}

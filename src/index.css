@@ -15,4 +15,7 @@
 @import './styles/filter-controls.css';
 @import './styles/admin.css';
 @import './styles/decks.css';
+@import './styles/events.css';
+@import './styles/event-fields.css';
+@import './styles/venues.css';
 @import './styles/showcase.css';

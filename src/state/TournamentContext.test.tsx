@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
 import i18n from '@/i18n';
+import { newEventDraft } from '@/domain/events';
+import { saveDemoEvent } from '@/data/demoEvents';
 
 // Modo demo: sin Supabase, los torneos viven en localStorage.
 vi.mock('@/lib/supabase/client', () => ({
@@ -33,6 +35,24 @@ function setup() {
 
 describe('TournamentProvider en modo demo', () => {
   beforeEach(() => localStorage.clear());
+
+  it('protege una jornada frente a jugadores manuales, cierre sin juego y borrado prematuro', async () => {
+    const draft = newEventDraft();
+    const eventId = saveDemoEvent(draft, []);
+    const store = setup();
+    const edition = store().tournaments.find((item) => item.eventId === eventId)!;
+    expect(store().addPlayers(edition.id, ['Jugador']).added).toBe(0);
+    act(() => store().updateTournament(edition.id, { status: 'finalizado' }));
+    expect(store().tournaments.find((t) => t.id === edition.id)?.status).toBe('activo');
+    expect(await store().removeTournament(edition.id)).toBe(false);
+    saveDemoEvent({ ...draft, id: eventId, status: 'ended' }, store().tournaments);
+    await act(async () => {
+      expect(await store().removeTournament(edition.id)).toBe(true);
+    });
+    saveDemoEvent({ ...draft, id: eventId, status: 'active' }, store().tournaments);
+    await act(async () => store().refreshTournaments());
+    expect(store().tournaments.some((item) => item.eventId === eventId)).toBe(false);
+  });
 
   it('guarda cada cambio en el navegador para que sobreviva a una recarga', () => {
     const store = setup();

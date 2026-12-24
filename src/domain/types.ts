@@ -52,6 +52,12 @@ export interface Round {
 }
 export interface Tournament {
   id: string;
+  eventId?: string;
+  eventDate?: string;
+  eventStartsAt?: string;
+  eventNumber?: number;
+  /** En un torneo independiente se puede quitar la sede con null. */
+  venueId?: string | null;
   ownerId: string;
   name: string;
   format: string;

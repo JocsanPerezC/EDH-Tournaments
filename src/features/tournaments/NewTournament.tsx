@@ -4,6 +4,8 @@ import { Check, CircleAlert, LoaderCircle, Minus, Plus, Users } from 'lucide-rea
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
+import { TournamentVenueField, VenueSelect } from '@/components/venues/TournamentVenueField';
+import type { Venue } from '@/domain/venues';
 import { showToast } from '@/components/ui/toast';
 import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
@@ -81,7 +83,7 @@ export function NewTournament() {
 }
 
 /** Formulario de nuevo torneo; exportado también para el muestrario. */
-export function NewTournamentForm({ source }: { source?: Tournament }) {
+export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?:Venue[] }) {
   const { createTournament } = useTournaments();
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
@@ -158,6 +160,7 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
     try {
       const tournament = await createTournament({
         name,
+        venueId: String(values.get('venueId') ?? '') || undefined,
         format: String(values.get('format') ?? ''),
         plannedRounds: Number(rounds),
         maxPlayers: Number(maxPlayers),
@@ -260,6 +263,8 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
             </label>
           </div>
 
+          {venues ? <VenueSelect venues={venues} initial={source?.venueId}/> :
+             <TournamentVenueField initial={source?.venueId} disabled={busy}/>}
           <section
             className="new-tournament-form__section"
             aria-labelledby="tournament-setup-title"

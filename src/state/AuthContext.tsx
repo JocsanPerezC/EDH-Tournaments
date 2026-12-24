@@ -96,6 +96,8 @@ function needsAuthClient({
   return !(
     PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith('/t/') ||
+    pathname.startsWith('/e/') ||
+    pathname.startsWith('/s/') ||
     pathname.startsWith('/u/')
   );
 }

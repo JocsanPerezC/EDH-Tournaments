@@ -238,7 +238,7 @@ export const tournaments = {
       startFirst: 'Start the round first.',
       noRounds: 'There are no rounds to delete.',
       playerLimit: 'The tournament allows at most {{count}} players.',
-      tournamentLimit: 'You can have at most {{count}} tournaments.',
+      tournamentLimit: 'You can have at most {{count}} standalone tournaments.',
       noActivePlayers: 'At least one active player is required.',
       noTables: 'The table limit must be at least one.',
       tooFewTables: "The table limit isn't enough for every player: each table seats up to five.",

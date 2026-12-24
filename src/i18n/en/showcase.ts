@@ -97,6 +97,8 @@ export const showcase = {
     trialDuplicate: 'Trial mode uses its own round editor instead of PodCard and OutcomeButtons.',
     openQr: 'Open QR modal (no camera)',
     statistics: 'Statistics',
+    events: 'Events',
+    venues: 'Venues',
     arrowNote: 'ArrowGlyph always prefixes “+”, even for negative or zero values.',
     landing: 'Landing',
     admin: 'Admin console',

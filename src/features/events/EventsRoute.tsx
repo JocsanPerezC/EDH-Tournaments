@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { CalendarDays, MapPinned, Plus, RefreshCw } from 'lucide-react';
+import { VenueDirectory } from '@/components/venues/VenueDirectory';
+import { listPublicVenues } from '@/data/venueRepository';
+import type { Venue } from '@/domain/venues';
+import { useAuth } from '@/state/AuthContext';
+import { useTournaments } from '@/state/TournamentContext';
+import { Layout } from '@/components/layout/Layout';
+import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
+import { Button } from '@/components/ui/button';
+import { primary } from '@/components/ui/classes';
+import { showToast } from '@/components/ui/toast';
+import { cancelEventDate, getEvent, listEvents, saveEvent } from '@/data/eventRepository';
+import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
+import { EventExplorer } from '@/features/events/components/EventExplorer';
+import { EventForm } from '@/features/events/components/EventForm';
+import { EventBoard, EventCards } from '@/features/events/components/EventBoard';
+
+function errorKey(error: unknown, fallback: string) {
+  if (error && typeof error === 'object') {
+    if ('message' in error && error.message === 'event_limit') return 'app.events.limit';
+    if ('message' in error && error.message === 'event_venue') return 'app.venues.invalid';
+    if ('code' in error && error.code === 'PGRST202') return 'app.events.unavailable';
+  }
+  return fallback;
+}
+
+export function EventsRoute() {
+  const { configured, user, isAdmin, isPlayer, loading, role } = useAuth();
+  const { id } = useParams();
+  if (loading) return <Loading />;
+  if (configured && !user) return <Navigate to="/login" replace />;
+  if (isAdmin || (configured && !isPlayer && role !== 'organizer'))
+    return <Navigate to="/dashboard" replace />;
+  if (isPlayer && id) return <Navigate to={id === 'nuevo' ? '/eventos' : '/e/' + id} replace />;
+  return (
+    <Layout>
+      <EventsPage key={(user?.id ?? 'demo') + id} id={id} mode={isPlayer ? 'explore' : 'manage'} />
+    </Layout>
+  );
+}
+
+export function PublicEventRoute() {
+  const { id } = useParams();
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  return (
+    <Layout>
+      <EventsPage key={(user?.id ?? 'guest') + id} id={id} mode="public" />
+    </Layout>
+  );
+}
+
+function Loading() {
+  const { t } = useTranslation();
+  return <TicketGridSkeleton count={2} label={t('app.common.loading')} />;
+}
+
+type Mode = 'public' | 'explore' | 'manage';
+function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
+  const { t } = useTranslation();
+  const { configured, isPlayer, user } = useAuth();
+  const { tournaments, refreshTournaments, ready } = useTournaments();
+  const synced = useRef(false);
+  const navigate = useNavigate();
+  const creating = mode === 'manage' && id === 'nuevo';
+  const [editing, setEditing] = useState(creating);
+  const [version, setVersion] = useState(0);
+  const [events, setEvents] = useState<EventSeries[]>();
+  const [venues,setVenues] = useState<Venue[]>();
+  const [detail, setDetail] = useState<EventDetail>();
+  const [loading, setLoading] = useState(!creating);
+  const [failure, setFailure] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (creating) return;
+    let live = true;
+    const load = async () => {
+      try {
+        if (id) {
+          const event = await getEvent(id, tournaments,mode==='public');
+          if (!live) return;
+          if (
+            !event ||
+            (mode === 'manage' && !event.canManage) ||
+            (mode === 'public' && !configured && event.visibility === 'private')
+          ) {
+            setDetail(undefined);
+            setFailure('app.events.notFound');
+          } else {
+            // El cron puede crear la jornada después de cargar el panel del organizador.
+            if (
+              mode === 'manage' &&
+              configured &&
+              ready &&
+              !synced.current &&
+              event.tournaments.some((item) => !tournaments.some((local) => local.id === item.id))
+            ) {
+              synced.current = true;
+              await refreshTournaments();
+            }
+            if (live) setDetail(event);
+          }
+        } else {
+          const [items,directory] = await Promise.all([listEvents(tournaments),mode==='explore' ? listPublicVenues():undefined]);
+          if (live) {
+            setEvents(items);
+            setVenues(directory);
+          }
+        }
+      } catch (error) {
+        if (live) setFailure(errorKey(error, 'app.events.failed'));
+      } finally {
+        if (live) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      live = false;
+    };
+  }, [id, version, tournaments, mode, creating, configured, ready, refreshTournaments]);
+
+  async function reload() {
+    setFailure('');
+    setLoading(true);
+    if (mode === 'manage') await refreshTournaments();
+    setVersion((v) => v + 1);
+  }
+
+  async function change(draft: EventDraft, date?: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (date && id) await cancelEventDate(id, date, tournaments);
+      else {
+        const saved = await saveEvent(draft, tournaments);
+        if (creating) {
+          await refreshTournaments();
+          navigate('/eventos/' + saved, { replace: true });
+          return;
+        }
+      }
+      setEditing(false);
+      await reload();
+    } catch (error) {
+      showToast(
+        t(errorKey(error, date ? 'app.events.cancelFailed' : 'app.events.saveFailed')),
+        true,
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const back = () => (creating ? navigate('/eventos') : setEditing(false));
+  const canEdit = mode === 'manage' && detail?.canManage;
+  if (editing)
+    return (
+      <div className="events-page events-page--form">
+        <h1>{t(creating ? 'app.eventFields.create' : 'app.events.edit')}</h1>
+        {!creating && <p>{t('app.events.editHelp')}</p>}
+        <VenueDirectory>
+          {({ venues, canPublish, update }) => (
+            <EventForm
+              initial={detail}
+              canPublish={canPublish}
+              venues={venues}
+              onVenueAdded={update}
+              onCancel={back}
+              busy={busy}
+              onSave={change}
+            />
+          )}
+        </VenueDirectory>
+      </div>
+    );
+
+  return (
+    <div className="events-page">
+      <header className="events-heading">
+        {id ? (
+          mode === 'manage' || isPlayer ? (
+            <Link className="events-link" to="/eventos">
+              ← {t(isPlayer ? 'app.events.explore' : 'app.events.mine')}
+            </Link>
+          ) : detail?.canManage && (configured ? user : true) ? (
+            <Link className="events-link" to={'/eventos/' + id}>
+              {t('app.events.managing')}
+            </Link>
+          ) : null
+        ) : (
+          <h1>
+            <CalendarDays aria-hidden />
+            {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
+          </h1>
+        )}
+        <div className="events-actions">
+          <Button
+            variant="outline"
+            className="app-button app-button--secondary"
+            disabled={loading || busy}
+            onClick={() => void reload()}
+          >
+            <RefreshCw size={16} aria-hidden />
+            {t('app.public.refresh')}
+          </Button>
+          {!id && mode === 'manage' && (
+            <>
+              <Button asChild variant="outline" className="app-button app-button--secondary">
+                <Link to="/sedes">
+                  <MapPinned aria-hidden size={16} />
+                  {t('app.venues.title')}
+                </Link>
+              </Button>
+              <Button asChild className={primary}>
+                <Link to="/eventos/nuevo">
+                  <Plus size={18} aria-hidden />
+                  {t('app.eventFields.create')}
+                </Link>
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
+      {!configured && <p className="events-note">{t('app.events.demo')}</p>}
+      {failure ? (
+        <p role="alert" className="app-inline-error">
+          {t(failure)}
+        </p>
+      ) : loading ? (
+        <Loading />
+      ) : detail ? (
+        <EventBoard
+          event={detail}
+          busy={busy}
+          onEdit={() => setEditing(true)}
+          onChange={canEdit ? change : undefined}
+        />
+      ) : (
+        events &&
+        (mode === 'explore' ? <EventExplorer events={events} venues={venues} /> : <EventCards events={events} />)
+      )}
+    </div>
+  );
+}

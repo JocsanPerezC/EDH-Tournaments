@@ -7,11 +7,17 @@ import { player } from '@/i18n/en/player';
 import { showcase } from '@/i18n/en/showcase';
 import { statistics } from '@/i18n/en/statistics';
 import { tournaments } from '@/i18n/en/tournaments';
+import { events } from '@/i18n/en/events';
+import { venues } from '@/i18n/en/venues';
+import { eventFields } from '@/i18n/en/eventFields';
 
 export const en = {
   language,
   landing,
   app: {
+    events,
+    venues,
+    eventFields,
     ...common,
     ...auth,
     ...tournaments,

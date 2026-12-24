@@ -160,15 +160,23 @@ export function PublicView() {
               <RefreshCw size={16} aria-hidden className={refreshing ? 'animate-spin' : ''} />
               {i18n.t(refreshing ? 'app.public.refreshing' : 'app.public.refresh')}
             </button>
-            <ShareButton
-              url={publicAppUrl(`/t/${tournament.publicSlug}`)}
-              title={tournament.name}
-              className={primary}
-            />
+            {(!tournament.eventId || tournament.isPublic) && (
+              <ShareButton
+                url={publicAppUrl(`/t/${tournament.publicSlug}`)}
+                title={tournament.name}
+                className={primary}
+              />
+            )}
           </div>
         </div>
         <header className="public-scoreboard__masthead">
           <h1>{tournament.name}</h1>
+          {tournament.venueId && <Link className="underline" to={'/s/'+tournament.venueId}>{i18n.t('app.venues.profile')}</Link>}
+          {tournament.eventId && (
+            <Link className="underline" to={'/e/' + tournament.eventId}>
+              {i18n.t('app.events.backToEvent')}
+            </Link>
+          )}
           <span>
             {tournament.format} · <strong>{status}</strong>
           </span>

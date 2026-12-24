@@ -20,6 +20,11 @@ import { AuthenticatedShell, NavigationLink } from '@/components/layout/Authenti
 import { Header } from '@/components/layout/PublicHeader';
 import { Dashboard } from '@/features/dashboard/Dashboard';
 import { NewTournamentForm } from '@/features/tournaments/NewTournament';
+import { EventExplorer } from '@/features/events/components/EventExplorer';
+import { EventForm } from '@/features/events/components/EventForm';
+import { VenueForm } from '@/components/venues/VenueForm';
+import { VenueList } from '@/features/venues/VenuesPage';
+import { EventBoard } from '@/features/events/components/EventBoard';
 import { OrganizerStatisticsLedger } from '@/features/dashboard/OrganizerStatisticsPage';
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
@@ -65,6 +70,9 @@ import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/Showc
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
   showcaseMyData,
+  showcaseEvents,
+  showcaseVenues,
+  showcaseEventDetail,
   showcasePublicProfile,
   podComplete,
   showcasePlayers,
@@ -173,6 +181,7 @@ export function NavigationSection() {
           <ShowcaseAuthProvider>
             <ShowcaseTournamentProvider>
               <NewTournamentForm
+                venues={showcaseVenues}
                 source={{
                   ...showcaseTournament,
                   // Un jugador con cuenta, para ver el aviso de los que deben unirse con el enlace.
@@ -398,6 +407,70 @@ export function TournamentSection() {
         </Variant>
       </ShowcaseSection>
     </ShowcaseTournamentProvider>
+  );
+}
+
+export function EventsSection() {
+  return (
+    <ShowcaseSection
+      id="events"
+      titleKey="app.showcase.events"
+      sources={['EventExplorer, EventForm, EventBoard · src/features/events/components/']}
+    >
+      <Variant label="EventExplorer">
+        <EventExplorer events={showcaseEvents} venues={showcaseVenues} />
+      </Variant>
+      <Variant label="EventBoard">
+        <div className="events-page">
+          <EventBoard
+            event={showcaseEventDetail}
+            busy={false}
+            onEdit={noop}
+            onChange={() => Promise.resolve()}
+          />
+        </div>
+      </Variant>
+      <Variant label="EventForm">
+        <EventForm
+          initial={showcaseEvents[0]}
+          canPublish
+          venues={showcaseVenues}
+          busy={false}
+          onCancel={noop}
+          onSave={() => Promise.resolve()}
+        />
+      </Variant>
+    </ShowcaseSection>
+  );
+}
+
+export function VenuesSection() {
+  return (
+    <ShowcaseSection
+      id="venues"
+      titleKey="app.showcase.venues"
+      sources={[
+        'VenueList · src/features/venues/VenuesPage.tsx',
+        'VenueForm · src/components/venues/',
+      ]}
+    >
+      <Variant label="VenueList">
+        <div className="events-page">
+          <VenueList venues={showcaseVenues} canPublish busy={false} onEdit={noop} onDelete={noop} />
+        </div>
+      </Variant>
+      <Variant label="VenueForm">
+        <div className="app-panel venue-dialog">
+          <VenueForm
+            canPublish
+            initial={showcaseVenues[0]}
+            busy={false}
+            onCancel={noop}
+            onSave={() => Promise.resolve()}
+          />
+        </div>
+      </Variant>
+    </ShowcaseSection>
   );
 }
 

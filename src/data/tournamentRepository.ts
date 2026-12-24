@@ -11,6 +11,11 @@ const asOutcome = (value: unknown): ResultOutcome | undefined =>
 const mapTournament = (row: Row): Tournament => {
   return {
     id: String(row.id),
+    eventId: row.event_id ? String(row.event_id) : undefined,
+    eventNumber: row.event_number ? Number(row.event_number) : undefined,
+    venueId: row.venue_id ? String(row.venue_id) : undefined,
+    eventDate: row.event_date ? String(row.event_date) : undefined,
+    eventStartsAt: row.event_starts_at ? String(row.event_starts_at) : undefined,
     ownerId: String(row.owner_id),
     name: String(row.name),
     format: String(row.format),
@@ -132,6 +137,7 @@ export async function insertTournament(t: Tournament) {
   const { error } = await (await client()).from('tournaments').insert({
     id: t.id,
     owner_id: t.ownerId,
+    ...(!t.eventId && t.venueId ? {venue_id:t.venueId} : {}),
     name: t.name,
     format: t.format,
     information: t.information,
@@ -155,6 +161,7 @@ export async function persistTournament(t: Tournament) {
     .from('tournaments')
     .update({
       name: t.name,
+      ...(!t.eventId && t.venueId !== undefined ? {venue_id:t.venueId} : {}),
       format: t.format,
       information: t.information,
       planned_rounds: t.plannedRounds,

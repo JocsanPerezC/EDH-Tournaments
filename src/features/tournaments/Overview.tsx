@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import { Crown, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
@@ -83,11 +84,13 @@ export function OverviewBoard({ tournament }: { tournament: Tournament }) {
       </section>
       <div className="overview-columns">
         <TournamentInformation tournament={tournament} />
-        <PublicLinkPanel
-          name={tournament.name}
-          publicSlug={tournament.publicSlug}
-          className="overview-card"
-        />
+        {(!tournament.eventId || (tournament.isPublic && supabaseConfigured)) && (
+          <PublicLinkPanel
+            name={tournament.name}
+            publicSlug={tournament.publicSlug}
+            className="overview-card"
+          />
+        )}
       </div>
     </div>
   );

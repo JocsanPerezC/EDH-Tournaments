@@ -246,7 +246,7 @@ export const tournaments = {
       startFirst: 'Primero debes iniciar la ronda.',
       noRounds: 'No hay rondas que eliminar.',
       playerLimit: 'El torneo admite un máximo de {{count}} jugadores.',
-      tournamentLimit: 'Solo puedes tener un máximo de {{count}} torneos.',
+      tournamentLimit: 'Solo puedes tener un máximo de {{count}} torneos independientes.',
       noActivePlayers: 'Se requiere al menos un jugador activo.',
       noTables: 'El máximo de mesas debe ser al menos uno.',
       tooFewTables:

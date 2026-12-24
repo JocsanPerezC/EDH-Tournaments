@@ -120,6 +120,139 @@ export type Database = {
           },
         ];
       };
+      event_exceptions: {
+        Row: {
+          event_date: string;
+          event_id: string;
+          players: number;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_date: string;
+          event_id: string;
+          players?: number;
+          status: string;
+        };
+        Update: {
+          event_date?: string;
+          event_id?: string;
+          players?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_exceptions_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          ends_on: string | null;
+          format: string;
+          frequency: string;
+          id: string;
+          information: string;
+          max_bracket: number | null;
+          max_players: number;
+          max_tables: number;
+          name: string;
+          naming: string;
+          owner_id: string;
+          planned_rounds: number;
+          price: string;
+          rule_tags: string[];
+          start_time: string;
+          starts_on: string;
+          status: string;
+          target: number | null;
+          time_zone: string;
+          tracks_first_blood: boolean;
+          tracks_kills: boolean;
+          tracks_win_method: boolean;
+          venue_id: string;
+          visibility: string;
+          weekdays: number[];
+          win_methods: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          ends_on?: string | null;
+          format: string;
+          frequency: string;
+          id?: string;
+          information: string;
+          max_bracket?: number | null;
+          max_players: number;
+          max_tables: number;
+          name: string;
+          naming?: string;
+          owner_id: string;
+          planned_rounds: number;
+          price: string;
+          rule_tags: string[];
+          start_time: string;
+          starts_on: string;
+          status: string;
+          target?: number | null;
+          time_zone: string;
+          tracks_first_blood: boolean;
+          tracks_kills: boolean;
+          tracks_win_method: boolean;
+          venue_id: string;
+          visibility: string;
+          weekdays: number[];
+          win_methods: string[];
+        };
+        Update: {
+          ends_on?: string | null;
+          format?: string;
+          frequency?: string;
+          id?: string;
+          information?: string;
+          max_bracket?: number | null;
+          max_players?: number;
+          max_tables?: number;
+          name?: string;
+          naming?: string;
+          owner_id?: string;
+          planned_rounds?: number;
+          price?: string;
+          rule_tags?: string[];
+          start_time?: string;
+          starts_on?: string;
+          status?: string;
+          target?: number | null;
+          time_zone?: string;
+          tracks_first_blood?: boolean;
+          tracks_kills?: boolean;
+          tracks_win_method?: boolean;
+          venue_id?: string;
+          visibility?: string;
+          weekdays?: number[];
+          win_methods?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'events_owner_venue_fkey';
+            columns: ['owner_id', 'venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['owner_id', 'id'];
+          },
+        ];
+      };
       failed_login_attempts: {
         Row: {
           account_id: string | null;
@@ -563,6 +696,10 @@ export type Database = {
       tournaments: {
         Row: {
           created_at: string;
+          event_date: string | null;
+          event_id: string | null;
+          event_number: number | null;
+          event_starts_at: string | null;
           format: string;
           id: string;
           information: string;
@@ -579,11 +716,16 @@ export type Database = {
           tracks_first_blood: boolean;
           tracks_kills: boolean;
           tracks_win_method: boolean;
+          venue_id: string | null;
           win_methods: string[];
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          event_date?: string | null;
+          event_id?: string | null;
+          event_number?: number | null;
+          event_starts_at?: string | null;
           format?: string;
           id?: string;
           information?: string;
@@ -600,10 +742,15 @@ export type Database = {
           tracks_first_blood?: boolean;
           tracks_kills?: boolean;
           tracks_win_method?: boolean;
+          venue_id?: string | null;
           win_methods?: string[];
         };
         Update: {
           created_at?: string;
+          event_date?: string | null;
+          event_id?: string | null;
+          event_number?: number | null;
+          event_starts_at?: string | null;
           format?: string;
           id?: string;
           information?: string;
@@ -620,11 +767,80 @@ export type Database = {
           tracks_first_blood?: boolean;
           tracks_kills?: boolean;
           tracks_win_method?: boolean;
+          venue_id?: string | null;
           win_methods?: string[];
         };
         Relationships: [
           {
+            foreignKeyName: 'tournaments_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'tournaments_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'tournaments_owner_venue_fkey';
+            columns: ['owner_id', 'venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['owner_id', 'id'];
+          },
+        ];
+      };
+      venues: {
+        Row: {
+          address: string;
+          canton: string;
+          district: string;
+          id: string;
+          is_public: boolean;
+          latitude: number | null;
+          longitude: number | null;
+          name: string;
+          owner_id: string;
+          phone: string;
+          province: string;
+          website: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string;
+          canton: string;
+          district?: string;
+          id?: string;
+          is_public?: boolean;
+          latitude?: number | null;
+          longitude?: number | null;
+          name: string;
+          owner_id?: string;
+          phone?: string;
+          province: string;
+          website?: string;
+        };
+        Update: {
+          address?: string;
+          canton?: string;
+          district?: string;
+          id?: string;
+          is_public?: boolean;
+          latitude?: number | null;
+          longitude?: number | null;
+          name?: string;
+          owner_id?: string;
+          phone?: string;
+          province?: string;
+          website?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venues_owner_id_fkey';
             columns: ['owner_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -695,6 +911,10 @@ export type Database = {
         Args: { base: string; exclude_id?: string };
         Returns: string;
       };
+      cancel_event_date: {
+        Args: { event_date: string; event_id: string };
+        Returns: undefined;
+      };
       complete_expired_rounds: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -720,6 +940,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string;
       };
+      get_event: { Args: { event_id: string }; Returns: Json };
       get_joinable_tournament: {
         Args: { p_token: string };
         Returns: {
@@ -810,6 +1031,7 @@ export type Database = {
       };
       get_public_profile: { Args: { p_nickname: string }; Returns: Json };
       get_public_tournament: { Args: { slug: string }; Returns: Json };
+      get_public_venue: { Args: { venue_id: string }; Returns: Json };
       get_tournament_join_code: {
         Args: { p_tournament_id: string };
         Returns: string;
@@ -827,6 +1049,8 @@ export type Database = {
         Args: { p_name: string; p_token: string };
         Returns: Json;
       };
+      list_events: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_public_venues: { Args: Record<PropertyKey, never>; Returns: Json };
       masked_ip: { Args: { ip: string }; Returns: string };
       record_legal_consent: {
         Args: {
@@ -839,6 +1063,7 @@ export type Database = {
         Args: { p_tournament_id: string };
         Returns: undefined;
       };
+      save_event: { Args: { payload: Json }; Returns: string };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
       set_my_tournament_deck: {
         Args: { p_deck_id: string; p_tournament_id: string };

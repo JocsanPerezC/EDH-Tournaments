@@ -61,6 +61,11 @@ const PlayerStatisticsRoute = lazyNamed(
 );
 const CounterRoute = lazyNamed(() => import('@/features/counter/CounterRoute'), 'CounterRoute');
 const DecksRoute = lazyNamed(() => import('@/features/decks/DecksRoute'), 'DecksRoute');
+const events = () => import('@/features/events/EventsRoute');
+const EventsRoute = lazyNamed(events, 'EventsRoute');
+const VenuesRoute = lazyNamed(() => import('@/features/venues/VenuesRoute'), 'VenuesRoute');
+const PublicVenueRoute = lazyNamed(() => import('@/features/venues/PublicVenueRoute'), 'PublicVenueRoute');
+const PublicEventRoute = lazyNamed(events, 'PublicEventRoute');
 const NewTournament = lazyNamed(
   () => import('@/features/tournaments/NewTournament'),
   'NewTournament',
@@ -232,6 +237,24 @@ export function AppRouter() {
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="/t/:slug" element={<PublicView />} />
+          <Route path="/e/:id" element={<PublicEventRoute />} />
+          <Route path="/s/:id" element={<PublicVenueRoute />} />
+          <Route
+            path="/sedes"
+            element={
+              <ConsentGuard>
+                <VenuesRoute />
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/eventos/:id?"
+            element={
+              <ConsentGuard>
+                <EventsRoute />
+              </ConsentGuard>
+            }
+          />
           <Route path="/u/:nickname" element={<PublicProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

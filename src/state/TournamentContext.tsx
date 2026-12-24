@@ -15,6 +15,7 @@ import { manualParticipantNameConflicts } from '@/domain/participantNameConflict
 import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
 import { pairingErrorMessage, tournamentLimitMessage } from '@/state/tournamentMessages';
 import { supabaseConfigured } from '@/lib/supabase/client';
+import { removeDemoEdition, syncDemoEvents } from '@/data/demoEvents';
 import { useAuth } from '@/state/AuthContext';
 import i18n from '@/i18n';
 import {
@@ -41,6 +42,7 @@ import { cleanRuleTags } from '@/domain/tournamentRules';
 type CreateInput = Pick<
   Tournament,
   | 'name'
+  | 'venueId'
   | 'format'
   | 'plannedRounds'
   | 'isPublic'
@@ -160,7 +162,15 @@ function localInitial(): Tournament[] {
 export function TournamentProvider({ children }: { children: ReactNode }) {
   const { user, isSuperAdmin } = useAuth();
   const remote = Boolean(supabaseConfigured);
-  const [tournaments, setTournamentsState] = useState<Tournament[]>(remote ? [] : localInitial);
+  const [tournaments, setTournamentsState] = useState<Tournament[]>(() => {
+    if (remote) return [];
+    const initial = localInitial();
+    try {
+      return syncDemoEvents(initial);
+    } catch {
+      return initial;
+    }
+  });
   // Copia síncrona del estado: cada cambio se calcula sobre la última versión (aunque React todavía
   // no haya vuelto a dibujar), así las respuestas no llegan vacías y los guardados en Supabase se
   // lanzan una sola vez, fuera de la actualización de React.
@@ -249,18 +259,24 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       ready,
       remoteError,
       async refreshTournaments() {
+        if (!supabaseConfigured) {
+          setTournaments((items) => syncDemoEvents(items));
+          return;
+        }
+        await writeQueue.current;
         await refresh(ownerId, isSuperAdmin, false);
       },
       async createTournament(input) {
         const tournamentOwnerId = ownerId ?? 'local-organizer';
         if (
-          latest.current.filter((item) => item.ownerId === tournamentOwnerId).length >=
-          maxTournamentsPerOrganizer
+          latest.current.filter((item) => item.ownerId === tournamentOwnerId && !item.eventId)
+            .length >= maxTournamentsPerOrganizer
         )
           throw new Error(tournamentLimitMessage());
         const t: Tournament = {
           id: uid(),
           ownerId: tournamentOwnerId,
+          ...(input.venueId ? {venueId:input.venueId}:{}),
           name: input.name.trim(),
           format: input.format.trim() || 'Commander',
           information: '',
@@ -304,10 +320,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return t;
       },
       updateTournament(id, patch) {
+        const current = latest.current.find((item) => item.id === id);
+        if (current?.eventId && 'venueId' in patch) return;
+        if (
+          current?.eventId &&
+          patch.status === 'finalizado' &&
+          !current.rounds.some((r) => r.status === 'completada')
+        )
+          return;
         mutate(id, (t) => Object.assign(t, patch), persistTournament);
       },
       removeTournament(id) {
         if (!supabaseConfigured) {
+          const current = latest.current.find((item) => item.id === id);
+          if (current?.eventId && !removeDemoEdition(current, latest.current))
+            return Promise.resolve(false);
           setTournaments((items) => items.filter((t) => t.id !== id));
           return Promise.resolve(true);
         }
@@ -331,6 +358,8 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         const created: Tournament['players'] = [];
         const current = latest.current.find((t) => t.id === id);
         if (!current) return { added: 0, addedIds: [] };
+        if (current.eventId)
+          return { added: 0, addedIds: [], error: i18n.t('app.events.accountOnly') };
         // Se decide con el estado actual: lo que se devuelve es lo que se agrega.
         const known = new Set(current.players.map((p) => normalizeName(p.name)));
         for (const raw of names) {

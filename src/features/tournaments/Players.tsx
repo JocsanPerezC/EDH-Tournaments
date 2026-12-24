@@ -2,6 +2,7 @@ import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import type { Tournament } from '@/domain/types';
 import { BadgeCheck, Plus, RefreshCw, Ticket, Users } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
@@ -103,28 +104,37 @@ export function Players() {
               ? i18n.t('app.tournament.refreshingPlayers')
               : i18n.t('app.tournament.refreshPlayers')}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="app-button app-button--secondary"
-            aria-expanded={inviting}
-            aria-controls="tournament-invitation"
-            onClick={() => setInviting((open) => !open)}
-          >
-            <Ticket size={16} aria-hidden />
-            {i18n.t('app.joinLink.title')}
-          </Button>
-          <Button
-            disabled={tournament.status === 'finalizado'}
-            className={primary}
-            onClick={() => setAdding(true)}
-          >
-            <Plus size={16} aria-hidden />
-            {i18n.t('app.tournament.addPlayers')}
-          </Button>
+          {(!tournament.eventId || supabaseConfigured) && (
+            <Button
+              type="button"
+              variant="outline"
+              className="app-button app-button--secondary"
+              aria-expanded={inviting}
+              aria-controls="tournament-invitation"
+              onClick={() => setInviting((open) => !open)}
+            >
+              <Ticket size={16} aria-hidden />
+              {i18n.t('app.joinLink.title')}
+            </Button>
+          )}
+          {!tournament.eventId && (
+            <Button
+              disabled={tournament.status === 'finalizado'}
+              className={primary}
+              onClick={() => setAdding(true)}
+            >
+              <Plus size={16} aria-hidden />
+              {i18n.t('app.tournament.addPlayers')}
+            </Button>
+          )}
         </div>
       </header>
-      {inviting && (
+      {tournament.eventId && (
+        <p className="events-note">
+          {i18n.t(supabaseConfigured ? 'app.events.accountOnly' : 'app.events.demo')}
+        </p>
+      )}
+      {inviting && (!tournament.eventId || supabaseConfigured) && (
         <TournamentJoinLink
           id="tournament-invitation"
           tournamentId={tournament.id}

@@ -1,0 +1,128 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { StandingsTable } from '@/components/tournament/StandingsTable';
+import { eventStandings } from '@/domain/eventStandings';
+import { organizerStatistics } from '@/domain/organizerStatistics';
+import type { EventDetail } from '@/domain/events';
+import { supabaseConfigured } from '@/lib/supabase/client';
+
+export function EventResults({
+  event,
+  managing,
+  format,
+}: {
+  event: EventDetail;
+  managing: boolean;
+  format: (date: string) => string;
+}) {
+  const { t, i18n } = useTranslation();
+  const { played, attendance, rows, winners, tracksKills, tracksFirstBlood } = useMemo(
+    () => eventStandings(event.tournaments),
+    [event.tournaments],
+  );
+  const { commanders } = useMemo(() => organizerStatistics(played), [played]);
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
+  const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
+  const history = [
+    ...event.exceptions,
+    ...played.map((tournament) => ({
+      date: tournament.eventDate!,
+      tournament,
+      players: tournament.players.length,
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  return (
+    <>
+      <section className="app-panel events-section">
+        <h2>{t('app.events.standings')}</h2>
+        {rows.length ? (
+          <>
+            <p>{t('app.events.scoring')}</p>
+            <StandingsTable
+              rows={rows}
+              tracksKills={tracksKills}
+              tracksFirstBlood={tracksFirstBlood}
+            />
+          </>
+        ) : (
+          <p>{t('app.events.noResults')}</p>
+        )}
+      </section>
+      {history.length > 0 && (
+        <section className="app-panel events-section">
+          <h2>{t('app.events.history')}</h2>
+          <ul>
+            {history.map((entry) => {
+              const tournament = 'tournament' in entry ? entry.tournament : undefined;
+              const champions = tournament ? winners.get(tournament.id) : undefined;
+              return (
+                <li key={entry.date} className="events-row">
+                  <div>
+                    {tournament && <h3>{tournament.name}</h3>}
+                    <strong>{format(entry.date)}</strong>
+                    <p>
+                      {'status' in entry && t('app.events.' + entry.status) + ' · '}
+                      {t('app.events.players', { count: entry.players })}
+                    </p>
+                    {champions?.length ? (
+                      <span>{t('app.events.winner', { name: names.format(champions) })}</span>
+                    ) : null}
+                  </div>
+                  {tournament && (managing || (supabaseConfigured && tournament.isPublic)) && (
+                    <Link
+                      className="events-link"
+                      to={
+                        managing
+                          ? '/tournaments/' + tournament.id + '/standings'
+                          : '/t/' + tournament.publicSlug
+                      }
+                    >
+                      {t('app.events.details')}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {rows.length > 0 && (
+        <section className="app-panel events-section">
+          <h2>{t('app.events.statistics')}</h2>
+          <ul>
+            {rows.map(({ player }) => {
+              const stats = attendance.get(player.id)!;
+              return (
+                <li className="events-row" key={player.id}>
+                  <strong>{player.name}</strong>
+                  <span>
+                    {t('app.events.attendance', {
+                      ...stats,
+                      total: played.length,
+                      percent: percent.format(stats.played / played.length),
+                    })}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {commanders.length > 0 && (
+            <>
+              <h3 className="font-bold">{t('app.events.commanders')}</h3>
+              <ul>
+                {commanders.map((c) => (
+                  <li key={c.name} className="events-row">
+                    <strong>{c.name}</strong>
+                    <span>{t('app.events.players', { count: c.registrations })}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+    </>
+  );
+}

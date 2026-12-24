@@ -6,8 +6,67 @@ import type { WinMethod } from '@/domain/winMethods';
 import type { AdminOverview, AdminProfile } from '@/data/adminRepository';
 import type { PublicProfile } from '@/data/publicProfileRepository';
 import type { MyData } from '@/data/accountExportRepository';
+import { newEventDraft, type EventDetail, type EventSeries } from '@/domain/events';
+import { eventLocation, newVenueDraft, type Venue } from '@/domain/venues';
 
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
+
+export const showcaseVenues: Venue[] = [
+  {
+    ...newVenueDraft(),
+    id: 'sede-mesa',
+    isPublic:true,
+    name: 'La Mesa de Cartas',
+    province: 'Alajuela',
+    canton: 'San Carlos',
+    district: 'Quesada',
+    address: 'Avenida Central',
+    phone: '+506 2000 0000',
+    website: 'https://example.org/',
+    latitude: 10.32,
+    longitude: -84.43,
+  },
+  {
+    ...newVenueDraft(),
+    id: 'sede-dado',
+    isPublic:true,
+    name: 'El Dado Azul',
+    province: 'San José',
+    canton: 'Montes de Oca',
+    district: 'San Pedro',
+    latitude: 9.93,
+    longitude: -84.05,
+  },
+];
+
+const event: EventSeries = {
+  ...newEventDraft(),
+  ...eventLocation(showcaseVenues[0]),
+  id: 'showcase-sabados',
+  name: 'Sábados de Commander',
+  weekdays: [6],
+  price: '₡3000',
+  maxBracket: 3,
+  exceptions: [],
+  completed: 2,
+  target: 8,
+  activeDates: [],
+};
+
+export const showcaseEvents: EventSeries[] = [
+  event,
+  {
+    ...event,
+    id: 'showcase-viernes',
+    name: 'Viernes de Modern',
+    format: 'Modern',
+    weekdays: [5],
+    startTime: '18:00',
+    maxBracket: null,
+    ...eventLocation(showcaseVenues[1]),
+    price: '₡5000',
+  },
+];
 
 export const showcasePlayers: Player[] = [
   {
@@ -187,6 +246,24 @@ export const showcaseOrganizerTournaments: Tournament[] = [
     }),
   ),
 ];
+export const showcaseEventDetail: EventDetail = {
+  ...event,
+  canManage: true,
+  startsOn: '2026-10-24',
+  exceptions: [{ date: '2026-10-31', status: 'missed', players: 2 }],
+  tournaments: ['2026-10-24', '2026-11-07'].map((eventDate, index) =>
+    withDecks({
+      ...showcaseTournament,
+      id: 'edition-' + index,
+      eventId: event.id,
+      eventDate,
+      createdAt: eventDate + 'T20:00:00Z',
+      status: 'finalizado',
+      rounds: [roundCompleted],
+      players: showcasePlayers.map((p) => ({ ...p, profileId: p.id })),
+    }),
+  ),
+};
 export const showcaseStatistics = tournamentStatistics(showcaseTournament);
 type Line = [string, number, number, 'win' | 'loss' | 'draw'];
 const completedPod = (id: string, number: number, lines: Line[], finishedAt?: string): Pod => ({

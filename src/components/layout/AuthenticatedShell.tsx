@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   BarChart3,
+  CalendarDays,
   ChevronDown,
   CircleUserRound,
   Heart,
@@ -8,6 +9,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  MapPinned,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -127,6 +129,12 @@ export function AuthenticatedShell({
     compactLabel: t('app.shell.settingsShort'),
     icon: Settings,
   };
+  const eventsItem: NavigationItem = {
+    to: '/eventos',
+    label: t(isPlayer ? 'app.events.explore' : 'app.events.mine'),
+    compactLabel: t(isPlayer ? 'app.events.explore' : 'app.events.short'),
+    icon: CalendarDays,
+  };
   const globalItems: NavigationItem[] = isAdmin
     ? [
         {
@@ -144,6 +152,7 @@ export function AuthenticatedShell({
             compactLabel: t('app.shell.tournamentsShort'),
             icon: Trophy,
           },
+          eventsItem,
           {
             to: '/unirse',
             label: t('app.shell.joinTournament'),
@@ -172,6 +181,7 @@ export function AuthenticatedShell({
             compactLabel: t('app.shell.tournamentsShort'),
             icon: Trophy,
           },
+          eventsItem,
           {
             to: '/estadisticas',
             label: t('app.shell.statistics'),
@@ -332,6 +342,12 @@ export function AuthenticatedShell({
                   <Link to="/mazos" onClick={() => setAccountMenuOpen(false)}>
                     <Layers aria-hidden="true" />
                     {t('app.shell.decks')}
+                  </Link>
+                )}
+                {!isPlayer && !isAdmin && (
+                  <Link to="/sedes" onClick={() => setAccountMenuOpen(false)}>
+                    <MapPinned aria-hidden="true" />
+                    {t('app.venues.title')}
                   </Link>
                 )}
                 <Link to="/configuracion" onClick={() => setAccountMenuOpen(false)}>

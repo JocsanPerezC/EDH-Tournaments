@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Badge } from '@/components/ui/Badge';
@@ -44,6 +44,11 @@ export function TournamentLayout() {
         <div>
           <p>{tournament.format}</p>
           <h1>{tournament.name}</h1>
+          {tournament.eventId && !isAdmin && (
+            <Link className="underline" to={'/eventos/' + tournament.eventId}>
+              {i18n.t('app.events.backToEvent')}
+            </Link>
+          )}
         </div>
         <Badge>{tournament.status}</Badge>
       </header>

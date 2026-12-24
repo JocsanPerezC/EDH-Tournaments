@@ -73,9 +73,11 @@ function TournamentDate({ tournament }: { tournament: Tournament }) {
 
 function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   const { tournaments, ready, remoteError } = useTournaments();
-  const { user } = useAuth();
+  const { user, configured } = useAuth();
   const [showTournamentGuide, setShowTournamentGuide] = useState(false);
-  const ownTournaments = tournaments.filter((tournament) => tournament.ownerId === user?.id);
+  const ownTournaments = tournaments.filter(
+    (tournament) => tournament.ownerId === (configured ? user?.id : 'local-organizer'),
+  );
   const activeTournaments = ownTournaments.filter((tournament) => tournament.status === 'activo');
   // El torneo activo más reciente; los demás siguen en "Mis torneos".
   const featuredTournament = [...activeTournaments].sort((a, b) =>
@@ -144,6 +146,11 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
           </h1>
         </div>
         {/* En el Inicio, crear un torneo está en la tarjeta "No hay torneos en curso". */}
+        {!configured && (
+          <Link className="app-button app-button--secondary" to="/eventos">
+            {i18n.t('app.events.mine')}
+          </Link>
+        )}
         {view === 'tournaments' && (
           <Button asChild className={primary}>
             <Link to="/tournaments/new">
