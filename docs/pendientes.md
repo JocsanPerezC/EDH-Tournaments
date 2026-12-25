@@ -26,7 +26,7 @@
 - [x] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [x] Validación por campo en Perfil (apodo, nombre y cambio de contraseña) y Completar perfil (apodo y aceptación legal), con el mismo patrón del registro.
-- [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet. Falta publicarla en `main`.
+- [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet.
 - [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
 - [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
@@ -46,4 +46,6 @@
 - [x] Eventos y sedes en Administración: secciones propias con filtros, ocultar y volver a mostrar, quitar la imagen de un evento, evento de cada torneo y su actividad.
 - [x] Estadísticas del organizador por evento: ver todos los torneos, los de un evento o los sueltos (`?evento=`), con la asistencia de cada torneo, cuántos llegaron por primera vez y cuántos volvieron.
 - [x] Registro de errores: los fallos inesperados llegan a Administración → Errores, agrupados y sin datos personales en el texto ([decisión 0017](decisions/0017-registro-de-errores.md)).
+- [x] Eventos: serie que crea sola el torneo de cada fecha, clasificación acumulada con puntos por fecha, cartel, imagen para compartir y mapa ([decisión 0012](decisions/0012-eventos.md)).
+- [x] Sedes de cualquier país, con directorio público y página propia ([decisión 0015](decisions/0015-sedes-de-cualquier-pais.md)).
 - [x] Eventos del jugador en sus estadísticas: «Mis eventos» con su puesto, su récord, sus puntos y las fechas que jugó.

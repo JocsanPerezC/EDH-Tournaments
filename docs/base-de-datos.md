@@ -1,0 +1,129 @@
+# Base de datos
+
+Cómo queda la base de Supabase con las 36 migraciones de `supabase/migrations/` aplicadas (todas lo están en producción, hasta `20270102120000_errores_de_la_app`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+
+Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
+
+## Mapa
+
+```text
+auth.users ─ profiles ─┬─ tournaments ─┬─ players ──────── decks (copia del mazo elegido)
+                       │               ├─ rounds ─ pods ─┬─ pod_players
+                       │               │                 └─ pod_results
+                       │               └─ tournament_join_links
+                       ├─ venues ─ events ─┬─ tournaments (una por jornada)
+                       │                   └─ event_exceptions
+                       ├─ decks
+                       ├─ login_accesses · failed_login_attempts
+                       └─ admin_audit_log · app_errors (última cuenta afectada)
+```
+
+## Tablas
+
+Todas tienen RLS activada.
+
+### Cuentas
+
+| Tabla                   | Qué guarda                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`              | Nombre privado, apodo público, foto, rol (`role`, `role_locked`), aceptación legal, suspensión y visibilidad del perfil público. |
+| `decks`                 | Mis mazos: enlace, nombre, comandante y colores.                                                                                 |
+| `login_accesses`        | Un registro por inicio de sesión: fecha, IP, lugar aproximado y dispositivo.                                                     |
+| `failed_login_attempts` | Intentos fallidos con el correo enmascarado y su hash; se borran a los 90 días.                                                  |
+
+### Torneos
+
+| Tabla                   | Qué guarda                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tournaments`           | Datos, límites, reglas de la casa y `public_slug`. Si es la jornada de un evento: `event_id`, `event_date`, `event_starts_at` y `event_number`. |
+| `players`               | Inscripciones: manuales (`profile_id` vacío) o vinculadas a una cuenta, con la copia del mazo elegido (`deck_*`).                               |
+| `rounds`                | Rondas: número, estado, semilla del emparejamiento, inicio y fin.                                                                               |
+| `pods`                  | Mesas y la hora en que terminaron (`finished_at`).                                                                                              |
+| `pod_players`           | Quién se sienta en cada mesa.                                                                                                                   |
+| `pod_results`           | Resultado por jugador: puntos, kills, primera sangre y forma de victoria.                                                                       |
+| `tournament_join_links` | Invitación del torneo: token del enlace y código corto; `revoked_at` si se anuló.                                                               |
+
+### Eventos y sedes
+
+| Tabla              | Qué guarda                                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events`           | Serie de torneos: calendario (`starts_on`, `frequency`, `weekdays`, `ends_on` o `target`), reglas que heredan sus jornadas, sede, imagen, idioma y visibilidad. |
+| `event_exceptions` | Fechas del calendario que no se jugaron o se cancelaron, con el motivo.                                                                                         |
+| `venues`           | Sedes de cada organizador: país, región, ciudad, dirección, contacto y coordenadas; `is_public` la muestra en el directorio.                                    |
+
+`hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
+
+### Administración
+
+| Tabla             | Qué guarda                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `admin_audit_log` | Actividad: cuentas, torneos, eventos, sedes y acciones administrativas. La escriben triggers y la Edge Function. |
+| `app_errors`      | Errores inesperados de la app, agrupados por huella, con cuántas veces pasaron y si están resueltos.             |
+
+Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_accesses` (último acceso por cuenta) y `published_tournament_snapshot` (sin uso en la app).
+
+## Quién puede qué
+
+| Datos                                     | Dueño                                         | `admin` | `super_admin`                         | Sin sesión u otras cuentas                                  |
+| ----------------------------------------- | --------------------------------------------- | ------- | ------------------------------------- | ----------------------------------------------------------- |
+| `profiles`                                | Lee; cambia nombre, apodo, foto y visibilidad | Lee     | Lee; el resto por Edge Function       | Nada; solo lo que devuelve `get_public_profile`             |
+| `tournaments`                             | Todo sobre los suyos                          | Lee     | Todo                                  | Fila de los públicos; el resto por `get_public_tournament`  |
+| `players`, `rounds`, `pods`, `pod_*`      | Todo en sus torneos                           | Lee     | Todo                                  | Nada directo                                                |
+| `events`, `event_exceptions`              | Lee; cambia por RPC                           | Lee     | Lee; oculta y quita la imagen por RPC | Por `get_event` y `list_events`                             |
+| `venues`                                  | Todo sobre las suyas                          | Lee     | Lee; oculta por RPC                   | Las públicas, por `list_public_venues` y `get_public_venue` |
+| `decks`                                   | Todo sobre los suyos                          | —       | —                                     | Nada                                                        |
+| `tournament_join_links`                   | Por RPC                                       | —       | Por RPC                               | Solo con el token o el código                               |
+| `admin_audit_log`                         | —                                             | Lee     | Lee                                   | Nada                                                        |
+| `app_errors`                              | —                                             | —       | Lee y resuelve                        | Solo envía, con `report_app_error`                          |
+| `login_accesses`, `failed_login_attempts` | —                                             | —       | Por Edge Function o RPC               | Nada                                                        |
+
+Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`), `is_super_admin()` e `is_tournament_owner(id)`. Un rol sin confirmar (`role_locked = false`) no puede organizar ni inscribirse.
+
+## Funciones que llama la app
+
+`anon` marca las que se pueden llamar sin sesión porque alimentan páginas públicas o el registro. Las demás piden una sesión o, sin ella, no devuelven nada.
+
+| Área              | Funciones                                                                                                                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Páginas públicas  | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                        |
+| Registro y cuenta | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                      |
+| Torneos           | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama)                                                                                                                                        |
+| Invitaciones      | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
+| Jugador           | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
+| Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_venue_areas`                                                                                           |
+| Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`                                                                                             |
+| Errores           | `report_app_error` (anon)                                                                                                                                                                                               |
+
+Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
+
+### Edge Function `admin-users`
+
+`supabase/functions/admin-users/`: `index.ts` identifica a quien llama y reparte. Sin sesión, solo `log-login-failure`; con sesión, `log-login` y `delete-self`, siempre sobre la propia cuenta; el resto (`list`, `history`, `create`, `update`, `suspend`, `unsuspend`, `delete`) pasa antes por `requireSuperAdmin` (`session.ts`).
+
+## Reglas que cuida la base
+
+- **Mesas**: un jugador no se repite en una ronda (`prevent_duplicate_round_assignment`).
+- **Jornadas de eventos**: solo se inscriben cuentas y no se mezclan sus jugadores, mesas ni rondas con otro torneo (`event_internal.guard_*`).
+- **Inscripciones**: solo se vinculan cuentas `player`; su nombre y su foto se copian del perfil y no se editan desde el torneo.
+- **Rondas**: no se crean con nombres repetidos sin resolver, y guardar una ya vencida la cierra.
+- **Torneos**: hay un máximo de torneos sueltos por organizador; las jornadas de eventos no cuentan.
+- **Actividad**: altas, bajas y cambios de rol, torneos, eventos y sedes se anotan con triggers.
+
+## Tareas programadas (`pg_cron`)
+
+| Tarea                        | Cada      | Qué hace                                                                     |
+| ---------------------------- | --------- | ---------------------------------------------------------------------------- |
+| `complete-expired-rounds`    | 5 minutos | Termina las rondas con más de 48 horas activas.                              |
+| `finalize-idle-tournaments`  | 1 hora    | Finaliza torneos completos hace 24 horas o sin actividad desde hace 30 días. |
+| `generate-event-tournaments` | 5 minutos | Crea la jornada del día de cada evento y marca las que no se jugaron.        |
+
+## Storage
+
+Dos buckets públicos, con imágenes JPG, PNG o WebP de hasta 2 MB: `profile-avatars` (una carpeta por cuenta) y `event-images` (la sube el organizador del evento; un `super_admin` puede borrarla).
+
+## Al cambiar la base
+
+1. Una migración nueva y fechada (skill `migracion`); las aplicadas no se editan.
+2. `npx vitest run --project base` la aplica con las demás y revisa permisos y RLS.
+3. El usuario la aplica en el SQL Editor y se regeneran los tipos con `npm run types:supabase`.
+4. Si agrega una tabla, una función o un permiso, actualiza este documento.

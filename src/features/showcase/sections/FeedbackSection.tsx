@@ -29,7 +29,7 @@ export function FeedbackSection() {
         'ConfirmModal · src/components/feedback/ConfirmModal.tsx',
         'Modal · src/components/ui/modal.tsx',
         'showToast · src/components/ui/toast.ts',
-        'EmptyMark · src/features/tournaments/components/BattleGlyphs.tsx',
+        'EmptyMark · src/components/tournament/BattleGlyphs.tsx',
         'AccountLock · src/features/trial/components/AccountLock.tsx',
         'Skeleton · src/components/feedback/Skeleton.tsx',
         'RouteLoading · src/components/feedback/RouteLoading.tsx',

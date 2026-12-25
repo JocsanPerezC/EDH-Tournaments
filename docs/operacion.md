@@ -37,7 +37,7 @@ Sin las variables de Supabase, la app arranca en modo demo con `localStorage` y 
    npx supabase functions deploy admin-users --no-verify-jwt
    ```
 
-   Solo usa la API de administración después de verificar el rol de quien llama; Supabase le entrega la clave `service_role` de forma segura en ejecución.
+   Está partida en varios archivos dentro de `supabase/functions/admin-users/`; el comando los sube juntos. Solo usa la API de administración después de verificar el rol de quien llama; Supabase le entrega la clave `service_role` de forma segura en ejecución.
 
 4. Promover el primer `super_admin` desde el SQL Editor con el UUID de **Authentication > Users**:
 
@@ -69,7 +69,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 
 ### Migraciones
 
-`supabase/migrations/` parte de seis archivos temáticos (esquema, cuentas y roles, torneos, invitaciones, perfil y seguridad) que consolidan el historial anterior; ver [ADR 0004](decisions/0004-consolidacion-de-migraciones.md). Las migraciones aplicadas no se editan: cada cambio va en una migración nueva y fechada. Las posteriores se aplican con `npx supabase db push` o pegándolas **en orden** en el SQL Editor:
+`supabase/migrations/` parte de seis archivos temáticos (esquema, cuentas y roles, torneos, invitaciones, perfil y seguridad) que consolidan el historial anterior; ver [ADR 0004](decisions/0004-consolidacion-de-migraciones.md). Las migraciones aplicadas no se editan: cada cambio va en una migración nueva y fechada. Al 2026-12-25 todas las de la tabla están aplicadas en producción; las notas de abajo sirven para montar otro entorno. El esquema resultante está en [base-de-datos.md](base-de-datos.md). Las posteriores se aplican con `npx supabase db push` o pegándolas **en orden** en el SQL Editor:
 
 | Migración                                        | Agrega                                 |
 | ------------------------------------------------ | -------------------------------------- |

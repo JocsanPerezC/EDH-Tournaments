@@ -95,7 +95,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - El Inicio del organizador (`OrganizerHome`) sigue el mismo orden: arriba lo que toca ahora (torneos activos o la próxima fecha), debajo la semana de sus eventos y el último resultado. Sin gráficos ni totales: eso va en Estadísticas.
 - Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
 - Los formularios usan `noValidate` y muestran el motivo de cada error debajo de su campo con `.app-field-error`, `aria-invalid` y `aria-describedby`; el foco va al primer campo con error. No dependas de los globos nativos del navegador.
-- Las estadísticas (del torneo y del jugador) reutilizan las notas de `battle-ledger.css`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
+- Las estadísticas (del torneo y del jugador) reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
 
 ## Diseño responsive y accesible
 

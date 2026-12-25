@@ -6,7 +6,7 @@
 
 **Run multiplayer Commander tournaments without the spreadsheet.**
 
-Pairings, pods, results and live standings in one place, with a public page anyone can follow.
+Pairings, pods, results and live standings in one place, recurring events that create their own tournaments, and public pages anyone can follow.
 
 [Live app](https://edh-tournaments.vercel.app) · [Try it without an account](https://edh-tournaments.vercel.app/trial)
 
@@ -44,6 +44,8 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 
 - **Tournaments** with name, format, number of rounds, player and table limits, and public visibility.
 - **Players** can be added manually (no account needed) or join with their own `player` account. Search, rename, retire or remove them before they play.
+- **Events**: a recurring series (weekly, biweekly or monthly) that creates each day's tournament on its own, with combined standings, points by date, a poster and a ready-to-share image of the table.
+- **Venues** in any country, private or listed in the public directory with a map, and reusable across events and tournaments.
 - **Invitations** through a revocable link, a QR code or a short manual code.
 - **Pods of 3 to 5 players.** Pairing avoids repeat opponents first, then groups players with similar scores.
 - **House rules**: track kills, first blood and how each table was won (combat, commander damage, combo, poison…), plus informational rules for the public page: max bracket, proxies, banlist and mulligan.
@@ -51,30 +53,43 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - **Fast results per table**: "Who won the table?" marks everyone else as a loss in one tap, then points, kills and the time the table finished (recorded automatically, editable). Errors show next to each field, saved tables fold into a compact summary, and each table shows whether it was really saved, with a retry if the connection fails. A round only closes once every table has valid results, and it tells you which ones are missing.
 - **Live standings**, ranked by points, then wins, draws, fewer losses, win rate, kills and the average points of the opponents faced. Players tied on everything share the place. An info button explains the order, and an informational "average win time" column shows how fast each player wins.
 - **Battle log** with the player of the tournament, records with clear owners (hunter, unstoppable, fastest win, best round…), tables of the night, records still up for grabs, and how the tournament was won.
-- **Organizer statistics** across all their tournaments: recent champions, regular players, most played commanders with their win rate, and how games are won.
+- **Organizer statistics** across all their tournaments: recent champions, regular players, most played commanders with their win rate, and how games are won. Filter them by event to see attendance, newcomers and who came back.
 - **Automatic closing**: a tournament finishes by itself 24 hours after its last planned round, or after 30 days without activity.
 
 ### 🎴 For players
 
 - An account with a **private name and a public nickname**, which is what tournaments show.
 - Join with an invitation link (`/unirse/:token`), the manual code or a QR.
+- **Explore** events and venues in a list or on a map, by city, distance, date, format or bracket.
 - **My decks** (`/mazos`): save your Moxfield or Archidekt deck links with their commander, searched on Scryfall. Optionally pick the deck you play in each tournament, until the first round starts; its commander shows next to your name in the standings.
-- **My statistics** (`/estadisticas`): win rate, recent form, best result, win time, favorite way to win and per-tournament history.
+- **My statistics** (`/estadisticas`): win rate, recent form, best result, win time, favorite way to win, per-tournament history, and your place and points in each event.
 - **Public profile** (`/u/:nickname`), off by default: when turned on, anyone with the link sees your stats, history and commanders from public tournaments. Never your email or name.
-- **Life counter** (`/contador`) for 2 to 6 players, with dice, coin flip and a "who goes first" roulette.
+- **Life counter** (`/contador`) for 2 to 6 players, with commander damage, poison, commander tax, monarch and initiative, plus dice, coin flip and a "who goes first" roulette.
 
 ### 🌐 For everyone
 
-- **Public read-only page** at `/t/:slug` with standings, current round, tables, table times and the timer.
+- **Public read-only page** at `/t/:slug` with standings, current round, tables, table times and the timer. Events (`/e/:id`) and public venues (`/s/:id`) have their own page.
+- **Link previews**: sharing a tournament, profile or invitation shows its own title and description.
+- **Installable app** (PWA) that opens without a connection; the life counter keeps working offline.
 - **Trial mode** at `/trial`, no account required.
 - **About** page (`/about`) with what the app does and how to get in touch.
 - Email and password or Google sign-in with per-field validation, password recovery, profile photo, password change and self-service account deletion.
-- **Settings**: language, reduce motion on this device, public profile, and **My data** (`/mis-datos`), a readable page with everything the app stores about your account, ready to save as PDF.
+- **Settings**: language, dark mode, reduce motion on this device, public profile, and **My data** (`/mis-datos`), a readable page with everything the app stores about your account, ready to save as PDF.
 - **Spanish and English** interface.
+
+### 🛠️ For administrators
+
+- A console at `/admin` with accounts, tournaments, events, venues, players, activity, sign-ins and the unexpected errors the app reports about itself.
 
 ## Screenshots
 
 <table>
+  <tr>
+    <td colspan="2"><img src="docs/images/event.webp" alt="An event page: the next date, the path of past and upcoming tournaments, and when and where it is played" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Events</b>: next date, path of tournaments and venue</td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/images/rounds.webp" alt="A round in progress: one table saved and folded, another being recorded with Who won the table?" /></td>
     <td width="50%"><img src="docs/images/standings.webp" alt="Live standings with the podium and full ranking table" /></td>
@@ -110,20 +125,23 @@ New accounts pick `player` or `organizer` on first sign-in. Accounts that arrive
 ```text
 src/
 ├── app/          Bootstrapping, routes (AppRouter.tsx) and form limits
-├── features/     One folder per screen or area (tournaments, player, admin, landing…)
-├── components/   Shared pieces: ui/, layout/, feedback/, tournament/ and decks/
-├── domain/       Pure logic: tables, pairing, scoring, statistics, timing and their tests
-├── state/        Auth and tournament contexts
+├── features/     One folder per screen or area (tournaments, events, venues, player, admin, landing…)
+├── components/   Shared pieces: ui/, layout/, feedback/, tournament/, venues/ and decks/
+├── domain/       Pure logic: tables, pairing, scoring, events, statistics, timing and their tests
+├── state/        Auth and tournament contexts, with the tournament actions split by topic
 ├── data/         Supabase repositories
-├── lib/          Supabase client (loaded on demand), validation, Scryfall, motion and utilities
+├── lib/          Supabase client (loaded on demand), validation, Scryfall, error reports and utilities
 ├── i18n/         Spanish (es/) and English (en/) strings, one file per area
-└── styles/       Layered CSS, imported in order from index.css
+└── styles/       Layered CSS, imported in order from index.css, one folder per area
+api/              Vercel function that builds the link previews
 supabase/         Migrations, the admin-users Edge Function and config
-docs/             Architecture, design system, decisions, backlog and screenshots
-public/           Images, robots.txt and sitemap
+tests/            Database tests (migrations, permissions and rules) and API tests
+scripts/          Screenshots and release checks
+docs/             Architecture, database, design system, decisions, backlog and screenshots
+public/           Images, icons, robots.txt and sitemap
 ```
 
-Imports use the `@/` alias, for example `@/components/ui/button`.
+Imports use the `@/` alias, for example `@/components/ui/button`. Every push runs lint, formatting, type checks, unit and component tests, and database tests that apply all the migrations to an in-memory Postgres. On localhost, `/muestrario` shows every component with sample data.
 
 ## Documentation
 
@@ -132,7 +150,9 @@ The project docs are in Spanish.
 | Document                                             | What's inside                                 |
 | ---------------------------------------------------- | --------------------------------------------- |
 | [docs/architecture.md](docs/architecture.md)         | Layers, flows and sources of truth.           |
-| [docs/design-system.md](docs/design-system.md)       | Colors, tokens and visual guidelines.         |
+| [docs/base-de-datos.md](docs/base-de-datos.md) | Tables, functions, permissions and scheduled jobs. |
+| [docs/operacion.md](docs/operacion.md) | Environment, Supabase, migrations and deploys. |
+| [docs/design-system.md](docs/design-system.md) | Colors, tokens and visual guidelines. |
 | [docs/decisions/](docs/decisions/)                   | Architecture decision records.                |
 | [docs/auditoria-visual.md](docs/auditoria-visual.md) | Visual normalization: done and pending.       |
 | [docs/pendientes.md](docs/pendientes.md)             | Product backlog.                              |

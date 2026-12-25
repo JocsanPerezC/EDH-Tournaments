@@ -2,7 +2,7 @@
 
 > Estado: referencia funcional viva de la consola administrativa.
 >
-> Última revisión: 26 de noviembre de 2026.
+> Última revisión: 25 de diciembre de 2026.
 >
 > Alcance: análisis estático del repositorio, sin consultar una base de datos remota. Los ejemplos son realistas y anonimizados; no son datos de producción.
 
@@ -15,6 +15,7 @@ Este documento describe la sección Administración para rediseñarla o mantener
 | Rutas, capas, estado y comandos           | `docs/architecture.md`                         |
 | Tokens, responsive y accesibilidad visual | `docs/design-system.md`                        |
 | Decisiones técnicas duraderas             | `docs/decisions/`                              |
+| Mapa de tablas, permisos y funciones      | `docs/base-de-datos.md`                        |
 | Esquema, RLS, RPCs y Edge Functions       | `supabase/migrations/` y `supabase/functions/` |
 | Backlog de producto                       | `docs/pendientes.md`                           |
 
@@ -52,7 +53,9 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 | Formateo                       | `src/features/admin/adminFormat.ts`                                                              |
 | Tendencias, orden y paginación | `src/features/admin/adminStats.ts`                                                               |
 | Piezas de la consola           | `src/features/admin/components/`                                                                 |
+| Menú de secciones y filtros    | `src/features/admin/adminSections.ts`, `adminFilters.ts`                                         |
 | Resumen administrativo         | `src/data/adminRepository.ts`                                                                    |
+| Actividad, accesos y errores   | `src/data/adminActivityRepository.ts`                                                            |
 | Cuentas administradas          | `src/data/adminUsersRepository.ts`                                                               |
 | Torneos/jugadores              | `src/data/tournamentRepository.ts`                                                               |
 | Tipos del inspector            | `src/domain/types.ts`                                                                            |
@@ -60,9 +63,9 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 | Layout/navegación              | `src/components/layout/Layout.tsx`, `src/components/layout/AuthenticatedShell.tsx`               |
 | UI compartida                  | `src/components/ui/button.tsx`, `Metric.tsx`, `Badge.tsx`, `Avatar.tsx`, `modal.tsx`, `toast.ts` |
 | Traducciones                   | `src/i18n/es/admin.ts`, `src/i18n/en/admin.ts`                                                   |
-| Edge Function                  | `supabase/functions/admin-users/index.ts`                                                        |
+| Edge Function                  | `supabase/functions/admin-users/` (`index.ts` reparte)                                           |
 | Esquema/RLS/RPC                | `supabase/migrations/*.sql`                                                                      |
-| Estilos relevantes             | `src/styles/base.css`, `app-tools.css`, `admin.css`, `filter-controls.css`, `global.css`         |
+| Estilos relevantes             | `src/styles/base.css`, `app-tools.css`, `admin/`, `filter-controls.css`, `global.css`            |
 
 No existen API Routes de Next.js, Server Actions ni backend Express. El único endpoint propio es la Supabase Edge Function `admin-users`; el resto usa Supabase PostgREST y RPCs.
 
@@ -88,23 +91,23 @@ No existen API Routes de Next.js, Server Actions ni backend Express. El único e
 
 - Las secciones van en el sidebar de la app (`Layout` → `AuthenticatedShell` con `sidebarSections`), bajo el título `ADMINISTRACIÓN`, con su contador y la nota `Vista global de la aplicación…`. Con el sidebar colapsado solo quedan los íconos; el nombre y el contador van en `aria-label`.
 - En celular, las mismas secciones reemplazan la barra inferior (estilo desplazable de la navegación de torneos), con el contador sobre el ícono y etiquetas cortas `Jugadores` y `Datos`.
-- Secciones: `Inicio`, `Cuentas`, `Torneos`, `Jugadores activos`, `Datos completos`, `Actividad` y, solo para `super_admin`, `Accesos`.
+- Secciones: `Inicio`, `Cuentas`, `Torneos`, `Eventos`, `Sedes`, `Jugadores activos`, `Datos completos`, `Actividad` y, solo para `super_admin`, `Accesos` y `Errores`.
 - Todo el estado vive en la URL (`useAdminUrl`) y sobrevive a recargar:
 
-| Parámetro           | Uso                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `seccion`           | `cuentas`, `torneos`, `jugadores`, `datos`, `actividad`, `accesos`; sin parámetro es Inicio |
-| `q`                 | Búsqueda de la sección                                                                      |
-| `rol`               | Cuentas: `organizer`, `player`, `admin` (incluye `super_admin`) o `suspended`               |
-| `estado`            | Torneos: `activo` o `finalizado`                                                            |
-| `torneo`            | Jugadores activos: ID del torneo                                                            |
-| `vista`             | Torneos: `cards` (por defecto, tabla)                                                       |
-| `orden`             | Columna de orden; con `-` delante, descendente (`-participantes`)                           |
-| `pagina`            | Página de 25 filas                                                                          |
-| `accion`            | Actividad: tipo de acción                                                                   |
-| `periodo`           | Inicio: `meses` (por defecto, semanas)                                                      |
-| `dias`, `inactivos` | Accesos: 7, 30 o 90                                                                         |
-| `cuenta`            | Detalle de cuenta abierto                                                                   |
+| Parámetro           | Uso                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `seccion`           | `cuentas`, `torneos`, `eventos`, `sedes`, `jugadores`, `datos`, `actividad`, `accesos`, `errores`; sin parámetro es Inicio |
+| `q`                 | Búsqueda de la sección                                                                                                     |
+| `rol`               | Cuentas: `organizer`, `player`, `admin` (incluye `super_admin`) o `suspended`                                              |
+| `estado`            | Torneos: `activo` o `finalizado`                                                                                           |
+| `torneo`            | Jugadores activos: ID del torneo                                                                                           |
+| `vista`             | Torneos: `cards` (por defecto, tabla)                                                                                      |
+| `orden`             | Columna de orden; con `-` delante, descendente (`-participantes`)                                                          |
+| `pagina`            | Página de 25 filas                                                                                                         |
+| `accion`            | Actividad: tipo de acción                                                                                                  |
+| `periodo`           | Inicio: `meses` (por defecto, semanas)                                                                                     |
+| `dias`, `inactivos` | Accesos: 7, 30 o 90                                                                                                        |
+| `cuenta`            | Detalle de cuenta abierto                                                                                                  |
 
 Cambiar de sección descarta los filtros de la anterior. Abrir una cuenta o cambiar de sección agrega una entrada al historial; los filtros la reemplazan.
 
@@ -143,6 +146,10 @@ Modal con: rol y estado, correo (superadministración), registro, último acceso
 - Ordenable por todas salvo visibilidad y acciones; por defecto, creación descendente.
 - `Gestionar` y `Eliminar` solo para `super_admin`.
 
+### Eventos y Sedes
+
+Tablas con filtros y paginación de todos los eventos y sedes. Un `super_admin` puede ocultarlos, volver a mostrarlos y quitar la imagen de un evento; `admin` solo los lee ([decisión 0016](decisions/0016-moderacion-de-eventos-y-sedes.md)).
+
 ### Jugadores activos
 
 - Herramientas: buscador (jugador o torneo), total y, a la derecha, el filtro desplegable por torneo (con la cantidad de cada uno) y `Crear jugador` (superadministración), que abre un modal con torneo y nombre validados junto a cada campo.
@@ -163,6 +170,10 @@ Registro de `admin_audit_log` (hasta 500 entradas): fecha, responsable, acción,
 
 Periodo de 7, 30 o 90 días a la derecha; totales de accesos, cuentas que entraron e intentos fallidos; accesos e intentos fallidos por día (UTC); rankings por país, navegador y dispositivo; cuentas inactivas (sin entrar en 30, 60 o 90 días, a partir de `list`) e intentos fallidos recientes con correo e IP enmascarados.
 
+### Errores (solo `super_admin`)
+
+Fallos inesperados de la app, agrupados, con pantalla, versión, navegador, cuántas veces pasaron y la última cuenta afectada. Se marcan como resueltos y vuelven a pendientes si se repiten; el contador del menú solo cuenta los pendientes ([decisión 0017](decisions/0017-registro-de-errores.md)).
+
 ### Acciones
 
 | Acción                                     | Quién                  | Llamada                                                 | Auditoría                                           |
@@ -172,6 +183,8 @@ Periodo de 7, 30 o 90 días a la derecha; totales de accesos, cuentas que entrar
 | Suspender / reactivar                      | `super_admin`          | Function `suspend` / `unsuspend` (ban de Supabase Auth) | `account.suspended` / `account.unsuspended`         |
 | Eliminar cuenta                            | `super_admin`          | Function `delete` (borra también la foto)               | `account.deleted`                                   |
 | Eliminar torneo ajeno                      | `super_admin`          | RPC `delete_tournament`                                 | Trigger `tournament.deleted`                        |
+| Ocultar o mostrar evento o sede            | `super_admin`          | RPC `admin_set_event_hidden`, `admin_set_venue_hidden`  | Sí                                                  |
+| Quitar la imagen de un evento              | `super_admin`          | RPC `admin_remove_event_image`                          | Sí                                                  |
 | Cambiar rol por RPC                        | `super_admin`          | `set_profile_role`                                      | Trigger `account.role_changed`                      |
 | Crear, renombrar o eliminar jugador manual | `super_admin`          | `players.*`                                             | No se registra                                      |
 
@@ -189,21 +202,22 @@ Inicio y las tablas muestran `—` o `Cargando información de Supabase…` mien
 
 ## 3. Modelo de datos disponible
 
-| Tabla                   | Campos                                                                                                                                                                                                                                                                                                                                                              | Relaciones                                       | Administración actual                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
-| `profiles`              | `id uuid`, `display_name text`, `nickname text`, `created_at timestamptz`, `role app_role`, `auth_provider text`, `terms_accepted_at timestamptz`, `terms_version text`, `privacy_accepted_at timestamptz`, `privacy_version text`, `legal_consent_required boolean`, `role_locked boolean`, `avatar_url text`, `suspended_at timestamptz`, `suspended_reason text` | `auth.users`, jugadores, mazos, accesos, torneos | Parcial                                                  |
-| `admin_audit_log`       | `id`, `created_at`, `actor_id`, `actor_label`, `action`, `target_type`, `target_id`, `target_label`, `details jsonb`                                                                                                                                                                                                                                                | Perfil (actor)                                   | Sección Actividad y detalle de cuenta                    |
-| `failed_login_attempts` | `id`, `attempted_at`, `account_id nullable`, `email_hash`, `email_masked`, `ip_address`, `country`, `city`, `browser`, `operating_system`, `device_type`                                                                                                                                                                                                            | Perfil                                           | Accesos y detalle, por RPC                               |
-| `login_accesses`        | `id bigint identity`, `account_id uuid`, `accessed_at timestamptz`, `ip_address inet`, `country text`, `city text`, `browser text`, `operating_system text`, `device_type text`                                                                                                                                                                                     | Perfil                                           | Parcial, por Function                                    |
-| `tournaments`           | `id`, `owner_id`, `name`, `format`, `planned_rounds`, `status`, `is_public`, `public_slug`, `created_at`, `max_players`, `max_tables`, `information`, `tracks_kills`, `tracks_first_blood`                                                                                                                                                                          | Perfil, jugadores, rondas, reglas, invitación    | Parcial/completo transformado                            |
-| `players`               | `id`, `tournament_id`, `name`, `normalized_name generado`, `is_active`, `tie_breaker`, `profile_id nullable`, `avatar_url`, `deck_id nullable`, `deck_name`, `deck_url`, `deck_commander`, `deck_commander_image`, `deck_colors`                                                                                                                                    | Torneo, perfil, mazo, mesas/resultados           | Parcial/casi completo                                    |
-| `rounds`                | `id`, `tournament_id`, `number`, `status`, `seed`, `started_at`, `ended_at`                                                                                                                                                                                                                                                                                         | Torneo, mesas                                    | Inspector                                                |
-| `pods`                  | `id`, `round_id`, `number`, `result_type nullable`, `notes nullable`, `finished_at nullable`                                                                                                                                                                                                                                                                        | Ronda, asientos, resultados                      | Inspector parcial                                        |
-| `pod_players`           | `pod_id`, `player_id`                                                                                                                                                                                                                                                                                                                                               | Mesa, jugador                                    | Inspector como `playerIds`                               |
-| `pod_results`           | `pod_id`, `player_id`, `position nullable`, `kills`, `is_dead`, `points`, `outcome nullable`, `first_blood`                                                                                                                                                                                                                                                         | Mesa, jugador                                    | Inspector parcial                                        |
-| `scoring_rules`         | `tournament_id`, `first_place`, `second_place`, `third_place`, `fourth_place`, `combo_winner`, `combo_other`, `tie_points`                                                                                                                                                                                                                                          | Torneo                                           | Eliminada en la migración `20261127120000` (no se usaba) |
-| `tournament_join_links` | `tournament_id`, `token`, `created_at`, `revoked_at nullable`, `code`                                                                                                                                                                                                                                                                                               | Torneo                                           | No se muestra                                            |
-| `decks`                 | `id`, `profile_id`, `name`, `url`, `commander_name nullable`, `commander_image nullable`, `color_identity`, `created_at`                                                                                                                                                                                                                                            | Perfil, jugadores                                | No directamente                                          |
+| Tabla                                  | Campos                                                                                                                                                                                                                                                                                                                                                              | Relaciones                                       | Administración actual                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------- |
+| `profiles`                             | `id uuid`, `display_name text`, `nickname text`, `created_at timestamptz`, `role app_role`, `auth_provider text`, `terms_accepted_at timestamptz`, `terms_version text`, `privacy_accepted_at timestamptz`, `privacy_version text`, `legal_consent_required boolean`, `role_locked boolean`, `avatar_url text`, `suspended_at timestamptz`, `suspended_reason text` | `auth.users`, jugadores, mazos, accesos, torneos | Parcial                               |
+| `admin_audit_log`                      | `id`, `created_at`, `actor_id`, `actor_label`, `action`, `target_type`, `target_id`, `target_label`, `details jsonb`                                                                                                                                                                                                                                                | Perfil (actor)                                   | Sección Actividad y detalle de cuenta |
+| `failed_login_attempts`                | `id`, `attempted_at`, `account_id nullable`, `email_hash`, `email_masked`, `ip_address`, `country`, `city`, `browser`, `operating_system`, `device_type`                                                                                                                                                                                                            | Perfil                                           | Accesos y detalle, por RPC            |
+| `login_accesses`                       | `id bigint identity`, `account_id uuid`, `accessed_at timestamptz`, `ip_address inet`, `country text`, `city text`, `browser text`, `operating_system text`, `device_type text`                                                                                                                                                                                     | Perfil                                           | Parcial, por Function                 |
+| `tournaments`                          | `id`, `owner_id`, `name`, `format`, `planned_rounds`, `status`, `is_public`, `public_slug`, `created_at`, `max_players`, `max_tables`, `information`, `tracks_kills`, `tracks_first_blood`                                                                                                                                                                          | Perfil, jugadores, rondas, reglas, invitación    | Parcial/completo transformado         |
+| `players`                              | `id`, `tournament_id`, `name`, `normalized_name generado`, `is_active`, `tie_breaker`, `profile_id nullable`, `avatar_url`, `deck_id nullable`, `deck_name`, `deck_url`, `deck_commander`, `deck_commander_image`, `deck_colors`                                                                                                                                    | Torneo, perfil, mazo, mesas/resultados           | Parcial/casi completo                 |
+| `rounds`                               | `id`, `tournament_id`, `number`, `status`, `seed`, `started_at`, `ended_at`                                                                                                                                                                                                                                                                                         | Torneo, mesas                                    | Inspector                             |
+| `pods`                                 | `id`, `round_id`, `number`, `result_type nullable`, `notes nullable`, `finished_at nullable`                                                                                                                                                                                                                                                                        | Ronda, asientos, resultados                      | Inspector parcial                     |
+| `pod_players`                          | `pod_id`, `player_id`                                                                                                                                                                                                                                                                                                                                               | Mesa, jugador                                    | Inspector como `playerIds`            |
+| `pod_results`                          | `pod_id`, `player_id`, `position nullable`, `kills`, `is_dead`, `points`, `outcome nullable`, `first_blood`                                                                                                                                                                                                                                                         | Mesa, jugador                                    | Inspector parcial                     |
+| `tournament_join_links`                | `tournament_id`, `token`, `created_at`, `revoked_at nullable`, `code`                                                                                                                                                                                                                                                                                               | Torneo                                           | No se muestra                         |
+| `decks`                                | `id`, `profile_id`, `name`, `url`, `commander_name nullable`, `commander_image nullable`, `color_identity`, `created_at`                                                                                                                                                                                                                                            | Perfil, jugadores                                | No directamente                       |
+| `events`, `event_exceptions`, `venues` | Ver `docs/base-de-datos.md`                                                                                                                                                                                                                                                                                                                                         | Perfil, torneos                                  | Secciones Eventos y Sedes             |
+| `app_errors`                           | Ver `docs/base-de-datos.md`                                                                                                                                                                                                                                                                                                                                         | Perfil (última cuenta)                           | Sección Errores                       |
 
 Recursos adicionales:
 
@@ -619,8 +633,7 @@ La pestaña genera `{ tournament, player }` localmente; `tournament` conserva la
 
 - No encontré credenciales ni conexión a producción para comprobar datos, conteos o migraciones remotas.
 - No encontré un modelo propio completo de `auth.users`; esa tabla pertenece a Supabase Auth y el repositorio solo consume campos concretos.
-- No encontré pruebas automatizadas específicas para Administración ni para `admin-users`.
+- La consola tiene pruebas de componentes (`AdminErrors`, `AdminEvents`, `adminStats`) y los permisos, pruebas de base (`tests/db/`); `admin-users` no tiene pruebas propias.
 - No encontré política de retención para `login_accesses`.
 - No encontré manera de distinguir un cierre automático de uno manual.
 - No encontré persistencia de preferencias de Administración.
-- No encontré datos de suspensión, cancelación, auditoría o intentos fallidos de autenticación.

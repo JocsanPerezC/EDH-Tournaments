@@ -84,7 +84,7 @@ export function IdentitySection() {
       titleKey="app.showcase.identity"
       sources={[
         'Avatar · src/components/ui/Avatar.tsx',
-        'AvatarStack · src/features/tournaments/components/BattleGlyphs.tsx',
+        'AvatarStack · src/components/tournament/BattleGlyphs.tsx',
         'LanguageSelector · src/components/ui/LanguageSelector.tsx',
       ]}
     >

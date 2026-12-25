@@ -244,10 +244,10 @@ export function StatisticsSection() {
       id="statistics"
       titleKey="app.showcase.statistics"
       sources={[
-        'BattleLedger · src/features/tournaments/components/BattleLedger.tsx',
-        'BattleGlyphs · src/features/tournaments/components/BattleGlyphs.tsx',
-        'StatisticsLedger · src/features/player/PlayerStatisticsPage.tsx',
-        'OrganizerStatisticsLedger · src/features/dashboard/OrganizerStatisticsPage.tsx',
+        'BattleLedger · src/components/tournament/BattleLedger.tsx',
+        'BattleGlyphs · src/components/tournament/BattleGlyphs.tsx',
+        'StatisticsLedger · src/features/player/components/StatisticsLedger.tsx',
+        'OrganizerStatisticsLedger · src/features/dashboard/components/OrganizerStatisticsLedger.tsx',
         'PublicProfileView · src/features/public/PublicProfilePage.tsx',
       ]}
     >

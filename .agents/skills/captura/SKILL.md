@@ -12,7 +12,7 @@ Todo el trabajo lo hace `scripts/captura.mjs`: levanta Vite en un puerto libre, 
 ## Pasos
 
 1. Elige qué capturar:
-   - Componentes y pantallas que exigen sesión (estadísticas, contador, admin): `/muestrario`, con datos de `src/features/showcase/fixtures.ts`. Las secciones tienen id (`foundations`, `buttons`, `fields`, `badges`, `feedback`, `containers`, `identity`, `navigation`, `metrics`, `tournament`, `house-rules`, `statistics`, `counter`, `admin`, `landing`; la lista está en `ComponentShowcasePage.tsx`).
+   - Componentes y pantallas que exigen sesión (estadísticas, contador, admin): `/muestrario`, con datos de `src/features/showcase/fixtures/`. Las secciones tienen id (`foundations`, `buttons`, `fields`, `badges`, `feedback`, `containers`, `identity`, `navigation`, `metrics`, `tournament`, `events`, `venues`, `house-rules`, `statistics`, `counter`, `admin`, `landing`; la lista está en `ComponentShowcasePage.tsx`).
    - Pantallas públicas: su ruta directa (`about`, `trial`, `login`…). Sin variables de Supabase la app corre en modo demo.
    - Si el cambio no aparece en el muestrario y la pantalla necesita sesión, agrégalo antes al muestrario.
 2. Corre el script. Escribe la ruta **sin la barra inicial** (Git Bash convierte `/muestrario` en una ruta de Windows) y guarda en el directorio temporal de la sesión, no en el repo:

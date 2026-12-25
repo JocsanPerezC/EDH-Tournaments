@@ -17,7 +17,7 @@ Tu trabajo: revisar un cambio y reportar problemas concretos. NO edites archivos
    - Formularios: validan cada campo y muestran el error debajo del campo (`.app-field-error`, `aria-invalid`, `aria-describedby`), siguiendo `src/lib/account/authValidation.ts` y `AuthPage.tsx`.
    - La lógica pura (emparejamientos, puntuación, estadísticas, reglas) vive en `src/domain/` y no se duplica en componentes; si cambia, tiene pruebas.
    - Lo que usan varias áreas va en `src/components/` (`ui/`, `layout/`, `feedback/`, `tournament/`, `decks/`), no dentro de `src/features/<área>/`.
-   - Estilos en el archivo de su área dentro de `src/styles/`, con los tokens de `src/styles/base.css` (colores, `--app-radius-*`, `--app-shadow-*`, `--app-text-*`); ningún `font-size` menor que `--app-text-2xs`.
+   - Estilos en el archivo o la carpeta de su área dentro de `src/styles/`, con los tokens de `src/styles/base.css` (colores, `--app-radius-*`, `--app-shadow-*`, `--app-text-*`); ningún `font-size` menor que `--app-text-2xs`.
    - Accesibilidad: controles con nombre, foco visible, `prefers-reduced-motion` en animaciones.
    - Persistencia: migraciones nuevas y fechadas (nunca editar una aplicada); columnas nuevas no se envían desde `src/data/` si la migración puede no estar aplicada (patrón `winMethodColumns` en `tournamentRepository.ts`); tipos en `src/domain/types.ts` alineados.
    - Si cambian rutas, capas de datos o persistencia, `docs/architecture.md` está actualizado; si se completa algo del backlog, `docs/pendientes.md` también.

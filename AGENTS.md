@@ -7,6 +7,7 @@
 - No instales dependencias, no cambies configuraciones ni ejecutes migraciones salvo que sea necesario para la tarea.
 - Ejecuta la validación mínima pertinente: formato para estilo, pruebas para lógica y compilación para cambios de integración.
 - No expliques pasos internos; al terminar, indica el resultado, los archivos modificados y la validación realizada.
+- Mantén los archivos escritos a mano por debajo de unas 400 líneas: si uno crece, pártelo por tema.
 - Reutiliza utilidades y componentes existentes antes de crear otros nuevos.
 
 ## Contexto persistente para agentes
@@ -17,6 +18,7 @@
 - `docs/pendientes.md` es el backlog de producto; `docs/decisions/` conserva decisiones técnicas duraderas. No dupliques su contenido en otros archivos.
 - Mantén `src/i18n/es/` y `src/i18n/en/` con las mismas claves cuando agregues texto visible: un archivo por área, con el mismo nombre en ambos idiomas.
 - Crea o actualiza una decisión en `docs/decisions/` solo si cambia una frontera arquitectónica, una fuente de verdad, una integración externa o una regla que afectará trabajo futuro.
+- Si una migración agrega tablas, funciones o permisos, actualiza `docs/base-de-datos.md`.
 - Si cambian las rutas activas, las capas de datos, el modelo de persistencia o los comandos de validación, actualiza también `docs/architecture.md`.
 
 ## Agentes del proyecto

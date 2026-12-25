@@ -31,6 +31,11 @@ Resuelto el 02-12-2026:
 - `Accordion`: panel como `.app-panel` (radio `--app-radius-lg`, borde de 1.5 px, `--app-shadow-md`) y atributos `data-slot`, que el CSS del FAQ del landing ya esperaba y no encontraba.
 - Escala de títulos (`--app-title-sm` a `--app-title-display`, ver `docs/design-system.md`): los títulos definidos en CSS con tamaños parecidos se agruparon en cinco pasos. Quedan con tamaño propio la vista pública proyectada, la bitácora de batalla y las etiquetas de 0.9rem.
 
+Resuelto el 25-12-2026:
+
+- Las hojas de estilo de más de 400 líneas se dividieron por secciones en `src/styles/<área>/`; el CSS compilado es idéntico. Los nombres de archivo del inventario original son los de antes de esa división.
+- El Inicio del organizador, la página del evento, Explorar y las filas de sedes y jugadores se rediseñaron con las reglas vigentes de `docs/design-system.md`.
+
 Sigue pendiente: la escala de paddings (unas 170 combinaciones de `padding`/`gap` en `src/styles/`; conviene hacerla por área con capturas), los títulos que usan clases de Tailwind (`text-xl` a `text-4xl`), el nombre de respaldo `organizador` y los duplicados de la sección 1 que no son visuales (marca, estado vacío, `validationMessages`). El editor de resultados del modo prueba se resolvió el 28-11-2026: `/trial` usa `PodCard`.
 
 Referencia: `docs/design-system.md` pide bordes oscuros de 1.5–2 px, sombras cortas desplazadas, esquinas irregulares, colores de la paleta y nada de glassmorphism.
