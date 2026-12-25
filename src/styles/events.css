@@ -631,6 +631,7 @@ html.dark .event-hero__art.is-generated::before {
 
 /* Puntos por fecha: personas a la izquierda, fechas arriba. Nombre y total fijos al deslizar. */
 .points-table {
+  position: relative; /* Contiene los textos sr-only: sin esto ensanchan la página. */
   overflow: auto;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--app-radius-md);

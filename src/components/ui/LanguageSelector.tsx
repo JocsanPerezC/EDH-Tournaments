@@ -7,7 +7,8 @@ type LanguageSelectorProps = {
   align?: 'start' | 'end';
   direction?: 'up' | 'down';
   buttonClassName?: string;
-  compact?: boolean;
+  /** Solo el código («ES»): siempre, o en celular con `mobile`. */
+  compact?: boolean | 'mobile';
 };
 
 export function LanguageSelector({
@@ -47,7 +48,16 @@ export function LanguageSelector({
         className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-border-strong bg-card px-2.5 py-1.5 text-xs font-bold text-foreground transition-all motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-secondary hover:shadow-[var(--app-shadow-sm)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${buttonClassName}`}
       >
         <Languages size={15} aria-hidden="true" />
-        <span>{compact ? language.slice(0, 2).toUpperCase() : t(`language.${language}`)}</span>
+        {compact && (
+          <span className={compact === 'mobile' ? 'sm:hidden' : undefined}>
+            {language.slice(0, 2).toUpperCase()}
+          </span>
+        )}
+        {compact !== true && (
+          <span className={compact === 'mobile' ? 'max-sm:hidden' : undefined}>
+            {t(`language.${language}`)}
+          </span>
+        )}
         <ChevronDown
           size={14}
           aria-hidden="true"

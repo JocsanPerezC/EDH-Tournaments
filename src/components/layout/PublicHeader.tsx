@@ -16,9 +16,12 @@ export function Header() {
   return (
     <header className="app-header app-shell-header">
       <div className="app-shell-header__bar mx-auto max-w-6xl">
-        <Link to="/" className="app-shell-header__brand">
+        <Link to="/" aria-label="EDH Tournaments" className="app-shell-header__brand">
           <img src="/edh-tournaments-icon.svg" alt="" />
-          EDH <span>Tournaments</span>
+          {/* En celulares angostos solo va el icono: con el nombre, el encabezado no cabe. */}
+          <b className="font-[inherit] whitespace-nowrap max-[375px]:hidden">
+            EDH <span>Tournaments</span>
+          </b>
         </Link>
         {!authScreen && (
           <nav
@@ -79,7 +82,7 @@ export function Header() {
                 <span className="hidden sm:inline">{i18n.t('app.header.organizer')}</span>
               </Link>
             )}
-            <LanguageSelector />
+            <LanguageSelector compact="mobile" />
           </nav>
         )}
       </div>
