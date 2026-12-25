@@ -204,3 +204,63 @@ export function upcomingDates(
   }
   return dates.sort().slice(0, count);
 }
+
+/** Una jornada empieza cuando sale su primera ronda del borrador. */
+export const hasStarted = (edition: Tournament) =>
+  edition.rounds.some((round) => round.status !== 'borrador' || round.startedAt);
+
+/** Días que faltan para una fecha, contados en la sede del evento. */
+export const daysUntil = (event: EventSeries, date: string, now = new Date()) =>
+  (Date.parse(date) - Date.parse(localDate(event.timeZone, now))) / dayMs;
+
+/** Próximas fechas de varios eventos en orden. Diez por evento cubren al menos una semana. */
+export function eventAgenda(events: EventSeries[], now = new Date()) {
+  return events
+    .flatMap((event) =>
+      upcomingDates(event, 10, undefined, now).map((date) => ({
+        event,
+        date,
+        time: eventTime(event, date),
+      })),
+    )
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+export type SeasonDate = {
+  date: string;
+  state: 'played' | 'active' | 'next' | 'upcoming' | 'cancelled' | 'missed';
+  number?: number;
+  tournament?: Tournament;
+};
+
+/**
+ * Todas las fechas de un evento en orden: jugadas, retiradas, abiertas y próximas. Con un total de
+ * torneos se ven las que faltan (hasta 12); sin total, las 4 siguientes. El número de una fecha
+ * futura es el que recibirá si se juegan todas las anteriores.
+ */
+export function seasonPath(event: EventDetail, now = new Date()): SeasonDate[] {
+  const editions = event.tournaments.filter((t) => t.eventDate);
+  let number = editions.reduce((max, t) => Math.max(max, t.eventNumber ?? 0), 0) || editions.length;
+  const known: SeasonDate[] = [
+    ...event.exceptions.map(({ date, status }) => ({ date, state: status })),
+    ...editions.map((tournament) => ({
+      date: tournament.eventDate!,
+      state: tournament.status === 'finalizado' ? ('played' as const) : ('active' as const),
+      number: tournament.eventNumber,
+      tournament,
+    })),
+  ];
+  const open = new Set([
+    ...event.activeDates,
+    ...editions.filter((t) => t.status !== 'finalizado').map((t) => t.eventDate!),
+  ]);
+  const ahead = upcomingDates(event, (event.target ? 12 : 4) + open.size, undefined, now)
+    .filter((date) => !open.has(date))
+    .slice(0, event.target ? 12 : 4)
+    .map((date, index): SeasonDate => ({
+      date,
+      state: index === 0 && !open.size ? 'next' : 'upcoming',
+      number: ++number,
+    }));
+  return [...known, ...ahead].sort((a, b) => a.date.localeCompare(b.date));
+}

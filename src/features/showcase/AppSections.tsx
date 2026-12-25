@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
 import { Header } from '@/components/layout/PublicHeader';
 import { Dashboard } from '@/features/dashboard/Dashboard';
+import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
 import { NewTournamentForm } from '@/features/tournaments/NewTournament';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import { EventForm } from '@/features/events/components/EventForm';
@@ -51,6 +52,7 @@ import {
 import { AdminHome } from '@/features/admin/components/AdminHome';
 import { SuperAdminPlayerManagement } from '@/features/admin/SuperAdminPlayerManagement';
 import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminToolbar';
+import type { ManagedUser } from '@/data/adminUsersRepository';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
 import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
 import {
@@ -169,6 +171,12 @@ export function NavigationSection() {
           </Variant>
         ))}
       </div>
+      <Variant label={`OrganizerHome · ${t('app.organizerDashboard.week')}`}>
+        <OrganizerHome tournaments={[showcaseTournament]} ready events={showcaseEvents} />
+      </Variant>
+      <Variant label={`OrganizerHome · ${t('app.organizerDashboard.welcome')}`}>
+        <OrganizerHome tournaments={[]} ready events={[]} />
+      </Variant>
       <Variant label="AppSettingsPage">
         <ShowcaseAuthProvider>
           <AppSettingsPage />
@@ -662,6 +670,17 @@ export function AdminSection() {
     { id: 'access', label: t('app.admin.tabs.access'), icon: KeyRound },
   ];
   const profilesById = new Map(overview.profiles.map((profile) => [profile.id, profile]));
+  const managedUsersById = new Map<string, ManagedUser>(
+    overview.profiles.map((profile) => [
+      profile.id,
+      {
+        ...profile,
+        avatarUrl: profile.avatarUrl ?? null,
+        email: `${profile.id}@example.com`,
+        lastAccess: null,
+      },
+    ]),
+  );
   const tournaments = overview.tournaments.filter(
     (tournament) =>
       (status === 'all' || tournament.status === status) &&
@@ -824,8 +843,8 @@ export function AdminSection() {
         <div className="app-panel admin-panel">
           <AdminAccountsTable
             profiles={overview.profiles}
-            managedUsersById={new Map()}
-            isSuperAdmin={false}
+            managedUsersById={managedUsersById}
+            isSuperAdmin
             sort={{ key: 'registro', direction: 'desc' }}
             onSort={noop}
             onOpen={noop}

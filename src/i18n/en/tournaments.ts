@@ -1,6 +1,7 @@
 // Torneos: panel, crear, torneo abierto, vista pública, inscripción y reglas. Textos en inglés: mantén las mismas claves en src/i18n/es/tournaments.ts.
 export const tournaments = {
   dashboard: {
+    event: 'Event',
     title: 'My tournaments',
     newTournament: 'New tournament',
     loading: 'Shuffling your tournaments…',
@@ -345,7 +346,6 @@ export const tournaments = {
     updatedAt: 'Updated at {{time}}',
   },
   organizerDashboard: {
-    activeFocus: 'In progress',
     invitations: 'Invitations and QR',
     nextStep: 'Next step:',
     steps: {
@@ -367,12 +367,26 @@ export const tournaments = {
       close: 'Close tournament',
     },
     createTournament: 'Create tournament',
-    lastTournament: 'Your latest tournament',
     champion: 'Champion: {{name}}',
     repeat: 'Repeat tournament',
-    otherActive: 'Other active tournaments',
     noActiveTitle: 'No tournaments are in progress',
     noActiveDescription: 'Create a tournament when you are ready to run the next table.',
+    create: 'Create',
+    week: 'Your week',
+    dayDates_zero: 'No games',
+    dayDates_one: '{{count}} date',
+    dayDates_other: '{{count}} dates',
+    noMoreDates: 'No more dates are scheduled.',
+    lastResult: 'Latest result',
+    welcome: 'Your first game night in three steps',
+    first: {
+      venue: 'Add your venue',
+      venueHelp: 'The store or place where you play.',
+      event: 'Create an event',
+      eventHelp: 'Choose the days and rules. Each date gets its own tournament.',
+      invite: 'Invite players',
+      inviteHelp: 'On game day, share the code or QR so they can register.',
+    },
   },
   join: {
     title: 'Join a tournament',

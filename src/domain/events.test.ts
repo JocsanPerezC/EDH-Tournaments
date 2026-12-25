@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  daysUntil,
   editionName,
+  eventAgenda,
+  seasonPath,
   eventStatus,
   localDate,
   newEventDraft,
@@ -137,7 +140,7 @@ describe('Clasificación del evento', () => {
     expect(rows[1].points).toBe(3);
     expect(attendance.get('a')).toEqual({ played: 2, titles: 1 });
     expect(attendance.get('d')).toEqual({ played: 1, titles: 0 });
-    expect(winners.get(first.id)).toEqual(['Ana']);
+    expect(winners.get(first.id)?.map((player) => player.name)).toEqual(['Ana']);
   });
   it('comparte puestos al empatar en todos los criterios y no suma kills desactivadas', () => {
     const tournament = edition('2027-01-02', [0, 0, 0], ['a', 'b', 'c']);
@@ -162,5 +165,98 @@ describe('nombre de cada jornada', () => {
     const event = { name: 'League', naming: 'number', target: 8, language: 'en' } as const;
     expect(editionName(event, '2027-01-02', 6)).toBe('League · Matchday 6 of 8');
     expect(editionName(event, '2027-01-02', 9)).toBe('League · Matchday 9');
+  });
+});
+
+describe('camino de la liga', () => {
+  const now = new Date('2027-01-16T18:00:00Z');
+  const base = {
+    ...newEventDraft(),
+    id: 'liga',
+    name: 'Liga',
+    timeZone: 'America/Costa_Rica',
+    startsOn: '2027-01-02',
+    weekdays: [6],
+    exceptions: [{ date: '2027-01-09', status: 'cancelled' as const, players: 0 }],
+    completed: 1,
+    completedDates: ['2027-01-02'],
+    activeDates: [] as string[],
+    canManage: true,
+  };
+  const played = {
+    ...edition('2027-01-02', [3, 0, 0], ['a', 'b', 'c']),
+    eventDate: '2027-01-02',
+    eventNumber: 1,
+  };
+  const steps = (event: Parameters<typeof seasonPath>[0]) =>
+    seasonPath(event, now).map(({ date, state, number }) => [date.slice(5), state, number]);
+
+  it('ordena lo jugado, lo cancelado y las fechas que faltan para el total', () => {
+    expect(steps({ ...base, target: 4, tournaments: [played] })).toEqual([
+      ['01-02', 'played', 1],
+      ['01-09', 'cancelled', undefined],
+      ['01-16', 'next', 2],
+      ['01-23', 'upcoming', 3],
+      ['01-30', 'upcoming', 4],
+    ]);
+  });
+  it('marca la jornada abierta como actual y sin total muestra las cuatro siguientes', () => {
+    const open = {
+      ...played,
+      id: 'open',
+      eventDate: '2027-01-16',
+      eventNumber: 2,
+      status: 'activo' as const,
+    };
+    const path = steps({
+      ...base,
+      target: null,
+      activeDates: ['2027-01-16'],
+      tournaments: [played, open],
+    });
+    expect(path[2]).toEqual(['01-16', 'active', 2]);
+    expect(path.slice(3)).toEqual([
+      ['01-23', 'upcoming', 3],
+      ['01-30', 'upcoming', 4],
+      ['02-06', 'upcoming', 5],
+      ['02-13', 'upcoming', 6],
+    ]);
+  });
+  it('en pausa solo conserva lo que ya pasó', () => {
+    expect(steps({ ...base, status: 'paused', target: 4, tournaments: [played] })).toHaveLength(2);
+  });
+});
+
+describe('agenda de varios eventos', () => {
+  it('mezcla las fechas por día y hora, y omite los eventos en pausa', () => {
+    const now = new Date('2027-01-16T18:00:00Z');
+    const event = (id: string, startTime: string, weekdays: number[], status = 'active') =>
+      ({
+        ...newEventDraft(),
+        id,
+        startTime,
+        weekdays,
+        status,
+        startsOn: '2027-01-01',
+        timeZone: 'America/Costa_Rica',
+        exceptions: [],
+        completed: 0,
+        activeDates: [],
+      }) as EventSeries;
+    const agenda = eventAgenda(
+      [
+        event('tarde', '19:00', [0, 6]),
+        event('dia', '10:00', [0]),
+        event('no', '10:00', [6], 'paused'),
+      ],
+      now,
+    );
+    expect(agenda.slice(0, 3).map(({ event: { id }, date }) => [id, date])).toEqual([
+      ['tarde', '2027-01-16'],
+      ['dia', '2027-01-17'],
+      ['tarde', '2027-01-17'],
+    ]);
+    expect(agenda.some((item) => item.event.id === 'no')).toBe(false);
+    expect(daysUntil(agenda[1].event, agenda[1].date, now)).toBe(1);
   });
 });

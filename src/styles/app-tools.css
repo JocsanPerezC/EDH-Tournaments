@@ -110,6 +110,33 @@
 .app-button--danger:hover:not(:disabled) {
   background: var(--danger-soft-strong);
 }
+/* Botón redondo solo con ícono. Necesita aria-label. */
+.app-button--icon {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  flex: none;
+  padding: 0;
+}
+/* Dentro de una tarjeta o fila, sin borde: solo se marca al usarlo. */
+.app-button--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+.app-button--quiet:is(:hover, [aria-expanded='true']) {
+  background: var(--secondary);
+}
+.app-action-menu {
+  display: inline-flex;
+}
+.app-menu.is-floating {
+  overflow-y: auto;
+}
+.app-menu small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 500;
+}
 /* Peligro en segundo plano: una acción que existe pero no compite con la principal. */
 .app-button--danger-quiet {
   border-color: transparent;
@@ -121,8 +148,7 @@
   background: var(--danger-soft);
 }
 .app-action-edit,
-.app-action-muted,
-.app-action-delete {
+.app-action-muted {
   border: 0;
   border-radius: 0.45rem;
   padding: 0.38rem 0.5rem;
@@ -139,12 +165,6 @@
 }
 .app-action-muted:hover {
   background: var(--secondary);
-}
-.app-action-delete {
-  color: var(--danger-text);
-}
-.app-action-delete:hover {
-  background: var(--danger-soft);
 }
 .app-panel {
   position: relative;
@@ -615,7 +635,7 @@
   gap: 0.75rem;
 }
 .app-skeleton-card--ticket {
-  min-height: 11.6rem;
+  min-height: 7.5rem;
 }
 .app-skeleton-card--focus {
   min-height: 10rem;

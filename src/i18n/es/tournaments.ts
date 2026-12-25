@@ -1,6 +1,7 @@
 // Torneos: panel, crear, torneo abierto, vista pública, inscripción y reglas. Textos en español: mantén las mismas claves en src/i18n/en/tournaments.ts.
 export const tournaments = {
   dashboard: {
+    event: 'Evento',
     title: 'Mis torneos',
     newTournament: 'Nuevo torneo',
     loading: 'Barajando tus torneos…',
@@ -346,7 +347,6 @@ export const tournaments = {
     updatedAt: 'Actualizado a las {{time}}',
   },
   organizerDashboard: {
-    activeFocus: 'En marcha',
     invitations: 'Invitaciones y QR',
     nextStep: 'Siguiente paso:',
     steps: {
@@ -366,12 +366,26 @@ export const tournaments = {
       close: 'Cerrar torneo',
     },
     createTournament: 'Crear torneo',
-    lastTournament: 'Tu último torneo',
     champion: 'Campeón: {{name}}',
     repeat: 'Repetir torneo',
-    otherActive: 'Otros torneos activos',
     noActiveTitle: 'No hay torneos en curso',
     noActiveDescription: 'Crea un torneo cuando estés listo para organizar la próxima mesa.',
+    create: 'Crear',
+    week: 'Tu semana',
+    dayDates_zero: 'Sin juego',
+    dayDates_one: '{{count}} fecha',
+    dayDates_other: '{{count}} fechas',
+    noMoreDates: 'No hay más fechas programadas.',
+    lastResult: 'Último resultado',
+    welcome: 'Tu primera noche de juego, en tres pasos',
+    first: {
+      venue: 'Agrega tu sede',
+      venueHelp: 'La tienda o el lugar donde se juega.',
+      event: 'Crea un evento',
+      eventHelp: 'Elige los días y las reglas. Cada fecha tendrá su propio torneo.',
+      invite: 'Invita jugadores',
+      inviteHelp: 'El día del juego, comparte el código o el QR para que se inscriban.',
+    },
   },
   join: {
     title: 'Unirse a un torneo',

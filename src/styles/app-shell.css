@@ -317,7 +317,7 @@
   flex: none;
   color: var(--muted-foreground);
 }
-.app-account__menu {
+.app-menu {
   position: absolute;
   z-index: 40;
   width: min(13.5rem, calc(100vw - 1.7rem));
@@ -327,7 +327,7 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
-.app-account__menu > p {
+.app-menu > p {
   margin: 0;
   padding: 0.35rem 0.45rem 0.45rem;
   color: var(--violet);
@@ -336,8 +336,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.app-account__menu > a,
-.app-account__menu > button {
+.app-menu > a,
+.app-menu > button {
   display: flex;
   width: 100%;
   min-height: 2.5rem;
@@ -355,44 +355,48 @@
   text-decoration: none;
   cursor: pointer;
 }
-.app-account__menu > a:hover,
-.app-account__menu > button:hover {
+.app-menu > a:hover,
+.app-menu > button:hover {
   background: var(--secondary);
   color: var(--foreground);
 }
-.app-account__menu > a:focus-visible,
-.app-account__menu > button:focus-visible {
+.app-menu > a:focus-visible,
+.app-menu > button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-.app-account__menu > a svg,
-.app-account__menu > button svg {
+.app-menu > a svg,
+.app-menu > button svg {
   width: 0.95rem;
   height: 0.95rem;
   flex: none;
   color: var(--accent);
 }
-.app-account__menu > div {
+.app-menu > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.app-menu > div {
   height: 1px;
   margin: 0.35rem 0;
   background: var(--border);
 }
-.app-account__menu > button {
+.app-menu > button.is-danger {
   color: var(--danger-text);
 }
-.app-account__menu > button:hover {
+.app-menu > button.is-danger:hover {
   background: var(--danger-soft);
   color: var(--danger-text);
 }
-.app-account__menu > button svg {
+.app-menu > button.is-danger svg {
   color: var(--danger-text);
 }
 /* En el sidebar se abre hacia arriba; en la cabecera, hacia abajo y a la derecha. */
-.app-account.is-sidebar .app-account__menu {
+.app-account.is-sidebar .app-menu {
   bottom: calc(100% + 0.4rem);
   left: 0;
 }
-.app-account.is-topbar .app-account__menu {
+.app-account.is-topbar .app-menu {
   top: calc(100% + 0.5rem);
   right: 0;
 }
@@ -409,7 +413,7 @@
     justify-content: center;
     padding-inline: 0;
   }
-  .is-sidebar-collapsed .app-account.is-sidebar .app-account__menu {
+  .is-sidebar-collapsed .app-account.is-sidebar .app-menu {
     bottom: 0;
     left: calc(100% + 0.65rem);
   }

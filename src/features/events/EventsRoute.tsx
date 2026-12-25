@@ -209,53 +209,60 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
       </div>
     );
 
+  const backLink =
+    mode === 'manage' || isPlayer
+      ? { to: '/eventos', label: t(isPlayer ? 'app.events.explore' : 'app.events.mine') }
+      : detail?.canManage && (configured ? user : true)
+        ? { to: '/eventos/' + id, label: t('app.events.managing') }
+        : undefined;
+  // La portada del evento ya trae el enlace de vuelta y sus acciones.
+  const showsEvent = Boolean(detail) && !loading && !failure;
+
   return (
     <div className="events-page">
-      <header className="events-heading">
-        {id ? (
-          mode === 'manage' || isPlayer ? (
-            <Link className="events-link" to="/eventos">
-              ← {t(isPlayer ? 'app.events.explore' : 'app.events.mine')}
-            </Link>
-          ) : detail?.canManage && (configured ? user : true) ? (
-            <Link className="events-link" to={'/eventos/' + id}>
-              {t('app.events.managing')}
-            </Link>
-          ) : null
-        ) : (
-          <h1>
-            {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
-            {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
-          </h1>
-        )}
-        <div className="events-actions">
-          <Button
-            variant="outline"
-            className="app-button app-button--secondary"
-            disabled={loading || busy}
-            onClick={() => void reload()}
-          >
-            <RefreshCw size={16} aria-hidden />
-            {t('app.public.refresh')}
-          </Button>
-          {!id && mode === 'manage' && (
-            <>
-              <Button asChild variant="outline" className="app-button app-button--secondary">
-                <Link to="/sedes">
-                  <MapPinned aria-hidden size={16} />
-                  {t('app.venues.title')}
-                </Link>
-              </Button>
-              <Button asChild className={primary}>
-                <Link to="/eventos/nuevo">
-                  <Plus size={18} aria-hidden />
-                  {t('app.eventFields.create')}
-                </Link>
-              </Button>
-            </>
+      {!showsEvent && (
+        <header className="events-heading">
+          {id ? (
+            backLink && (
+              <Link className="events-link" to={backLink.to}>
+                ← {backLink.label}
+              </Link>
+            )
+          ) : (
+            <h1>
+              {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
+              {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
+            </h1>
           )}
-        </div>
-      </header>
+          <div className="events-actions">
+            <Button
+              variant="outline"
+              className="app-button app-button--secondary"
+              disabled={loading || busy}
+              onClick={() => void reload()}
+            >
+              <RefreshCw size={16} aria-hidden />
+              {t('app.public.refresh')}
+            </Button>
+            {!id && mode === 'manage' && (
+              <>
+                <Button asChild variant="outline" className="app-button app-button--secondary">
+                  <Link to="/sedes">
+                    <MapPinned aria-hidden size={16} />
+                    {t('app.venues.title')}
+                  </Link>
+                </Button>
+                <Button asChild className={primary}>
+                  <Link to="/eventos/nuevo">
+                    <Plus size={18} aria-hidden />
+                    {t('app.eventFields.create')}
+                  </Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </header>
+      )}
       {!configured && <p className="events-note">{t('app.events.demo')}</p>}
       {failure ? (
         <p role="alert" className="app-inline-error">
@@ -270,6 +277,8 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
           onEdit={() => setEditing(true)}
           onChange={canEdit ? change : undefined}
           onDelete={canEdit ? remove : undefined}
+          onReload={() => void reload()}
+          back={backLink}
         />
       ) : (
         events &&

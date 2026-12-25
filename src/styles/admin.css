@@ -489,8 +489,29 @@
 .admin-table tbody tr:hover td {
   background: var(--background);
 }
+/* Las acciones quedan a la vista aunque la tabla se desplace de lado. */
 .admin-table .is-end {
+  position: sticky;
+  z-index: 1;
+  right: 0;
+  padding-inline: 0.5rem;
+  background: var(--paper);
   text-align: right;
+}
+.admin-table th.is-end {
+  z-index: 2;
+}
+.admin-card > header > :first-child,
+.admin-card .admin-table__primary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-card__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
 }
 .admin-table td.is-end .admin-actions {
   flex-wrap: nowrap;
@@ -610,11 +631,6 @@
 }
 .admin-card .admin-meter__track {
   width: 3.5rem;
-}
-.admin-card > footer {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
 }
 
 /* Botón con aspecto de texto (nombres que abren el detalle de una cuenta). */

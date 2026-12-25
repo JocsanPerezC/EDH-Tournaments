@@ -1,4 +1,3 @@
-import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,6 +10,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { useMenu } from '@/components/ui/useMenu';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { useAuth } from '@/state/AuthContext';
 
@@ -27,30 +27,9 @@ export function AccountMenu({
   const { isAdmin, isPlayer, role, signOut, user } = useAuth();
   const navigate = useNavigate();
   const profile = getUserProfile(user);
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const id = useId();
+  const { open, setOpen, container, trigger, id, onBlur } = useMenu();
   const roleName = t(`app.profile.roles.${role ?? 'organizer'}`);
   const Arrow = placement === 'sidebar' ? ChevronsUpDown : ChevronDown;
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: MouseEvent) => {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeWithEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      trigger.current?.focus();
-    };
-    document.addEventListener('mousedown', closeOutside);
-    document.addEventListener('keydown', closeWithEscape);
-    return () => {
-      document.removeEventListener('mousedown', closeOutside);
-      document.removeEventListener('keydown', closeWithEscape);
-    };
-  }, [open]);
 
   const links = [
     { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: true },
@@ -60,15 +39,7 @@ export function AccountMenu({
   ].filter((link) => link.show);
 
   return (
-    <div
-      className={`app-account is-${placement}`}
-      ref={container}
-      onBlur={(event) => {
-        // Al salir con el teclado. Un clic en una zona sin foco no trae destino.
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
-          setOpen(false);
-      }}
-    >
+    <div className={`app-account is-${placement}`} ref={container} onBlur={onBlur}>
       <button
         type="button"
         ref={trigger}
@@ -91,7 +62,7 @@ export function AccountMenu({
         )}
       </button>
       {open && (
-        <div id={id} className="app-account__menu" role="group" aria-label={t('app.shell.account')}>
+        <div id={id} className="app-menu" role="group" aria-label={t('app.shell.account')}>
           <p>{t('app.shell.account')}</p>
           {links.map(({ to, label, icon: Icon }) => (
             <Link to={to} key={to} onClick={() => setOpen(false)}>
@@ -102,6 +73,7 @@ export function AccountMenu({
           <div aria-hidden="true" />
           <button
             type="button"
+            className="is-danger"
             onClick={() => {
               setOpen(false);
               navigate('/', { replace: true });

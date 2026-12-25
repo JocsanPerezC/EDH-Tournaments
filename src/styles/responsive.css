@@ -14,6 +14,10 @@
     align-items: flex-start;
     flex-direction: column;
   }
+  .home__header.dashboard-board__header {
+    align-items: center;
+    flex-direction: row;
+  }
   .dashboard-board__header > .app-button,
   .players-ledger > header > .app-button {
     width: 100%;
@@ -71,13 +75,6 @@
   }
   .standings-podium__place em {
     font-size: var(--app-text-2xs);
-  }
-  .player-slip {
-    grid-template-columns: 2rem minmax(0, 1fr);
-  }
-  .player-slip__actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
   }
   .rounds-deck__header > div {
     justify-content: flex-start;
@@ -185,12 +182,8 @@
     flex-direction: column;
   }
   .dashboard-focus .app-button,
-  .dashboard-join-prompt .app-button,
-  .organizer-dashboard__focus-actions {
+  .dashboard-join-prompt .app-button {
     width: 100%;
-  }
-  .organizer-dashboard__focus-actions .app-button {
-    flex: 1;
   }
   .dashboard-history__item {
     grid-template-columns: 1.5rem minmax(0, 1fr) 1rem;

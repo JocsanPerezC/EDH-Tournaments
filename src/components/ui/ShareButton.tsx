@@ -12,12 +12,18 @@ export function ShareButton({
   url,
   title,
   className = 'app-button app-button--secondary',
+  label,
+  compact = false,
 }: {
   url: string;
   title: string;
   className?: string;
+  label?: string;
+  /** Solo el ícono; el texto queda como nombre accesible. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
+  const text = label ?? t('app.common.share');
   const share = async () => {
     const data = { title, url };
     if (typeof navigator.share === 'function' && (navigator.canShare?.(data) ?? true)) {
@@ -32,9 +38,16 @@ export function ShareButton({
     await copyLinkWithToast(url);
   };
   return (
-    <Button type="button" variant="outline" className={className} onClick={() => void share()}>
+    <Button
+      type="button"
+      variant="outline"
+      className={className + (compact ? ' app-button--icon' : '')}
+      aria-label={compact ? text : undefined}
+      title={compact ? text : undefined}
+      onClick={() => void share()}
+    >
       <Share2 size={16} aria-hidden="true" />
-      {t('app.common.share')}
+      {!compact && text}
     </Button>
   );
 }

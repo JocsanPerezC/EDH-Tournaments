@@ -43,10 +43,9 @@ export function TicketGridSkeleton({ label, count = 4 }: { label: string; count?
         {Array.from({ length: count }, (_, index) => (
           <div key={index} className="app-skeleton-card app-skeleton-card--ticket">
             <div className="app-skeleton-card__row">
-              <Skeleton width="5.5rem" />
+              <Skeleton variant="title" width={index % 2 ? '55%' : '70%'} />
               <Skeleton variant="pill" />
             </div>
-            <Skeleton variant="title" width={index % 2 ? '55%' : '70%'} />
             <Skeleton width="45%" />
             <Skeleton width="35%" />
           </div>

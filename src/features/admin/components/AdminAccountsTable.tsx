@@ -1,7 +1,8 @@
+import { Pencil, Trash2 } from 'lucide-react';
 import type { AdminProfile } from '@/data/adminRepository';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/button';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import {
   accessOrigin,
   storedLabel,
@@ -54,7 +55,7 @@ export function AdminAccountsTable({
             <th scope="col">{i18n.t('app.admin.accounts.origin')}</th>
             <th scope="col">{i18n.t('app.admin.accounts.id')}</th>
             <th scope="col" className="is-end">
-              {i18n.t('app.common.actions')}
+              <span className="sr-only">{i18n.t('app.common.actions')}</span>
             </th>
           </tr>
         </thead>
@@ -133,26 +134,23 @@ export function AdminAccountsTable({
                   profile.id !== currentUserId &&
                   profile.role !== 'super_admin' &&
                   managed ? (
-                    <div className="admin-actions">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="app-button app-button--secondary"
-                        onClick={() => onEdit(profile)}
-                      >
-                        {i18n.t('app.common.edit')}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="app-button app-button--danger"
-                        onClick={() => onDelete(profile)}
-                      >
-                        {i18n.t('app.common.delete')}
-                      </Button>
-                    </div>
+                    <ActionMenu
+                      label={i18n.t('app.common.optionsFor', { name: profile.displayName })}
+                      className="app-button app-button--icon app-button--quiet"
+                      actions={[
+                        {
+                          label: i18n.t('app.common.edit'),
+                          icon: Pencil,
+                          onSelect: () => onEdit(profile),
+                        },
+                        {
+                          label: i18n.t('app.common.delete'),
+                          icon: Trash2,
+                          danger: true,
+                          onSelect: () => onDelete(profile),
+                        },
+                      ]}
+                    />
                   ) : (
                     <span className="admin-muted">—</span>
                   )}

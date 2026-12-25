@@ -4,7 +4,8 @@ import { useTournaments } from '@/state/TournamentContext';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { publicAppUrl } from '@/lib/publicUrl';
 import { useTranslation } from 'react-i18next';
-import { MapPinned, Pencil, Plus, Store, Trash2 } from 'lucide-react';
+import { ArrowUpRightFromSquare, MapPinned, Pencil, Plus, Store, Trash2 } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
@@ -134,48 +135,59 @@ export function VenueList({
     <ul className="events-cards">
       {venues.map((venue) => (
         <li className="app-panel events-section venue-card" key={venue.id}>
-          <div className="events-heading">
-            <h2>{venue.name}</h2>
-            {canPublish && (
-              <span className="events-state">
-                {t(venue.isPublic ? 'app.venues.public' : 'app.venues.private')}
-              </span>
-            )}
+          <div className="venue-card__top">
+            <span className="venue-card__icon" aria-hidden="true">
+              <Store size={20} />
+            </span>
+            <div className="venue-card__name">
+              <h2>
+                {venue.isPublic ? <Link to={'/s/' + venue.id}>{venue.name}</Link> : venue.name}
+              </h2>
+              {canPublish && (
+                <small>{t(venue.isPublic ? 'app.venues.public' : 'app.venues.private')}</small>
+              )}
+            </div>
+            <div className="venue-card__tools">
+              {venue.isPublic && supabaseConfigured && (
+                <ShareButton
+                  compact
+                  className="app-button app-button--quiet"
+                  title={venue.name}
+                  url={publicAppUrl('/s/' + venue.id)}
+                />
+              )}
+              <ActionMenu
+                label={t('app.common.optionsFor', { name: venue.name })}
+                className="app-button app-button--icon app-button--quiet"
+                actions={[
+                  ...(venue.isPublic
+                    ? [
+                        {
+                          label: t('app.venues.profile'),
+                          icon: ArrowUpRightFromSquare,
+                          to: '/s/' + venue.id,
+                        },
+                      ]
+                    : []),
+                  {
+                    label: t('app.venues.edit'),
+                    icon: Pencil,
+                    disabled: busy,
+                    onSelect: () => onEdit(venue),
+                  },
+                  {
+                    label: t('app.venues.delete'),
+                    icon: Trash2,
+                    danger: true,
+                    disabled: busy,
+                    onSelect: () => onDelete(venue),
+                  },
+                ]}
+              />
+            </div>
           </div>
           <p>{venueAddress(venue)}</p>
           <VenueLinks place={venue} description={venue.name + ', ' + venueAddress(venue)} />
-          <div className="events-actions">
-            {venue.isPublic && (
-              <div className="events-actions venue-card__public">
-                <Link className="events-link" to={'/s/' + venue.id}>
-                  {t('app.venues.profile')}
-                </Link>
-                {supabaseConfigured && (
-                  <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
-                )}
-              </div>
-            )}
-            <Button
-              variant="outline"
-              className="app-button app-button--secondary"
-              disabled={busy}
-              aria-label={t('app.venues.edit') + ' · ' + venue.name}
-              onClick={() => onEdit(venue)}
-            >
-              <Pencil aria-hidden size={16} />
-              {t('app.common.edit')}
-            </Button>
-            <Button
-              variant="outline"
-              className="app-button app-button--danger"
-              disabled={busy}
-              aria-label={t('app.venues.delete') + ' · ' + venue.name}
-              onClick={() => onDelete(venue)}
-            >
-              <Trash2 aria-hidden size={16} />
-              {t('app.common.delete')}
-            </Button>
-          </div>
         </li>
       ))}
     </ul>

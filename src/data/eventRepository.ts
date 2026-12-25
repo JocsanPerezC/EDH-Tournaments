@@ -31,6 +31,15 @@ export async function listEvents(local: Tournament[]): Promise<EventSeries[]> {
   return ((data ?? []) as unknown as EventSeries[]).map((event) => withImage(db, event));
 }
 
+/** Nombre de cada evento propio, para decir a cuál pertenece un torneo. */
+export async function listEventNames(): Promise<Map<string, string>> {
+  const db = await loadSupabase();
+  if (!db) return new Map(demoEvents([]).map((event) => [event.id, event.name]));
+  const { data, error } = await db.from('events').select('id, name');
+  if (error) throw error;
+  return new Map(data.map((event) => [event.id, event.name]));
+}
+
 export async function getEventState(id: string) {
   const db = await loadSupabase();
   if (!db) {

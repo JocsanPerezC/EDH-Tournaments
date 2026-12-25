@@ -3,27 +3,26 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
-import { eventStandings } from '@/domain/eventStandings';
+import type { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { EventDetail } from '@/domain/events';
 import { supabaseConfigured } from '@/lib/supabase/client';
 
 export function EventResults({
   event,
+  results,
   view,
   managing,
   format,
 }: {
   event: EventDetail;
+  results: ReturnType<typeof eventStandings>;
   view: 'standings' | 'history';
   managing: boolean;
   format: (date: string) => string;
 }) {
   const { t, i18n } = useTranslation();
-  const { played, attendance, rows, winners, tracksKills, tracksFirstBlood } = useMemo(
-    () => eventStandings(event.tournaments),
-    [event.tournaments],
-  );
+  const { played, attendance, rows, winners, tracksKills, tracksFirstBlood } = results;
   const { commanders } = useMemo(() => organizerStatistics(played), [played]);
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
   const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
@@ -44,7 +43,9 @@ export function EventResults({
         <ul>
           {history.map((entry) => {
             const tournament = 'tournament' in entry ? entry.tournament : undefined;
-            const champions = tournament ? winners.get(tournament.id) : undefined;
+            const champions = tournament
+              ? winners.get(tournament.id)?.map((player) => player.name)
+              : undefined;
             return (
               <li key={entry.date} className="events-row">
                 <div>

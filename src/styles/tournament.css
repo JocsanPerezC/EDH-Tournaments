@@ -403,12 +403,6 @@
   flex: none;
   color: var(--accent);
 }
-.player-slip__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
 .rounds-deck__header {
   align-items: center;
 }

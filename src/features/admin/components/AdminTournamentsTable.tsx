@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
+import { Settings2, Trash2 } from 'lucide-react';
 import type { AdminProfile, AdminTournament } from '@/data/adminRepository';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/button';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { displayDate } from '@/features/admin/adminFormat';
 import type { SortState, TournamentSortKey } from '@/features/admin/adminStats';
 import { SortHeader } from '@/features/admin/components/AdminTable';
@@ -51,6 +52,20 @@ function Organizer({ profile, onOpen }: { profile?: AdminProfile; onOpen: (id: s
   );
 }
 
+function Name({ tournament, linked }: { tournament: AdminTournament; linked: boolean }) {
+  return (
+    <strong className="admin-table__primary">
+      {linked ? (
+        <Link className="admin-link" to={`/tournaments/${tournament.id}`}>
+          {tournament.name}
+        </Link>
+      ) : (
+        tournament.name
+      )}
+    </strong>
+  );
+}
+
 /** Número de participantes con una barra proporcional al torneo más grande de la lista. */
 function Participants({ count, max }: { count: number; max: number }) {
   return (
@@ -78,22 +93,26 @@ function Actions({
   onDelete,
 }: Pick<Props, 'isSuperAdmin' | 'deletingId' | 'onDelete'> & { tournament: AdminTournament }) {
   if (!isSuperAdmin) return <span className="admin-muted">—</span>;
+  const deleting = deletingId === tournament.id;
   return (
-    <div className="admin-actions">
-      <Button asChild variant="outline" size="sm" className="app-button app-button--secondary">
-        <Link to={`/tournaments/${tournament.id}`}>{i18n.t('app.admin.manage')}</Link>
-      </Button>
-      <Button
-        type="button"
-        disabled={deletingId === tournament.id}
-        variant="outline"
-        size="sm"
-        className="app-button app-button--danger"
-        onClick={() => onDelete(tournament)}
-      >
-        {deletingId === tournament.id ? i18n.t('app.admin.deleting') : i18n.t('app.common.delete')}
-      </Button>
-    </div>
+    <ActionMenu
+      label={i18n.t('app.common.optionsFor', { name: tournament.name })}
+      className="app-button app-button--icon app-button--quiet"
+      actions={[
+        {
+          label: i18n.t('app.admin.manage'),
+          icon: Settings2,
+          to: `/tournaments/${tournament.id}`,
+        },
+        {
+          label: i18n.t(deleting ? 'app.admin.deleting' : 'app.common.delete'),
+          icon: Trash2,
+          danger: true,
+          disabled: deleting,
+          onSelect: () => onDelete(tournament),
+        },
+      ]}
+    />
   );
 }
 
@@ -122,13 +141,16 @@ export function AdminTournamentsTable({
             <article className="admin-card">
               <header>
                 <span>
-                  <strong className="admin-table__primary">{tournament.name}</strong>
+                  <Name tournament={tournament} linked={actions.isSuperAdmin} />
                   <span className="admin-table__secondary">
                     {tournament.format} · {displayDate(tournament.createdAt)}
                   </span>
                 </span>
-                <span className="admin-status">
-                  <Badge>{tournament.status}</Badge>
+                <span className="admin-card__tools">
+                  <span className="admin-status">
+                    <Badge>{tournament.status}</Badge>
+                  </span>
+                  {actions.isSuperAdmin && <Actions tournament={tournament} {...actions} />}
                 </span>
               </header>
               <Organizer profile={profilesById.get(tournament.ownerId)} onOpen={onOpenOrganizer} />
@@ -150,9 +172,6 @@ export function AdminTournamentsTable({
                   </dd>
                 </div>
               </dl>
-              <footer>
-                <Actions tournament={tournament} {...actions} />
-              </footer>
             </article>
           </li>
         ))}
@@ -172,7 +191,7 @@ export function AdminTournamentsTable({
             {header('fecha', i18n.t('app.admin.tournaments.createdAt'))}
             <th scope="col">{i18n.t('app.admin.tournaments.visibility')}</th>
             <th scope="col" className="is-end">
-              {i18n.t('app.common.actions')}
+              <span className="sr-only">{i18n.t('app.common.actions')}</span>
             </th>
           </tr>
         </thead>
@@ -180,7 +199,7 @@ export function AdminTournamentsTable({
           {tournaments.map((tournament) => (
             <tr key={tournament.id}>
               <td>
-                <strong className="admin-table__primary">{tournament.name}</strong>
+                <Name tournament={tournament} linked={actions.isSuperAdmin} />
                 <span className="admin-table__secondary">{tournament.format}</span>
               </td>
               <td>

@@ -16,7 +16,7 @@
   width: min(100%, 52rem);
   margin-inline: auto;
 }
-.events-page .app-button--primary:not(:disabled) {
+:is(.events-page, .home) .app-button--primary:not(:disabled) {
   color: var(--primary-foreground);
 }
 .events-heading,
@@ -114,19 +114,6 @@
   position: relative;
   padding-top: 9.5rem;
 }
-.event-poster {
-  justify-self: start;
-  border-radius: var(--app-radius-md);
-}
-.event-poster:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.event-poster img {
-  max-width: 100%;
-  max-height: 11rem;
-  border-radius: inherit;
-}
 /* Una tarjeta sin imagen no se estira hasta la altura de su vecina. */
 :is(.events-cards, .event-explorer__list):has(.event-cover) {
   align-items: start;
@@ -163,21 +150,6 @@
   justify-self: start;
   background: var(--paper);
 }
-.events-today {
-  display: grid;
-  gap: 0.35rem;
-}
-.events-today + .events-today {
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--accent-border);
-}
-.events-today h3 {
-  font-size: var(--app-title-md);
-  font-weight: 700;
-}
-.events-today .events-actions {
-  margin-top: 0.4rem;
-}
 .events-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -187,10 +159,6 @@
   display: grid;
   align-content: start;
   gap: 0.35rem;
-}
-.events-manage {
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-strong);
 }
 .events-when p {
   margin-top: 0.4rem;
@@ -256,5 +224,395 @@
   .events-heading .events-actions .app-button--primary:not(:only-child) {
     order: -1;
     flex: 1 1 100%;
+  }
+}
+
+/* Página del evento: portada a la izquierda y lo que importa ahora a la derecha. */
+.event-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+  gap: 1rem;
+}
+.event-hero,
+.event-moment {
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-md);
+}
+.event-hero {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 23rem;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--accent) 32%, var(--paper));
+}
+.event-hero.is-violet {
+  background: color-mix(in srgb, var(--violet) 32%, var(--paper));
+}
+.event-hero.is-mint {
+  background: color-mix(in srgb, var(--primary) 32%, var(--paper));
+}
+.event-hero.is-butter {
+  background: color-mix(in srgb, var(--gold) 32%, var(--paper));
+}
+.event-hero.is-rose {
+  background: color-mix(in srgb, var(--danger-text) 32%, var(--paper));
+}
+.event-hero__window {
+  position: relative;
+  min-height: 13.5rem;
+  flex: 1;
+  padding: 0.75rem;
+}
+.event-hero__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(1.35rem - 2px) calc(0.65rem - 2px) 0 0;
+}
+.event-hero__art:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.event-hero__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Sin cartel: el formato en grande sobre los dibujos de la app, teñidos con su color. */
+.event-hero__art.is-generated::before {
+  position: absolute;
+  inset: 0;
+  background: url('/edh-bg-pattern.svg') center / 26rem;
+  content: '';
+  mix-blend-mode: multiply;
+}
+html.dark .event-hero__art.is-generated::before {
+  opacity: 0.35;
+}
+.event-hero__art.is-generated {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2.5rem;
+}
+.event-hero__art.is-generated span {
+  color: var(--foreground);
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  opacity: 0.3;
+  white-space: nowrap;
+}
+.event-hero__bar,
+.event-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.event-hero__bar {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.event-hero__bar > *,
+.event-hero__actions > * {
+  pointer-events: auto;
+}
+.event-hero__bar > .app-button {
+  min-height: 2.75rem;
+}
+.event-hero__actions {
+  margin-left: auto;
+}
+.event-hero__plate {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  border-top: 2px solid var(--foreground);
+  border-radius: 0 0 calc(1.35rem - 2px) calc(0.65rem - 2px);
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+}
+.events-page .event-hero__plate h1 {
+  font-size: var(--app-title-xl);
+}
+.event-hero__plate p {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.event-moment,
+.event-moment__edition {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.event-moment {
+  padding: 1.25rem;
+  background: var(--accent-soft);
+}
+.event-moment.is-open {
+  background: var(--success-soft);
+}
+.event-moment.is-champion {
+  background: var(--gold-soft);
+}
+.event-moment__edition {
+  width: 100%;
+  flex: 1;
+}
+/* La acción queda al pie, a la altura del borde de la portada. */
+.event-moment__edition > .events-actions,
+.event-moment > .app-button,
+.event-moment__last {
+  width: 100%;
+  margin-top: auto;
+}
+.event-moment__last + .app-button {
+  margin-top: 0;
+}
+.event-moment__edition > .events-actions > .app-button {
+  flex: 1 1 auto;
+}
+.event-moment :is(.app-button, .events-actions) {
+  min-height: 2.75rem;
+}
+.event-moment__edition > .events-heading {
+  width: 100%;
+}
+.event-moment__edition + .event-moment__edition {
+  margin-top: 0.5rem;
+  border-top: 1.5px solid var(--success-border);
+  padding-top: 1.1rem;
+}
+.events-page .event-moment h2 {
+  font-size: var(--app-title-sm);
+}
+.event-moment .events-state {
+  background: var(--paper);
+}
+.event-moment__big {
+  display: block;
+  font-size: var(--app-title-display);
+  line-height: 1.1;
+}
+.event-moment__big.is-relative::first-letter,
+.event-moment__date::first-letter {
+  text-transform: uppercase;
+}
+.event-moment__date {
+  display: block;
+  font-weight: 650;
+}
+.event-moment p {
+  color: var(--ink-soft);
+}
+.event-moment p::first-letter {
+  text-transform: uppercase;
+}
+.event-moment .events-actions:empty {
+  display: none;
+}
+.event-moment__place,
+.event-moment__last,
+.event-moment__champion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.event-moment svg {
+  flex: none;
+}
+.event-moment__last > span:last-child > svg {
+  display: inline;
+  color: var(--gold-text);
+  vertical-align: -0.1em;
+}
+.seats-bar {
+  display: grid;
+  width: 100%;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+.seats-bar progress {
+  width: 100%;
+  height: 0.6rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  appearance: none;
+  background: var(--paper);
+}
+.seats-bar progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+.seats-bar progress::-webkit-progress-value {
+  border-radius: var(--app-radius-pill);
+  background: var(--primary-strong);
+}
+.seats-bar progress::-moz-progress-bar {
+  background: var(--primary-strong);
+}
+.join-code {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  padding: 0.4rem 0.9rem;
+  background: var(--paper);
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: var(--app-title-lg);
+  letter-spacing: 0.12em;
+}
+.join-code:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Foto de quien ganó, con aro dorado. */
+.event-face {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--foreground);
+  font-weight: 700;
+}
+.event-face.is-large {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-width: 3px;
+  font-size: var(--app-title-xl);
+}
+.event-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El camino de la liga: línea continua en lo jugado y punteada en lo que falta. */
+.season {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.season .events-heading > span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.season__track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.4rem 0 0.5rem;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.season__stop {
+  position: relative;
+  max-width: 9rem;
+  flex: 1 0 5.6rem;
+  text-align: center;
+}
+.season__stop + .season__stop::before {
+  position: absolute;
+  top: 1.4rem;
+  right: calc(50% + 1.5rem);
+  width: calc(100% - 3rem);
+  border-top: 3px dotted var(--border-strong);
+  content: '';
+}
+.season__stop:is(.is-played, .is-active, .is-next, .is-missed, .is-cancelled)::before {
+  border-top-style: solid;
+  border-top-color: var(--primary);
+}
+.season__stop > * {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  border-radius: var(--app-radius-md);
+  padding-inline: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+.season__stop > a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.season__dot {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.season__dot.event-face {
+  border: 3px solid var(--gold);
+  background: var(--highlight);
+  color: var(--foreground);
+}
+.season__stop > a:hover .season__dot {
+  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.16);
+}
+.season__stop.is-played .season__dot:not(.event-face) {
+  border-color: var(--primary-strong);
+}
+.season__stop.is-next .season__dot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  color: var(--accent-text);
+}
+.season__stop.is-active .season__dot {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--success-soft);
+  color: var(--primary-foreground);
+}
+.season__stop:is(.is-cancelled, .is-missed) .season__dot {
+  border-style: dashed;
+  background: var(--secondary);
+}
+.season__stop.is-cancelled .season__caption > span {
+  text-decoration: line-through;
+}
+.season__caption {
+  display: grid;
+  width: 100%;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.3;
+}
+.season__caption strong {
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+}
+@media (max-width: 860px) {
+  .event-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-hero {
+    min-height: 0;
   }
 }

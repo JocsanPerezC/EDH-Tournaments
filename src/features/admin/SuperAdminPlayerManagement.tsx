@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { FilterSelect } from '@/components/ui/FilterControls';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { useAuth } from '@/state/AuthContext';
 import { insertPlayers, persistPlayer, removeRemotePlayer } from '@/data/tournamentRepository';
 import type { Player, Tournament } from '@/domain/types';
@@ -198,7 +199,6 @@ export function SuperAdminPlayerManagement({
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<{ id: string; name: string; error?: string }>();
   const editErrorId = useId();
-  const linkedHelpId = useId();
   const editInput = useRef<HTMLInputElement>(null);
   // Al empezar a editar una fila, el foco va a su campo.
   useEffect(() => {
@@ -366,7 +366,7 @@ export function SuperAdminPlayerManagement({
                   />
                   {isSuperAdmin && (
                     <th scope="col" className="is-end">
-                      {i18n.t('app.common.actions')}
+                      <span className="sr-only">{i18n.t('app.common.actions')}</span>
                     </th>
                   )}
                 </tr>
@@ -454,32 +454,29 @@ export function SuperAdminPlayerManagement({
                                 </Button>
                               </>
                             ) : (
-                              <>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  className="app-button app-button--secondary"
-                                  disabled={busy || linked}
-                                  title={
-                                    linked ? i18n.t('app.admin.players.linkedHelp') : undefined
-                                  }
-                                  aria-describedby={linked ? linkedHelpId : undefined}
-                                  onClick={() => setEditing({ id: player.id, name: player.name })}
-                                >
-                                  {i18n.t('app.common.edit')}
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  className="app-button app-button--danger"
-                                  disabled={busy}
-                                  onClick={() => void remove(player)}
-                                >
-                                  {i18n.t('app.common.delete')}
-                                </Button>
-                              </>
+                              <ActionMenu
+                                label={i18n.t('app.common.optionsFor', { name: player.name })}
+                                className="app-button app-button--icon app-button--quiet"
+                                actions={[
+                                  {
+                                    label: i18n.t('app.common.edit'),
+                                    icon: Pencil,
+                                    disabled: busy || linked,
+                                    help: linked
+                                      ? i18n.t('app.admin.players.linkedHelp')
+                                      : undefined,
+                                    onSelect: () =>
+                                      setEditing({ id: player.id, name: player.name }),
+                                  },
+                                  {
+                                    label: i18n.t('app.common.delete'),
+                                    icon: Trash2,
+                                    danger: true,
+                                    disabled: busy,
+                                    onSelect: () => void remove(player),
+                                  },
+                                ]}
+                              />
                             )}
                           </div>
                         </td>
@@ -502,9 +499,6 @@ export function SuperAdminPlayerManagement({
             total={sorted.length}
             onPage={(next) => onChange({ pagina: next > 1 ? next : null })}
           />
-          <span id={linkedHelpId} className="sr-only">
-            {i18n.t('app.admin.players.linkedHelp')}
-          </span>
         </>
       )}
       {creating && tournaments && (

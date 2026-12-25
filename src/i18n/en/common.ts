@@ -66,6 +66,7 @@ export const common = {
     loading: 'Loading…',
     status: 'Status',
     actions: 'Actions',
+    optionsFor: 'Options for {{name}}',
     round: 'Round {{number}}',
     table: 'Table {{number}}',
     noResults: 'Results pending.',

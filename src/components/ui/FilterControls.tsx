@@ -1,15 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type RefObject,
-} from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
+import { useAnchoredLayer } from '@/components/ui/useAnchoredLayer';
 
 export type FilterOption<T extends string> = {
   value: T;
@@ -41,44 +33,6 @@ export function SearchField({
       />
     </label>
   );
-}
-
-const GAP = 6;
-const MARGIN = 12;
-// Si debajo caben menos de esto y arriba hay más sitio, la capa se abre hacia arriba.
-const MIN_HEIGHT = 220;
-
-/**
- * Posición de una capa flotante pegada a la derecha de `anchor`. La capa va en un portal al
- * body con position: fixed, así ningún contenedor con overflow (como el main de la app) la
- * recorta. `place` la recalcula; se llama al abrir y con cada scroll o cambio de tamaño.
- */
-function useAnchoredLayer(anchor: RefObject<HTMLElement | null>, open: boolean) {
-  const [style, setStyle] = useState<CSSProperties>();
-  const place = useCallback(() => {
-    const rect = anchor.current?.getBoundingClientRect();
-    if (!rect) return;
-    const below = window.innerHeight - rect.bottom - GAP - MARGIN;
-    const above = rect.top - GAP - MARGIN;
-    const up = below < MIN_HEIGHT && above > below;
-    setStyle({
-      position: 'fixed',
-      right: Math.max(MARGIN, window.innerWidth - rect.right),
-      minWidth: rect.width,
-      maxHeight: Math.max(120, up ? above : below),
-      ...(up ? { bottom: window.innerHeight - rect.top + GAP } : { top: rect.bottom + GAP }),
-    });
-  }, [anchor]);
-  useEffect(() => {
-    if (!open) return;
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => {
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
-    };
-  }, [open, place]);
-  return { style, place };
 }
 
 /**

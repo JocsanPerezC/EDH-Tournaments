@@ -96,7 +96,9 @@ export function venueAddress(place: {
   canton: string;
   province: string;
 }) {
-  return [place.address, place.district, place.canton, place.province].filter(Boolean).join(', ');
+  const parts = [place.address, place.district, place.canton, place.province].filter(Boolean);
+  // «Cartago, Cartago»: el cantón central se llama igual que su provincia.
+  return parts.filter((part, index) => part !== parts[index - 1]).join(', ');
 }
 
 export function directionsUrl(place: VenuePoint, description: string) {

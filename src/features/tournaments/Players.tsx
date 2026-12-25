@@ -4,7 +4,18 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import type { Tournament } from '@/domain/types';
-import { BadgeCheck, Plus, RefreshCw, Ticket, Users } from 'lucide-react';
+import {
+  BadgeCheck,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Ticket,
+  Trash2,
+  UserCheck,
+  UserMinus,
+  Users,
+} from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
@@ -179,39 +190,34 @@ export function Players() {
                   {player.active ? i18n.t('app.common.active') : i18n.t('app.common.withdrawn')}
                 </span>
               </div>
-              <div className="player-slip__actions">
-                {!player.profileId && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="app-action-edit"
-                    onClick={() => setEditing(player)}
-                  >
-                    {i18n.t('app.common.edit')}
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="app-action-muted"
-                  onClick={() => setPlayerToToggle(player)}
-                >
-                  {player.active
-                    ? i18n.t('app.tournament.retire')
-                    : i18n.t('app.tournament.activate')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="app-action-delete"
-                  onClick={() => setPlayerToDelete(player)}
-                >
-                  {i18n.t('app.common.delete')}
-                </Button>
-              </div>
+              <ActionMenu
+                label={i18n.t('app.common.optionsFor', { name: player.name })}
+                className="app-button app-button--icon app-button--quiet"
+                actions={[
+                  ...(player.profileId
+                    ? []
+                    : [
+                        {
+                          label: i18n.t('app.common.edit'),
+                          icon: Pencil,
+                          onSelect: () => setEditing(player),
+                        },
+                      ]),
+                  {
+                    label: i18n.t(
+                      player.active ? 'app.tournament.retire' : 'app.tournament.activate',
+                    ),
+                    icon: player.active ? UserMinus : UserCheck,
+                    onSelect: () => setPlayerToToggle(player),
+                  },
+                  {
+                    label: i18n.t('app.common.delete'),
+                    icon: Trash2,
+                    danger: true,
+                    onSelect: () => setPlayerToDelete(player),
+                  },
+                ]}
+              />
             </article>
           ))}
           {!filteredPlayers.length && (

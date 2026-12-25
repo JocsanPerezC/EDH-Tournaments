@@ -10,11 +10,11 @@ export function eventStandings(editions: Tournament[]) {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const players = new Map<string, Player>();
   const attendance = new Map<string, { played: number; titles: number }>();
-  const winners = new Map<string, string[]>();
+  const winners = new Map<string, Player[]>();
   const rounds = played.flatMap((tournament) => {
     const keys = new Map(tournament.players.map((p) => [p.id, p.profileId || p.id]));
     const key = (id: string) => keys.get(id) ?? id;
-    const champions: string[] = [];
+    const champions: Player[] = [];
     for (const row of standings(tournament)) {
       if (!row.roundsPlayed) continue;
       const id = key(row.player.id);
@@ -23,7 +23,7 @@ export function eventStandings(editions: Tournament[]) {
       stats.played++;
       if (row.rank === 1) {
         stats.titles++;
-        champions.push(row.player.name);
+        champions.push(row.player);
       }
       attendance.set(id, stats);
     }

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,6 +12,7 @@ import {
   Info,
   Trophy,
   Trash2,
+  RefreshCw,
   ArrowUpRightFromSquare,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,21 +20,24 @@ import { VenueLinks } from '@/components/venues/VenueLinks';
 import { venueAddress } from '@/domain/venues';
 import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
-import { primary } from '@/components/ui/classes';
+import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
-import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import {
   eventStatus,
   eventTime,
+  hasStarted,
   upcomingDates,
   type EventDetail,
   type EventDraft,
   type EventSeries,
 } from '@/domain/events';
-import type { Tournament } from '@/domain/types';
+import { eventStandings } from '@/domain/eventStandings';
 import { publicAppUrl } from '@/lib/publicUrl';
 import { supabaseConfigured } from '@/lib/supabase/client';
+import { EventHero } from '@/features/events/components/EventHero';
+import { EventMoment } from '@/features/events/components/EventMoment';
+import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { EventResults } from '@/features/events/components/EventResults';
 
 function useEventDate() {
@@ -51,15 +55,14 @@ function EventState({ state }: { state: string }) {
   const { t } = useTranslation();
   return <span className={'events-state is-' + state}>{t('app.events.' + state)}</span>;
 }
-function Progress({ event }: { event: EventSeries }) {
+function useProgress(event: EventSeries) {
   const { t } = useTranslation();
-  return (
-    <span>
-      {event.target
-        ? t('app.events.progress', { count: event.completed, target: event.target })
-        : t('app.events.played', { count: event.completed })}
-    </span>
-  );
+  return event.target
+    ? t('app.events.progress', { count: event.completed, target: event.target })
+    : t('app.events.played', { count: event.completed });
+}
+function Progress({ event }: { event: EventSeries }) {
+  return <span>{useProgress(event)}</span>;
 }
 
 export function EventCards({ events }: { events: EventSeries[] }) {
@@ -110,11 +113,11 @@ type Props = {
   onEdit: () => void;
   onChange?: (draft: EventDraft, date?: string) => Promise<void>;
   onDelete?: () => Promise<void>;
+  onReload?: () => void;
+  back?: { to: string; label: string };
 };
-const hasStarted = (edition: Tournament) =>
-  edition.rounds.some((round) => round.status !== 'borrador' || round.startedAt);
 const secondary = 'app-button app-button--secondary';
-export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
+export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, back }: Props) {
   const { t, i18n } = useTranslation();
   const format = useEventDate();
   const [limit, setLimit] = useState(6);
@@ -128,15 +131,76 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
   const dates = upcomingDates(event, limit + 1 + event.activeDates.length).filter(
     (d) => !event.activeDates.includes(d),
   );
-  const next = dates[0];
   const state = eventStatus(event);
   const paused = state === 'paused';
   const end = confirmation === 'end';
   const removing = confirmation === 'delete';
   const confirmKey = removing ? 'remove' : end ? 'end' : 'cancelDate';
   const location = [event.venue, venueAddress(event)].filter(Boolean).join(', ');
-  const place = [event.venue, event.canton].filter(Boolean).join(', ');
   const path = '/e/' + event.id;
+  const managing = Boolean(onChange);
+  const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
+  const progress = useProgress(event);
+  const openTab = (key: string) => {
+    const search = new URLSearchParams(params);
+    if (key === 'info') search.delete('tab');
+    else search.set('tab', key);
+    setParams(search, { replace: true, preventScrollReset: true });
+  };
+  const resume = onChange && (() => void onChange({ ...event, status: 'active' }));
+  const shared = event.visibility !== 'private';
+  const actions: MenuAction[] = !onChange
+    ? []
+    : [
+        { label: t('app.events.edit'), icon: Pencil, disabled: busy, onSelect: onEdit },
+        ...(shared
+          ? [{ label: t('app.events.preview'), icon: ArrowUpRightFromSquare, to: path }]
+          : []),
+        ...(onReload
+          ? [
+              {
+                label: t('app.public.refresh'),
+                icon: RefreshCw,
+                disabled: busy,
+                onSelect: onReload,
+              },
+            ]
+          : []),
+        ...(state === 'active'
+          ? [
+              {
+                label: t('app.events.pause'),
+                icon: Pause,
+                disabled: busy,
+                onSelect: () => void onChange({ ...event, status: 'paused' }),
+              },
+            ]
+          : []),
+        ...(paused && resume
+          ? [{ label: t('app.events.resume'), icon: Play, disabled: busy, onSelect: resume }]
+          : []),
+        ...(event.status !== 'ended'
+          ? [
+              {
+                label: t('app.events.end'),
+                icon: Flag,
+                danger: true,
+                disabled: busy,
+                onSelect: () => confirm('end'),
+              },
+            ]
+          : onDelete
+            ? [
+                {
+                  label: t('app.events.remove'),
+                  icon: Trash2,
+                  danger: true,
+                  disabled: busy,
+                  onSelect: () => confirm('delete'),
+                },
+              ]
+            : []),
+      ];
   // La semana empieza el lunes, como en el formulario.
   const weekOrder = [...event.weekdays].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
   const weekdayNames = weekOrder.map((d) =>
@@ -162,94 +226,63 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
   const calendar = [...pending.map((edition) => edition.eventDate!), ...dates.slice(0, limit)];
   return (
     <>
-      <section className="app-panel events-banner">
-        <div className="events-summary">
-          <div className="events-actions">
-            <EventState state={state} />
-            {onChange && <span>{t('app.eventFields.' + event.visibility)}</span>}
-            <Progress event={event} />
-          </div>
-          <h1>{event.name}</h1>
-          <strong>
-            {event.format} ·{' '}
-            {t('app.events.capacity', { count: event.plannedRounds, players: event.maxPlayers })}
-            {event.price ? ' · ' + event.price : ''}
-          </strong>
-          {event.imageUrl && (
-            <a className="event-poster" href={event.imageUrl} target="_blank" rel="noreferrer">
-              <img src={event.imageUrl} alt={t('app.events.imageAlt', { name: event.name })} />
-            </a>
-          )}
-          {event.visibility !== 'private' && (
-            <div className="events-actions">
-              {onChange && (
-                <Link to={path} className={secondary}>
-                  <ArrowUpRightFromSquare size={16} aria-hidden />
-                  {t('app.events.preview')}
-                </Link>
-              )}
-              {supabaseConfigured && <ShareButton title={event.name} url={publicAppUrl(path)} />}
-            </div>
-          )}
-        </div>
-        <div className="events-when">
-          <h2>{t('app.events.' + (active.length ? 'current' : next ? 'next' : 'noDates'))}</h2>
-          {active.map((edition) => {
-            const started = hasStarted(edition);
-            return (
-              <div className="events-today" key={edition.id}>
-                <EditionNumber number={edition.eventNumber} total={event.target} />
-                <h3>{edition.name}</h3>
-                <strong>
-                  {format(edition.eventDate!)} · {eventTime(event, edition.eventDate!)}
-                </strong>
-                <p>
-                  {t(started ? 'app.events.active' : 'app.events.pending')} ·{' '}
-                  {t('app.events.players', { count: edition.players.length })}
-                </p>
-                <span>{place}</span>
-                <div className="events-actions">
-                  {onChange ? (
-                    <Link className={primary} to={'/tournaments/' + edition.id}>
-                      {t('app.events.play')}
-                    </Link>
-                  ) : (
-                    <>
-                      {edition.isPublic && supabaseConfigured && (
-                        <Link className={secondary} to={'/t/' + edition.publicSlug}>
-                          {t('app.tournament.publicView')}
-                        </Link>
-                      )}
-                      {!started && supabaseConfigured && (
-                        <Link className={primary} to="/unirse">
-                          {t('app.events.join')}
-                        </Link>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          {!active.length && (
+      <div className="event-top">
+        <EventHero
+          event={event}
+          back={back}
+          status={
             <>
-              {next && <strong>{format(next) + ' · ' + eventTime(event, next)}</strong>}
-              <span>{place}</span>
+              <EventState state={state} />
+              {managing && <span>{t('app.eventFields.' + event.visibility)}</span>}
             </>
-          )}
-        </div>
-      </section>
+          }
+          actions={
+            <>
+              {shared && supabaseConfigured && (
+                <ShareButton compact title={event.name} url={publicAppUrl(path)} />
+              )}
+              {actions.length > 0 ? (
+                <ActionMenu label={t('app.events.options')} actions={actions} />
+              ) : (
+                onReload && (
+                  <Button
+                    variant="outline"
+                    className={secondary + ' app-button--icon'}
+                    aria-label={t('app.public.refresh')}
+                    title={t('app.public.refresh')}
+                    disabled={busy}
+                    onClick={onReload}
+                  >
+                    <RefreshCw size={16} aria-hidden />
+                  </Button>
+                )
+              )}
+            </>
+          }
+        />
+        <EventMoment
+          event={event}
+          results={results}
+          managing={managing}
+          busy={busy}
+          format={format}
+          onResume={resume}
+          onStandings={() => openTab('standings')}
+        />
+      </div>
+      <SeasonPath
+        event={event}
+        results={results}
+        managing={managing}
+        format={format}
+        progress={progress}
+      />
 
       <TabList
         id={panelId}
         label={event.name}
         value={view}
-        onChange={(key) => {
-          const search = new URLSearchParams(params);
-          if (key === 'info') search.delete('tab');
-          else search.set('tab', key);
-          setParams(search, { replace: true, preventScrollReset: true });
-        }}
+        onChange={openTab}
         tabs={[
           { key: 'info', label: t('app.events.info'), icon: Info },
           { key: 'standings', label: t('app.events.ranking'), icon: Trophy },
@@ -301,54 +334,6 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
                   )}
                 </div>
               </div>
-              {onChange && (
-                <div className="events-actions events-manage">
-                  <Button
-                    variant={active.length ? 'outline' : undefined}
-                    className={active.length ? secondary : primary}
-                    onClick={onEdit}
-                    disabled={busy}
-                  >
-                    <Pencil size={16} aria-hidden />
-                    {t('app.events.edit')}
-                  </Button>
-                  {state !== 'ended' && (
-                    <Button
-                      variant="outline"
-                      className={secondary}
-                      disabled={busy}
-                      onClick={() =>
-                        void onChange({ ...event, status: paused ? 'active' : 'paused' })
-                      }
-                    >
-                      {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-                      {t(paused ? 'app.events.resume' : 'app.events.pause')}
-                    </Button>
-                  )}
-                  {event.status !== 'ended' && (
-                    <Button
-                      className="app-button app-button--danger"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => confirm('end')}
-                    >
-                      <Flag size={16} aria-hidden />
-                      {t('app.events.end')}
-                    </Button>
-                  )}
-                  {onDelete && event.status === 'ended' && (
-                    <Button
-                      className="app-button app-button--danger"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => confirm('delete')}
-                    >
-                      <Trash2 size={16} aria-hidden />
-                      {t('app.events.remove')}
-                    </Button>
-                  )}
-                </div>
-              )}
             </section>
             {(event.status !== 'ended' || calendar.length > 0) && (
               <section className="app-panel events-section">
@@ -380,7 +365,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
             )}
           </>
         ) : (
-          <EventResults event={event} view={view} managing={Boolean(onChange)} format={format} />
+          <EventResults {...{ event, results, view, managing, format }} />
         )}
       </div>
       {confirmation && onChange && (
