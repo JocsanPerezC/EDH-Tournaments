@@ -1,6 +1,6 @@
 # Apps para Windows y Android
 
-Estado al 2026-12-01: la PWA está hecha y probada en la rama `pwa`, sin publicar en `main`. Este documento guarda el objetivo, lo hecho y lo que falta, para retomarlo.
+Estado al 2026-12-26: la PWA ya está en `main` y se publica con cada despliegue; faltan las tiendas de Windows y Android. Este documento guarda el objetivo, lo hecho y lo que falta, para retomarlo.
 
 ## Objetivo
 
@@ -9,7 +9,7 @@ Estado al 2026-12-01: la PWA está hecha y probada en la rama `pwa`, sin publica
 
 Las dos se construyen sobre la **PWA**: es la misma web, instalable, que se actualiza sola con cada despliegue.
 
-## Hecho (rama `pwa`)
+## Hecho
 
 - PWA con `vite-plugin-pwa`: manifest, service worker de Workbox e íconos en `public/icons/`. Detalle técnico en [decisions/0009-app-instalable.md](decisions/0009-app-instalable.md) y en [architecture.md](architecture.md) («App instalable (PWA)»).
 - La app instalada abre en `/dashboard` (sin sesión, en `/login`); dentro de ella, el landing manda al panel a quien tiene sesión.
@@ -17,16 +17,11 @@ Las dos se construyen sobre la **PWA**: es la misma web, instalable, que se actu
 - El último rol de cada cuenta se recuerda en el dispositivo para que un jugador sin señal vea su menú y su contador.
 - Probado con `npm run build` + `npx vite preview` (instalada desde Brave en Windows): se instala, abre en su ventana y funciona.
 - Sin botón propio de «Instalar app» por ahora: se usa el del navegador.
+- Si hubiera que revertirla: Instant Rollback de Vercel para la web y, para limpiar los service workers ya instalados, desplegar con `selfDestroying: true` en `VitePWA` (un `git revert` solo no basta, porque `vercel.json` devuelve `index.html` para el `sw.js` borrado y el navegador no lo desinstala).
 
 ## Falta
 
-### 1. Publicar la PWA en producción
-
-- Revisar la rama `pwa`, unirla a `main` y desplegar. Las tiendas necesitan la dirección pública real (`edh-tournaments.vercel.app`).
-- Antes, opcional: probarla en el celular con el enlace de prueba que Vercel crea para la rama.
-- Si hubiera que revertir: Instant Rollback de Vercel para la web y, para limpiar los service workers ya instalados, desplegar con `selfDestroying: true` en `VitePWA` (un `git revert` solo no basta, porque `vercel.json` devuelve `index.html` para el `sw.js` borrado y el navegador no lo desinstala).
-
-### 2. Windows para organizadores: Microsoft Store (recomendado)
+### 1. Windows para organizadores: Microsoft Store (recomendado)
 
 Un paquete de Windows generado desde la PWA con [PWABuilder](https://www.pwabuilder.com). Elegido sobre Tauri o Electron porque:
 
@@ -44,7 +39,7 @@ Pasos:
 
 Si se quisiera un `.exe` fuera de la Store: Tauri con la web cargada o empaquetada, más un flujo propio para Google (abrir el navegador del sistema y volver con un enlace de la app) y un certificado de firma (Azure Trusted Signing desde unos 10 USD al mes, o un certificado de 100–400 USD al año).
 
-### 3. Android para jugadores: Play Store como TWA
+### 2. Android para jugadores: Play Store como TWA
 
 Una app Android liviana (Trusted Web Activity) que abre la PWA en Chrome a pantalla completa. El inicio con Google funciona y se actualiza sola.
 

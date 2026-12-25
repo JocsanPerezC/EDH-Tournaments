@@ -2,7 +2,7 @@
 
 ## Auditoría de diseño
 
-> Usa `$tcg-ui-designer` para auditar esta pantalla. Confirma primero la implementación activa y consulta `docs/design-system.md`. No edites código: identifica los problemas más importantes y propone hasta dos mejoras que preserven la identidad visual, el responsive y los idiomas ES/EN.
+> Audita el diseño de esta pantalla. Confirma primero la implementación activa y consulta `docs/design-system.md`. No edites código: identifica los problemas más importantes y propone hasta dos mejoras que preserven la identidad visual, el responsive y los idiomas ES/EN.
 
 ## Orientación antes de una tarea amplia
 

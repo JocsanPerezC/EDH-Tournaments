@@ -120,7 +120,6 @@ export const landing = {
       standings: 'Standings',
       statistics: 'Statistics',
       settings: 'Settings',
-      history: 'History',
     },
     active: 'active',
     finished: 'finished',

@@ -85,7 +85,6 @@ export const admin = {
     metrics: {
       accounts: 'Accounts',
       adminAccess: 'Admin access',
-      activeTournaments: 'Active tournaments',
       registeredPlayers: 'Registered players',
     },
     tabs: {

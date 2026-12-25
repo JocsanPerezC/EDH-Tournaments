@@ -16,7 +16,3 @@ package-lock.json
 public/*.html
 # Diagrama de arquitectura generado con la skill stack-diagram.
 docs/arquitectura/
-# Librería minificada y guías generadas por la herramienta de video.
-videos/demo/assets/*.min.js
-videos/demo/AGENTS.md
-videos/demo/CLAUDE.md

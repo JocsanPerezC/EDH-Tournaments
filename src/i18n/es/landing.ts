@@ -123,7 +123,6 @@ export const landing = {
       standings: 'Clasificación',
       statistics: 'Estadísticas',
       settings: 'Configuración',
-      history: 'Historial',
     },
     active: 'activo',
     finished: 'finalizado',
