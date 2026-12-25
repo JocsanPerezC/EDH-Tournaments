@@ -146,14 +146,14 @@ export function VenueList({
           <VenueLinks place={venue} description={venue.name + ', ' + venueAddress(venue)} />
           <div className="events-actions">
             {venue.isPublic && (
-              <>
+              <div className="events-actions venue-card__public">
                 <Link className="events-link" to={'/s/' + venue.id}>
                   {t('app.venues.profile')}
                 </Link>
                 {supabaseConfigured && (
                   <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
                 )}
-              </>
+              </div>
             )}
             <Button
               variant="outline"
@@ -163,7 +163,7 @@ export function VenueList({
               onClick={() => onEdit(venue)}
             >
               <Pencil aria-hidden size={16} />
-              {t('app.venues.edit')}
+              {t('app.common.edit')}
             </Button>
             <Button
               variant="outline"
@@ -173,7 +173,7 @@ export function VenueList({
               onClick={() => onDelete(venue)}
             >
               <Trash2 aria-hidden size={16} />
-              {t('app.venues.delete')}
+              {t('app.common.delete')}
             </Button>
           </div>
         </li>

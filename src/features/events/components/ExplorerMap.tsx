@@ -106,7 +106,9 @@ export default function ExplorerMap({ pins }: { pins: ExplorerPin[] }) {
           maxWidth: 210,
           maxHeight: 180,
           offset: [0, -17],
-          autoPanPadding: [20, 32],
+          // Deja libres los botones de zoom, en la esquina superior izquierda.
+          autoPanPaddingTopLeft: [56, 20],
+          autoPanPaddingBottomRight: [16, 32],
         });
         pin.on('popupopen', () => {
           const close = pin.getPopup()?.getElement()?.querySelector('.leaflet-popup-close-button');

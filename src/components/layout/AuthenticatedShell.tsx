@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   BarChart3,
   CalendarDays,
+  Compass,
   ChevronDown,
   CircleUserRound,
   Heart,
@@ -32,6 +33,8 @@ export type NavigationItem = {
   compactLabel?: string;
   icon: LucideIcon;
   accent?: boolean;
+  /** Otras rutas que también marcan esta opción como activa. */
+  also?: string[];
   end?: boolean;
 };
 
@@ -59,6 +62,7 @@ export function NavigationLink({
   collapsed?: boolean;
 }) {
   const location = useLocation();
+  const inSection = item.also?.some((path) => location.pathname.startsWith(path));
   const pointsToCurrentAnchor =
     item.to.includes('#') && `${location.pathname}${location.hash}` === item.to;
   return (
@@ -68,7 +72,7 @@ export function NavigationLink({
       aria-label={collapsed || compact ? item.label : undefined}
       title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `app-sidebar__link${pointsToCurrentAnchor || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`
+        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`
       }
     >
       <item.icon aria-hidden="true" />
@@ -133,7 +137,9 @@ export function AuthenticatedShell({
     to: '/eventos',
     label: t(isPlayer ? 'app.events.explore' : 'app.events.mine'),
     compactLabel: t(isPlayer ? 'app.events.explore' : 'app.events.short'),
-    icon: CalendarDays,
+    icon: isPlayer ? Compass : CalendarDays,
+    // Los eventos y sedes públicos se abren desde Explorar.
+    also: isPlayer ? ['/e/', '/s/'] : undefined,
   };
   const globalItems: NavigationItem[] = isAdmin
     ? [

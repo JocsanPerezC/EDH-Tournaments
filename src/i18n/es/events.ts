@@ -34,6 +34,7 @@ export const events = {
   endHelp:
     'Se detendrá la programación. Las jornadas ya creadas seguirán disponibles y se conservarán los resultados.',
   remove: 'Eliminar evento',
+  removeHelp_zero: 'Se eliminará «{{name}}», que no tiene torneos. Esta acción es permanente.',
   removeHelp_one:
     'Se eliminará «{{name}}» y su torneo, con sus inscripciones y resultados. También dejará de contar en las estadísticas de los jugadores. Esta acción es permanente.',
   removeHelp_other:
@@ -75,7 +76,8 @@ export const events = {
   cancelFailed:
     'No pudimos cancelar esa fecha. Actualiza el calendario y comprueba si ya comenzó la jornada.',
   demo: 'En la demo, los torneos se crean al abrir o actualizar la aplicación. Para inscribir jugadores y compartir enlaces necesitas conectar Supabase.',
-  schedule: '{{frequency}} · {{time}} ({{zone}})',
+  schedule: '{{frequency}} · {{time}}',
+  zone: 'Hora de {{zone}}',
   until: 'Hasta el {{date}}',
   managing: 'Administrar',
   current: 'Torneos de hoy y en curso',

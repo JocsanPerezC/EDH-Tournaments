@@ -42,6 +42,10 @@ function useEventDate() {
   });
   return (date: string) => formatter.format(new Date(date));
 }
+function EventState({ state }: { state: string }) {
+  const { t } = useTranslation();
+  return <span className={'events-state is-' + state}>{t('app.events.' + state)}</span>;
+}
 function Progress({ event }: { event: EventSeries }) {
   const { t } = useTranslation();
   return (
@@ -73,7 +77,7 @@ export function EventCards({ events }: { events: EventSeries[] }) {
         <li key={event.id}>
           <Link className="app-panel events-card" to={'/eventos/' + event.id}>
             <div className="events-heading">
-              <span className="events-state">{t('app.events.' + eventStatus(event))}</span>
+              <EventState state={eventStatus(event)} />
               <ArrowUpRight aria-hidden />
             </div>
             <h2>{event.name}</h2>
@@ -142,7 +146,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
       <section className="app-panel events-banner">
         <div className="events-summary">
           <div className="events-actions">
-            <span className="events-state">{t('app.events.' + state)}</span>
+            <EventState state={state} />
             {onChange && <span>{t('app.eventFields.' + event.visibility)}</span>}
             <Progress event={event} />
           </div>
@@ -156,7 +160,12 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
           {event.information && <p className="whitespace-pre-wrap">{event.information}</p>}
           <div className="events-actions">
             {onChange && (
-              <Button className={primary} onClick={onEdit} disabled={busy}>
+              <Button
+                variant={active.length ? 'outline' : undefined}
+                className={active.length ? secondary : primary}
+                onClick={onEdit}
+                disabled={busy}
+              >
                 <Pencil size={16} aria-hidden />
                 {t('app.events.edit')}
               </Button>
@@ -173,6 +182,43 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
               </>
             )}
           </div>
+          {onChange && (
+            <div className="events-actions events-manage">
+              {state !== 'ended' && (
+                <Button
+                  variant="outline"
+                  className={secondary}
+                  disabled={busy}
+                  onClick={() => void onChange({ ...event, status: paused ? 'active' : 'paused' })}
+                >
+                  {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+                  {t(paused ? 'app.events.resume' : 'app.events.pause')}
+                </Button>
+              )}
+              {event.status !== 'ended' && (
+                <Button
+                  className="app-button app-button--danger"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => confirm('end')}
+                >
+                  <Flag size={16} aria-hidden />
+                  {t('app.events.end')}
+                </Button>
+              )}
+              {onDelete && event.status === 'ended' && (
+                <Button
+                  className="app-button app-button--danger"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => confirm('delete')}
+                >
+                  <Trash2 size={16} aria-hidden />
+                  {t('app.events.remove')}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         <div className="events-when">
           <CalendarDays aria-hidden size={26} />
@@ -180,10 +226,14 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
             {t('app.events.schedule', {
               frequency: t('app.eventFields.' + event.frequency),
               time: event.startTime,
-              zone: event.timeZone.replaceAll('_', ' '),
             })}
           </strong>
-          {weekdayNames.length > 0 && <span>{weekdayNames.join(' · ')}</span>}
+          {event.timeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone && (
+            <span>{t('app.events.zone', { zone: event.timeZone.replaceAll('_', ' ') })}</span>
+          )}
+          {weekdayNames.length > 0 && (
+            <span className="events-weekdays">{weekdayNames.join(' · ')}</span>
+          )}
           {event.endsOn && <span>{t('app.events.until', { date: format(event.endsOn) })}</span>}
           <p>{location}</p>
           {event.venuePublic && event.venueId && (
@@ -196,44 +246,6 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
           )}
         </div>
       </section>
-
-      {onChange && (
-        <div className="events-actions">
-          {state !== 'ended' && (
-            <Button
-              variant="outline"
-              className={secondary}
-              disabled={busy}
-              onClick={() => void onChange({ ...event, status: paused ? 'active' : 'paused' })}
-            >
-              {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-              {t(paused ? 'app.events.resume' : 'app.events.pause')}
-            </Button>
-          )}
-          {event.status !== 'ended' && (
-            <Button
-              className="app-button app-button--danger"
-              variant="outline"
-              disabled={busy}
-              onClick={() => confirm('end')}
-            >
-              <Flag size={16} aria-hidden />
-              {t('app.events.end')}
-            </Button>
-          )}
-          {onDelete && event.status === 'ended' && (
-            <Button
-              className="app-button app-button--danger"
-              variant="outline"
-              disabled={busy}
-              onClick={() => confirm('delete')}
-            >
-              <Trash2 size={16} aria-hidden />
-              {t('app.events.remove')}
-            </Button>
-          )}
-        </div>
-      )}
 
       {active.length > 0 && (
         <section className="app-panel events-section">

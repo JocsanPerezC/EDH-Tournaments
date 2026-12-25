@@ -44,6 +44,11 @@
   font-weight: 750;
   line-height: 1.2;
 }
+.events-page--form > h1,
+.events-page .events-heading h1 {
+  font-size: var(--app-title-display);
+  font-weight: 400;
+}
 .events-heading h1 svg,
 .events-empty svg {
   color: var(--accent-text);
@@ -80,6 +85,27 @@
   padding: 0.25rem 0.65rem;
   font-weight: 650;
   font-size: var(--app-text-sm);
+}
+.events-state.is-active {
+  background: var(--success-soft);
+  color: var(--primary-strong);
+}
+.events-state.is-paused {
+  background: var(--highlight);
+  color: var(--ink-soft);
+}
+.events-state.is-ended {
+  background: var(--secondary);
+  color: var(--ink-soft);
+}
+.events-weekdays::first-letter {
+  text-transform: uppercase;
+}
+.events-weekdays {
+  display: block;
+}
+.players-ledger .events-note {
+  margin-bottom: 1rem;
 }
 .events-note {
   padding: 0.8rem 1rem;
@@ -146,7 +172,16 @@
   .events-row {
     gap: 0.5rem;
   }
-  .events-row > .events-actions {
+  .events-row > .events-actions,
+  .events-row--stat > * {
     width: 100%;
+  }
+  .events-row--stat {
+    gap: 0.1rem;
+  }
+  /* La acción principal va primero y completa; las demás comparten la fila. */
+  .events-heading .events-actions .app-button--primary:not(:only-child) {
+    order: -1;
+    flex: 1 1 100%;
   }
 }

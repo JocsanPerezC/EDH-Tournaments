@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, MapPinned, Plus, RefreshCw } from 'lucide-react';
+import { CalendarDays, Compass, MapPinned, Plus, RefreshCw } from 'lucide-react';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { listPublicVenues } from '@/data/venueRepository';
 import type { Venue } from '@/domain/venues';
@@ -217,7 +217,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
           ) : null
         ) : (
           <h1>
-            <CalendarDays aria-hidden />
+            {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
             {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
           </h1>
         )}

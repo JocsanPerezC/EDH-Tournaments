@@ -97,7 +97,7 @@ export function EventResults({
             {rows.map(({ player }) => {
               const stats = attendance.get(player.id)!;
               return (
-                <li className="events-row" key={player.id}>
+                <li className="events-row events-row--stat" key={player.id}>
                   <strong>{player.name}</strong>
                   <span>
                     {t('app.events.attendance', {

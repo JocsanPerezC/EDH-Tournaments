@@ -279,9 +279,9 @@ export function EventForm({
                   </option>
                 ))}
               </select>
+              <span className="venue-hint">{t(`app.eventFields.${draft.visibility}Hint`)}</span>
             </label>
           </div>
-          <p>{t(`app.eventFields.${draft.visibility}Hint`)}</p>
         </fieldset>
         <fieldset disabled={busy}>
           <legend>
@@ -425,6 +425,7 @@ export function EventForm({
                       </option>
                     ))}
                   </select>
+                  {error('venueId')}
                 </label>
               )}
               {selected && (
@@ -454,7 +455,7 @@ export function EventForm({
                   </Button>
                 </div>
               )}
-              {error('venueId')}
+              {!venues.length && error('venueId')}
             </>
           ) : (
             <>

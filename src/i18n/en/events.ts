@@ -34,6 +34,7 @@ export const events = {
   end: 'End event',
   endHelp: 'Scheduling will stop. Existing tournaments and their results will stay available.',
   remove: 'Delete event',
+  removeHelp_zero: 'This deletes “{{name}}”, which has no tournaments. This is permanent.',
   removeHelp_one:
     'This deletes “{{name}}” and its tournament, including registrations and results. It will also stop counting toward player statistics. This is permanent.',
   removeHelp_other:
@@ -75,7 +76,8 @@ export const events = {
   cancelFailed:
     'We couldn’t cancel that date. Refresh the calendar and check whether play has started.',
   demo: 'In the demo, tournaments are created when you open or refresh the app. Connect Supabase to register players and share links.',
-  schedule: '{{frequency}} · {{time}} ({{zone}})',
+  schedule: '{{frequency}} · {{time}}',
+  zone: '{{zone}} time',
   until: 'Through {{date}}',
   managing: 'Manage',
   current: 'Today’s tournaments and ongoing games',
