@@ -42,6 +42,7 @@ export async function saveVenue(draft: VenueDraft, id?: string): Promise<Venue> 
   // Sin 20261230120000 no se puede guardar el país. Solo se omite si es el que tendrá después.
   if (error?.code === 'PGRST204' && country === LEGACY_COUNTRY)
     ({ data, error } = await write(payload));
+  if (error?.message.includes('venues_hidden_check')) throw new Error('venue_hidden');
   if (error) throw error;
   return { ...data!, country, isPublic };
 }

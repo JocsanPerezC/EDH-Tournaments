@@ -155,7 +155,7 @@ export function isEventDate(event: EventDraft, date: string) {
 }
 
 export function eventStatus(
-  event: EventSeries,
+  event: Pick<EventSeries, 'status' | 'endsOn' | 'timeZone' | 'target' | 'completed'>,
   today = localDate(event.timeZone),
 ): EventDraft['status'] {
   if ((event.endsOn && today > event.endsOn) || (event.target && event.completed >= event.target))

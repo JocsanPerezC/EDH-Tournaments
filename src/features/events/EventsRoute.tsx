@@ -30,6 +30,8 @@ function errorKey(error: unknown, fallback: string) {
   if (error && typeof error === 'object') {
     if ('message' in error && error.message === 'event_limit') return 'app.events.limit';
     if ('message' in error && error.message === 'event_venue') return 'app.venues.invalid';
+    if ('message' in error && String(error.message).includes('events_hidden_check'))
+      return 'app.events.hiddenByAdmin';
     if ('code' in error && error.code === 'PGRST202') return 'app.events.unavailable';
   }
   return fallback;

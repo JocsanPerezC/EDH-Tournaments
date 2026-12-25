@@ -77,6 +77,8 @@ export const events = {
   failed: 'No pudimos cargar los eventos. Revisa tu conexión e inténtalo de nuevo.',
   saveFailed: 'No se guardaron los cambios. Comprueba las fechas y vuelve a intentarlo.',
   limit: 'Ya tienes 10 eventos activos. Pausa o finaliza uno para activar otro.',
+  hiddenByAdmin:
+    'Administración ocultó este evento. Solo puedes guardarlo como privado; escríbenos si crees que es un error.',
   cancelFailed:
     'No pudimos cancelar esa fecha. Actualiza el calendario y comprueba si ya comenzó la jornada.',
   demo: 'En la demo, los torneos se crean al abrir o actualizar la aplicación. Para inscribir jugadores y compartir enlaces necesitas conectar Supabase.',

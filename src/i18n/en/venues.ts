@@ -35,6 +35,8 @@ export const venues = {
   intro: 'Save a store, café or meeting place to use in your events.',
   loadFailed: 'We couldn’t load your venues.',
   saveFailed: 'We couldn’t save the venue. Please try again.',
+  hiddenByAdmin:
+    'An administrator hid this venue. You can only save it as private; write to us if you think this is a mistake.',
   deleteFailed: 'We couldn’t delete the venue. Please try again.',
   invalid: 'This venue is no longer available. Refresh the page and choose another one.',
   unavailable:

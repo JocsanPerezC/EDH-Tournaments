@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Settings2, Trash2 } from 'lucide-react';
-import type { AdminProfile, AdminTournament } from '@/data/adminRepository';
-import { Avatar } from '@/components/ui/Avatar';
+import { CalendarDays, Settings2, Trash2 } from 'lucide-react';
+import type { AdminEvent, AdminProfile, AdminTournament } from '@/data/adminRepository';
 import { Badge } from '@/components/ui/Badge';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { displayDate } from '@/features/admin/adminFormat';
 import type { SortState, TournamentSortKey } from '@/features/admin/adminStats';
-import { SortHeader } from '@/features/admin/components/AdminTable';
+import { Organizer, SortHeader, Visibility } from '@/features/admin/components/AdminTable';
 import i18n from '@/i18n';
 
 export type TournamentView = 'table' | 'cards';
@@ -23,34 +22,9 @@ type Props = {
   /** Mayor cantidad de participantes de toda la lista filtrada (no solo de esta página). */
   maxPlayers: number;
   onOpenOrganizer: (id: string) => void;
+  /** Eventos por id, para decir a cuál pertenece cada torneo. */
+  eventsById: Map<string, AdminEvent>;
 };
-
-function Organizer({ profile, onOpen }: { profile?: AdminProfile; onOpen: (id: string) => void }) {
-  const content = (
-    <>
-      <Avatar
-        name={profile ? profile.nickname || profile.displayName : '?'}
-        src={profile?.avatarUrl}
-        className="admin-account__avatar"
-      />
-      <span className={profile ? undefined : 'admin-muted'}>
-        {profile?.displayName ?? i18n.t('app.admin.organizerRemoved')}
-      </span>
-    </>
-  );
-  return profile ? (
-    <button
-      type="button"
-      className="admin-account admin-link"
-      aria-label={i18n.t('app.admin.accounts.openDetail', { name: profile.displayName })}
-      onClick={() => onOpen(profile.id)}
-    >
-      {content}
-    </button>
-  ) : (
-    <span className="admin-account">{content}</span>
-  );
-}
 
 function Name({ tournament, linked }: { tournament: AdminTournament; linked: boolean }) {
   return (
@@ -66,6 +40,19 @@ function Name({ tournament, linked }: { tournament: AdminTournament; linked: boo
   );
 }
 
+/** Evento al que pertenece el torneo; un torneo suelto no muestra nada. */
+function EventName({ event }: { event?: AdminEvent }) {
+  return (
+    event && (
+      <span className="admin-table__event">
+        <CalendarDays aria-hidden="true" />
+        <span className="sr-only">{i18n.t('app.admin.tournaments.event')}: </span>
+        {event.name}
+      </span>
+    )
+  );
+}
+
 /** Número de participantes con una barra proporcional al torneo más grande de la lista. */
 function Participants({ count, max }: { count: number; max: number }) {
   return (
@@ -78,22 +65,20 @@ function Participants({ count, max }: { count: number; max: number }) {
   );
 }
 
-function Visibility({ isPublic }: { isPublic: boolean }) {
-  return (
-    <span className={`admin-pill${isPublic ? ' is-public' : ''}`}>
-      {isPublic ? i18n.t('app.admin.public') : i18n.t('app.admin.private')}
-    </span>
-  );
-}
-
 function Actions({
   tournament,
   isSuperAdmin,
   deletingId,
   onDelete,
-}: Pick<Props, 'isSuperAdmin' | 'deletingId' | 'onDelete'> & { tournament: AdminTournament }) {
+  event,
+}: Pick<Props, 'isSuperAdmin' | 'deletingId' | 'onDelete'> & {
+  tournament: AdminTournament;
+  event?: AdminEvent;
+}) {
   if (!isSuperAdmin) return <span className="admin-muted">—</span>;
   const deleting = deletingId === tournament.id;
+  // La base solo deja borrar sus torneos cuando el organizador ya finalizó el evento.
+  const locked = event !== undefined && !event.closed;
   return (
     <ActionMenu
       label={i18n.t('app.common.optionsFor', { name: tournament.name })}
@@ -108,7 +93,8 @@ function Actions({
           label: i18n.t(deleting ? 'app.admin.deleting' : 'app.common.delete'),
           icon: Trash2,
           danger: true,
-          disabled: deleting,
+          disabled: deleting || locked,
+          help: locked ? i18n.t('app.admin.tournaments.eventLocked') : undefined,
           onSelect: () => onDelete(tournament),
         },
       ]}
@@ -124,8 +110,11 @@ export function AdminTournamentsTable({
   onSort,
   maxPlayers,
   onOpenOrganizer,
+  eventsById,
   ...actions
 }: Props) {
+  const eventOf = (tournament: AdminTournament) =>
+    tournament.eventId ? eventsById.get(tournament.eventId) : undefined;
   const header = (key: TournamentSortKey, label: string) => (
     <SortHeader label={label} sortKey={key} sort={sort} onSort={onSort} />
   );
@@ -145,12 +134,15 @@ export function AdminTournamentsTable({
                   <span className="admin-table__secondary">
                     {tournament.format} · {displayDate(tournament.createdAt)}
                   </span>
+                  <EventName event={eventOf(tournament)} />
                 </span>
                 <span className="admin-card__tools">
                   <span className="admin-status">
                     <Badge>{tournament.status}</Badge>
                   </span>
-                  {actions.isSuperAdmin && <Actions tournament={tournament} {...actions} />}
+                  {actions.isSuperAdmin && (
+                    <Actions tournament={tournament} event={eventOf(tournament)} {...actions} />
+                  )}
                 </span>
               </header>
               <Organizer profile={profilesById.get(tournament.ownerId)} onOpen={onOpenOrganizer} />
@@ -201,6 +193,7 @@ export function AdminTournamentsTable({
               <td>
                 <Name tournament={tournament} linked={actions.isSuperAdmin} />
                 <span className="admin-table__secondary">{tournament.format}</span>
+                <EventName event={eventOf(tournament)} />
               </td>
               <td>
                 <Organizer
@@ -222,7 +215,7 @@ export function AdminTournamentsTable({
                 <Visibility isPublic={tournament.isPublic} />
               </td>
               <td className="is-end">
-                <Actions tournament={tournament} {...actions} />
+                <Actions tournament={tournament} event={eventOf(tournament)} {...actions} />
               </td>
             </tr>
           ))}

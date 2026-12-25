@@ -1,4 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { AdminProfile } from '@/data/adminRepository';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import type { SortState } from '@/features/admin/adminStats';
 import i18n from '@/i18n';
@@ -87,5 +89,58 @@ export function AdminPagination({
         </span>
       )}
     </nav>
+  );
+}
+
+/** Dueño de un torneo, evento o sede; abre el detalle de su cuenta si todavía existe. */
+export function Organizer({
+  profile,
+  onOpen,
+}: {
+  profile?: AdminProfile;
+  onOpen: (id: string) => void;
+}) {
+  const content = (
+    <>
+      <Avatar
+        name={profile ? profile.nickname || profile.displayName : '?'}
+        src={profile?.avatarUrl}
+        className="admin-account__avatar"
+      />
+      <span className={profile ? undefined : 'admin-muted'}>
+        {profile?.displayName ?? i18n.t('app.admin.organizerRemoved')}
+      </span>
+    </>
+  );
+  return profile ? (
+    <button
+      type="button"
+      className="admin-account admin-link"
+      aria-label={i18n.t('app.admin.accounts.openDetail', { name: profile.displayName })}
+      onClick={() => onOpen(profile.id)}
+    >
+      {content}
+    </button>
+  ) : (
+    <span className="admin-account">{content}</span>
+  );
+}
+
+/** Visibilidad de un torneo, evento o sede; lo que ocultó administración va en rojo. */
+export function Visibility({
+  isPublic,
+  hidden = false,
+  label,
+}: {
+  isPublic: boolean;
+  hidden?: boolean;
+  label?: string;
+}) {
+  return (
+    <span className={`admin-pill${hidden ? ' is-danger' : isPublic ? ' is-public' : ''}`}>
+      {hidden
+        ? i18n.t('app.admin.hidden')
+        : (label ?? i18n.t(isPublic ? 'app.admin.public' : 'app.admin.private'))}
+    </span>
   );
 }

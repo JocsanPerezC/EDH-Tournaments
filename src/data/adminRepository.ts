@@ -1,3 +1,4 @@
+import { eventStatus, type EventSeries } from '@/domain/events';
 import { loadSupabase } from '@/lib/supabase/client';
 
 export type AppRole = 'player' | 'organizer' | 'admin' | 'super_admin';
@@ -26,6 +27,38 @@ export type AdminTournament = {
   createdAt: string;
   playerCount: number;
   roundCount: number;
+  /** Evento que lo generó; sin valor, es un torneo suelto. */
+  eventId?: string;
+};
+
+export type AdminEvent = {
+  id: string;
+  name: string;
+  format: string;
+  ownerId: string;
+  venueId: string;
+  /** Terminado también si pasó su última fecha o completó sus torneos. */
+  status: EventSeries['status'];
+  /** El organizador lo finalizó: ya se pueden borrar sus torneos. */
+  closed: boolean;
+  visibility: EventSeries['visibility'];
+  /** Oculto por administración: es privado y su organizador no lo puede publicar. */
+  hidden: boolean;
+  imageUrl?: string;
+  tournamentCount: number;
+};
+
+export type AdminVenue = {
+  id: string;
+  name: string;
+  country: string;
+  province: string;
+  canton: string;
+  ownerId: string;
+  isPublic: boolean;
+  /** Oculta por administración: su organizador no la puede publicar. */
+  hidden: boolean;
+  eventCount: number;
 };
 
 export type AdminOverview = {
@@ -33,6 +66,9 @@ export type AdminOverview = {
   tournaments: AdminTournament[];
   /** Inscripciones activas en todos los torneos (contador de "Jugadores activos"). */
   activePlayerCount: number;
+  /** Sin valor si no se pudieron leer: falta la migración 20261231120000. */
+  events?: AdminEvent[];
+  venues?: AdminVenue[];
 };
 
 type Row = Record<string, unknown>;
@@ -47,7 +83,13 @@ async function client() {
 
 export async function loadAdminOverview(): Promise<AdminOverview> {
   const db = await client();
-  const [profilesResponse, tournamentsResponse, activePlayersResponse] = await Promise.all([
+  const [
+    profilesResponse,
+    tournamentsResponse,
+    activePlayersResponse,
+    eventsResponse,
+    venuesResponse,
+  ] = await Promise.all([
     db
       .from('profiles')
       .select(
@@ -57,15 +99,62 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     db
       .from('tournaments')
       .select(
-        'id, owner_id, name, format, status, is_public, created_at, players(count), rounds(count)',
+        'id, owner_id, name, format, status, is_public, created_at, event_id, players(count), rounds(count)',
       )
       .order('created_at', { ascending: false }),
     db.from('players').select('id', { count: 'exact', head: true }).eq('is_active', true),
+    db
+      .from('events')
+      .select(
+        'id, owner_id, venue_id, name, format, status, visibility, hidden_visibility, image_path, ends_on, time_zone, target',
+      )
+      .order('name'),
+    db
+      .from('venues')
+      .select('id, owner_id, name, country, province, canton, is_public, hidden')
+      .order('name'),
   ]);
 
   if (profilesResponse.error) throw profilesResponse.error;
   if (tournamentsResponse.error) throw tournamentsResponse.error;
   if (activePlayersResponse.error) throw activePlayersResponse.error;
+
+  const tournaments = rows(tournamentsResponse.data).map((row): AdminTournament => ({
+    id: String(row.id),
+    ownerId: String(row.owner_id),
+    name: String(row.name),
+    format: String(row.format),
+    status: String(row.status),
+    isPublic: Boolean(row.is_public),
+    createdAt: String(row.created_at),
+    playerCount: relatedCount(row.players),
+    roundCount: relatedCount(row.rounds),
+    eventId: row.event_id ? String(row.event_id) : undefined,
+  }));
+  const events = eventsResponse.data?.map((row): AdminEvent => {
+    const editions = tournaments.filter((tournament) => tournament.eventId === row.id);
+    return {
+      id: row.id,
+      name: row.name,
+      format: row.format,
+      ownerId: row.owner_id,
+      venueId: row.venue_id,
+      status: eventStatus({
+        status: row.status as EventSeries['status'],
+        endsOn: row.ends_on,
+        timeZone: row.time_zone,
+        target: row.target,
+        completed: editions.filter((tournament) => tournament.status === 'finalizado').length,
+      }),
+      closed: row.status === 'ended',
+      visibility: row.visibility as EventSeries['visibility'],
+      hidden: row.hidden_visibility !== null,
+      imageUrl: row.image_path
+        ? db.storage.from('event-images').getPublicUrl(row.image_path).data.publicUrl
+        : undefined,
+      tournamentCount: editions.length,
+    };
+  });
 
   return {
     profiles: rows(profilesResponse.data).map((row) => ({
@@ -86,16 +175,18 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       consentPending: Boolean(row.legal_consent_required),
     })),
     activePlayerCount: activePlayersResponse.count ?? 0,
-    tournaments: rows(tournamentsResponse.data).map((row) => ({
-      id: String(row.id),
-      ownerId: String(row.owner_id),
-      name: String(row.name),
-      format: String(row.format),
-      status: String(row.status),
-      isPublic: Boolean(row.is_public),
-      createdAt: String(row.created_at),
-      playerCount: relatedCount(row.players),
-      roundCount: relatedCount(row.rounds),
+    tournaments,
+    events,
+    venues: venuesResponse.data?.map((row): AdminVenue => ({
+      id: row.id,
+      name: row.name,
+      country: row.country,
+      province: row.province,
+      canton: row.canton,
+      ownerId: row.owner_id,
+      isPublic: row.is_public,
+      hidden: row.hidden,
+      eventCount: events?.filter((event) => event.venueId === row.id).length ?? 0,
     })),
   };
 }
@@ -110,6 +201,29 @@ export async function updateProfileRole(profileId: string, role: AssignableRole)
   if (error) throw error;
 }
 
+/** Oculta un evento con sus torneos, o le devuelve la visibilidad que tenía. */
+export async function setEventHidden(id: string, hidden: boolean) {
+  const { error } = await (await client()).rpc('admin_set_event_hidden', { event_id: id, hidden });
+  if (error) throw error;
+}
+
+export async function setVenueHidden(id: string, hidden: boolean) {
+  const { error } = await (await client()).rpc('admin_set_venue_hidden', { venue_id: id, hidden });
+  if (error) throw error;
+}
+
+/**
+ * Quita la imagen de un evento y borra su archivo, que tiene una dirección pública. Devuelve
+ * `false` si el evento quedó sin imagen pero el archivo no se pudo borrar.
+ */
+export async function removeEventImage(id: string) {
+  const db = await client();
+  const { data: path, error } = await db.rpc('admin_remove_event_image', { event_id: id });
+  if (error) throw error;
+  const removal = await db.storage.from('event-images').remove([path]);
+  return !removal.error && removal.data.length > 0;
+}
+
 export type AuditAction =
   | 'account.created'
   | 'account.role_chosen'
@@ -121,7 +235,17 @@ export type AuditAction =
   | 'account.unsuspended'
   | 'tournament.created'
   | 'tournament.finished'
-  | 'tournament.deleted';
+  | 'tournament.deleted'
+  | 'event.created'
+  | 'event.finished'
+  | 'event.deleted'
+  | 'event.hidden'
+  | 'event.shown'
+  | 'event.image_removed'
+  | 'venue.created'
+  | 'venue.deleted'
+  | 'venue.hidden'
+  | 'venue.shown';
 
 export type AuditEntry = {
   id: number;
@@ -129,7 +253,7 @@ export type AuditEntry = {
   actorId?: string;
   actorLabel: string;
   action: AuditAction;
-  targetType: 'account' | 'tournament';
+  targetType: 'account' | 'tournament' | 'event' | 'venue';
   targetId?: string;
   targetLabel: string;
   details: Record<string, unknown>;
@@ -157,7 +281,7 @@ export async function loadAuditLog(
     actorId: row.actor_id ? String(row.actor_id) : undefined,
     actorLabel: String(row.actor_label ?? ''),
     action: String(row.action) as AuditAction,
-    targetType: row.target_type === 'tournament' ? 'tournament' : 'account',
+    targetType: String(row.target_type) as AuditEntry['targetType'],
     targetId: row.target_id ? String(row.target_id) : undefined,
     targetLabel: String(row.target_label ?? ''),
     details:

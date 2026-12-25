@@ -43,3 +43,6 @@
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
 - [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
 - [ ] Explorar abierto al público: ver eventos y sedes sin iniciar sesión (hoy exige cuenta), con enlace desde el landing, y un menú para ordenar por fecha o distancia.
+- [x] Eventos y sedes en Administración: secciones propias con filtros, ocultar y volver a mostrar, quitar la imagen de un evento, evento de cada torneo y su actividad.
+- [ ] Estadísticas del organizador por evento: ver todos los torneos o los de un solo evento, asistencia por fecha y quiénes vuelven más. Se calcula con los torneos ya cargados (`src/domain/organizerStatistics.ts`), probablemente sin migración.
+- [ ] Ligas del jugador en sus estadísticas: en cuáles participa, con su puesto, sus puntos y las fechas que jugó. Probablemente necesita una función nueva en la base.

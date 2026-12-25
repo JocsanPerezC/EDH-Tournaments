@@ -2,14 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { FilterSelect } from '@/components/ui/FilterControls';
 import { useAuth } from '@/state/AuthContext';
 import { deleteRemoteTournament } from '@/data/tournamentRepository';
-import { loadAdminOverview, type AdminOverview, type AdminProfile } from '@/data/adminRepository';
+import {
+  loadAdminOverview,
+  type AdminOverview,
+  type AdminProfile,
+  type AdminTournament,
+} from '@/data/adminRepository';
 import { deleteManagedUser, listManagedUsers, type ManagedUser } from '@/data/adminUsersRepository';
 import {
   Activity,
+  CalendarDays,
   Database,
   KeyRound,
   LayoutDashboard,
   LayoutGrid,
+  MapPinned,
   RefreshCw,
   ShieldCheck,
   Table,
@@ -61,13 +68,20 @@ import {
 import { AdminPagination } from '@/features/admin/components/AdminTable';
 import { AdminHome } from '@/features/admin/components/AdminHome';
 import { AdminActivity } from '@/features/admin/components/AdminActivity';
+import { AdminEvents } from '@/features/admin/components/AdminEvents';
+import { AdminVenues } from '@/features/admin/components/AdminVenues';
 import { AdminAccess } from '@/features/admin/components/AdminAccess';
 import { AdminAccountDetail } from '@/features/admin/components/AdminAccountDetail';
 import { panel } from '@/components/ui/classes';
 
 type StatusFilter = 'all' | 'activo' | 'finalizado';
+/** Torneos de un evento o sueltos. */
+type OriginFilter = 'all' | 'event' | 'standalone';
 type RoleFilter = 'all' | 'organizer' | 'player' | 'admin' | 'suspended';
 const STATUS_FILTERS: StatusFilter[] = ['all', 'activo', 'finalizado'];
+const ORIGIN_FILTERS: OriginFilter[] = ['all', 'event', 'standalone'];
+const matchesOrigin = (tournament: AdminTournament, filter: OriginFilter) =>
+  filter === 'all' || Boolean(tournament.eventId) === (filter === 'event');
 const ROLE_FILTERS: RoleFilter[] = ['all', 'organizer', 'player', 'admin', 'suspended'];
 const DEFAULT_ACCOUNT_SORT: SortState<AccountSortKey> = { key: 'registro', direction: 'desc' };
 const DEFAULT_TOURNAMENT_SORT: SortState<TournamentSortKey> = { key: 'fecha', direction: 'desc' };
@@ -218,18 +232,22 @@ export function AdminDashboard() {
   const accountPage = paginate(visibleProfiles, page);
 
   // Torneos: búsqueda, estado, vista, orden y página.
+  const originFilter = pick(url.get('origen'), ORIGIN_FILTERS, 'all');
+  const eventsById = new Map(overview?.events?.map((event) => [event.id, event]));
   const statusFilter = pick(url.get('estado'), STATUS_FILTERS, 'all');
   const tournamentView = pick<TournamentView>(url.get('vista'), ['table', 'cards'], 'table');
   const tournamentSort = parseSort(url.get('orden'), TOURNAMENT_SORT_KEYS, DEFAULT_TOURNAMENT_SORT);
   const searchedTournaments =
     overview?.tournaments.filter((tournament) =>
-      `${tournament.name} ${tournament.format} ${profilesById.get(tournament.ownerId)?.displayName ?? ''}`
+      `${tournament.name} ${tournament.format} ${eventsById.get(tournament.eventId ?? '')?.name ?? ''} ${profilesById.get(tournament.ownerId)?.displayName ?? ''}`
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase()),
     ) ?? [];
   const visibleTournaments = sortRows(
     searchedTournaments.filter(
-      (tournament) => statusFilter === 'all' || tournament.status === statusFilter,
+      (tournament) =>
+        (statusFilter === 'all' || tournament.status === statusFilter) &&
+        matchesOrigin(tournament, originFilter),
     ),
     tournamentSort,
     (tournament, key) =>
@@ -261,6 +279,18 @@ export function AdminDashboard() {
       label: i18n.t('app.admin.tabs.tournaments'),
       icon: Trophy,
       count: overview?.tournaments.length,
+    },
+    {
+      id: 'events',
+      label: i18n.t('app.admin.tabs.events'),
+      icon: CalendarDays,
+      count: overview?.events?.length,
+    },
+    {
+      id: 'venues',
+      label: i18n.t('app.admin.tabs.venues'),
+      icon: MapPinned,
+      count: overview?.venues?.length,
     },
     {
       id: 'players',
@@ -435,6 +465,28 @@ export function AdminDashboard() {
                       { value: 'cards', label: i18n.t('app.admin.view.cards'), icon: LayoutGrid },
                     ]}
                   />
+                  <FilterSelect<OriginFilter>
+                    label={i18n.t('app.admin.filters.origin')}
+                    value={originFilter}
+                    onChange={(value) =>
+                      url.update({ origen: value === 'all' ? null : value, pagina: null })
+                    }
+                    options={(
+                      [
+                        ['all', i18n.t('app.admin.filters.anyOrigin')],
+                        ['event', i18n.t('app.admin.filters.fromEvent')],
+                        ['standalone', i18n.t('app.admin.filters.standalone')],
+                      ] as const
+                    ).map(([value, label]) => ({
+                      value,
+                      label,
+                      count: searchedTournaments.filter(
+                        (tournament) =>
+                          (statusFilter === 'all' || tournament.status === statusFilter) &&
+                          matchesOrigin(tournament, value),
+                      ).length,
+                    }))}
+                  />
                   <FilterSelect<StatusFilter>
                     label={i18n.t('app.admin.filters.status')}
                     value={statusFilter}
@@ -451,7 +503,9 @@ export function AdminDashboard() {
                       value,
                       label,
                       count: searchedTournaments.filter(
-                        (tournament) => value === 'all' || tournament.status === value,
+                        (tournament) =>
+                          (value === 'all' || tournament.status === value) &&
+                          matchesOrigin(tournament, originFilter),
                       ).length,
                     }))}
                   />
@@ -461,6 +515,7 @@ export function AdminDashboard() {
             <AdminTournamentsTable
               tournaments={tournamentPage.rows}
               profilesById={profilesById}
+              eventsById={eventsById}
               isSuperAdmin={isSuperAdmin}
               deletingId={deletingTournament}
               onDelete={(tournament) => void removeAdminTournament(tournament)}
@@ -484,6 +539,40 @@ export function AdminDashboard() {
               onPage={(next) => url.update({ pagina: next > 1 ? next : null })}
             />
           </section>
+        )}
+        {overview &&
+          (section === 'events' || section === 'venues') &&
+          !(section === 'events' ? overview.events : overview.venues) && (
+            <section className="app-inline-error">{i18n.t('app.admin.notReady')}</section>
+          )}
+        {overview?.events && section === 'events' && (
+          <AdminEvents
+            events={overview.events}
+            venues={overview.venues ?? []}
+            profilesById={profilesById}
+            isSuperAdmin={isSuperAdmin}
+            search={search}
+            filter={url.get('estado')}
+            sortValue={url.get('orden')}
+            page={page}
+            onChange={url.update}
+            onOpenOrganizer={openAccount}
+            onChanged={refreshAll}
+          />
+        )}
+        {overview?.venues && section === 'venues' && (
+          <AdminVenues
+            venues={overview.venues}
+            profilesById={profilesById}
+            isSuperAdmin={isSuperAdmin}
+            search={search}
+            filter={url.get('visibilidad')}
+            sortValue={url.get('orden')}
+            page={page}
+            onChange={url.update}
+            onOpenOrganizer={openAccount}
+            onChanged={refreshAll}
+          />
         )}
         {/* Solo se montan al abrirlas: son las únicas que descargan los torneos completos. */}
         {overview && section === 'players' && (

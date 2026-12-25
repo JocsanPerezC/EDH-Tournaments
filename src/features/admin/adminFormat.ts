@@ -68,7 +68,11 @@ export function describeAudit(entry: AuditEntry) {
     return i18n.t('app.admin.activity.withGoogle');
   if (entry.action === 'tournament.finished' && details.automatic === true)
     return i18n.t('app.admin.activity.automaticClose');
-  if (entry.action.startsWith('tournament.') && typeof details.owner === 'string' && details.owner)
+  if (entry.action === 'tournament.created' && details.automatic === true)
+    return i18n.t('app.admin.activity.fromEvent', { name: String(details.event ?? '') });
+  if (entry.action === 'tournament.deleted' && details.automatic === true)
+    return i18n.t('app.admin.activity.notPlayed');
+  if (entry.targetType !== 'account' && typeof details.owner === 'string' && details.owner)
     return i18n.t('app.admin.activity.owner', { name: details.owner });
   return '';
 }

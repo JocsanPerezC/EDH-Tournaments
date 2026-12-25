@@ -35,6 +35,8 @@ export const venues = {
   intro: 'Guarda una tienda, cafetería o lugar de reunión para elegirlo en tus eventos.',
   loadFailed: 'No pudimos cargar tus sedes.',
   saveFailed: 'No pudimos guardar la sede. Vuelve a intentarlo.',
+  hiddenByAdmin:
+    'Administración ocultó esta sede. Solo puedes guardarla como privada; escríbenos si crees que es un error.',
   deleteFailed: 'No pudimos eliminar la sede. Vuelve a intentarlo.',
   invalid: 'Esta sede ya no está disponible. Actualiza la página y elige otra.',
   unavailable:

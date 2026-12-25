@@ -155,6 +155,7 @@ export type Database = {
           ends_on: string | null;
           format: string;
           frequency: string;
+          hidden_visibility: string | null;
           id: string;
           image_path: string | null;
           information: string;
@@ -186,6 +187,7 @@ export type Database = {
           ends_on?: string | null;
           format: string;
           frequency: string;
+          hidden_visibility?: string | null;
           id?: string;
           image_path?: string | null;
           information: string;
@@ -216,6 +218,7 @@ export type Database = {
           ends_on?: string | null;
           format?: string;
           frequency?: string;
+          hidden_visibility?: string | null;
           id?: string;
           image_path?: string | null;
           information?: string;
@@ -806,6 +809,7 @@ export type Database = {
           canton: string;
           country: string;
           district: string;
+          hidden: boolean;
           id: string;
           is_public: boolean;
           latitude: number | null;
@@ -822,6 +826,7 @@ export type Database = {
           canton: string;
           country?: string;
           district?: string;
+          hidden?: boolean;
           id?: string;
           is_public?: boolean;
           latitude?: number | null;
@@ -837,6 +842,7 @@ export type Database = {
           canton?: string;
           country?: string;
           district?: string;
+          hidden?: boolean;
           id?: string;
           is_public?: boolean;
           latitude?: number | null;
@@ -914,6 +920,15 @@ export type Database = {
           ip_masked: string;
           operating_system: string;
         }[];
+      };
+      admin_remove_event_image: { Args: { event_id: string }; Returns: string };
+      admin_set_event_hidden: {
+        Args: { event_id: string; hidden: boolean };
+        Returns: undefined;
+      };
+      admin_set_venue_hidden: {
+        Args: { hidden: boolean; venue_id: string };
+        Returns: undefined;
       };
       audit_account_label: { Args: { account: string }; Returns: string };
       available_nickname: {

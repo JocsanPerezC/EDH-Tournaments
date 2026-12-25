@@ -27,6 +27,16 @@ const ACTIONS: AuditAction[] = [
   'tournament.created',
   'tournament.finished',
   'tournament.deleted',
+  'event.created',
+  'event.finished',
+  'event.deleted',
+  'event.hidden',
+  'event.shown',
+  'event.image_removed',
+  'venue.created',
+  'venue.deleted',
+  'venue.hidden',
+  'venue.shown',
 ];
 type ActionFilter = 'all' | AuditAction;
 type SortKey = 'fecha' | 'responsable' | 'accion' | 'objetivo';
@@ -193,7 +203,7 @@ export function AdminActivity({
                     </td>
                     <td>
                       <span
-                        className={`admin-pill${entry.action.endsWith('deleted') || entry.action === 'account.closed' || entry.action === 'account.suspended' ? ' is-danger' : ''}`}
+                        className={`admin-pill${/(deleted|closed|suspended|hidden|removed)$/.test(entry.action) && entry.action !== 'account.unsuspended' ? ' is-danger' : ''}`}
                       >
                         {actionLabel(entry.action)}
                       </span>

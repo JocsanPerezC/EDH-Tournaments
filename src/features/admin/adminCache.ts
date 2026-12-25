@@ -4,7 +4,15 @@ import type { ManagedUser } from '@/data/adminUsersRepository';
 import type { Tournament } from '@/domain/types';
 
 export type AdminTab =
-  'overview' | 'accounts' | 'tournaments' | 'players' | 'details' | 'activity' | 'access';
+  | 'overview'
+  | 'accounts'
+  | 'tournaments'
+  | 'events'
+  | 'venues'
+  | 'players'
+  | 'details'
+  | 'activity'
+  | 'access';
 
 /**
  * Caché en memoria de la consola: al volver a /admin se muestra al instante lo último cargado

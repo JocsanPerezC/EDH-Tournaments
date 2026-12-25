@@ -4,6 +4,7 @@ import { FilterSelect } from '@/components/ui/FilterControls';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
+  CalendarDays,
   Database,
   KeyRound,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   Trophy,
   UserCheck,
   Users,
+  MapPinned,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
@@ -54,6 +56,8 @@ import { SuperAdminPlayerManagement } from '@/features/admin/SuperAdminPlayerMan
 import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
+import { AdminEvents } from '@/features/admin/components/AdminEvents';
+import { AdminVenues } from '@/features/admin/components/AdminVenues';
 import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
 import {
   ArrowGlyph,
@@ -644,6 +648,7 @@ export function AdminSection() {
   const [section, setSection] = useState<AdminTab>('overview');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'all' | 'activo' | 'finalizado'>('all');
+  const [origin, setOrigin] = useState<'all' | 'event' | 'standalone'>('all');
   const [view, setView] = useState<'table' | 'cards'>('table');
   const [trendPeriod, setTrendPeriod] = useState<'week' | 'month'>('month');
   const [playerSearch, setPlayerSearch] = useState('');
@@ -653,6 +658,8 @@ export function AdminSection() {
     { id: 'overview', label: t('app.admin.tabs.overview'), icon: LayoutDashboard },
     { id: 'accounts', label: t('app.admin.tabs.accounts'), icon: Users, count: 6 },
     { id: 'tournaments', label: t('app.admin.tabs.tournaments'), icon: Trophy, count: 5 },
+    { id: 'events', label: t('app.admin.tabs.events'), icon: CalendarDays, count: 3 },
+    { id: 'venues', label: t('app.admin.tabs.venues'), icon: MapPinned, count: 3 },
     {
       id: 'players',
       label: t('app.admin.tabs.players'),
@@ -684,8 +691,19 @@ export function AdminSection() {
   const tournaments = overview.tournaments.filter(
     (tournament) =>
       (status === 'all' || tournament.status === status) &&
+      (origin === 'all' || Boolean(tournament.eventId) === (origin === 'event')) &&
       tournament.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   );
+  const list = {
+    isSuperAdmin: true,
+    search: '',
+    filter: '',
+    sortValue: '',
+    page: 1,
+    onChange: noop,
+    onOpenOrganizer: noop,
+    onChanged: async () => undefined,
+  };
   const tournamentsTable = (view: 'table' | 'cards') => (
     <div className="app-panel admin-panel">
       <AdminTournamentsTable
@@ -698,6 +716,7 @@ export function AdminSection() {
         onSort={noop}
         maxPlayers={22}
         onOpenOrganizer={noop}
+        eventsById={new Map(overview.events?.map((event) => [event.id, event]))}
       />
     </div>
   );
@@ -774,6 +793,16 @@ export function AdminSection() {
                   ]}
                 />
                 <FilterSelect
+                  label={t('app.admin.filters.origin')}
+                  value={origin}
+                  onChange={setOrigin}
+                  options={[
+                    { value: 'all', label: t('app.admin.filters.anyOrigin'), count: 5 },
+                    { value: 'event', label: t('app.admin.filters.fromEvent'), count: 2 },
+                    { value: 'standalone', label: t('app.admin.filters.standalone'), count: 3 },
+                  ]}
+                />
+                <FilterSelect
                   label={t('app.admin.filters.status')}
                   value={status}
                   onChange={setStatus}
@@ -816,6 +845,17 @@ export function AdminSection() {
       </Variant>
       <Variant label={`AdminTournamentsTable · ${t('app.admin.view.cards')}`}>
         {tournamentsTable('cards')}
+      </Variant>
+      <Variant label="AdminEvents">
+        <AdminEvents
+          events={overview.events ?? []}
+          venues={overview.venues ?? []}
+          profilesById={profilesById}
+          {...list}
+        />
+      </Variant>
+      <Variant label="AdminVenues">
+        <AdminVenues venues={overview.venues ?? []} profilesById={profilesById} {...list} />
       </Variant>
       <Variant label="SuperAdminPlayerManagement">
         <ShowcaseAuthProvider superAdmin>

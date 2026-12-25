@@ -7,6 +7,8 @@ const SECTION_SLUGS: Record<AdminTab, string> = {
   overview: 'inicio',
   accounts: 'cuentas',
   tournaments: 'torneos',
+  events: 'eventos',
+  venues: 'sedes',
   players: 'jugadores',
   details: 'datos',
   activity: 'actividad',

@@ -77,6 +77,8 @@ export const events = {
   failed: 'We couldn’t load events. Check your connection and try again.',
   saveFailed: 'Changes weren’t saved. Check the dates and try again.',
   limit: 'You already have 10 active events. Pause or end one to activate another.',
+  hiddenByAdmin:
+    'An administrator hid this event. You can only save it as private; write to us if you think this is a mistake.',
   cancelFailed:
     'We couldn’t cancel that date. Refresh the calendar and check whether play has started.',
   demo: 'In the demo, tournaments are created when you open or refresh the app. Connect Supabase to register players and share links.',

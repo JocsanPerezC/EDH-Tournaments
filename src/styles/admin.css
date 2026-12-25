@@ -378,6 +378,7 @@
 }
 .admin-toolbar__end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-left: auto;
@@ -390,6 +391,7 @@
 }
 .admin-segmented {
   display: inline-flex;
+  flex: none;
   max-width: 100%;
   gap: 0.2rem;
   overflow-x: auto;
@@ -530,6 +532,31 @@
 .admin-table__secondary {
   color: var(--muted-foreground);
   font-size: var(--app-text-xs);
+}
+/* Evento de un torneo, debajo de su nombre. */
+.admin-table__event {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.admin-table__event svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+.admin-event {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-event img {
+  width: 3.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: var(--app-radius-sm);
+  object-fit: cover;
 }
 .admin-muted {
   color: var(--muted-foreground);

@@ -16,15 +16,19 @@ type Props = {
 export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string>();
   async function submit(draft: VenueDraft) {
     if (busy) return;
     setBusy(true);
-    setFailed(false);
+    setFailure(undefined);
     try {
       onSaved(await saveVenue(draft, initial?.id));
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(
+        error instanceof Error && error.message === 'venue_hidden'
+          ? 'app.venues.hiddenByAdmin'
+          : 'app.venues.saveFailed',
+      );
       setBusy(false);
     }
   }
@@ -44,9 +48,9 @@ export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: P
         onCancel={onClose}
         busy={busy}
       />
-      {failed && (
+      {failure && (
         <p className="app-inline-error" role="alert">
-          {t('app.venues.saveFailed')}
+          {t(failure)}
         </p>
       )}
     </Modal>
