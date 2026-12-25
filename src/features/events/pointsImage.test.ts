@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { eventStandings, pointsGrid } from '@/domain/eventStandings';
 import { visibleDates } from '@/features/events/pointsImage';
-import { showcaseLeague } from '@/features/showcase/fixtures';
+import { showcaseLeague } from '@/features/showcase/fixtures/events';
 
 const results = eventStandings(showcaseLeague);
 

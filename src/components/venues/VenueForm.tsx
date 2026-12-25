@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { field, primary } from '@/components/ui/classes';
-import { SearchSelect } from '@/components/ui/FilterControls';
+import { SearchSelect } from '@/components/ui/SearchSelect';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
 import { VenueLocation } from '@/components/venues/VenueLocation';

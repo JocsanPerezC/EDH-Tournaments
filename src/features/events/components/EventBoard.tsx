@@ -1,8 +1,7 @@
 import { useId, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowUpRight,
   CalendarDays,
   Pause,
   Pencil,
@@ -32,7 +31,6 @@ import {
   upcomingDates,
   type EventDetail,
   type EventDraft,
-  type EventSeries,
 } from '@/domain/events';
 import { eventStandings } from '@/domain/eventStandings';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -41,73 +39,8 @@ import { EventHero } from '@/features/events/components/EventHero';
 import { EventMoment } from '@/features/events/components/EventMoment';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { EventResults } from '@/features/events/components/EventResults';
-
-function useEventDate() {
-  const { i18n } = useTranslation();
-  const formatter = new Intl.DateTimeFormat(i18n.language, {
-    timeZone: 'UTC',
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-  return (date: string) => formatter.format(new Date(date));
-}
-function EventState({ state }: { state: string }) {
-  const { t } = useTranslation();
-  return <span className={'events-state is-' + state}>{t('app.events.' + state)}</span>;
-}
-function useProgress(event: EventSeries) {
-  const { t } = useTranslation();
-  return event.target
-    ? t('app.events.progress', { count: event.completed, target: event.target })
-    : t('app.events.played', { count: event.completed });
-}
-function Progress({ event }: { event: EventSeries }) {
-  return <span>{useProgress(event)}</span>;
-}
-
-export function EventCards({ events }: { events: EventSeries[] }) {
-  const { t } = useTranslation();
-  const format = useEventDate();
-  if (!events.length)
-    return (
-      <section className="app-panel events-empty">
-        <CalendarDays aria-hidden size={42} />
-        <h2>{t('app.events.noEvents')}</h2>
-        <p>{t('app.events.intro')}</p>
-      </section>
-    );
-  const cards = events
-    .map((event) => ({ event, next: upcomingDates(event, 1)[0] }))
-    .sort((a, b) => (a.next ?? 'z').localeCompare(b.next ?? 'z'));
-  return (
-    <ul className="events-cards">
-      {cards.map(({ event, next }) => (
-        <li key={event.id}>
-          <Link className="app-panel events-card" to={'/eventos/' + event.id}>
-            {event.imageUrl && (
-              <img className="event-cover" src={event.imageUrl} alt="" loading="lazy" />
-            )}
-            <div className="events-heading">
-              <EventState state={eventStatus(event)} />
-              <ArrowUpRight aria-hidden />
-            </div>
-            <h2>{event.name}</h2>
-            <p>
-              {event.venue} · {event.format}
-            </p>
-            <strong>
-              <CalendarDays size={18} aria-hidden />
-              {next ? format(next) + ' · ' + eventTime(event, next) : t('app.events.noDates')}
-            </strong>
-            <Progress event={event} />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { useEventDate, useProgress } from '@/features/events/eventProgress';
+import { EventState } from '@/features/events/components/EventCards';
 
 type Props = {
   event: EventDetail;
@@ -118,7 +51,9 @@ type Props = {
   onReload?: () => void;
   back?: { to: string; label: string };
 };
+
 const secondary = 'app-button app-button--secondary';
+
 export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, back }: Props) {
   const { t, i18n } = useTranslation();
   const format = useEventDate();

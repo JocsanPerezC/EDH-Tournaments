@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { localDate, newEventDraft, type EventSeries } from '@/domain/events';
 import type { Tournament } from '@/domain/types';
 import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
-import { showcaseTournament } from '@/features/showcase/fixtures';
+import { showcaseTournament } from '@/features/showcase/fixtures/tournaments';
 import i18n from '@/i18n';
 
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

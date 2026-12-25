@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { type AssignableRole } from '@/data/adminRepository';
+import type { AssignableRole } from '@/data/adminRepository';
 import {
   listManagedUserLoginHistory,
   updateManagedUser,

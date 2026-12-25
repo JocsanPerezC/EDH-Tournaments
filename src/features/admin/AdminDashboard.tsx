@@ -1,30 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FilterSelect } from '@/components/ui/FilterControls';
 import { useAuth } from '@/state/AuthContext';
 import { deleteRemoteTournament } from '@/data/tournamentRepository';
-import {
-  loadAdminOverview,
-  type AdminOverview,
-  type AdminProfile,
-  type AdminTournament,
-} from '@/data/adminRepository';
+import { loadAdminOverview, type AdminOverview, type AdminProfile } from '@/data/adminRepository';
 import { deleteManagedUser, listManagedUsers, type ManagedUser } from '@/data/adminUsersRepository';
-import {
-  Activity,
-  Bug,
-  CalendarDays,
-  Database,
-  KeyRound,
-  LayoutDashboard,
-  LayoutGrid,
-  MapPinned,
-  RefreshCw,
-  ShieldCheck,
-  Table,
-  Trophy,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import i18n from '@/i18n';
@@ -40,33 +19,12 @@ import {
   rememberAdmin,
   type AdminTab,
 } from '@/features/admin/adminCache';
-import { roleLabel } from '@/features/admin/adminFormat';
-import {
-  ACCOUNT_SORT_KEYS,
-  nextSort,
-  paginate,
-  parseSort,
-  sortParam,
-  sortRows,
-  TOURNAMENT_SORT_KEYS,
-  type AccountSortKey,
-  type SortState,
-  type TournamentSortKey,
-  type TrendPeriod,
-} from '@/features/admin/adminStats';
+import { type TrendPeriod } from '@/features/admin/adminStats';
 import { useAdminUrl } from '@/features/admin/useAdminUrl';
 import {
   AdminMobileSectionNav,
   AdminSectionNav,
-  type AdminSection,
 } from '@/features/admin/components/AdminSectionNav';
-import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminToolbar';
-import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
-import {
-  AdminTournamentsTable,
-  type TournamentView,
-} from '@/features/admin/components/AdminTournamentsTable';
-import { AdminPagination } from '@/features/admin/components/AdminTable';
 import { AdminHome } from '@/features/admin/components/AdminHome';
 import { AdminActivity } from '@/features/admin/components/AdminActivity';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
@@ -74,30 +32,9 @@ import { AdminVenues } from '@/features/admin/components/AdminVenues';
 import { AdminErrors } from '@/features/admin/components/AdminErrors';
 import { AdminAccess } from '@/features/admin/components/AdminAccess';
 import { AdminAccountDetail } from '@/features/admin/components/AdminAccountDetail';
-import { panel } from '@/components/ui/classes';
-
-type StatusFilter = 'all' | 'activo' | 'finalizado';
-/** Torneos de un evento o sueltos. */
-type OriginFilter = 'all' | 'event' | 'standalone';
-type RoleFilter = 'all' | 'organizer' | 'player' | 'admin' | 'suspended';
-const STATUS_FILTERS: StatusFilter[] = ['all', 'activo', 'finalizado'];
-const ORIGIN_FILTERS: OriginFilter[] = ['all', 'event', 'standalone'];
-const matchesOrigin = (tournament: AdminTournament, filter: OriginFilter) =>
-  filter === 'all' || Boolean(tournament.eventId) === (filter === 'event');
-const ROLE_FILTERS: RoleFilter[] = ['all', 'organizer', 'player', 'admin', 'suspended'];
-const DEFAULT_ACCOUNT_SORT: SortState<AccountSortKey> = { key: 'registro', direction: 'desc' };
-const DEFAULT_TOURNAMENT_SORT: SortState<TournamentSortKey> = { key: 'fecha', direction: 'desc' };
-
-const matchesRole = (profile: AdminProfile, filter: RoleFilter) =>
-  filter === 'all' ||
-  (filter === 'suspended'
-    ? Boolean(profile.suspendedAt)
-    : filter === 'admin'
-      ? profile.role === 'admin' || profile.role === 'super_admin'
-      : profile.role === filter);
-
-const pick = <T extends string>(value: string, options: readonly T[], fallback: T) =>
-  options.includes(value as T) ? (value as T) : fallback;
+import { AdminAccountsSection } from '@/features/admin/components/AdminAccountsSection';
+import { AdminTournamentsSection } from '@/features/admin/components/AdminTournamentsSection';
+import { adminSections } from '@/features/admin/adminSections';
 
 export function AdminDashboard() {
   const { user, isSuperAdmin } = useAuth();
@@ -214,122 +151,8 @@ export function AdminDashboard() {
     overview?.profiles.filter((profile) => isSuperAdmin || profile.role !== 'super_admin') ?? [];
   const adminCount = overview?.profiles.filter((profile) => profile.role === 'admin').length ?? 0;
 
-  // Cuentas: búsqueda, rol, orden y página.
-  const roleFilter = pick(url.get('rol'), ROLE_FILTERS, 'all');
-  const accountSort = parseSort(url.get('orden'), ACCOUNT_SORT_KEYS, DEFAULT_ACCOUNT_SORT);
-  const searchedProfiles = accountProfiles.filter((profile) =>
-    `${profile.displayName} ${profile.nickname} ${profile.role} ${managedUsersById.get(profile.id)?.email ?? ''}`
-      .toLocaleLowerCase()
-      .includes(search.toLocaleLowerCase()),
-  );
-  const visibleProfiles = sortRows(
-    searchedProfiles.filter((profile) => matchesRole(profile, roleFilter)),
-    accountSort,
-    (profile, key) =>
-      key === 'nombre'
-        ? profile.displayName
-        : key === 'rol'
-          ? roleLabel(profile.role)
-          : key === 'registro'
-            ? profile.createdAt
-            : managedUsersById.get(profile.id)?.lastAccess?.accessedAt,
-  );
-  const accountPage = paginate(visibleProfiles, page);
-
-  // Torneos: búsqueda, estado, vista, orden y página.
-  const originFilter = pick(url.get('origen'), ORIGIN_FILTERS, 'all');
-  const eventsById = new Map(overview?.events?.map((event) => [event.id, event]));
-  const statusFilter = pick(url.get('estado'), STATUS_FILTERS, 'all');
-  const tournamentView = pick<TournamentView>(url.get('vista'), ['table', 'cards'], 'table');
-  const tournamentSort = parseSort(url.get('orden'), TOURNAMENT_SORT_KEYS, DEFAULT_TOURNAMENT_SORT);
-  const searchedTournaments =
-    overview?.tournaments.filter((tournament) =>
-      `${tournament.name} ${tournament.format} ${eventsById.get(tournament.eventId ?? '')?.name ?? ''} ${profilesById.get(tournament.ownerId)?.displayName ?? ''}`
-        .toLocaleLowerCase()
-        .includes(search.toLocaleLowerCase()),
-    ) ?? [];
-  const visibleTournaments = sortRows(
-    searchedTournaments.filter(
-      (tournament) =>
-        (statusFilter === 'all' || tournament.status === statusFilter) &&
-        matchesOrigin(tournament, originFilter),
-    ),
-    tournamentSort,
-    (tournament, key) =>
-      key === 'nombre'
-        ? tournament.name
-        : key === 'organizador'
-          ? profilesById.get(tournament.ownerId)?.displayName
-          : key === 'estado'
-            ? tournament.status
-            : key === 'participantes'
-              ? tournament.playerCount
-              : key === 'rondas'
-                ? tournament.roundCount
-                : tournament.createdAt,
-  );
-  const tournamentPage = paginate(visibleTournaments, page);
-  const maxPlayers = Math.max(1, ...visibleTournaments.map((tournament) => tournament.playerCount));
-
-  const sections: AdminSection[] = [
-    { id: 'overview', label: i18n.t('app.admin.tabs.overview'), icon: LayoutDashboard },
-    {
-      id: 'accounts',
-      label: i18n.t('app.admin.tabs.accounts'),
-      icon: Users,
-      count: overview ? accountProfiles.length : undefined,
-    },
-    {
-      id: 'tournaments',
-      label: i18n.t('app.admin.tabs.tournaments'),
-      icon: Trophy,
-      count: overview?.tournaments.length,
-    },
-    {
-      id: 'events',
-      label: i18n.t('app.admin.tabs.events'),
-      icon: CalendarDays,
-      count: overview?.events?.length,
-    },
-    {
-      id: 'venues',
-      label: i18n.t('app.admin.tabs.venues'),
-      icon: MapPinned,
-      count: overview?.venues?.length,
-    },
-    {
-      id: 'players',
-      label: i18n.t('app.admin.tabs.players'),
-      shortLabel: i18n.t('app.admin.tabsShort.players'),
-      icon: UserCheck,
-      count: overview?.activePlayerCount,
-    },
-    {
-      id: 'details',
-      label: i18n.t('app.admin.tabs.details'),
-      shortLabel: i18n.t('app.admin.tabsShort.details'),
-      icon: Database,
-      count: overview?.tournaments.length,
-    },
-    { id: 'activity', label: i18n.t('app.admin.tabs.activity'), icon: Activity },
-    ...(isSuperAdmin
-      ? [
-          { id: 'access' as const, label: i18n.t('app.admin.tabs.access'), icon: KeyRound },
-          {
-            id: 'errors' as const,
-            label: i18n.t('app.admin.tabs.errors'),
-            icon: Bug,
-            // Solo los pendientes: es lo que hay que mirar.
-            count: overview?.errors?.filter((item) => !item.resolved).length,
-          },
-        ]
-      : []),
-  ];
+  const sections = adminSections(overview, accountProfiles.length, isSuperAdmin);
   const sectionLabel = sections.find((item) => item.id === section)?.label;
-  const shownOfTotal = (shown: number, total: number) =>
-    shown === total
-      ? i18n.t('app.admin.total', { count: total })
-      : i18n.t('app.admin.shownOfTotal', { shown, total });
   const detailProfile = profilesById.get(url.get('cuenta'));
 
   return (
@@ -403,156 +226,27 @@ export function AdminDashboard() {
           />
         )}
         {overview && section === 'accounts' && (
-          <section className={`${panel} admin-panel`}>
-            <AdminToolbar
-              search={search}
-              onSearch={(value) => url.update({ q: value, pagina: null })}
-              searchLabel={i18n.t('app.admin.accounts.search')}
-              total={shownOfTotal(visibleProfiles.length, accountProfiles.length)}
-              actions={
-                <FilterSelect<RoleFilter>
-                  label={i18n.t('app.admin.filters.role')}
-                  value={roleFilter}
-                  onChange={(value) =>
-                    url.update({ rol: value === 'all' ? null : value, pagina: null })
-                  }
-                  options={(
-                    [
-                      ['all', i18n.t('app.admin.filters.all')],
-                      ['organizer', i18n.t('app.admin.filters.organizers')],
-                      ['player', i18n.t('app.admin.filters.players')],
-                      ['admin', i18n.t('app.admin.filters.admins')],
-                      ['suspended', i18n.t('app.admin.filters.suspended')],
-                    ] as const
-                  ).map(([value, label]) => ({
-                    value,
-                    label,
-                    count: searchedProfiles.filter((profile) => matchesRole(profile, value)).length,
-                  }))}
-                />
-              }
-            />
-            <AdminAccountsTable
-              profiles={accountPage.rows}
-              managedUsersById={managedUsersById}
-              isSuperAdmin={isSuperAdmin}
-              currentUserId={user?.id}
-              sort={accountSort}
-              onSort={(key) =>
-                url.update({
-                  orden: sortParam(
-                    nextSort(accountSort, key, ['registro', 'acceso']),
-                    DEFAULT_ACCOUNT_SORT,
-                  ),
-                  pagina: null,
-                })
-              }
-              onOpen={(profile) => openAccount(profile.id)}
-              onEdit={openEditor}
-              onDelete={(profile) => {
-                const managed = managedUsersById.get(profile.id);
-                if (managed) void removeProfile(managed);
-              }}
-            />
-            <AdminPagination
-              {...accountPage}
-              total={visibleProfiles.length}
-              onPage={(next) => url.update({ pagina: next > 1 ? next : null })}
-            />
-          </section>
+          <AdminAccountsSection
+            accountProfiles={accountProfiles}
+            managedUsersById={managedUsersById}
+            isSuperAdmin={isSuperAdmin}
+            currentUserId={user?.id}
+            url={url}
+            onOpen={openAccount}
+            onEdit={openEditor}
+            onDelete={(managed) => void removeProfile(managed)}
+          />
         )}
         {overview && section === 'tournaments' && (
-          <section className={`${panel} admin-panel`}>
-            <AdminToolbar
-              search={search}
-              onSearch={(value) => url.update({ q: value, pagina: null })}
-              searchLabel={i18n.t('app.admin.tournaments.search')}
-              total={shownOfTotal(visibleTournaments.length, overview.tournaments.length)}
-              actions={
-                <>
-                  <AdminSegmented<TournamentView>
-                    label={i18n.t('app.admin.view.label')}
-                    value={tournamentView}
-                    onChange={(value) => url.update({ vista: value === 'table' ? null : value })}
-                    options={[
-                      { value: 'table', label: i18n.t('app.admin.view.table'), icon: Table },
-                      { value: 'cards', label: i18n.t('app.admin.view.cards'), icon: LayoutGrid },
-                    ]}
-                  />
-                  <FilterSelect<OriginFilter>
-                    label={i18n.t('app.admin.filters.origin')}
-                    value={originFilter}
-                    onChange={(value) =>
-                      url.update({ origen: value === 'all' ? null : value, pagina: null })
-                    }
-                    options={(
-                      [
-                        ['all', i18n.t('app.admin.filters.anyOrigin')],
-                        ['event', i18n.t('app.admin.filters.fromEvent')],
-                        ['standalone', i18n.t('app.admin.filters.standalone')],
-                      ] as const
-                    ).map(([value, label]) => ({
-                      value,
-                      label,
-                      count: searchedTournaments.filter(
-                        (tournament) =>
-                          (statusFilter === 'all' || tournament.status === statusFilter) &&
-                          matchesOrigin(tournament, value),
-                      ).length,
-                    }))}
-                  />
-                  <FilterSelect<StatusFilter>
-                    label={i18n.t('app.admin.filters.status')}
-                    value={statusFilter}
-                    onChange={(value) =>
-                      url.update({ estado: value === 'all' ? null : value, pagina: null })
-                    }
-                    options={(
-                      [
-                        ['all', i18n.t('app.admin.filters.all')],
-                        ['activo', i18n.t('app.admin.filters.active')],
-                        ['finalizado', i18n.t('app.admin.filters.finished')],
-                      ] as const
-                    ).map(([value, label]) => ({
-                      value,
-                      label,
-                      count: searchedTournaments.filter(
-                        (tournament) =>
-                          (value === 'all' || tournament.status === value) &&
-                          matchesOrigin(tournament, originFilter),
-                      ).length,
-                    }))}
-                  />
-                </>
-              }
-            />
-            <AdminTournamentsTable
-              tournaments={tournamentPage.rows}
-              profilesById={profilesById}
-              eventsById={eventsById}
-              isSuperAdmin={isSuperAdmin}
-              deletingId={deletingTournament}
-              onDelete={(tournament) => void removeAdminTournament(tournament)}
-              view={tournamentView}
-              sort={tournamentSort}
-              onSort={(key) =>
-                url.update({
-                  orden: sortParam(
-                    nextSort(tournamentSort, key, ['participantes', 'rondas', 'fecha']),
-                    DEFAULT_TOURNAMENT_SORT,
-                  ),
-                  pagina: null,
-                })
-              }
-              maxPlayers={maxPlayers}
-              onOpenOrganizer={openAccount}
-            />
-            <AdminPagination
-              {...tournamentPage}
-              total={visibleTournaments.length}
-              onPage={(next) => url.update({ pagina: next > 1 ? next : null })}
-            />
-          </section>
+          <AdminTournamentsSection
+            overview={overview}
+            profilesById={profilesById}
+            isSuperAdmin={isSuperAdmin}
+            deletingId={deletingTournament}
+            url={url}
+            onDelete={(tournament) => void removeAdminTournament(tournament)}
+            onOpenOrganizer={openAccount}
+          />
         )}
         {overview &&
           (section === 'events' || section === 'venues') &&

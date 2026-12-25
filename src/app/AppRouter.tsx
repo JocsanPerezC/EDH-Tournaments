@@ -53,7 +53,10 @@ const AppSettingsPage = lazyNamed(
 );
 const LegalConsent = lazyNamed(() => import('@/features/auth/LegalConsent'), 'LegalConsent');
 const Auth = lazyNamed(auth, 'Auth');
-const ConfirmedAccount = lazyNamed(auth, 'ConfirmedAccount');
+const ConfirmedAccount = lazyNamed(
+  () => import('@/features/auth/ConfirmedAccount'),
+  'ConfirmedAccount',
+);
 const Dashboard = lazyNamed(() => import('@/features/dashboard/Dashboard'), 'Dashboard');
 const PlayerStatisticsRoute = lazyNamed(
   () => import('@/features/player/PlayerStatisticsRoute'),

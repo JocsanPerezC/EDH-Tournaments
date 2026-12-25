@@ -1,9 +1,8 @@
 import { useId, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Plus, ScrollText, X, MapPin, Trophy } from 'lucide-react';
+import { ScrollText, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
-import { SearchSelect } from '@/components/ui/FilterControls';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import {
   editionName,
@@ -13,13 +12,18 @@ import {
   type EventDraft,
   type EventSeries,
 } from '@/domain/events';
-import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamentSetup';
-import { countryName, countryOf, foreignCountry, otherZones } from '@/domain/countries';
+import { automaticTableCount } from '@/domain/tournamentSetup';
+import {
+  eventDraftErrors,
+  type EventDraftErrors,
+  type EventInputName,
+} from '@/features/events/eventDraftErrors';
+import { EventScheduleFields } from '@/features/events/components/EventScheduleFields';
+import { EventVenueFields } from '@/features/events/components/EventVenueFields';
 import { VenueDialog } from '@/components/venues/VenueDialog';
-import { VenueLocation } from '@/components/venues/VenueLocation';
 import { EventImageField, type EventImage } from '@/features/events/components/EventImageField';
 import { useEventLocation } from '@/components/venues/useEventLocation';
-import { eventLocation, venueAddress, type Venue } from '@/domain/venues';
+import { eventLocation, type Venue } from '@/domain/venues';
 
 type Props = {
   initial?: EventSeries;
@@ -31,26 +35,7 @@ type Props = {
   onCancel: () => void;
 };
 
-const weekdays = [1, 2, 3, 4, 5, 6, 0];
-const frequencies = ['weekly', 'biweekly', 'monthly'] as const;
 const visibility = ['public', 'unlisted', 'private'] as const;
-const zones = Intl.supportedValuesOf?.('timeZone') ?? ['America/Costa_Rica'];
-type InputName =
-  | 'name'
-  | 'format'
-  | 'price'
-  | 'venue'
-  | 'address'
-  | 'province'
-  | 'canton'
-  | 'plannedRounds'
-  | 'maxPlayers'
-  | 'maxTables'
-  | 'target'
-  | 'startsOn'
-  | 'endsOn'
-  | 'startTime';
-type Errors = Partial<Record<InputName | 'weekdays' | 'venueId', string>>;
 
 export function EventForm({
   initial,
@@ -72,8 +57,6 @@ export function EventForm({
     return { ...newEventDraft(), ...(venues?.length === 1 && eventLocation(venues[0])) };
   });
   const selected = venues?.find((venue) => venue.id === draft.venueId);
-  // Al organizar en otro país, la hora del dispositivo no es la de la sede.
-  const venueZones = selected ? otherZones(countryOf(selected), draft.timeZone) : [];
   const [image, setImage] = useState<EventImage>();
   const [submitted, setSubmitted] = useState(false);
   const [tablesEdited, setTablesEdited] = useState(Boolean(initial));
@@ -81,73 +64,23 @@ export function EventForm({
   const { tracksKills, tracksFirstBlood, tracksWinMethod, winMethods, maxBracket, ruleTags } =
     draft;
   const patch = (change: Partial<EventDraft>) => setDraft((current) => ({ ...current, ...change }));
-  const duration = draft.target !== null ? 'target' : draft.endsOn !== null ? 'date' : 'forever';
   const minTarget = Math.max(1, (initial?.completed ?? 0) + (initial?.activeDates.length ?? 0));
   const today = localDate(draft.timeZone);
-  const zoneOptions = [...new Set([draft.timeZone, 'UTC', ...zones])]
-    .sort()
-    .map((value) => ({ value, label: value.replaceAll('_', ' ') }));
-  const weekday = (day: number, style: 'short' | 'long') =>
-    new Date(Date.UTC(2023, 0, day + 1)).toLocaleDateString(i18n.language, {
-      weekday: style,
-      timeZone: 'UTC',
+  const validate = () =>
+    eventDraftErrors(draft, {
+      t,
+      today,
+      minTarget,
+      isNew: !initial,
+      choosesVenue: Boolean(venues),
+      hasVenue: Boolean(selected),
     });
-
-  function validate() {
-    const errors: Errors = {};
-    const required = t('app.messages.required');
-    for (const k of ['name', 'format', 'startsOn', 'startTime'] as const) {
-      if (!draft[k].trim()) errors[k] = required;
-    }
-    if (venues) {
-      if (!selected) errors.venueId = t('app.venues.required');
-    } else {
-      for (const key of ['venue', 'province', 'canton'] as const) {
-        if (!draft[key].trim()) errors[key] = required;
-      }
-    }
-    if (!initial && draft.startsOn && draft.startsOn < today)
-      errors.startsOn = t('app.eventFields.past');
-    if (draft.frequency !== 'monthly' && !draft.weekdays.length)
-      errors.weekdays = t('app.eventFields.chooseDays');
-    if (draft.endsOn !== null && (!draft.endsOn || draft.endsOn < draft.startsOn))
-      errors.endsOn = t('app.eventFields.endError');
-    const integer = (
-      name: 'plannedRounds' | 'maxPlayers' | 'maxTables' | 'target',
-      min: number,
-      max: number,
-    ) => {
-      const value = draft[name];
-      if (value !== null && (!Number.isInteger(value) || value < min || value > max))
-        errors[name] = t('app.eventFields.range', { min, max });
-    };
-    integer('plannedRounds', 1, 15);
-    integer('maxPlayers', 3, 256);
-    integer('maxTables', 1, 64);
-    integer('target', minTarget, 500);
-    const { maxPlayers: players, maxTables: tables, plannedRounds: rounds } = draft;
-    const setup = validateTournamentSetup({ players, tables, rounds });
-    if (!setup.valid && !errors.maxPlayers && !errors.maxTables) {
-      if (setup.reason === 'fewPlayers')
-        errors.maxTables = t('app.createTournament.tooFewPlayersForTables', {
-          tables,
-          minimum: tables * 3,
-        });
-      if (setup.reason === 'manyPlayers')
-        errors.maxTables = t('app.createTournament.tooManyPlayersForTables', {
-          tables,
-          maximum: tables * 5,
-          minimumTables: setup.minimumTables,
-        });
-    }
-    return errors;
-  }
-  const errors: Errors = submitted ? validate() : {};
-  const described = (key: keyof Errors) => ({
+  const errors: EventDraftErrors = submitted ? validate() : {};
+  const described = (key: keyof EventDraftErrors) => ({
     'aria-invalid': Boolean(errors[key]),
     'aria-describedby': errors[key] ? `${id}-${key}` : undefined,
   });
-  const error = (key: keyof Errors) =>
+  const error = (key: keyof EventDraftErrors) =>
     errors[key] && (
       <span id={`${id}-${key}`} className="app-field-error">
         {errors[key]}
@@ -158,8 +91,10 @@ export function EventForm({
     if (savingDisabled || addingVenue) return;
     setSubmitted(true);
     if (Object.keys(validate()).length) {
-      const form = e.currentTarget;
-      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+      const element = e.currentTarget;
+      requestAnimationFrame(() =>
+        element.querySelector<HTMLElement>('[aria-invalid=true]')?.focus(),
+      );
       return;
     }
     void onSave(
@@ -182,7 +117,7 @@ export function EventForm({
   }
 
   function input(
-    key: InputName,
+    key: EventInputName,
     label: string,
     options: InputHTMLAttributes<HTMLInputElement> = {},
   ) {
@@ -212,6 +147,8 @@ export function EventForm({
       </label>
     );
   }
+
+  const form = { draft, busy, patch, input, error, described };
 
   return (
     <>
@@ -299,215 +236,21 @@ export function EventForm({
             </label>
           </div>
         </fieldset>
-        <fieldset disabled={busy}>
-          <legend>
-            <CalendarDays aria-hidden size={20} />
-            {t('app.eventFields.schedule')}
-          </legend>
-          <div className="event-form__grid">
-            {input('startsOn', t('app.eventFields.startsOn'), {
-              required: true,
-              type: 'date',
-              min: initial ? undefined : today,
-            })}
-            {input('startTime', t('app.eventFields.startTime'), { required: true, type: 'time' })}
-            <label>
-              {t('app.eventFields.timeZone')}
-              <SearchSelect
-                value={draft.timeZone}
-                options={zoneOptions}
-                onChange={(timeZone) => patch({ timeZone })}
-                emptyLabel={t('app.eventFields.noTimeZone')}
-              />
-            </label>
-            <label>
-              {t('app.eventFields.frequency')}
-              <select
-                className="app-field"
-                value={draft.frequency}
-                onChange={(e) => patch({ frequency: e.target.value as EventDraft['frequency'] })}
-              >
-                {frequencies.map((v) => (
-                  <option value={v} key={v}>
-                    {t(`app.eventFields.${v}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {draft.frequency === 'monthly' ? (
-            <p>{t('app.eventFields.monthlyHint')}</p>
-          ) : (
-            <div>
-              <span className="event-form__label" id={id + '-weekdays'}>
-                {t('app.eventFields.weekdays')}
-              </span>
-              <div className="event-form__days" role="group" aria-labelledby={id + '-weekdays'}>
-                {weekdays.map((day) => {
-                  const selected = draft.weekdays.includes(day);
-                  return (
-                    <button
-                      type="button"
-                      key={day}
-                      aria-pressed={selected}
-                      aria-label={weekday(day, 'long')}
-                      {...described('weekdays')}
-                      onClick={() => {
-                        setDaysEdited(true);
-                        patch({
-                          weekdays: selected
-                            ? draft.weekdays.filter((d) => d !== day)
-                            : [...draft.weekdays, day],
-                        });
-                      }}
-                    >
-                      {weekday(day, 'short')}
-                    </button>
-                  );
-                })}
-              </div>
-              {error('weekdays')}
-            </div>
-          )}
-          <div className="event-form__grid">
-            <label>
-              {t('app.eventFields.duration')}
-              <select
-                className="app-field"
-                value={duration}
-                onChange={(e) =>
-                  patch({
-                    target: e.target.value === 'target' ? Math.max(8, minTarget) : null,
-                    endsOn: e.target.value === 'date' ? '' : null,
-                  })
-                }
-              >
-                {(['forever', 'date', 'target'] as const).map((key) => (
-                  <option value={key} key={key}>
-                    {t(`app.eventFields.until.${key}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {duration === 'date' &&
-              input('endsOn', t('app.eventFields.endsOn'), {
-                type: 'date',
-                min: draft.startsOn,
-                required: true,
-              })}
-            {duration === 'target' &&
-              input('target', t('app.eventFields.target'), {
-                type: 'number',
-                min: minTarget,
-                max: 500,
-                required: true,
-              })}
-          </div>
-          <p>{t('app.eventFields.scheduleHint')}</p>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>
-            <MapPin aria-hidden size={20} />
-            {t('app.eventFields.location')}
-          </legend>
-          {venues ? (
-            <>
-              {venues.length > 0 && (
-                <label>
-                  {t('app.eventFields.venue')}
-                  <select
-                    className="app-field"
-                    required
-                    name="event-venueId"
-                    value={selected?.id ?? ''}
-                    {...described('venueId')}
-                    onChange={(e) => {
-                      const venue = venues.find((v) => v.id === e.target.value);
-                      if (venue) patch(eventLocation(venue));
-                    }}
-                  >
-                    <option disabled value="">
-                      {t('app.venues.choose')}
-                    </option>
-                    {venues.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name} · {v.district || v.canton}
-                        {v.address ? ' · ' + v.address : ''}
-                      </option>
-                    ))}
-                  </select>
-                  {error('venueId')}
-                </label>
-              )}
-              {selected && venueZones.length > 0 && (
-                <div className="events-note event-form__zone" role="status">
-                  <p>
-                    {t('app.eventFields.otherZone', {
-                      zone: draft.timeZone.replaceAll('_', ' '),
-                      country: countryName(countryOf(selected), i18n.language),
-                    })}
-                  </p>
-                  {venueZones.length <= 4 && (
-                    <div className="events-actions">
-                      {venueZones.map((timeZone) => (
-                        <Button
-                          type="button"
-                          key={timeZone}
-                          className="app-button app-button--secondary"
-                          variant="outline"
-                          onClick={() => patch({ timeZone })}
-                        >
-                          {t('app.eventFields.useZone', { zone: timeZone.replaceAll('_', ' ') })}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {selected && (
-                <p>
-                  {venueAddress(selected, foreignCountry(selected, i18n.language))}{' '}
-                  {canPublish && (
-                    <> · {t(selected.isPublic ? 'app.venues.public' : 'app.venues.private')}</>
-                  )}
-                </p>
-              )}
-              {canPublish && selected && !selected.isPublic && <p>{t('app.venues.privateData')}</p>}
-              {!venues.length && <p>{t('app.venues.intro')}</p>}
-              {/* Un evento tiene un solo lugar: se quita el elegido antes de agregar otro. */}
-              {(selected || onVenueAdded) && (
-                <div className="events-actions">
-                  <Button
-                    type="button"
-                    className={'app-button app-button--' + (selected ? 'danger' : 'secondary')}
-                    variant="outline"
-                    {...(!venues.length && described('venueId'))}
-                    onClick={() =>
-                      selected ? patch({ venueId: undefined }) : setAddingVenue(true)
-                    }
-                  >
-                    {selected ? <X aria-hidden size={16} /> : <Plus aria-hidden size={16} />}
-                    {t(selected ? 'app.venues.unset' : 'app.venues.add')}
-                  </Button>
-                </div>
-              )}
-              {!venues.length && error('venueId')}
-            </>
-          ) : (
-            <>
-              {input('venue', t('app.eventFields.venue'), { required: true, maxLength: 120 })}
-              <div className="event-form__grid">
-                {input('province', t('app.eventFields.province'), {
-                  required: true,
-                  maxLength: 80,
-                })}
-                {input('canton', t('app.eventFields.canton'), { required: true, maxLength: 80 })}
-              </div>
-              {input('address', t('app.eventFields.address'), { maxLength: 300 })}
-              <VenueLocation value={draft} onChange={patch} disabled={busy} gps={gps} />
-            </>
-          )}
-        </fieldset>
+        <EventScheduleFields
+          form={form}
+          today={today}
+          minTarget={minTarget}
+          isNew={!initial}
+          onDaysEdited={() => setDaysEdited(true)}
+        />
+        <EventVenueFields
+          form={form}
+          venues={venues}
+          selected={selected}
+          canPublish={canPublish}
+          gps={gps}
+          onAddVenue={onVenueAdded && (() => setAddingVenue(true))}
+        />
         <fieldset disabled={busy}>
           <legend>
             <ScrollText aria-hidden size={20} />

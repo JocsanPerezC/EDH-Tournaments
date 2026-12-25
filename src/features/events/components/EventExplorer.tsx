@@ -3,12 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, MapPin, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  FilterMenu,
-  SearchField,
-  SearchSelect,
-  type FilterGroup,
-} from '@/components/ui/FilterControls';
+import { FilterMenu, type FilterGroup } from '@/components/ui/FilterMenu';
+import { SearchField } from '@/components/ui/FilterControls';
+import { SearchSelect } from '@/components/ui/SearchSelect';
 import {
   eventStatus,
   eventTime,

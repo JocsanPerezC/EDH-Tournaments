@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventForm } from '@/features/events/components/EventForm';
-import { showcaseEvents, showcaseVenues } from '@/features/showcase/fixtures';
+import { showcaseEvents, showcaseVenues } from '@/features/showcase/fixtures/events';
 import i18n from '@/i18n';
 import { resizeImage } from '@/lib/resizeImage';
 

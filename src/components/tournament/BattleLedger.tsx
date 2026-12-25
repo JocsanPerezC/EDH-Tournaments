@@ -9,8 +9,8 @@ import {
   type RecordKey,
   type TableHighlight,
   type TournamentStatistics,
-  type WinMethodStatistics,
-} from '@/domain/statistics';
+} from '@/domain/statisticsRecords';
+import type { WinMethodStatistics } from '@/domain/winMethodStatistics';
 import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import type { Player } from '@/domain/types';
 import { formatDuration } from '@/domain/timing';

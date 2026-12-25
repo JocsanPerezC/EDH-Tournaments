@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AuthContext, type AuthStore } from '@/state/AuthContext';
-import { TournamentContext, type TournamentStore } from '@/state/TournamentContext';
+import { TournamentContext } from '@/state/TournamentContext';
+import type { TournamentStore } from '@/state/tournamentStore';
 import type { Tournament } from '@/domain/types';
-import { showcaseStandings, showcaseTournament } from '@/features/showcase/fixtures';
+import { showcaseStandings, showcaseTournament } from '@/features/showcase/fixtures/tournaments';
 
 // Providers mínimos: los componentes leen datos de ejemplo y ninguna acción toca Supabase.
 

@@ -1,0 +1,117 @@
+import {
+  deleteRemoteTournament,
+  insertPlayers,
+  insertTournament,
+  persistTournament,
+} from '@/data/tournamentRepository';
+import { removeDemoEdition } from '@/data/demoEvents';
+import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
+import { cleanRuleTags } from '@/domain/tournamentRules';
+import { uid, type Tournament } from '@/domain/types';
+import { enabledWinMethods } from '@/domain/winMethods';
+import i18n from '@/i18n';
+import { errorMessage } from '@/lib/errorMessage';
+import { supabaseConfigured } from '@/lib/supabase/client';
+import { tournamentLimitMessage } from '@/state/tournamentMessages';
+import type { TournamentActionsContext, TournamentStore } from '@/state/tournamentStore';
+
+/** Crear, cambiar y borrar torneos. */
+export function tournamentActions(
+  {
+    current: allTournaments,
+    setTournaments,
+    mutate,
+    run,
+    setRemoteError,
+  }: TournamentActionsContext,
+  ownerId?: string,
+): Pick<TournamentStore, 'createTournament' | 'updateTournament' | 'removeTournament'> {
+  return {
+    async createTournament(input) {
+      const tournamentOwnerId = ownerId ?? 'local-organizer';
+      if (
+        allTournaments().filter((item) => item.ownerId === tournamentOwnerId && !item.eventId)
+          .length >= maxTournamentsPerOrganizer
+      )
+        throw new Error(tournamentLimitMessage());
+      const t: Tournament = {
+        id: uid(),
+        ownerId: tournamentOwnerId,
+        ...(input.venueId ? { venueId: input.venueId } : {}),
+        name: input.name.trim(),
+        format: input.format.trim() || 'Commander',
+        information: '',
+        plannedRounds: input.plannedRounds,
+        isPublic: true,
+        maxPlayers: input.maxPlayers ?? 32,
+        maxTables: input.maxTables ?? 8,
+        tracksKills: input.tracksKills ?? true,
+        tracksFirstBlood: input.tracksFirstBlood ?? false,
+        // Solo se guarda encendida: apagada coincide con el default de la base y así crear
+        // torneos no depende de que la migración de forma de victoria esté aplicada.
+        ...(input.tracksWinMethod
+          ? { tracksWinMethod: true, winMethods: enabledWinMethods(input.winMethods) }
+          : {}),
+        // Lo mismo con el bracket y las etiquetas: solo si se eligieron.
+        ...(input.maxBracket ? { maxBracket: input.maxBracket } : {}),
+        ...(input.ruleTags?.length ? { ruleTags: cleanRuleTags(input.ruleTags) } : {}),
+        status: 'activo',
+        publicSlug: uid().replaceAll('-', ''),
+        players: [],
+        rounds: [],
+        createdAt: new Date().toISOString(),
+      };
+      t.players = (input.players ?? []).slice(0, t.maxPlayers).map((name, index) => ({
+        id: uid(),
+        name,
+        active: true,
+        tieBreaker: index + 1,
+      }));
+      if (supabaseConfigured) {
+        await insertTournament(t);
+        // Si los jugadores fallan, el torneo ya existe: se conserva sin ellos y se avisa.
+        try {
+          await insertPlayers(t.id, t.players);
+        } catch (error) {
+          t.players = [];
+          setRemoteError(errorMessage(error, i18n.t('app.tournament.errors.playersFailed')));
+        }
+      }
+      setTournaments((items) => [...items, t]);
+      return t;
+    },
+    updateTournament(id, patch) {
+      const current = allTournaments().find((item) => item.id === id);
+      if (current?.eventId && 'venueId' in patch) return;
+      if (
+        current?.eventId &&
+        patch.status === 'finalizado' &&
+        !current.rounds.some((r) => r.status === 'completada')
+      )
+        return;
+      mutate(id, (t) => Object.assign(t, patch), persistTournament);
+    },
+    removeTournament(id) {
+      if (!supabaseConfigured) {
+        const current = allTournaments().find((item) => item.id === id);
+        if (current?.eventId && !removeDemoEdition(current, allTournaments()))
+          return Promise.resolve(false);
+        setTournaments((items) => items.filter((t) => t.id !== id));
+        return Promise.resolve(true);
+      }
+      return new Promise<boolean>((resolve) =>
+        run(async () => {
+          try {
+            await deleteRemoteTournament(id);
+          } catch (error) {
+            resolve(false);
+            // `run` muestra el motivo real del error.
+            throw error;
+          }
+          setTournaments((items) => items.filter((t) => t.id !== id));
+          resolve(true);
+        }),
+      );
+    },
+  };
+}

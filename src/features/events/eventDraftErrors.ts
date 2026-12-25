@@ -1,0 +1,89 @@
+import type { TFunction } from 'i18next';
+import type { EventDraft } from '@/domain/events';
+import { validateTournamentSetup } from '@/domain/tournamentSetup';
+
+export type EventInputName =
+  | 'name'
+  | 'format'
+  | 'price'
+  | 'venue'
+  | 'address'
+  | 'province'
+  | 'canton'
+  | 'plannedRounds'
+  | 'maxPlayers'
+  | 'maxTables'
+  | 'target'
+  | 'startsOn'
+  | 'endsOn'
+  | 'startTime';
+export type EventDraftErrors = Partial<Record<EventInputName | 'weekdays' | 'venueId', string>>;
+
+/** Qué campos del evento faltan o no son válidos, con el mensaje de cada uno. */
+export function eventDraftErrors(
+  draft: EventDraft,
+  {
+    t,
+    today,
+    minTarget,
+    isNew,
+    choosesVenue,
+    hasVenue,
+  }: {
+    t: TFunction;
+    today: string;
+    minTarget: number;
+    isNew: boolean;
+    /** Se elige una sede guardada en vez de escribir el lugar. */
+    choosesVenue: boolean;
+    hasVenue: boolean;
+  },
+) {
+  const errors: EventDraftErrors = {};
+  const required = t('app.messages.required');
+  for (const k of ['name', 'format', 'startsOn', 'startTime'] as const) {
+    if (!draft[k].trim()) errors[k] = required;
+  }
+  if (choosesVenue) {
+    if (!hasVenue) errors.venueId = t('app.venues.required');
+  } else {
+    for (const key of ['venue', 'province', 'canton'] as const) {
+      if (!draft[key].trim()) errors[key] = required;
+    }
+  }
+  if (isNew && draft.startsOn && draft.startsOn < today)
+    errors.startsOn = t('app.eventFields.past');
+  if (draft.frequency !== 'monthly' && !draft.weekdays.length)
+    errors.weekdays = t('app.eventFields.chooseDays');
+  if (draft.endsOn !== null && (!draft.endsOn || draft.endsOn < draft.startsOn))
+    errors.endsOn = t('app.eventFields.endError');
+  const integer = (
+    name: 'plannedRounds' | 'maxPlayers' | 'maxTables' | 'target',
+    min: number,
+    max: number,
+  ) => {
+    const value = draft[name];
+    if (value !== null && (!Number.isInteger(value) || value < min || value > max))
+      errors[name] = t('app.eventFields.range', { min, max });
+  };
+  integer('plannedRounds', 1, 15);
+  integer('maxPlayers', 3, 256);
+  integer('maxTables', 1, 64);
+  integer('target', minTarget, 500);
+  const { maxPlayers: players, maxTables: tables, plannedRounds: rounds } = draft;
+  const setup = validateTournamentSetup({ players, tables, rounds });
+  if (!setup.valid && !errors.maxPlayers && !errors.maxTables) {
+    if (setup.reason === 'fewPlayers')
+      errors.maxTables = t('app.createTournament.tooFewPlayersForTables', {
+        tables,
+        minimum: tables * 3,
+      });
+    if (setup.reason === 'manyPlayers')
+      errors.maxTables = t('app.createTournament.tooManyPlayersForTables', {
+        tables,
+        maximum: tables * 5,
+        minimumTables: setup.minimumTables,
+      });
+  }
+  return errors;
+}

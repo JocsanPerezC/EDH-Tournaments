@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EventBoard } from '@/features/events/components/EventBoard';
-import { showcaseEventDetail } from '@/features/showcase/fixtures';
+import { showcaseEventDetail } from '@/features/showcase/fixtures/events';
 import i18n from '@/i18n';
 
 const board = (organizer: boolean, url = '/', event = showcaseEventDetail) =>

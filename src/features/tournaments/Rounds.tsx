@@ -1,30 +1,17 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  ExternalLink,
-  Info,
-  LoaderCircle,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Square,
-  Trash2,
-} from 'lucide-react';
-import { Modal } from '@/components/ui/modal';
+import { Info, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
-import { RoundTimer } from '@/components/tournament/RoundTimer';
+import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
+import { RoundSheetHead } from '@/features/tournaments/components/RoundSheetHead';
+import { RoundSwitcher } from '@/features/tournaments/components/RoundSwitcher';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
 import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
@@ -167,34 +154,12 @@ export function Rounds() {
         </h2>
         <div>
           {selectedRound && (
-            <div className="round-switcher">
-              <Button
-                disabled={selectedIndex <= 0}
-                variant="outline"
-                className="app-button app-button--secondary"
-                aria-label={i18n.t('app.common.previous')}
-                title={i18n.t('app.common.previous')}
-                onClick={() => openRound(tournament.rounds[selectedIndex - 1].id)}
-              >
-                <ChevronLeft size={18} aria-hidden />
-              </Button>
-              <span aria-live="polite">
-                {i18n.t('app.tournament.roundOf', {
-                  number: selectedRound.number,
-                  total: tournament.plannedRounds,
-                })}
-              </span>
-              <Button
-                disabled={selectedIndex >= tournament.rounds.length - 1}
-                variant="outline"
-                className="app-button app-button--secondary"
-                aria-label={i18n.t('app.common.next')}
-                title={i18n.t('app.common.next')}
-                onClick={() => openRound(tournament.rounds[selectedIndex + 1].id)}
-              >
-                <ChevronRight size={18} aria-hidden />
-              </Button>
-            </div>
+            <RoundSwitcher
+              rounds={tournament.rounds}
+              index={selectedIndex}
+              planned={tournament.plannedRounds}
+              onOpen={openRound}
+            />
           )}
           {(canGenerate || roundGenerationState !== 'idle') && (
             <Button
@@ -229,79 +194,21 @@ export function Rounds() {
               : ''
           } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
         >
-          <div className="round-sheet__head">
-            <div className="round-sheet__title">
-              <h3 className="font-bold">
-                {i18n.t('app.common.round', { number: selectedRound.number })}{' '}
-                <span className="ml-2">
-                  <Badge>{selectedRound.status}</Badge>
-                </span>
-              </h3>
-              <RoundTimer round={selectedRound} />
-              {selectedRound.status === 'activa' && (
-                <span
-                  className={`round-progress${pending.length ? '' : ' is-complete'}`}
-                  aria-label={i18n.t('app.tournament.progressLabel', {
-                    done: selectedRound.pods.length - pending.length,
-                    total: selectedRound.pods.length,
-                  })}
-                >
-                  {!pending.length && <Check size={14} aria-hidden />}
-                  {i18n.t('app.tournament.progress', {
-                    done: selectedRound.pods.length - pending.length,
-                    total: selectedRound.pods.length,
-                  })}
-                </span>
-              )}
-            </div>
-            <div className="round-sheet__actions">
-              <Link
-                className="app-button app-button--secondary"
-                to={`/t/${tournament.publicSlug}?round=${selectedRound.id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Eye size={16} aria-hidden />
-                {i18n.t('app.tournament.publicView')}
-                <ExternalLink size={14} aria-hidden />
-              </Link>
-              {selectedRound.status === 'borrador' && !finished && (
-                <Button
-                  className={`${primary} inline-flex items-center gap-2`}
-                  onClick={() => {
-                    const error = startRound(id!, selectedRound.id);
-                    say(error ?? i18n.t('app.tournament.roundStarted'), Boolean(error));
-                    if (!error) showRoundStatusFeedback(selectedRound.id);
-                  }}
-                >
-                  <Play size={16} fill="currentColor" aria-hidden />
-                  {i18n.t('app.tournament.startRound')}
-                </Button>
-              )}
-              {selectedRound.status === 'activa' && !finished && (
-                <Button
-                  className={`${primary} inline-flex items-center gap-2`}
-                  onClick={() => setRoundToComplete(selectedRound)}
-                >
-                  <Square size={15} fill="currentColor" aria-hidden />
-                  {i18n.t('app.tournament.endRound')}
-                </Button>
-              )}
-              {canReopen && (
-                <Button
-                  variant="outline"
-                  className="app-button app-button--secondary"
-                  onClick={() => setRoundToReopen(selectedRound)}
-                >
-                  <RotateCcw size={15} aria-hidden />
-                  {i18n.t('app.tournament.reopenRound')}
-                </Button>
-              )}
-              {roundStatusFeedback === selectedRound.id && (
-                <Check className="round-status-feedback__check" size={18} aria-hidden />
-              )}
-            </div>
-          </div>
+          <RoundSheetHead
+            round={selectedRound}
+            publicSlug={tournament.publicSlug}
+            pendingCount={pending.length}
+            finished={finished}
+            canReopen={canReopen}
+            justChanged={roundStatusFeedback === selectedRound.id}
+            onStart={() => {
+              const error = startRound(id!, selectedRound.id);
+              say(error ?? i18n.t('app.tournament.roundStarted'), Boolean(error));
+              if (!error) showRoundStatusFeedback(selectedRound.id);
+            }}
+            onComplete={() => setRoundToComplete(selectedRound)}
+            onReopen={() => setRoundToReopen(selectedRound)}
+          />
           {selectedRound.status === 'borrador' && (
             <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
           )}
@@ -381,23 +288,7 @@ export function Rounds() {
         <div className="app-empty-state">{i18n.t('app.tournament.noRounds')}</div>
       )}
       {showRoundGenerationInfo && (
-        <Modal
-          title={i18n.t('app.tournament.roundGenerationInfo.title')}
-          description={i18n.t('app.tournament.roundGenerationInfo.description')}
-          onClose={() => setShowRoundGenerationInfo(false)}
-        >
-          <ul className="space-y-3 text-sm leading-6 text-muted-foreground">
-            <li>{i18n.t('app.tournament.roundGenerationInfo.activePlayers')}</li>
-            <li>{i18n.t('app.tournament.roundGenerationInfo.tableSizes')}</li>
-            <li>{i18n.t('app.tournament.roundGenerationInfo.pairings')}</li>
-            <li>{i18n.t('app.tournament.roundGenerationInfo.reorganize')}</li>
-          </ul>
-          <div className="mt-5 flex justify-end">
-            <Button className={primary} onClick={() => setShowRoundGenerationInfo(false)}>
-              {i18n.t('app.tournament.roundGenerationInfo.close')}
-            </Button>
-          </div>
-        </Modal>
+        <RoundGenerationInfo onClose={() => setShowRoundGenerationInfo(false)} />
       )}
       {deletingLast && last && (
         <ConfirmModal

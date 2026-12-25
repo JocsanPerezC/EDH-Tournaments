@@ -1,8 +1,8 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
-import { Check, Droplets, LoaderCircle, Pencil, RotateCcw, Timer } from 'lucide-react';
+import { Check, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
-import type { Pod, ResultOutcome } from '@/domain/types';
+import type { Pod } from '@/domain/types';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
 import {
   maxKills,
@@ -14,13 +14,14 @@ import {
 } from '@/domain/podEntry';
 import { podSaveError } from '@/domain/podSave';
 import { supabaseConfigured } from '@/lib/supabase/client';
-import { WinMethodField, WinMethodTag } from '@/components/tournament/WinMethodField';
+import { WinMethodField } from '@/components/tournament/WinMethodField';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
-import { outcomeLabel } from '@/components/tournament/outcomeLabel';
+import { PodPlayerEntry } from '@/components/tournament/PodPlayerEntry';
+import { PodSummary } from '@/components/tournament/PodSummary';
+import { PodTimeField } from '@/components/tournament/PodTimeField';
 import i18n from '@/i18n';
-import { field, primary } from '@/components/ui/classes';
+import { primary } from '@/components/ui/classes';
 
 export function PodCard({
   tournamentId,
@@ -116,7 +117,6 @@ export function PodCard({
   const quick = quickWinner(pod.playerIds, outcomes);
   const savedWinMethod = pod.results?.find((item) => item.outcome === 'win')?.winMethod;
   const killsMax = maxKills(pod.playerIds.length);
-  const fieldId = (playerId: string, part: string) => `pod-${pod.id}-${playerId}-${part}`;
   const hasErrors = Object.keys(errors).length > 0;
 
   useEffect(
@@ -157,8 +157,6 @@ export function PodCard({
       return Object.keys(next).length ? { ...rest, [playerId]: next } : rest;
     });
   };
-  const chooseOutcome = (playerId: string, outcome: ResultOutcome | undefined) =>
-    setEntry(playerId, { outcome });
   const chooseQuick = (winner: string | 'draw') => {
     const next = quickOutcomes(pod.playerIds, winner);
     for (const playerId of pod.playerIds) setEntry(playerId, { outcome: next[playerId] });
@@ -253,45 +251,13 @@ export function PodCard({
       )}
       {(!editable || collapsed) && (
         <>
-          <ul className="pod-summary">
-            {pod.playerIds.map((playerId) => {
-              const saved = result(playerId);
-              return (
-                <li
-                  key={playerId}
-                  className={`pod-summary__row${saved?.outcome ? ` pod-summary__row--${saved.outcome}` : ''}`}
-                >
-                  <span className="pod-summary__name">
-                    {names[playerId]}
-                    {tracksFirstBlood && saved?.firstBlood && (
-                      <Droplets
-                        className="pod-summary__first-blood"
-                        aria-label={i18n.t('app.common.firstBlood')}
-                      />
-                    )}
-                    {winMethods.length > 0 && saved?.outcome === 'win' && saved.winMethod && (
-                      <WinMethodTag method={saved.winMethod} />
-                    )}
-                  </span>
-                  {saved ? (
-                    <>
-                      <span className="pod-summary__outcome">{outcomeLabel(saved.outcome)}</span>
-                      <span className="pod-summary__stat">
-                        {i18n.t('app.common.points')} <strong>{saved.points}</strong>
-                      </span>
-                      {tracksKills && (
-                        <span className="pod-summary__stat">
-                          {i18n.t('app.common.kills')} <strong>{saved.kills}</strong>
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="pod-summary__pending">{i18n.t('app.common.noResults')}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <PodSummary
+            pod={pod}
+            names={names}
+            tracksKills={tracksKills}
+            tracksFirstBlood={tracksFirstBlood}
+            showWinMethod={winMethods.length > 0}
+          />
           {editable && collapsed && (
             <Button
               type="button"
@@ -338,112 +304,21 @@ export function PodCard({
             <p>{i18n.t('app.tournament.quickWinnerHelp')}</p>
           </fieldset>
           <div className="pod-form__players">
-            {pod.playerIds.map((playerId) => {
-              const entry = entries[playerId];
-              const playerErrors = errors[playerId] ?? {};
-              const name = names[playerId];
-              return (
-                <section
-                  className="pod-entry pod-entry--editable"
-                  key={playerId}
-                  aria-labelledby={fieldId(playerId, 'name')}
-                >
-                  <div className="pod-entry__header">
-                    <h5 id={fieldId(playerId, 'name')}>{name}</h5>
-                    <OutcomeButtons
-                      playerId={`${pod.id}-${playerId}`}
-                      playerName={name}
-                      value={entry.outcome ?? null}
-                      invalid={Boolean(playerErrors.outcome)}
-                      describedBy={
-                        playerErrors.outcome ? fieldId(playerId, 'outcome-error') : undefined
-                      }
-                      onChange={(next) => chooseOutcome(playerId, next)}
-                    />
-                  </div>
-                  {playerErrors.outcome && (
-                    <p
-                      id={fieldId(playerId, 'outcome-error')}
-                      className="app-field-error pod-entry__error"
-                    >
-                      {i18n.t('app.tournament.entryErrors.outcomeRequired')}
-                    </p>
-                  )}
-                  <div
-                    className={`pod-entry__fields ${
-                      tracksFirstBlood ? 'pod-entry__fields--with-first-blood' : ''
-                    }`}
-                  >
-                    <label>
-                      {i18n.t('app.common.points')}
-                      <input
-                        name={`points-${playerId}`}
-                        type="number"
-                        min="0"
-                        inputMode="numeric"
-                        value={entry.points}
-                        aria-label={i18n.t('app.tournament.pointsFor', { player: name })}
-                        aria-invalid={Boolean(playerErrors.points)}
-                        aria-describedby={
-                          playerErrors.points ? fieldId(playerId, 'points-error') : undefined
-                        }
-                        onChange={(event) => setEntry(playerId, { points: event.target.value })}
-                        className={`${field} mt-2 py-2`}
-                      />
-                      {playerErrors.points && (
-                        <span id={fieldId(playerId, 'points-error')} className="app-field-error">
-                          {i18n.t('app.tournament.entryErrors.pointsInvalid')}
-                        </span>
-                      )}
-                    </label>
-                    {tracksKills && (
-                      <label>
-                        {i18n.t('app.common.kills')}
-                        <input
-                          name={`kills-${playerId}`}
-                          type="number"
-                          min="0"
-                          max={killsMax}
-                          inputMode="numeric"
-                          value={entry.kills}
-                          aria-label={i18n.t('app.tournament.killsFor', { player: name })}
-                          aria-invalid={Boolean(playerErrors.kills)}
-                          aria-describedby={
-                            playerErrors.kills ? fieldId(playerId, 'kills-error') : undefined
-                          }
-                          onChange={(event) => setEntry(playerId, { kills: event.target.value })}
-                          className={`${field} mt-2 py-2`}
-                        />
-                        {playerErrors.kills && (
-                          <span id={fieldId(playerId, 'kills-error')} className="app-field-error">
-                            {i18n.t('app.tournament.entryErrors.killsInvalid', { max: killsMax })}
-                          </span>
-                        )}
-                      </label>
-                    )}
-                    {tracksFirstBlood && (
-                      <label className="pod-first-blood">
-                        {i18n.t('app.common.firstBlood')}
-                        <span className="pod-first-blood__control">
-                          <input
-                            type="radio"
-                            name="firstBlood"
-                            value={playerId}
-                            defaultChecked={Boolean(result(playerId)?.firstBlood)}
-                            aria-label={i18n.t('app.tournament.firstBloodFor', { player: name })}
-                            className="pod-first-blood__input"
-                          />
-                          <Droplets aria-hidden />
-                          {/* El texto sigue al radio por CSS: solo una persona por mesa dice "Sí". */}
-                          <span className="pod-first-blood__no">{i18n.t('app.common.no')}</span>
-                          <span className="pod-first-blood__yes">{i18n.t('app.common.yes')}</span>
-                        </span>
-                      </label>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
+            {pod.playerIds.map((playerId) => (
+              <PodPlayerEntry
+                key={playerId}
+                podId={pod.id}
+                playerId={playerId}
+                name={names[playerId]}
+                entry={entries[playerId]}
+                errors={errors[playerId] ?? {}}
+                killsMax={killsMax}
+                tracksKills={tracksKills}
+                tracksFirstBlood={tracksFirstBlood}
+                hadFirstBlood={Boolean(result(playerId)?.firstBlood)}
+                onChange={(patch) => setEntry(playerId, patch)}
+              />
+            ))}
           </div>
           {winMethods.length > 0 && winners.length === 1 && (
             <WinMethodField
@@ -486,64 +361,18 @@ export function PodCard({
           <div className="pod-form__footer">
             {/* El tiempo casi siempre se anota solo: es una línea a la izquierda de Guardar mesa y
                 el campo aparece solo si el organizador quiere escribirlo. */}
-            {roundStartedAt &&
-              (editingTime || timeError ? (
-                <div className="pod-clock">
-                  <label htmlFor={`table-time-${pod.id}`}>
-                    <Timer size={15} aria-hidden />
-                    {i18n.t('app.tournament.tableTime')}
-                  </label>
-                  <input
-                    id={`table-time-${pod.id}`}
-                    name="tableTime"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    autoFocus={editingTime}
-                    defaultValue={savedTime}
-                    placeholder={i18n.t('app.tournament.tableTimeFormat')}
-                    aria-invalid={timeError}
-                    aria-describedby={[
-                      timeHelpId ?? `table-time-help-${pod.id}`,
-                      timeError ? `table-time-error-${pod.id}` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onInput={() => setTimeError(false)}
-                    className={`${field} pod-clock__input`}
-                  />
-                  {!timeHelpId && (
-                    <p id={`table-time-help-${pod.id}`} className="pod-clock__help">
-                      {i18n.t('app.tournament.tableTimeHelp')}
-                    </p>
-                  )}
-                  {timeError && (
-                    <p
-                      id={`table-time-error-${pod.id}`}
-                      className="app-field-error pod-clock__help"
-                    >
-                      {i18n.t('app.tournament.tableTimeInvalid')}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="pod-clock">
-                  <input type="hidden" name="tableTime" value={savedTime} />
-                  <Timer size={15} aria-hidden />
-                  <span>
-                    {i18n.t('app.tournament.tableTime')}:{' '}
-                    <strong>{savedTime || i18n.t('app.tournament.tableTimeAuto')}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    className="app-action-edit"
-                    disabled={readOnly}
-                    aria-label={i18n.t('app.tournament.tableTimeEdit')}
-                    onClick={() => setEditingTime(true)}
-                  >
-                    {i18n.t('app.common.edit')}
-                  </button>
-                </p>
-              ))}
+            {roundStartedAt && (
+              <PodTimeField
+                podId={pod.id}
+                savedTime={savedTime}
+                editing={editingTime}
+                error={timeError}
+                helpId={timeHelpId}
+                readOnly={readOnly}
+                onEdit={() => setEditingTime(true)}
+                onInput={() => setTimeError(false)}
+              />
+            )}
             <Button
               disabled={readOnly || remoteState === 'saving'}
               className={`${primary} pod-form__save`}

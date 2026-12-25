@@ -1,4 +1,5 @@
-import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
+import { tournamentStatistics } from '@/domain/statistics';
+import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 
 import { Current } from '@/features/tournaments/currentTournament';

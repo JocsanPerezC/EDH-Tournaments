@@ -1,0 +1,159 @@
+import type { Pod, Tournament } from '@/domain/types';
+import { tournamentStatistics } from '@/domain/statistics';
+import { winMethodStatistics } from '@/domain/winMethodStatistics';
+import type { WinMethod } from '@/domain/winMethods';
+import { roundCompleted, showcaseTournament } from '@/features/showcase/fixtures/tournaments';
+
+const showcaseDecks = [
+  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
+  { name: 'Goblins', url: '', commander: 'Krenko, Mob Boss', colors: 'R' },
+  { name: 'Dragones', url: '', commander: 'The Ur-Dragon', colors: 'WUBRG' },
+];
+
+/** Cómo ganó el ganador de cada mesa de ejemplo (regla "Forma de victoria"). */
+const showcaseWinMethods: Record<string, WinMethod> = {
+  'pod-complete': 'combo',
+  'pod-r1-b': 'combat',
+  'full-2-a': 'combo',
+  'full-2-b': 'poison',
+  'full-3-a': 'combo',
+  'full-3-b': 'noncombat',
+};
+
+const withWinMethods = (tournament: Tournament): Tournament => ({
+  ...tournament,
+  tracksWinMethod: true,
+  rounds: tournament.rounds.map((round) => ({
+    ...round,
+    pods: round.pods.map((pod) => ({
+      ...pod,
+      results: pod.results?.map((result) =>
+        result.outcome === 'win' ? { ...result, winMethod: showcaseWinMethods[pod.id] } : result,
+      ),
+    })),
+  })),
+});
+
+/** Los tres primeros jugadores eligen mazo, para las estadísticas por comandante. */
+export const withDecks = (tournament: Tournament): Tournament => ({
+  ...tournament,
+  players: tournament.players.map((player, index) =>
+    index < showcaseDecks.length ? { ...player, deck: showcaseDecks[index] } : player,
+  ),
+});
+
+/** "Mis torneos" del organizador de muestra: varios estados y formatos para los filtros. */
+export const showcaseOrganizerTournaments: Tournament[] = [
+  showcaseTournament,
+  { ...showcaseTournament, id: 'tournament-pauper', name: 'Liga Pauper', format: 'Pauper' },
+  withWinMethods(
+    withDecks({
+      ...showcaseTournament,
+      id: 'tournament-old',
+      name: 'Copa de octubre',
+      status: 'finalizado',
+    }),
+  ),
+  withWinMethods(
+    withDecks({
+      ...showcaseTournament,
+      id: 'tournament-modern',
+      name: 'Modern Night',
+      format: 'Modern',
+      status: 'finalizado',
+    }),
+  ),
+];
+
+export const showcaseStatistics = tournamentStatistics(showcaseTournament);
+
+type Line = [string, number, number, 'win' | 'loss' | 'draw'];
+
+const completedPod = (id: string, number: number, lines: Line[], finishedAt?: string): Pod => ({
+  id,
+  number,
+  finishedAt,
+  playerIds: lines.map(([playerId]) => playerId),
+  results: lines.map(([playerId, points, kills, outcome]) => ({
+    playerId,
+    points,
+    kills,
+    outcome,
+  })),
+});
+
+// Una noche de tres rondas: suficiente para que casi todos los récords tengan dueño.
+const showcaseFullTournament: Tournament = withWinMethods({
+  ...showcaseTournament,
+  rounds: [
+    roundCompleted,
+    {
+      id: 'full-2',
+      number: 2,
+      status: 'completada',
+      seed: 2,
+      startedAt: '2026-10-24T19:00:00.000Z',
+      pods: [
+        completedPod(
+          'full-2-a',
+          1,
+          [
+            ['p-ana', 6, 2, 'win'],
+            ['p-bruno', 4, 1, 'loss'],
+            ['p-elena', 2, 0, 'loss'],
+            ['p-gabi', 3, 1, 'draw'],
+          ],
+          '2026-10-24T19:44:10.000Z',
+        ),
+        completedPod(
+          'full-2-b',
+          2,
+          [
+            ['p-carla', 1, 0, 'loss'],
+            ['p-diego', 3, 1, 'draw'],
+            ['p-felipe', 4, 2, 'win'],
+            ['p-hugo', 3, 1, 'draw'],
+          ],
+          '2026-10-24T19:52:00.000Z',
+        ),
+      ],
+    },
+    {
+      id: 'full-3',
+      number: 3,
+      status: 'completada',
+      seed: 3,
+      startedAt: '2026-10-24T20:00:00.000Z',
+      pods: [
+        completedPod(
+          'full-3-a',
+          1,
+          [
+            ['p-ana', 7, 3, 'win'],
+            ['p-bruno', 6, 2, 'loss'],
+            ['p-felipe', 2, 0, 'loss'],
+            ['p-diego', 3, 1, 'draw'],
+          ],
+          '2026-10-24T20:38:30.000Z',
+        ),
+        completedPod(
+          'full-3-b',
+          2,
+          [
+            ['p-elena', 9, 3, 'win'],
+            ['p-carla', 1, 0, 'loss'],
+            ['p-gabi', 4, 1, 'loss'],
+            ['p-hugo', 2, 1, 'loss'],
+          ],
+          '2026-10-24T20:31:20.000Z',
+        ),
+      ],
+    },
+  ],
+});
+
+export const showcaseFullStatistics = tournamentStatistics(showcaseFullTournament);
+
+export const showcaseWinMethodStatistics = winMethodStatistics(showcaseFullTournament);
+
+export const showcaseEmptyStatistics = tournamentStatistics({ ...showcaseTournament, rounds: [] });

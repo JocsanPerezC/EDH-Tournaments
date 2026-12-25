@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FilterSelect } from '@/components/ui/FilterControls';
-import type { AuditAction, AuditEntry } from '@/data/adminRepository';
-import { loadAuditLog } from '@/data/adminRepository';
+import type { AuditAction, AuditEntry } from '@/data/adminActivityRepository';
+import { loadAuditLog } from '@/data/adminActivityRepository';
 import { actionLabel, describeAudit, displayDateTime } from '@/features/admin/adminFormat';
 import {
   nextSort,

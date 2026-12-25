@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { recordStatus, tournamentStatistics } from '@/domain/statistics';
+import { recordStatus } from '@/domain/statisticsRecords';
+import { tournamentStatistics } from '@/domain/statistics';
 import type { Tournament } from '@/domain/types';
 
 describe('tournamentStatistics', () => {

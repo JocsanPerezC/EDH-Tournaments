@@ -22,7 +22,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
-import { FilterMenu, SearchField } from '@/components/ui/FilterControls';
+import { FilterMenu } from '@/components/ui/FilterMenu';
+import { SearchField } from '@/components/ui/FilterControls';
 import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
 import i18n from '@/i18n';
 

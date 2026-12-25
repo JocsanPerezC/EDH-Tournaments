@@ -5,10 +5,10 @@ import {
   loadAccessStats,
   loadFailedLogins,
   type AccessStats,
-  type AdminProfile,
   type DayCount,
   type FailedLogin,
-} from '@/data/adminRepository';
+} from '@/data/adminActivityRepository';
+import type { AdminProfile } from '@/data/adminRepository';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { Avatar } from '@/components/ui/Avatar';
 import { displayDate, displayDateTime, storedLabel } from '@/features/admin/adminFormat';

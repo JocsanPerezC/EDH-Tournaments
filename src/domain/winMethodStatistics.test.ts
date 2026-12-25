@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { winMethodStatistics } from '@/domain/statistics';
+import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import { countWinMethods } from '@/domain/winMethods';
 import type { Pod, Round, Tournament } from '@/domain/types';

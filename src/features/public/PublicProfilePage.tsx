@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Link2 } from 'lucide-react';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
 import { profileCommanders, profileStatistics } from '@/domain/publicProfile';
-import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
+import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import { ColorPips } from '@/components/decks/ColorPips';
 import { Avatar } from '@/components/ui/Avatar';

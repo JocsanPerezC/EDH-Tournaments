@@ -5,11 +5,10 @@ import {
   loadAuditLog,
   loadFailedLogins,
   type AccountRegistration,
-  type AdminProfile,
-  type AdminTournament,
   type AuditEntry,
   type FailedLogin,
-} from '@/data/adminRepository';
+} from '@/data/adminActivityRepository';
+import type { AdminProfile, AdminTournament } from '@/data/adminRepository';
 import {
   listManagedUserLoginHistory,
   suspendManagedUser,
@@ -17,6 +16,7 @@ import {
   type LoginAccess,
   type ManagedUser,
 } from '@/data/adminUsersRepository';
+import { AdminAccountFacts } from '@/features/admin/components/AdminAccountFacts';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,6 @@ import {
   storedLabel,
   actionLabel,
   describeAudit,
-  displayDate,
   displayDateTime,
   roleLabel,
 } from '@/features/admin/adminFormat';
@@ -155,36 +154,7 @@ export function AdminAccountDetail({
         </span>
       </header>
 
-      <dl className="admin-detail__facts">
-        <div>
-          <dt>{i18n.t('app.admin.accounts.email')}</dt>
-          <dd>{isSuperAdmin ? (managed?.email ?? '—') : i18n.t('app.admin.restricted')}</dd>
-        </div>
-        <div>
-          <dt>{i18n.t('app.admin.accounts.registeredAt')}</dt>
-          <dd>{displayDate(profile.createdAt)}</dd>
-        </div>
-        <div>
-          <dt>{i18n.t('app.admin.detail.status')}</dt>
-          <dd>
-            {profile.suspendedAt
-              ? i18n.t('app.admin.detail.suspendedSince', {
-                  date: displayDate(profile.suspendedAt),
-                })
-              : i18n.t('app.admin.detail.active')}
-          </dd>
-        </div>
-        <div>
-          <dt>{i18n.t('app.admin.accounts.lastAccess')}</dt>
-          <dd>
-            {!isSuperAdmin
-              ? i18n.t('app.admin.restricted')
-              : managed?.lastAccess
-                ? displayDateTime(managed.lastAccess.accessedAt)
-                : i18n.t('app.admin.noRecords')}
-          </dd>
-        </div>
-      </dl>
+      <AdminAccountFacts profile={profile} managed={managed} isSuperAdmin={isSuperAdmin} />
 
       {canManage && (
         <div className="admin-detail__actions">

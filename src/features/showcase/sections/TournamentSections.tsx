@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScanLine, Table, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { OrganizerStatisticsLedger } from '@/features/dashboard/components/OrganizerStatisticsLedger';
+import { Metric } from '@/components/ui/Metric';
+import { RoundTimer } from '@/components/tournament/RoundTimer';
+import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
+import { PodCard } from '@/components/tournament/PodCard';
+import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
+import { Standings } from '@/features/tournaments/components/Standings';
+import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
+import { OverviewBoard } from '@/features/tournaments/Overview';
+import { QrScannerModal } from '@/components/tournament/QrScannerModal';
+import { BattleLedger } from '@/components/tournament/BattleLedger';
+import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
+import { PublicProfileView } from '@/features/public/PublicProfilePage';
+import { CounterPage } from '@/features/counter/CounterPage';
+import {
+  ArrowGlyph,
+  BalanceGlyph,
+  CountUp,
+  FlameTrail,
+  KillTally,
+  RoundPips,
+  Sparkline,
+  SwordLink,
+} from '@/components/tournament/BattleGlyphs';
+import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
+import { ShowcaseTournamentProvider } from '@/features/showcase/providers';
+import {
+  showcasePublicProfile,
+  showcasePlayerStatistics,
+} from '@/features/showcase/fixtures/players';
+import {
+  podComplete,
+  podEmpty,
+  podPartial,
+  roundActive,
+  roundCompleted,
+  roundDraft,
+  showcaseJoinPreview,
+  showcaseNames,
+  showcaseTournament,
+} from '@/features/showcase/fixtures/tournaments';
+import {
+  showcaseEmptyStatistics,
+  showcaseFullStatistics,
+  showcaseWinMethodStatistics,
+  showcaseOrganizerTournaments,
+  showcaseStatistics,
+} from '@/features/showcase/fixtures/organizer';
+import { showcaseLeague } from '@/features/showcase/fixtures/events';
+import { noop } from '@/features/showcase/sections/noop';
+
+export function MetricsSection() {
+  const { t } = useTranslation();
+  return (
+    <ShowcaseSection
+      id="metrics"
+      titleKey="app.showcase.metrics"
+      sources={['Metric · src/components/ui/Metric.tsx']}
+    >
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Variant label="Metric">
+          <div className="overview-board__metrics">
+            <Metric label={t('app.tournament.activePlayers')} value={7} icon={Users} />
+            <Metric label={t('app.tournament.rounds')} value="2/3" icon={Table} />
+          </div>
+        </Variant>
+        <Variant label="Metric · trial">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Metric label={t('landing.trial.activePlayers')} value={7} icon={Users} />
+            <Metric label={t('landing.trial.rounds')} value="2/3" />
+          </div>
+        </Variant>
+        <Variant label="Metric · admin">
+          <div className="grid gap-3">
+            <Metric label={t('app.admin.metrics.accounts')} value={42} icon={Users} />
+          </div>
+        </Variant>
+      </div>
+    </ShowcaseSection>
+  );
+}
+
+export function TournamentSection() {
+  const { t } = useTranslation();
+  const [qrOpen, setQrOpen] = useState(false);
+  const draftPod = roundDraft.pods[1];
+  return (
+    <ShowcaseTournamentProvider>
+      <ShowcaseSection
+        id="tournament"
+        titleKey="app.showcase.tournament"
+        sources={[
+          'RoundTimer, DraftPodCard, PodCard, OutcomeButtons, Standings · src/features/tournaments/components/',
+          'TournamentJoinLink, PublicLinkPanel, QrScannerModal · src/features/tournaments/components/',
+          'OverviewBoard · src/features/tournaments/Overview.tsx',
+        ]}
+      >
+        <Variant label="RoundTimer">
+          <div className="flex flex-wrap items-center gap-6">
+            <span className="showcase-inline">
+              <RoundTimer round={roundDraft} />
+              <small>{t('app.showcase.notStarted')}</small>
+            </span>
+            <span className="showcase-inline">
+              <RoundTimer round={roundActive} />
+              <small>{t('app.showcase.running')}</small>
+            </span>
+            <span className="showcase-inline">
+              <RoundTimer round={roundCompleted} />
+              <small>{t('app.showcase.stopped')}</small>
+            </span>
+          </div>
+          <p className="showcase-note">{t('app.showcase.timerNote')}</p>
+        </Variant>
+        <Variant label="DraftPodCard">
+          <div className="rounds-deck__tables">
+            <DraftPodCard
+              pod={roundDraft.pods[0]}
+              pods={[roundDraft.pods[0], draftPod]}
+              names={showcaseNames}
+              movingPlayer={roundDraft.pods[0].playerIds[0]}
+              isDropTarget={false}
+              onDragStart={noop}
+              onDragEnter={noop}
+              onDragEnd={noop}
+              onDrop={noop}
+              onSelect={noop}
+              onMove={noop}
+            />
+            <DraftPodCard
+              pod={draftPod}
+              pods={[roundDraft.pods[0], draftPod]}
+              names={showcaseNames}
+              draggedPlayer={draftPod.playerIds[0]}
+              isDropTarget
+              onDragStart={noop}
+              onDragEnter={noop}
+              onDragEnd={noop}
+              onDrop={noop}
+              onSelect={noop}
+              onMove={noop}
+            />
+          </div>
+        </Variant>
+        <Variant label="PodCard">
+          <div className="rounds-deck__tables">
+            {[
+              [podEmpty, t('app.showcase.noResults')],
+              [podPartial, t('app.showcase.partial')],
+              [podComplete, t('app.showcase.complete')],
+            ].map(([pod, label]) => (
+              <div key={label as string} className="grid content-start gap-2">
+                <small className="showcase-note m-0">{label as string}</small>
+                <PodCard
+                  tournamentId={showcaseTournament.id}
+                  roundId={roundActive.id}
+                  pod={pod as typeof podEmpty}
+                  names={showcaseNames}
+                  readOnly={false}
+                  editable={false}
+                  roundStartedAt={
+                    pod === podComplete ? roundCompleted.startedAt : roundActive.startedAt
+                  }
+                />
+              </div>
+            ))}
+            <div className="grid content-start gap-2">
+              <small className="showcase-note m-0">{t('app.showcase.editable')}</small>
+              <PodCard
+                tournamentId={showcaseTournament.id}
+                roundId={roundActive.id}
+                pod={podPartial}
+                names={showcaseNames}
+                readOnly={false}
+                editable
+                roundStartedAt={roundActive.startedAt}
+              />
+            </div>
+          </div>
+        </Variant>
+        <Variant label="OutcomeButtons">
+          <div className="grid gap-3">
+            {([undefined, 'win', 'loss', 'draw'] as const).map((outcome) => (
+              <div key={outcome ?? 'none'} className="flex flex-wrap items-center gap-3">
+                <code className="w-12 text-xs">{outcome ?? '—'}</code>
+                <OutcomeButtons playerId={`showcase-${outcome ?? 'none'}`} outcome={outcome} />
+              </div>
+            ))}
+          </div>
+        </Variant>
+        <Variant label="Standings">
+          <Standings />
+        </Variant>
+        <Variant label="TournamentJoinLink">
+          <TournamentJoinLink tournamentId={showcaseTournament.id} preview={showcaseJoinPreview} />
+        </Variant>
+        <Variant label="OverviewBoard">
+          <OverviewBoard tournament={showcaseTournament} />
+        </Variant>
+        <Variant label="OverviewBoard · finalizado">
+          <OverviewBoard tournament={{ ...showcaseTournament, status: 'finalizado' }} />
+        </Variant>
+        <Variant label="QrScannerModal">
+          <Button
+            type="button"
+            className="app-button app-button--secondary"
+            onClick={() => setQrOpen(true)}
+          >
+            <ScanLine size={16} aria-hidden="true" />
+            {t('app.showcase.openQr')}
+          </Button>
+          {qrOpen && <QrScannerModal preview onClose={() => setQrOpen(false)} onScan={noop} />}
+        </Variant>
+      </ShowcaseSection>
+    </ShowcaseTournamentProvider>
+  );
+}
+
+export function StatisticsSection() {
+  const { t } = useTranslation();
+  const glyphs = [
+    [
+      'CountUp',
+      <strong className="text-3xl" key="c">
+        <CountUp value={128} />
+      </strong>,
+    ],
+    ['KillTally', <KillTally count={13} key="k" />],
+    ['FlameTrail', <FlameTrail count={5} key="f" />],
+    ['RoundPips', <RoundPips count={12} key="r" />],
+    ['SwordLink', <SwordLink key="s" />],
+    ['BalanceGlyph', <BalanceGlyph difference={2} key="b" />],
+    ['ArrowGlyph +', <ArrowGlyph value={4} key="a1" />],
+    ['ArrowGlyph −', <ArrowGlyph value={-3} key="a2" />],
+    ['ArrowGlyph 0', <ArrowGlyph value={0} key="a3" />],
+    ['Sparkline', <Sparkline scores={[3, 5, 4, 7, 6]} key="sp" />],
+  ] as const;
+  return (
+    <ShowcaseSection
+      id="statistics"
+      titleKey="app.showcase.statistics"
+      sources={[
+        'BattleLedger · src/features/tournaments/components/BattleLedger.tsx',
+        'BattleGlyphs · src/features/tournaments/components/BattleGlyphs.tsx',
+        'StatisticsLedger · src/features/player/PlayerStatisticsPage.tsx',
+        'OrganizerStatisticsLedger · src/features/dashboard/OrganizerStatisticsPage.tsx',
+        'PublicProfileView · src/features/public/PublicProfilePage.tsx',
+      ]}
+    >
+      <Variant label="BattleGlyphs">
+        <ul className="showcase-glyphs">
+          {glyphs.map(([name, glyph]) => (
+            <li key={name}>
+              {glyph}
+              <code>{name}</code>
+            </li>
+          ))}
+        </ul>
+        <p className="showcase-note">{t('app.showcase.arrowNote')}</p>
+      </Variant>
+      <Variant label={`BattleLedger · ${t('app.showcase.complete')}`}>
+        <BattleLedger
+          statistics={showcaseFullStatistics}
+          winMethods={showcaseWinMethodStatistics}
+        />
+      </Variant>
+      <Variant label={`BattleLedger · ${t('app.common.round', { number: 1 })}`}>
+        <BattleLedger statistics={showcaseStatistics} />
+      </Variant>
+      <Variant label={`BattleLedger · ${t('app.showcase.noResults')}`}>
+        <BattleLedger statistics={showcaseEmptyStatistics} />
+      </Variant>
+      <Variant label="OrganizerStatisticsLedger">
+        <div className="organizer-statistics">
+          <OrganizerStatisticsLedger tournaments={showcaseOrganizerTournaments} />
+        </div>
+      </Variant>
+      <Variant label={`OrganizerStatisticsLedger · ${t('app.events.short')}`}>
+        <div className="organizer-statistics">
+          <OrganizerStatisticsLedger tournaments={showcaseLeague} />
+        </div>
+      </Variant>
+      <Variant label="StatisticsLedger">
+        <StatisticsLedger {...showcasePlayerStatistics} />
+      </Variant>
+      <Variant label="PublicProfileView">
+        <PublicProfileView profile={showcasePublicProfile} />
+      </Variant>
+    </ShowcaseSection>
+  );
+}
+
+export function CounterSection() {
+  return (
+    <ShowcaseSection
+      id="counter"
+      titleKey="app.shell.counter"
+      sources={['CounterPage · src/features/counter/CounterPage.tsx']}
+    >
+      <Variant label="CounterPage">
+        <div className="showcase-counter">
+          <CounterPage />
+        </div>
+      </Variant>
+    </ShowcaseSection>
+  );
+}

@@ -15,7 +15,8 @@ import {
   SearchX,
   Store,
 } from 'lucide-react';
-import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
+import { tournamentStatistics } from '@/domain/statistics';
+import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
@@ -23,7 +24,6 @@ import { Badge } from '@/components/ui/Badge';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
-import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
@@ -33,6 +33,7 @@ import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
+import { PublicViewSkeleton } from '@/features/public/components/PublicViewSkeleton';
 
 export function PublicView() {
   const { slug } = useParams();
@@ -366,37 +367,6 @@ export function PublicView() {
           </section>
         )}
       </div>
-    </main>
-  );
-}
-
-/** Encabezado, pestañas y mesas mientras llega el torneo. */
-function PublicViewSkeleton() {
-  return (
-    <main className="public-scoreboard">
-      <SkeletonRegion label={i18n.t('app.public.loading')} className="public-scoreboard__wrap">
-        <div className="app-skeleton-card">
-          <Skeleton width="5rem" />
-          <Skeleton width="9rem" />
-          <Skeleton variant="title" width="55%" />
-          <Skeleton variant="pill" />
-        </div>
-        <div className="app-skeleton-card__row public-scoreboard__skeleton-nav">
-          <Skeleton variant="pill" width="7rem" />
-          <Skeleton variant="pill" width="6rem" />
-          <Skeleton variant="pill" width="7rem" />
-        </div>
-        <div className="public-round__tables">
-          {Array.from({ length: 4 }, (_, table) => (
-            <div key={table} className="app-skeleton-card">
-              <Skeleton variant="title" width="40%" />
-              {Array.from({ length: 4 }, (_, seat) => (
-                <Skeleton key={seat} width={seat % 2 ? '65%' : '80%'} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </SkeletonRegion>
     </main>
   );
 }

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { TournamentContext, type TournamentStore } from '@/state/TournamentContext';
-import type { PodSaveState } from '@/state/TournamentContext';
+import { TournamentContext } from '@/state/TournamentContext';
+import type { TournamentStore } from '@/state/tournamentStore';
+import type { PodSaveState } from '@/state/tournamentStore';
 import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
 

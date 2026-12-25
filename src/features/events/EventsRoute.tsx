@@ -24,7 +24,8 @@ import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import type { EventImage } from '@/features/events/components/EventImageField';
 import { EventForm } from '@/features/events/components/EventForm';
-import { EventBoard, EventCards } from '@/features/events/components/EventBoard';
+import { EventBoard } from '@/features/events/components/EventBoard';
+import { EventCards } from '@/features/events/components/EventCards';
 
 function errorKey(error: unknown, fallback: string) {
   if (error && typeof error === 'object') {

@@ -11,7 +11,7 @@ import {
   roundCompleted,
   showcaseNames,
   showcaseTournament,
-} from '@/features/showcase/fixtures';
+} from '@/features/showcase/fixtures/tournaments';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 

@@ -1,4 +1,5 @@
-import { type AppRole, type AuditAction, type AuditEntry } from '@/data/adminRepository';
+import type { AppRole } from '@/data/adminRepository';
+import type { AuditAction, AuditEntry } from '@/data/adminActivityRepository';
 import { type LoginAccess } from '@/data/adminUsersRepository';
 import i18n from '@/i18n';
 

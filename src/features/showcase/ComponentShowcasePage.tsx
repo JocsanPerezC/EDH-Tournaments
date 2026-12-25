@@ -5,23 +5,21 @@ import { ToastViewport } from '@/components/ui/ToastViewport';
 import {
   BadgesSection,
   ButtonsSection,
-  ContainersSection,
-  FeedbackSection,
   FieldsSection,
-  FoundationsSection,
-  IdentitySection,
-} from '@/features/showcase/BaseSections';
+} from '@/features/showcase/sections/ControlSections';
+import { ContainersSection, IdentitySection } from '@/features/showcase/sections/ContainerSections';
+import { FeedbackSection } from '@/features/showcase/sections/FeedbackSection';
+import { FoundationsSection } from '@/features/showcase/sections/FoundationsSection';
+import { AdminSection } from '@/features/showcase/sections/AdminSection';
 import {
-  AdminSection,
   CounterSection,
-  EventsSection,
-  VenuesSection,
-  LandingSection,
   MetricsSection,
-  NavigationSection,
   StatisticsSection,
   TournamentSection,
-} from '@/features/showcase/AppSections';
+} from '@/features/showcase/sections/TournamentSections';
+import { EventsSection, VenuesSection } from '@/features/showcase/sections/EventSections';
+import { LandingSection } from '@/features/showcase/sections/LandingSection';
+import { NavigationSection } from '@/features/showcase/sections/NavigationSection';
 import { HouseRulesSection } from '@/features/showcase/HouseRulesShowcase';
 
 const sections = [
