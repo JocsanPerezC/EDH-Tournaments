@@ -37,3 +37,5 @@ Procedimientos que se cargan en la conversación (`/nombre` en Claude Code, `$no
 - `migracion`: prepara una migración nueva de Supabase y alinea tipos y datos; nunca la aplica.
 - `decision`: registra una decisión en `docs/decisions/`.
 - `captura`: capturas de una ruta o de `/muestrario` en computadora y celular, ES y EN, con `scripts/captura.mjs`.
+- `publicar`: valida, hace el commit, sube a `Local` y a `main` si se pide, y confirma GitHub y Vercel; solo a petición del usuario.
+- `video`: crea o modifica los videos promocionales; las fuentes viven fuera del repo.

@@ -40,4 +40,6 @@ supabase/.branches
 !.agents/skills/migracion/
 !.agents/skills/orientacion/
 !.agents/skills/pantalla-nueva/
+!.agents/skills/publicar/
+!.agents/skills/video/
 skills-lock.json
