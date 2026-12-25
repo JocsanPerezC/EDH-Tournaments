@@ -53,6 +53,7 @@ export const eventFields = {
   startsOn: 'Fecha de inicio',
   startTime: 'Hora local',
   timeZone: 'Zona horaria de la sede',
+  noTimeZone: 'No hay zonas con ese nombre. Prueba con una ciudad.',
   frequency: 'Frecuencia',
   weekly: 'Cada semana',
   biweekly: 'Cada dos semanas',

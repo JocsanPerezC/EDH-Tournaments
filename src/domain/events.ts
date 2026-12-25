@@ -22,6 +22,8 @@ export type EventDraft = Required<
   venueId?: string | null;
   venuePublic?: boolean;
   naming?: 'date' | 'number' | 'name';
+  /** Idioma en que se nombran sus torneos; sin valor, español. */
+  language?: 'es' | 'en';
   venue: string;
   district?: string;
   phone?: string;
@@ -115,23 +117,27 @@ export function newEventDraft(): EventDraft {
 /** Omite los datos derivados y las jornadas cuando se edita una serie completa. */
 export function eventDraftFields(draft: EventDraft): EventDraft {
   return Object.fromEntries(
-    ['id', ...Object.keys(newEventDraft())].map((key) => [key, draft[key as keyof EventDraft]]),
+    ['id', 'language', ...Object.keys(newEventDraft())].map((key) => [
+      key,
+      draft[key as keyof EventDraft],
+    ]),
   ) as EventDraft;
 }
 
 /**
- * Mismo formato que generate_today en la base: el nombre se guarda en español.
+ * Mismo formato que generate_today en la base: el nombre se guarda en el idioma del evento.
  * La fecha ya es el día civil en la sede. No se convierte al huso del dispositivo.
  */
 export function editionName(
-  event: Pick<EventDraft, 'name' | 'naming' | 'target'>,
+  event: Pick<EventDraft, 'name' | 'naming' | 'target' | 'language'>,
   date: string,
   number: number,
 ) {
   if (event.naming === 'name') return event.name;
-  const total = event.target && number <= event.target ? ' de ' + event.target : '';
+  const [label, of] = event.language === 'en' ? ['Matchday ', ' of '] : ['Fecha ', ' de '];
+  const total = event.target && number <= event.target ? of + event.target : '';
   const suffix =
-    event.naming === 'number' ? 'Fecha ' + number + total : date.split('-').reverse().join('/');
+    event.naming === 'number' ? label + number + total : date.split('-').reverse().join('/');
   return event.name + ' · ' + suffix;
 }
 

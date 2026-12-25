@@ -158,4 +158,9 @@ describe('nombre de cada jornada', () => {
     expect(name('date', 8)).toBe('Liga · 02/01/2027');
     expect(name('name', 8)).toBe('Liga');
   });
+  it('usa el idioma del evento', () => {
+    const event = { name: 'League', naming: 'number', target: 8, language: 'en' } as const;
+    expect(editionName(event, '2027-01-02', 6)).toBe('League · Matchday 6 of 8');
+    expect(editionName(event, '2027-01-02', 9)).toBe('League · Matchday 9');
+  });
 });

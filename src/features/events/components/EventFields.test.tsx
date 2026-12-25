@@ -55,6 +55,37 @@ describe('EventForm', () => {
     expect(onSave.mock.calls[0][0]).not.toHaveProperty('completed');
   });
 
+  it('busca la zona horaria y guarda el idioma de los nombres', () => {
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+    const onSave = vi.fn();
+    render(
+      <EventForm
+        venues={[venue]}
+        initial={{ ...sample, timeZone: 'America/Costa_Rica' }}
+        onSave={onSave}
+        busy={false}
+        onCancel={vi.fn()}
+      />,
+    );
+    const zone = field('timeZone');
+    expect(zone).toHaveValue('America/Costa Rica');
+    fireEvent.click(zone);
+    fireEvent.change(zone, { target: { value: 'zzz' } });
+    expect(screen.getByText(i18n.t('app.eventFields.noTimeZone'))).toBeVisible();
+    fireEvent.keyDown(zone, { key: 'Escape' });
+    expect(zone).toHaveValue('America/Costa Rica');
+    fireEvent.click(zone);
+    fireEvent.change(zone, { target: { value: 'méxico city' } });
+    fireEvent.keyDown(zone, { key: 'Enter' });
+    expect(zone).toHaveValue('America/Mexico City');
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      timeZone: 'America/Mexico_City',
+      language: i18n.language.startsWith('en') ? 'en' : 'es',
+    });
+  });
+
   it('marca la fecha final inválida y la falta de sede sin enviar el formulario', () => {
     const onSave = vi.fn();
     render(

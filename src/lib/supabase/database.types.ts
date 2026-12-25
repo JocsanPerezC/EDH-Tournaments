@@ -158,6 +158,7 @@ export type Database = {
           id: string;
           image_path: string | null;
           information: string;
+          language: string;
           max_bracket: number | null;
           max_players: number;
           max_tables: number;
@@ -188,6 +189,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           information: string;
+          language?: string;
           max_bracket?: number | null;
           max_players: number;
           max_tables: number;
@@ -217,6 +219,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           information?: string;
+          language?: string;
           max_bracket?: number | null;
           max_players?: number;
           max_tables?: number;

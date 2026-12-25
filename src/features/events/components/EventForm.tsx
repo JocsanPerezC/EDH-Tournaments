@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDays, Plus, ScrollText, X, MapPin, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
+import { SearchSelect } from '@/components/ui/FilterControls';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import {
   editionName,
@@ -60,6 +61,7 @@ export function EventForm({
   onCancel,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const language = i18n.language.startsWith('en') ? 'en' : 'es';
   const id = useId();
   const [addingVenue, setAddingVenue] = useState(false);
   const gps = useEventLocation();
@@ -79,6 +81,9 @@ export function EventForm({
   const duration = draft.target !== null ? 'target' : draft.endsOn !== null ? 'date' : 'forever';
   const minTarget = Math.max(1, (initial?.completed ?? 0) + (initial?.activeDates.length ?? 0));
   const today = localDate(draft.timeZone);
+  const zoneOptions = [...new Set([draft.timeZone, 'UTC', ...zones])]
+    .sort()
+    .map((value) => ({ value, label: value.replaceAll('_', ' ') }));
   const weekday = (day: number, style: 'short' | 'long') =>
     new Date(Date.UTC(2023, 0, day + 1)).toLocaleDateString(i18n.language, {
       weekday: style,
@@ -157,6 +162,7 @@ export function EventForm({
     void onSave(
       {
         ...draft,
+        language,
         name: draft.name.trim(),
         information: draft.information.trim(),
         format: draft.format.trim(),
@@ -246,6 +252,7 @@ export function EventForm({
                   name: editionName(
                     {
                       ...draft,
+                      language,
                       name: draft.name.trim() || t('app.createTournament.namePlaceholder'),
                     },
                     draft.startsOn || today,
@@ -303,17 +310,12 @@ export function EventForm({
             {input('startTime', t('app.eventFields.startTime'), { required: true, type: 'time' })}
             <label>
               {t('app.eventFields.timeZone')}
-              <select
+              <SearchSelect
                 value={draft.timeZone}
-                className="app-field"
-                onChange={(e) => patch({ timeZone: e.target.value })}
-              >
-                {[...new Set([draft.timeZone, 'UTC', ...zones])].sort().map((zone) => (
-                  <option key={zone} value={zone}>
-                    {zone.replaceAll('_', ' ')}
-                  </option>
-                ))}
-              </select>
+                options={zoneOptions}
+                onChange={(timeZone) => patch({ timeZone })}
+                emptyLabel={t('app.eventFields.noTimeZone')}
+              />
             </label>
             <label>
               {t('app.eventFields.frequency')}
