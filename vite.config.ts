@@ -111,7 +111,18 @@ export default defineConfig(({ mode }) => {
           test: {
             name: 'logica',
             environment: 'node',
-            include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+            include: ['src/**/*.test.ts', 'tests/*.test.ts'],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            // Todas las migraciones en un Postgres en memoria (tests/db/database.ts).
+            name: 'base',
+            environment: 'node',
+            include: ['tests/db/**/*.test.ts'],
+            testTimeout: 30_000,
+            hookTimeout: 60_000,
           },
         },
         {

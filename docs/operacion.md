@@ -101,6 +101,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261230120000_pais_de_la_sede`                 | País de cada sede y región opcional.   |
 | `20261231120000_eventos_en_administracion`       | Eventos y sedes en Administración.     |
 | `20261231130000_eventos_del_jugador`             | Mis eventos en las estadísticas.       |
+| `20270101120000_cerrar_tarea_de_torneos`         | Cierra una tarea interna a la API.     |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 

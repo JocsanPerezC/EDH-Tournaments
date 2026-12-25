@@ -6,4 +6,5 @@
 - `src/lib/supabase/database.types.ts` se genera de la base con `npm run types:supabase` después de aplicar una migración. Si el código usa algo de una migración aún sin aplicar, agrégalo a mano en ese archivo (ver `docs/decisions/0011-tipos-de-supabase.md`).
 - El frontend solo usa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Nunca expongas `service_role`, secretos ni credenciales administrativas.
 - Las Edge Functions pueden usar privilegios administrativos únicamente después de validar el rol correspondiente en el servidor.
+- Tras escribir una migración, corre `npx vitest run --project base`: la aplica con las demás en un Postgres en memoria y revisa permisos y RLS. Si agrega una función o regla de acceso, suma su caso en `tests/db/`.
 - No ejecutes migraciones, despliegues ni cambios remotos sin una solicitud explícita.

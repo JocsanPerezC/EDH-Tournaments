@@ -38,7 +38,7 @@ Lee primero `supabase/AGENTS.md`. Reglas que no se discuten:
 
 ## 4. Revisar y entregar
 
-1. `npm run build`, `npm run lint` y, si cambió `src/domain/`, `npm test`.
+1. `npm run build`, `npm run lint` y `npx vitest run --project base` (aplica todas las migraciones en memoria y revisa permisos; agrega casos en `tests/db/` para lo nuevo). Si cambió `src/domain/`, `npm test`.
 2. Pide la revisión al agente `migraciones` y corrige lo que señale.
 3. Si cambia el modelo de persistencia, actualiza `docs/architecture.md`; si cambia una fuente de verdad, usa la skill `decision`.
 
