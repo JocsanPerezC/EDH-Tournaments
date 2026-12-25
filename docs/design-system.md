@@ -90,6 +90,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - Usa azul para navegación, selección e información breve, no para competir con la acción primaria.
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
 - Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.
+- Con sesión, en computadora no hay cabecera: la marca, la navegación y la cuenta (`AccountMenu`, al pie) están en el sidebar. En celular la cabecera lleva la marca y la cuenta, y la navegación va en la barra inferior.
 - Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
 - Los formularios usan `noValidate` y muestran el motivo de cada error debajo de su campo con `.app-field-error`, `aria-invalid` y `aria-describedby`; el foco va al primer campo con error. No dependas de los globos nativos del navegador.
 - Las estadísticas (del torneo y del jugador) reutilizan las notas de `battle-ledger.css`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.

@@ -3,13 +3,9 @@ import {
   BarChart3,
   CalendarDays,
   Compass,
-  ChevronDown,
-  CircleUserRound,
   Heart,
-  Layers,
   ClipboardList,
   LayoutDashboard,
-  LogOut,
   MapPinned,
   PanelLeftClose,
   PanelLeftOpen,
@@ -20,12 +16,11 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
-import { getUserProfile } from '@/lib/account/userProfile';
-import { Avatar } from '@/components/ui/Avatar';
+import { AccountMenu } from '@/components/layout/AccountMenu';
 
 export type NavigationItem = {
   to: string;
@@ -99,33 +94,8 @@ export function AuthenticatedShell({
   sidebarSections?: SidebarSections;
 }) {
   const { t } = useTranslation();
-  const { isAdmin, isPlayer, role, signOut, user } = useAuth();
-  const navigate = useNavigate();
-  const profile = getUserProfile(user);
+  const { isAdmin, isPlayer } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const accountMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const close = (event: MouseEvent) => {
-      if (!accountMenuRef.current?.contains(event.target as Node)) setAccountMenuOpen(false);
-    };
-    const closeWithEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAccountMenuOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', closeWithEscape);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', closeWithEscape);
-    };
-  }, []);
-
-  const leaveSession = () => {
-    setAccountMenuOpen(false);
-    navigate('/', { replace: true });
-    void signOut().catch(() => undefined);
-  };
 
   const generalSettingsItem: NavigationItem = {
     to: '/configuracion',
@@ -278,10 +248,7 @@ export function AuthenticatedShell({
             title={t(
               sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
             )}
-            onClick={() => {
-              setAccountMenuOpen(false);
-              setSidebarCollapsed((value) => !value);
-            }}
+            onClick={() => setSidebarCollapsed((value) => !value)}
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen aria-hidden="true" />
@@ -310,8 +277,10 @@ export function AuthenticatedShell({
             </nav>
           )}
         </div>
+        <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
       </aside>
       <div className="authenticated-shell__column">
+        {/* Solo en celular: en computadora la marca y la cuenta están en el sidebar. */}
         <header className="app-topbar">
           <Link
             to={isAdmin ? '/admin' : '/dashboard'}
@@ -320,61 +289,7 @@ export function AuthenticatedShell({
           >
             <img src="/edh-tournaments-icon.svg" alt="" />
           </Link>
-          <div className="app-topbar__account" ref={accountMenuRef}>
-            <button
-              type="button"
-              className={`app-topbar__profile${accountMenuOpen ? ' is-open' : ''}`}
-              aria-controls="account-menu"
-              aria-expanded={accountMenuOpen}
-              aria-haspopup="true"
-              onClick={() => setAccountMenuOpen((open) => !open)}
-            >
-              <Avatar
-                name={profile.nickname}
-                src={profile.avatarUrl}
-                className="app-topbar__avatar"
-              />
-              <span className="app-topbar__profile-text">
-                <strong>{profile.nickname}</strong>
-                <small>{t(`app.profile.roles.${role ?? 'organizer'}`)}</small>
-              </span>
-              <ChevronDown aria-hidden="true" />
-            </button>
-            {accountMenuOpen && (
-              <div
-                id="account-menu"
-                className="app-sidebar__account-menu app-topbar__menu"
-                aria-label={t('app.shell.account')}
-              >
-                <p>{t('app.shell.account')}</p>
-                <Link to="/perfil" onClick={() => setAccountMenuOpen(false)}>
-                  <CircleUserRound aria-hidden="true" />
-                  {t('app.shell.profile')}
-                </Link>
-                {isPlayer && (
-                  <Link to="/mazos" onClick={() => setAccountMenuOpen(false)}>
-                    <Layers aria-hidden="true" />
-                    {t('app.shell.decks')}
-                  </Link>
-                )}
-                {!isPlayer && !isAdmin && (
-                  <Link to="/sedes" onClick={() => setAccountMenuOpen(false)}>
-                    <MapPinned aria-hidden="true" />
-                    {t('app.venues.title')}
-                  </Link>
-                )}
-                <Link to="/configuracion" onClick={() => setAccountMenuOpen(false)}>
-                  <Settings aria-hidden="true" />
-                  {t('app.shell.settings')}
-                </Link>
-                <div aria-hidden="true" />
-                <button type="button" onClick={leaveSession}>
-                  <LogOut aria-hidden="true" />
-                  {t('app.shell.signOut')}
-                </button>
-              </div>
-            )}
-          </div>
+          <AccountMenu placement="topbar" />
         </header>
         <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>{children}</main>
       </div>

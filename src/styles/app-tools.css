@@ -762,9 +762,6 @@
   outline-offset: 2px;
 }
 @media (min-width: 1024px) {
-  .app-sidebar {
-    overflow: visible;
-  }
   .authenticated-shell {
     transition: grid-template-columns 180ms ease;
   }
@@ -790,10 +787,6 @@
   }
   .authenticated-shell.is-sidebar-collapsed .app-sidebar__link {
     padding-inline: 0.4rem;
-  }
-  .authenticated-shell.is-sidebar-collapsed .app-sidebar__account-menu {
-    bottom: 0;
-    left: calc(100% + 0.65rem);
   }
 }
 
