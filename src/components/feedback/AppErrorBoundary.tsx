@@ -1,6 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { primary } from '@/components/ui/classes';
+import { errorMessage } from '@/lib/errorMessage';
+import { reportError } from '@/lib/errors/report';
 
 type Props = { children: ReactNode; resetKey?: string };
 type State = { failed: boolean; resetKey?: string };
@@ -21,6 +23,12 @@ export class AppErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(error, info.componentStack);
+    // Puede llegar cualquier valor lanzado, no solo un Error.
+    reportError(
+      'render',
+      errorMessage(error, String(error)),
+      `${error?.stack ?? ''}\n${info.componentStack ?? ''}`,
+    );
   }
 
   render() {

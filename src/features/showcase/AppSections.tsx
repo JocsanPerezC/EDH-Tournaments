@@ -4,6 +4,7 @@ import { FilterSelect } from '@/components/ui/FilterControls';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
+  Bug,
   CalendarDays,
   Database,
   KeyRound,
@@ -57,6 +58,7 @@ import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminT
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
+import { AdminErrors } from '@/features/admin/components/AdminErrors';
 import { AdminVenues } from '@/features/admin/components/AdminVenues';
 import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
 import {
@@ -683,6 +685,7 @@ export function AdminSection() {
     },
     { id: 'activity', label: t('app.admin.tabs.activity'), icon: Activity },
     { id: 'access', label: t('app.admin.tabs.access'), icon: KeyRound },
+    { id: 'errors', label: t('app.admin.tabs.errors'), icon: Bug, count: 2 },
   ];
   const profilesById = new Map(overview.profiles.map((profile) => [profile.id, profile]));
   const managedUsersById = new Map<string, ManagedUser>(
@@ -864,6 +867,19 @@ export function AdminSection() {
       </Variant>
       <Variant label="AdminVenues">
         <AdminVenues venues={overview.venues ?? []} profilesById={profilesById} {...list} />
+      </Variant>
+      <Variant label="AdminErrors">
+        <AdminErrors
+          errors={overview.errors ?? []}
+          profilesById={profilesById}
+          search=""
+          filter=""
+          sortValue=""
+          page={1}
+          onChange={noop}
+          onOpenAccount={noop}
+          onChanged={async () => undefined}
+        />
       </Variant>
       <Variant label="SuperAdminPlayerManagement">
         <ShowcaseAuthProvider superAdmin>

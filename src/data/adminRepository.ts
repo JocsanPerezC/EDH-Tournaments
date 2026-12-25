@@ -1,4 +1,5 @@
 import { eventStatus, type EventSeries } from '@/domain/events';
+import type { ErrorKind } from '@/lib/errors/report';
 import { loadSupabase } from '@/lib/supabase/client';
 
 export type AppRole = 'player' | 'organizer' | 'admin' | 'super_admin';
@@ -61,6 +62,23 @@ export type AdminVenue = {
   eventCount: number;
 };
 
+/** Fallo inesperado que avisó la app; los iguales se cuentan en una sola entrada. */
+export type AppError = {
+  id: number;
+  kind: ErrorKind;
+  message: string;
+  stack: string;
+  route: string;
+  /** Commit publicado donde ocurrió por última vez. */
+  version: string;
+  browser: string;
+  occurrences: number;
+  lastProfileId?: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  resolved: boolean;
+};
+
 export type AdminOverview = {
   profiles: AdminProfile[];
   tournaments: AdminTournament[];
@@ -69,6 +87,8 @@ export type AdminOverview = {
   /** Sin valor si no se pudieron leer: falta la migración 20261231120000. */
   events?: AdminEvent[];
   venues?: AdminVenue[];
+  /** Vacío para un admin; sin valor si falta la migración 20270102120000. */
+  errors?: AppError[];
 };
 
 type Row = Record<string, unknown>;
@@ -89,6 +109,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     activePlayersResponse,
     eventsResponse,
     venuesResponse,
+    errorsResponse,
   ] = await Promise.all([
     db
       .from('profiles')
@@ -113,6 +134,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       .from('venues')
       .select('id, owner_id, name, country, province, canton, is_public, hidden')
       .order('name'),
+    db.from('app_errors').select('*').order('last_seen_at', { ascending: false }).limit(200),
   ]);
 
   if (profilesResponse.error) throw profilesResponse.error;
@@ -188,6 +210,20 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       hidden: row.hidden,
       eventCount: events?.filter((event) => event.venueId === row.id).length ?? 0,
     })),
+    errors: errorsResponse.data?.map((row): AppError => ({
+      id: row.id,
+      kind: row.kind as ErrorKind,
+      message: row.message,
+      stack: row.stack,
+      route: row.route,
+      version: row.version,
+      browser: row.browser,
+      occurrences: row.occurrences,
+      lastProfileId: row.last_profile_id ?? undefined,
+      firstSeenAt: row.first_seen_at,
+      lastSeenAt: row.last_seen_at,
+      resolved: row.resolved_at !== null,
+    })),
   };
 }
 
@@ -222,6 +258,18 @@ export async function removeEventImage(id: string) {
   if (error) throw error;
   const removal = await db.storage.from('event-images').remove([path]);
   return !removal.error && removal.data.length > 0;
+}
+
+export async function setErrorResolved(id: number, resolved: boolean) {
+  const { data, error } = await (
+    await client()
+  )
+    .from('app_errors')
+    .update({ resolved_at: resolved ? new Date().toISOString() : null })
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  if (data.length === 0) throw new Error('not_updated');
 }
 
 export type AuditAction =

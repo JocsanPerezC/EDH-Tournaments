@@ -533,6 +533,29 @@
   color: var(--muted-foreground);
   font-size: var(--app-text-xs);
 }
+/* Error de la app: mensajes largos y, plegado, su detalle técnico. */
+.admin-error {
+  max-width: 30rem;
+  overflow-wrap: anywhere;
+}
+.admin-error summary {
+  width: fit-content;
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.admin-error pre {
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-sm);
+  padding: 0.75rem;
+  background: var(--secondary);
+  font-size: var(--app-text-xs);
+  white-space: pre-wrap;
+}
 /* Evento de un torneo, debajo de su nombre. */
 .admin-table__event {
   display: flex;

@@ -11,6 +11,7 @@ import {
 import { deleteManagedUser, listManagedUsers, type ManagedUser } from '@/data/adminUsersRepository';
 import {
   Activity,
+  Bug,
   CalendarDays,
   Database,
   KeyRound,
@@ -70,6 +71,7 @@ import { AdminHome } from '@/features/admin/components/AdminHome';
 import { AdminActivity } from '@/features/admin/components/AdminActivity';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
 import { AdminVenues } from '@/features/admin/components/AdminVenues';
+import { AdminErrors } from '@/features/admin/components/AdminErrors';
 import { AdminAccess } from '@/features/admin/components/AdminAccess';
 import { AdminAccountDetail } from '@/features/admin/components/AdminAccountDetail';
 import { panel } from '@/components/ui/classes';
@@ -199,7 +201,10 @@ export function AdminDashboard() {
   const closeAccount = useCallback(() => updateUrl({ cuenta: null }), [updateUrl]);
 
   // Secciones solo de superadministración: un admin que llega con el enlace ve Inicio.
-  const section: AdminTab = url.section === 'access' && !isSuperAdmin ? 'overview' : url.section;
+  const section: AdminTab =
+    (url.section === 'access' || url.section === 'errors') && !isSuperAdmin
+      ? 'overview'
+      : url.section;
   const search = url.get('q');
   const page = Number(url.get('pagina')) || 1;
   const profilesById = new Map(overview?.profiles.map((profile) => [profile.id, profile]));
@@ -308,7 +313,16 @@ export function AdminDashboard() {
     },
     { id: 'activity', label: i18n.t('app.admin.tabs.activity'), icon: Activity },
     ...(isSuperAdmin
-      ? [{ id: 'access' as const, label: i18n.t('app.admin.tabs.access'), icon: KeyRound }]
+      ? [
+          { id: 'access' as const, label: i18n.t('app.admin.tabs.access'), icon: KeyRound },
+          {
+            id: 'errors' as const,
+            label: i18n.t('app.admin.tabs.errors'),
+            icon: Bug,
+            // Solo los pendientes: es lo que hay que mirar.
+            count: overview?.errors?.filter((item) => !item.resolved).length,
+          },
+        ]
       : []),
   ];
   const sectionLabel = sections.find((item) => item.id === section)?.label;
@@ -606,6 +620,22 @@ export function AdminDashboard() {
             profilesById={profilesById}
             onChange={url.update}
             onOpenAccount={openAccount}
+          />
+        )}
+        {overview && section === 'errors' && !overview.errors && (
+          <section className="app-inline-error">{i18n.t('app.admin.errors.notReady')}</section>
+        )}
+        {overview?.errors && section === 'errors' && (
+          <AdminErrors
+            errors={overview.errors}
+            profilesById={profilesById}
+            search={search}
+            filter={url.get('estado')}
+            sortValue={url.get('orden')}
+            page={page}
+            onChange={url.update}
+            onOpenAccount={openAccount}
+            onChanged={refreshAll}
           />
         )}
         {detailProfile && overview && (

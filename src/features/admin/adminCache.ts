@@ -12,7 +12,8 @@ export type AdminTab =
   | 'players'
   | 'details'
   | 'activity'
-  | 'access';
+  | 'access'
+  | 'errors';
 
 /**
  * Caché en memoria de la consola: al volver a /admin se muestra al instante lo último cargado

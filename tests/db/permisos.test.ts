@@ -66,6 +66,7 @@ describe('Permisos generales', () => {
       'is_tournament_owner',
       'masked_ip',
       'record_legal_consent',
+      'report_app_error', // Limitada, y solo escribe: ver errores.test.ts.
       'save_tournament_snapshot', // Respeta RLS.
       'set_my_tournament_deck',
       'tournament_deck_locked',

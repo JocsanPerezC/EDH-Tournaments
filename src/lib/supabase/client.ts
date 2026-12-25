@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { watchedFetch, type RequestFailure } from '@/lib/errors/failures';
 import type { Database } from '@/lib/supabase/database.types';
 
 /** Cliente con los tipos del esquema (generados con `npm run types:supabase`). */
@@ -10,6 +11,12 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 /** Hay credenciales públicas: la app usa Supabase. Sin ellas, modo demo con localStorage. */
 export const supabaseConfigured = Boolean(url && anonKey);
 
+let failureListener: ((failure: RequestFailure) => void) | undefined;
+/** Recibe las respuestas inesperadas de Supabase (ver `src/lib/errors/`). */
+export const onRequestFailure = (listener: typeof failureListener) => {
+  failureListener = listener;
+};
+
 let loading: Promise<Supabase | null> | undefined;
 
 /**
@@ -19,7 +26,11 @@ let loading: Promise<Supabase | null> | undefined;
 export function loadSupabase(): Promise<Supabase | null> {
   if (!supabaseConfigured) return Promise.resolve(null);
   loading ??= import('@supabase/supabase-js')
-    .then(({ createClient }) => createClient<Database>(url!, anonKey!))
+    .then(({ createClient }) =>
+      createClient<Database>(url!, anonKey!, {
+        global: { fetch: watchedFetch((failure) => failureListener?.(failure)) },
+      }),
+    )
     .catch((error: unknown) => {
       // Si falla la descarga, el próximo intento vuelve a probar.
       loading = undefined;

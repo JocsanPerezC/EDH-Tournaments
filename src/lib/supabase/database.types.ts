@@ -78,6 +78,63 @@ export type Database = {
           },
         ];
       };
+      app_errors: {
+        Row: {
+          browser: string;
+          fingerprint: string;
+          first_seen_at: string;
+          id: number;
+          kind: string;
+          last_profile_id: string | null;
+          last_seen_at: string;
+          message: string;
+          occurrences: number;
+          resolved_at: string | null;
+          route: string;
+          stack: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          browser?: string;
+          fingerprint: string;
+          first_seen_at?: string;
+          id?: never;
+          kind: string;
+          last_profile_id?: string | null;
+          last_seen_at?: string;
+          message: string;
+          occurrences?: number;
+          resolved_at?: string | null;
+          route?: string;
+          stack?: string;
+          version?: string;
+        };
+        Update: {
+          browser?: string;
+          fingerprint?: string;
+          first_seen_at?: string;
+          id?: never;
+          kind?: string;
+          last_profile_id?: string | null;
+          last_seen_at?: string;
+          message?: string;
+          occurrences?: number;
+          resolved_at?: string | null;
+          route?: string;
+          stack?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'app_errors_last_profile_id_fkey';
+            columns: ['last_profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       decks: {
         Row: {
           color_identity: string;
@@ -1079,6 +1136,17 @@ export type Database = {
       list_public_venues: { Args: Record<PropertyKey, never>; Returns: Json };
       list_venue_areas: { Args: { country: string }; Returns: Json };
       masked_ip: { Args: { ip: string }; Returns: string };
+      report_app_error: {
+        Args: {
+          p_browser?: string;
+          p_kind: string;
+          p_message: string;
+          p_route?: string;
+          p_stack?: string;
+          p_version?: string;
+        };
+        Returns: undefined;
+      };
       record_legal_consent: {
         Args: {
           accepted_privacy_version: string;

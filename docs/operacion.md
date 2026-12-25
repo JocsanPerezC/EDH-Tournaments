@@ -102,6 +102,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261231120000_eventos_en_administracion`       | Eventos y sedes en Administración.     |
 | `20261231130000_eventos_del_jugador`             | Mis eventos en las estadísticas.       |
 | `20270101120000_cerrar_tarea_de_torneos`         | Cierra una tarea interna a la API.     |
+| `20270102120000_errores_de_la_app`               | Errores de la app en Administración.   |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -114,6 +115,8 @@ Para usar sedes de otros países, ejecuta `20261230120000_pais_de_la_sede.sql` a
 Para ver y moderar eventos y sedes en `/admin`, ejecuta `20261231120000_eventos_en_administracion.sql`. Hasta entonces, esas dos secciones avisan que falta la migración y el resto de la consola funciona igual.
 
 Para mostrar «Mis eventos» en las estadísticas del jugador, ejecuta `20261231130000_eventos_del_jugador.sql`. Hasta entonces, esa sección no aparece.
+
+Para recibir los errores de la app en Administración → Errores, ejecuta `20270102120000_errores_de_la_app.sql`. Hasta entonces la app funciona igual, pero los fallos no se guardan. El código publicado está comprimido: para ubicar una línea del detalle técnico, usa el commit que incluye «Copiar detalle».
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

@@ -111,7 +111,7 @@ export const auth = {
     privacy: {
       title: 'Política de privacidad',
       updated:
-        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 29 de noviembre de 2026',
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 25 de diciembre de 2026',
       intro:
         'Esta Política de privacidad explica cómo EDH Tournaments maneja la información personal cuando utilizas la plataforma. Es una descripción operativa de la aplicación actual y no constituye asesoría legal.',
       sections: [
@@ -129,6 +129,7 @@ export const auth = {
             'Contenido de torneos. Los organizadores pueden proporcionar nombres de torneos, formatos, nombres de jugadores, rondas, asignaciones de mesa, puntuaciones, eliminaciones, clasificaciones e información opcional. Los torneos públicos pueden mostrar el contenido relevante mediante su enlace público.',
             'Perfil público. Si tienes una cuenta de jugador y activas «Perfil público» en Configuración, cualquier persona con el enlace /u/tu-apodo puede ver tu apodo, tu foto, la fecha en que creaste la cuenta y tus resultados, mazos y comandantes en torneos públicos. Está desactivado por defecto, puedes desactivarlo en cualquier momento y nunca muestra tu correo ni tu nombre.',
             'Almacenamiento técnico y analítica. La aplicación utiliza el almacenamiento local del navegador para el idioma elegido, datos locales de demostración cuando el backend alojado no está configurado, y datos de autenticación o sesión necesarios para Supabase Auth. En producción, Vercel Web Analytics registra de forma agregada y sin cookies de terceros las visitas, páginas vistas y datos técnicos de navegación para entender el uso del sitio.',
+            'Registro de errores. Cuando algo falla en la aplicación, guardamos en nuestra base de datos una descripción técnica del fallo, la página donde ocurrió, el navegador y sistema operativo y, si iniciaste sesión, tu cuenta. Lo usamos solo para corregir el problema, quitamos correos y códigos del texto y se borra después de unos 90 días sin repetirse.',
           ],
         },
         {

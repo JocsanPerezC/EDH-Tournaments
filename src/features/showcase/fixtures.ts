@@ -608,4 +608,35 @@ export const showcaseAdminOverview: AdminOverview = {
     hidden,
     eventCount: 1,
   })),
+  errors: [
+    {
+      id: 1,
+      kind: 'render',
+      message: "Cannot read properties of undefined (reading 'players')",
+      stack:
+        "TypeError: Cannot read properties of undefined (reading 'players')\n    at Rounds (/assets/routes-a1b2.js:12:3401)\n    at div\n    at TournamentLayout",
+      route: '/tournaments/[id]/rounds',
+      version: '2d853d5',
+      browser: 'Safari · iOS',
+      occurrences: 7,
+      lastProfileId: 'acc-1',
+      firstSeenAt: '2026-11-24T18:00:00Z',
+      lastSeenAt: '2026-11-25T19:12:00Z',
+      resolved: false,
+    },
+    {
+      id: 2,
+      kind: 'request',
+      message:
+        'POST /rest/v1/rpc/save_event → 403: 42501 permission denied for function save_event',
+      stack: '',
+      route: '/eventos/nuevo',
+      version: '2d853d5',
+      browser: 'Chrome · Android',
+      occurrences: 1,
+      firstSeenAt: '2026-11-25T17:40:00Z',
+      lastSeenAt: '2026-11-25T17:40:00Z',
+      resolved: false,
+    },
+  ],
 };

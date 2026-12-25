@@ -98,6 +98,7 @@ export const admin = {
       details: 'Full data',
       activity: 'Activity',
       access: 'Sign-ins',
+      errors: 'Errors',
     },
     tabsShort: {
       players: 'Players',
@@ -146,6 +147,35 @@ export const admin = {
       empty: 'No venues match.',
       hideConfirm:
         'Hide “{{name}}”? It will no longer appear in Explore, and its organizer will not be able to publish it until you show it again.',
+    },
+    errors: {
+      search: 'Search errors',
+      error: 'Error',
+      times: 'Times',
+      lastSeen: 'Last seen',
+      lastAccount: 'Last account',
+      noAccount: 'No account',
+      details: 'Technical details',
+      none: 'There are no pending errors.',
+      empty: 'No errors match.',
+      resolve: 'Mark as resolved',
+      reopen: 'Move back to pending',
+      resolvedToast: 'Error resolved. If it happens again, it will come back.',
+      reopenedToast: 'The error is pending again.',
+      copy: 'Copy details',
+      copied: 'Details copied.',
+      copyFailed: 'The details could not be copied.',
+      notReady: 'Errors could not be loaded. Check that migration 20270102120000 is applied.',
+      filters: {
+        open: 'Pending',
+        resolved: 'Resolved',
+        all: 'All',
+      },
+      kinds: {
+        render: 'Screen crashed',
+        script: 'Page failure',
+        request: 'Server failure',
+      },
     },
     details: {
       description:

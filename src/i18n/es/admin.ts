@@ -98,6 +98,7 @@ export const admin = {
       details: 'Datos completos',
       activity: 'Actividad',
       access: 'Accesos',
+      errors: 'Errores',
     },
     tabsShort: {
       players: 'Jugadores',
@@ -146,6 +147,36 @@ export const admin = {
       empty: 'No hay sedes que coincidan.',
       hideConfirm:
         '¿Ocultar «{{name}}»? Dejará de aparecer en Explorar y su organizador no podrá publicarla hasta que la muestres de nuevo.',
+    },
+    errors: {
+      search: 'Buscar error',
+      error: 'Error',
+      times: 'Veces',
+      lastSeen: 'Última vez',
+      lastAccount: 'Última cuenta',
+      noAccount: 'Sin cuenta',
+      details: 'Detalle técnico',
+      none: 'No hay errores pendientes.',
+      empty: 'No hay errores que coincidan.',
+      resolve: 'Marcar como resuelto',
+      reopen: 'Volver a pendientes',
+      resolvedToast: 'Error resuelto. Si vuelve a pasar, aparecerá de nuevo.',
+      reopenedToast: 'El error volvió a pendientes.',
+      copy: 'Copiar detalle',
+      copied: 'Detalle copiado.',
+      copyFailed: 'No se pudo copiar el detalle.',
+      notReady:
+        'No se pudieron cargar los errores. Revisa que la migración 20270102120000 esté aplicada.',
+      filters: {
+        open: 'Pendientes',
+        resolved: 'Resueltos',
+        all: 'Todos',
+      },
+      kinds: {
+        render: 'Pantalla caída',
+        script: 'Fallo en la página',
+        request: 'Fallo del servidor',
+      },
     },
     details: {
       description:

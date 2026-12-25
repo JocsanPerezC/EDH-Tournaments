@@ -5,10 +5,13 @@ import '@/index.css';
 import '@/i18n';
 import App from '@/app/App';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
+import { watchErrors } from '@/lib/errors/report';
 import { applyMotionSetting } from '@/lib/appearance/motion';
 
 // "Reducir animaciones" de Configuración, antes del primer dibujo.
 applyMotionSetting();
+
+watchErrors();
 
 // Fallos al precargar dependencias de un chunk (ver también lazyNamed en AppRouter).
 window.addEventListener('vite:preloadError', (event) => {

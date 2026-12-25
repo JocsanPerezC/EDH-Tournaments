@@ -93,6 +93,10 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
+      // Commit publicado, para saber en qué versión ocurrió un error.
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(
+        (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7),
+      ),
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(
         env.VITE_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL,
       ),
