@@ -10,7 +10,7 @@ import {
   upcomingDates,
   type EventSeries,
 } from '@/domain/events';
-import { eventStandings } from '@/domain/eventStandings';
+import { eventStandings, playerEvents } from '@/domain/eventStandings';
 import type { Tournament } from '@/domain/types';
 
 const now = new Date('2026-12-26T11:00:00Z');
@@ -154,6 +154,43 @@ describe('Clasificación del evento', () => {
   });
 });
 
+describe('Eventos de un jugador', () => {
+  const joined = (id: string, me: string, extra = {}) => ({
+    id,
+    name: id,
+    format: 'Commander',
+    status: 'active' as const,
+    endsOn: null,
+    timeZone: 'America/Costa_Rica',
+    target: null,
+    me,
+    tournaments: [
+      edition('2026-12-26', [3, 0, 0], ['a', 'b', 'c']),
+      edition('2027-01-02', [3, 0, 0], ['b', 'c', 'd']),
+      edition('2027-01-09', [3, 0, 0], ['a', 'c', 'd']),
+    ],
+    ...extra,
+  });
+  it('usa la clasificación del evento y dice qué fechas jugó', () => {
+    const [result] = playerEvents([joined('Evento', 'a')]);
+    const { rows } = eventStandings(joined('Evento', 'a').tournaments);
+    expect(result.standing).toEqual(rows.find((row) => row.player.id === 'a'));
+    expect(result).toMatchObject({ playerCount: 4, dates: 3, attended: [1, 3], ended: false });
+    expect(result.standing.points).toBe(6);
+  });
+  it('deja al final las terminadas y omite las que no jugó', () => {
+    const results = playerEvents([
+      joined('Completa', 'a', { target: 3 }),
+      joined('Sin jugar', 'z'),
+      joined('En curso', 'a'),
+    ]);
+    expect(results.map(({ name, ended }) => [name, ended])).toEqual([
+      ['En curso', false],
+      ['Completa', true],
+    ]);
+  });
+});
+
 describe('nombre de cada jornada', () => {
   it('numera con el total solo si el evento lo tiene', () => {
     const name = (naming: 'date' | 'number' | 'name', target: number | null, number = 6) =>
@@ -171,7 +208,7 @@ describe('nombre de cada jornada', () => {
   });
 });
 
-describe('camino de la liga', () => {
+describe('camino del evento', () => {
   const now = new Date('2027-01-16T18:00:00Z');
   const base = {
     ...newEventDraft(),

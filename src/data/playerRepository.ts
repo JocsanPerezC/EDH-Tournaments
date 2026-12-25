@@ -1,3 +1,4 @@
+import { playerEvents, type PlayerEventSource, type PlayerEvent } from '@/domain/eventStandings';
 import type { PlayerDeck } from '@/domain/types';
 import { WIN_METHODS, isWinMethod, type WinMethodCount } from '@/domain/winMethods';
 import { loadSupabase } from '@/lib/supabase/client';
@@ -136,6 +137,13 @@ export async function loadPlayerTournamentResults(): Promise<PlayerTournamentRes
     points: Number(row.points ?? 0),
     kills: Number(row.kills ?? 0),
   }));
+}
+
+/** Eventos en los que juega la cuenta. Falla si falta la migración 20261231130000. */
+export async function loadPlayerEvents(): Promise<PlayerEvent[]> {
+  const { data, error } = await (await client()).rpc('get_my_events');
+  if (error) throw error;
+  return playerEvents((data ?? []) as unknown as PlayerEventSource[]);
 }
 
 export async function loadRecentResults(limit = 5): Promise<RecentResult[]> {

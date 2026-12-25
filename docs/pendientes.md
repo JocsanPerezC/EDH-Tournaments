@@ -45,4 +45,4 @@
 - [ ] Explorar abierto al público: ver eventos y sedes sin iniciar sesión (hoy exige cuenta), con enlace desde el landing, y un menú para ordenar por fecha o distancia.
 - [x] Eventos y sedes en Administración: secciones propias con filtros, ocultar y volver a mostrar, quitar la imagen de un evento, evento de cada torneo y su actividad.
 - [x] Estadísticas del organizador por evento: ver todos los torneos, los de un evento o los sueltos (`?evento=`), con la asistencia de cada torneo, cuántos llegaron por primera vez y cuántos volvieron.
-- [ ] Ligas del jugador en sus estadísticas: en cuáles participa, con su puesto, sus puntos y las fechas que jugó. Probablemente necesita una función nueva en la base.
+- [x] Eventos del jugador en sus estadísticas: «Mis eventos» con su puesto, su récord, sus puntos y las fechas que jugó.

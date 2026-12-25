@@ -1,12 +1,14 @@
 import { formatDuration } from '@/domain/timing';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { PublicProfileShare } from '@/features/player/components/PublicProfileShare';
+import type { PlayerEvent } from '@/domain/eventStandings';
 import {
+  loadPlayerEvents,
   loadPlayerStatistics,
   loadPlayerTournamentResults,
   loadRecentResults,
@@ -30,6 +32,8 @@ export type PlayerStatisticsData = {
   winTimes?: PlayerWinTimes;
   /** Victorias por forma; puede faltar si la migración aún no está aplicada. */
   winMethods?: WinMethodCount[];
+  /** Solo en las estadísticas propias; puede faltar si la migración aún no está aplicada. */
+  events?: PlayerEvent[];
 };
 
 /** "own": "Mis estadísticas" (tú); "public": el perfil público de otra persona (tercera persona). */
@@ -50,9 +54,10 @@ export function PlayerStatisticsPage() {
       loadRecentResults().catch(() => []),
       loadPlayerWinTimes().catch(() => undefined),
       loadPlayerWinMethods().catch(() => undefined),
+      loadPlayerEvents().catch(() => undefined),
     ])
-      .then(([statistics, history, recent, winTimes, winMethods]) => {
-        if (active) setLoaded({ statistics, history, recent, winTimes, winMethods });
+      .then(([statistics, history, recent, winTimes, winMethods, events]) => {
+        if (active) setLoaded({ statistics, history, recent, winTimes, winMethods, events });
       })
       .catch((reason) => {
         if (active)
@@ -95,6 +100,7 @@ export function StatisticsLedger({
   recent,
   winTimes,
   winMethods = [],
+  events = [],
   voice = 'own',
 }: PlayerStatisticsData & { voice?: LedgerVoice }) {
   const { t, i18n } = useTranslation();
@@ -293,58 +299,120 @@ export function StatisticsLedger({
         )}
       </div>
 
+      {events.length > 0 && (
+        <section className="player-history" aria-labelledby="player-events-title">
+          <h2 id="player-events-title">{t('app.playerStatistics.events')}</h2>
+          <ol>
+            {events.map(({ standing, ...event }) => (
+              <li key={event.id}>
+                <HistoryRow
+                  to={`/e/${event.id}?tab=standings`}
+                  name={event.name}
+                  position={standing.rank}
+                  playerCount={event.playerCount}
+                  podium={event.ended}
+                  live={!event.ended && t('app.events.active')}
+                  result={standing}
+                >
+                  {t('app.playerStatistics.eventDates', {
+                    attended: event.attended.length,
+                    count: event.dates,
+                  })}
+                  {/* Con asistencia completa, la lista no agrega nada. */}
+                  {event.attended.length < event.dates &&
+                    ` · ${event.attended.map((number) => t('app.events.dateShort', { number })).join(', ')}`}
+                </HistoryRow>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {history.length > 0 && (
         <section className="player-history" aria-labelledby="player-history-title">
           <h2 id="player-history-title">{t('app.playerStatistics.history')}</h2>
           <ol>
             {history.map((entry) => (
               <li key={entry.id}>
-                <Link to={`/t/${entry.publicSlug}`} className="player-history__row">
-                  <span
-                    className={`player-history__position${entry.isFinal && entry.position <= 3 && entry.roundsPlayed > 0 ? ` is-podium-${entry.position}` : ''}`}
-                  >
-                    <strong>{entry.roundsPlayed ? `#${entry.position}` : '—'}</strong>
-                    <small>
-                      {t('app.playerStatistics.positionOf', { count: entry.playerCount })}
-                    </small>
-                  </span>
-                  <span className="player-history__name">
-                    <strong>{entry.name}</strong>
-                    <small>
-                      {entry.format} · {formatDate(entry.createdAt)}
-                      {!entry.isFinal && (
-                        <em className="player-history__live">
-                          {t('app.playerStatistics.provisional')}
-                        </em>
-                      )}
-                    </small>
-                  </span>
-                  <span className="player-history__record" aria-label={t('app.common.outcome')}>
-                    <span className="is-win">
-                      {entry.wins}
-                      {t('app.playerStatistics.outcome.win')}
-                    </span>
-                    <span className="is-draw">
-                      {entry.draws}
-                      {t('app.playerStatistics.outcome.draw')}
-                    </span>
-                    <span className="is-loss">
-                      {entry.losses}
-                      {t('app.playerStatistics.outcome.loss')}
-                    </span>
-                  </span>
-                  <span className="player-history__points">
-                    <strong>{entry.points}</strong>
-                    <small>{t('app.common.points')}</small>
-                  </span>
-                  <ChevronRight aria-hidden="true" className="player-history__arrow" />
-                </Link>
+                <HistoryRow
+                  to={`/t/${entry.publicSlug}`}
+                  name={entry.name}
+                  position={entry.roundsPlayed ? entry.position : undefined}
+                  playerCount={entry.playerCount}
+                  podium={entry.isFinal}
+                  live={!entry.isFinal && t('app.playerStatistics.provisional')}
+                  result={entry}
+                >
+                  {entry.format} · {formatDate(entry.createdAt)}
+                </HistoryRow>
               </li>
             ))}
           </ol>
         </section>
       )}
     </section>
+  );
+}
+
+/** Fila de un torneo o de un evento: puesto, nombre, récord y puntos. */
+function HistoryRow({
+  to,
+  name,
+  position,
+  playerCount,
+  podium,
+  live,
+  result,
+  children,
+}: {
+  to: string;
+  name: string;
+  /** Sin valor si todavía no jugó. */
+  position?: number;
+  playerCount: number;
+  /** El puesto es definitivo: del primero al tercero se destaca. */
+  podium: boolean;
+  /** Etiqueta mientras sigue en juego. */
+  live: string | false;
+  result: { wins: number; draws: number; losses: number; points: number };
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Link to={to} className="player-history__row">
+      <span
+        className={`player-history__position${podium && position && position <= 3 ? ` is-podium-${position}` : ''}`}
+      >
+        <strong>{position ? `#${position}` : '—'}</strong>
+        <small>{t('app.playerStatistics.positionOf', { count: playerCount })}</small>
+      </span>
+      <span className="player-history__name">
+        <strong>{name}</strong>
+        <small>
+          {children}
+          {live && <em className="player-history__live">{live}</em>}
+        </small>
+      </span>
+      <span className="player-history__record" aria-label={t('app.common.outcome')}>
+        <span className="is-win">
+          {result.wins}
+          {t('app.playerStatistics.outcome.win')}
+        </span>
+        <span className="is-draw">
+          {result.draws}
+          {t('app.playerStatistics.outcome.draw')}
+        </span>
+        <span className="is-loss">
+          {result.losses}
+          {t('app.playerStatistics.outcome.loss')}
+        </span>
+      </span>
+      <span className="player-history__points">
+        <strong>{result.points}</strong>
+        <small>{t('app.common.points')}</small>
+      </span>
+      <ChevronRight aria-hidden="true" className="player-history__arrow" />
+    </Link>
   );
 }
 

@@ -1,5 +1,6 @@
 import { standings } from '@/domain/scoring';
-import type { Player, Tournament } from '@/domain/types';
+import { eventStatus, type EventSeries } from '@/domain/events';
+import type { Player, Standing, Tournament } from '@/domain/types';
 
 /** Reutiliza el cálculo por mesa y los desempates del torneo. Para la fuerza de
  * rivales se usan sus puntos en toda la serie. Los ids de inscripción cambian
@@ -52,4 +53,50 @@ export function eventStandings(editions: Tournament[]) {
       })
     : [];
   return { rows, points, winners, tracksKills, tracksFirstBlood, played };
+}
+
+/** Evento en el que participa una cuenta, con sus torneos finalizados. */
+export type PlayerEventSource = Pick<
+  EventSeries,
+  'id' | 'name' | 'format' | 'status' | 'endsOn' | 'timeZone' | 'target'
+> & {
+  /** Identificador de la cuenta en los torneos de este evento. */
+  me: string;
+  tournaments: Tournament[];
+};
+
+export type PlayerEvent = Pick<PlayerEventSource, 'id' | 'name' | 'format'> & {
+  ended: boolean;
+  standing: Standing;
+  playerCount: number;
+  /** Fechas ya jugadas del evento y, de ellas, el número de las que jugó la cuenta. */
+  dates: number;
+  attended: number[];
+};
+
+/** Puesto, puntos y fechas de una cuenta en cada evento; primero los que siguen en curso. */
+export function playerEvents(sources: PlayerEventSource[]): PlayerEvent[] {
+  return sources
+    .flatMap(({ me, tournaments, ...event }): PlayerEvent[] => {
+      const { rows, points, played } = eventStandings(tournaments);
+      const standing = rows.find((row) => row.player.id === me);
+      // Se inscribió, pero todavía no jugó ninguna mesa.
+      if (!standing) return [];
+      const mine = points.get(me);
+      return [
+        {
+          id: event.id,
+          name: event.name,
+          format: event.format,
+          ended: eventStatus({ ...event, completed: tournaments.length }) === 'ended',
+          standing,
+          playerCount: rows.length,
+          dates: played.length,
+          attended: played.flatMap((tournament, index) =>
+            mine?.has(tournament.id) ? [tournament.eventNumber ?? index + 1] : [],
+          ),
+        },
+      ];
+    })
+    .sort((a, b) => Number(a.ended) - Number(b.ended));
 }

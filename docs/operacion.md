@@ -100,6 +100,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261229120000_idioma_del_evento`               | Nombre de jornada en español o inglés. |
 | `20261230120000_pais_de_la_sede`                 | País de cada sede y región opcional.   |
 | `20261231120000_eventos_en_administracion`       | Eventos y sedes en Administración.     |
+| `20261231130000_eventos_del_jugador`             | Mis eventos en las estadísticas.       |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -110,6 +111,8 @@ Para el directorio, ejecuta después `20261225120000_directorio_de_sedes.sql`. T
 Para usar sedes de otros países, ejecuta `20261230120000_pais_de_la_sede.sql` antes de publicar la versión que las pide. Las sedes existentes quedan en Costa Rica; si alguna no lo es, su organizador la corrige en `/sedes`.
 
 Para ver y moderar eventos y sedes en `/admin`, ejecuta `20261231120000_eventos_en_administracion.sql`. Hasta entonces, esas dos secciones avisan que falta la migración y el resto de la consola funciona igual.
+
+Para mostrar «Mis eventos» en las estadísticas del jugador, ejecuta `20261231130000_eventos_del_jugador.sql`. Hasta entonces, esa sección no aparece.
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

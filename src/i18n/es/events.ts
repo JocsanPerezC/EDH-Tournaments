@@ -105,7 +105,7 @@ export const events = {
   round: 'Ronda {{round}} de {{total}}',
   seats_one: '{{count}} de {{max}} inscrito',
   seats_other: '{{count}} de {{max}} inscritos',
-  champion: 'Primer lugar de la liga',
+  champion: 'Primer lugar del evento',
   championPoints_one: '{{count}} punto',
   championPoints_other: '{{count}} puntos',
   over: 'El evento terminó',
@@ -116,7 +116,7 @@ export const events = {
   opensThatDay: 'La inscripción abre ese día.',
   lastWinner: 'La última la ganó {{name}}',
   invite: 'Compartir evento',
-  path: 'El camino de la liga',
+  path: 'El camino del evento',
   now: 'Ahora',
   nextShort: 'Próxima',
 };

@@ -1,3 +1,4 @@
+import { playerEvents } from '@/domain/eventStandings';
 import type { PlayerStatisticsData } from '@/features/player/PlayerStatisticsPage';
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
 import { standings } from '@/domain/scoring';
@@ -403,6 +404,26 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
     kills: 9,
     podiums: 2,
   },
+  events: playerEvents([
+    {
+      ...showcaseEventDetail,
+      id: 'league',
+      name: 'Liga de los jueves',
+      status: 'active',
+      endsOn: null,
+      target: null,
+      me: showcaseLeague[0].players[0].profileId!,
+      tournaments: showcaseLeague,
+    },
+    {
+      ...showcaseEventDetail,
+      id: 'league-ended',
+      name: 'Copa de octubre',
+      status: 'ended',
+      me: showcaseLeague[0].players[0].profileId!,
+      tournaments: showcaseLeague.slice(0, 2),
+    },
+  ]),
   recent: (['win', 'win', 'loss', 'draw', 'win'] as const).map((outcome, index) => ({
     tournamentName: 'Commander Night',
     roundNumber: 5 - index,

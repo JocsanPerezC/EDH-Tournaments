@@ -105,7 +105,7 @@ export const events = {
   round: 'Round {{round}} of {{total}}',
   seats_one: '{{count}} of {{max}} registered',
   seats_other: '{{count}} of {{max}} registered',
-  champion: 'League winner',
+  champion: 'Event winner',
   championPoints_one: '{{count}} point',
   championPoints_other: '{{count}} points',
   over: 'The event has ended',
@@ -116,7 +116,7 @@ export const events = {
   opensThatDay: 'Registration opens that day.',
   lastWinner: '{{name}} won the last one',
   invite: 'Share event',
-  path: 'League path',
+  path: 'Event path',
   now: 'Now',
   nextShort: 'Next',
 };

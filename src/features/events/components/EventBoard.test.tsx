@@ -87,7 +87,7 @@ describe('Lo que importa ahora del evento', () => {
 
   it('muestra quién ganó al terminar y abre la clasificación', () => {
     board(true, '/', { ...showcaseEventDetail, status: 'ended' });
-    expect(screen.getByRole('heading', { name: 'Primer lugar de la liga' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Primer lugar del evento' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Ver clasificación' }));
     expect(screen.getByRole('tab', { name: 'Clasificación' })).toHaveAttribute(
       'aria-selected',

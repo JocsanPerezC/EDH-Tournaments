@@ -1028,6 +1028,7 @@ export type Database = {
           tournament_id: string;
         }[];
       };
+      get_my_events: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_player_win_methods: {
         Args: Record<PropertyKey, never>;
         Returns: {

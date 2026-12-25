@@ -16,7 +16,7 @@ const captions = {
   missed: 'app.events.missed',
 } as const;
 
-/** El camino de la liga: un punto por fecha, con la foto de quien ganó cada una. */
+/** El camino del evento: un punto por fecha, con la foto de quien ganó cada una. */
 export function SeasonPath({
   event,
   results,

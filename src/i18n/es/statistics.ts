@@ -187,6 +187,9 @@ export const statistics = {
     noRounds:
       'Todavía no hay resultados en tus torneos. Tus estadísticas aparecerán después de tu primera mesa.',
     history: 'Historial por torneo',
+    events: 'Mis eventos',
+    eventDates_one: 'Jugaste {{attended}} de {{count}} fecha',
+    eventDates_other: 'Jugaste {{attended}} de {{count}} fechas',
     provisional: 'En juego',
     positionOf: 'de {{count}}',
     winTime: 'Tiempo de victoria',

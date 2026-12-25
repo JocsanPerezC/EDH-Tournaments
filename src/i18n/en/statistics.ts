@@ -187,6 +187,9 @@ export const statistics = {
     noRounds:
       'Your tournaments have no results yet. Your statistics will show up after your first table.',
     history: 'Tournament history',
+    events: 'My events',
+    eventDates_one: 'You played {{attended}} of {{count}} matchday',
+    eventDates_other: 'You played {{attended}} of {{count}} matchdays',
     provisional: 'In progress',
     positionOf: 'of {{count}}',
     winTime: 'Win time',
