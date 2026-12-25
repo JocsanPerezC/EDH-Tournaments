@@ -19,6 +19,7 @@ import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -171,11 +172,18 @@ export function PublicView() {
         </div>
         <header className="public-scoreboard__masthead">
           <h1>{tournament.name}</h1>
-          {tournament.venueId && <Link className="underline" to={'/s/'+tournament.venueId}>{i18n.t('app.venues.profile')}</Link>}
-          {tournament.eventId && (
-            <Link className="underline" to={'/e/' + tournament.eventId}>
-              {i18n.t('app.events.backToEvent')}
+          {tournament.venueId && (
+            <Link className="underline" to={'/s/' + tournament.venueId}>
+              {i18n.t('app.venues.profile')}
             </Link>
+          )}
+          {tournament.eventId && (
+            <div className="events-actions">
+              <EditionNumber number={tournament.eventNumber} />
+              <Link className="underline" to={'/e/' + tournament.eventId}>
+                {i18n.t('app.events.backToEvent')}
+              </Link>
+            </div>
           )}
           <span>
             {tournament.format} · <strong>{status}</strong>

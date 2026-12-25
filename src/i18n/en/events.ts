@@ -4,10 +4,17 @@ export const events = {
   mine: 'My events',
   explore: 'Explore',
   naming: 'Tournament names',
-  names: { date: 'Name and date', number: 'Name and edition number', name:'Event name only' },
-  example: 'Example name — {{name}}.',
-  namingHint: 'You can rename an individual tournament in its settings without changing the others.',
-  renameHint: 'This change only affects this edition.',
+  names: {
+    date: 'Name and date',
+    number: 'Name and number',
+    name: 'Event name only',
+  },
+  example: 'Example: “{{name}}”.',
+  namingHint:
+    'You can rename an individual tournament in its settings without changing the others.',
+  renameHint: 'This change only affects this tournament.',
+  edition: 'Matchday {{number}}',
+  editionOf: 'Matchday {{number}} of {{total}}',
   backToEvent: 'View event',
   noEvents: 'No events yet',
   intro:
@@ -26,6 +33,13 @@ export const events = {
   resume: 'Resume',
   end: 'End event',
   endHelp: 'Scheduling will stop. Existing tournaments and their results will stay available.',
+  remove: 'Delete event',
+  removeHelp_one:
+    'This deletes “{{name}}” and its tournament, including registrations and results. It will also stop counting toward player statistics. This is permanent.',
+  removeHelp_other:
+    'This deletes “{{name}}” and its tournaments ({{count}}), including registrations and results. They will also stop counting toward player statistics. This is permanent.',
+  removed: 'Event deleted.',
+  removeFailed: 'We couldn’t delete the event. Refresh the page and try again.',
   cancelDate: 'Cancel date',
   cancelHelp:
     'The tournament on {{date}} and its registrations will be cancelled. Other dates will stay on the calendar.',

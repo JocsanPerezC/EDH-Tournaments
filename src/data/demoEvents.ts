@@ -58,9 +58,13 @@ export function saveDemoVenue(draft: VenueDraft, id?: string) {
   return saved;
 }
 
-export function deleteDemoVenue(id: string, tournaments:Tournament[] = []) {
+export function deleteDemoVenue(id: string, tournaments: Tournament[] = []) {
   const { entries, venues } = readCalendar();
-  if (entries.some((e) => e.venueId === id) || tournaments.some(t=>!t.eventId && t.venueId===id)) throw new Error('venue_in_use');
+  if (
+    entries.some((e) => e.venueId === id) ||
+    tournaments.some((t) => !t.eventId && t.venueId === id)
+  )
+    throw new Error('venue_in_use');
   storeVenues(venues.filter((v) => v.id !== id));
 }
 
@@ -75,7 +79,7 @@ export function demoEvents(tournaments: Tournament[]): EventSeries[] {
     const active = editions.filter((t) => t.status === 'activo');
     return {
       ...event,
-      ...(venue && eventLocation({...venue, isPublic:venue.isPublic ?? false})),
+      ...(venue && eventLocation({ ...venue, isPublic: venue.isPublic ?? false })),
       completed: completedDates.length,
       completedDates,
       activeDates: active.map((t) => t.eventDate!),
@@ -123,6 +127,13 @@ export function cancelDemoDate(id: string, date: string, tournaments: Tournament
   store(events);
 }
 
+/** Sus jornadas se retiran en la siguiente sincronización. */
+export function deleteDemoEvent(id: string, tournaments: Tournament[]) {
+  const events = demoEvents(tournaments);
+  if (events.find((e) => e.id === id)?.status !== 'ended') throw new Error('event_not_ended');
+  store(events.filter((e) => e.id !== id));
+}
+
 export function removeDemoEdition(edition: Tournament, tournaments: Tournament[]) {
   const events = demoEvents(tournaments);
   const event = events.find((e) => e.id === edition.eventId);
@@ -146,7 +157,12 @@ function scheduledTime(event: EventSeries, date: string) {
     time += civil - Date.parse(zone.format(time).replace(' ', 'T') + ':00Z');
   return new Date(time).toISOString();
 }
-function buildEdition(event: EventSeries, date: string, now: Date, eventNumber:number): Tournament {
+function buildEdition(
+  event: EventSeries,
+  date: string,
+  now: Date,
+  eventNumber: number,
+): Tournament {
   const {
     id,
     format,
@@ -168,7 +184,7 @@ function buildEdition(event: EventSeries, date: string, now: Date, eventNumber:n
     eventDate: date,
     eventStartsAt: scheduledTime(event, date),
     ownerId: 'local-organizer',
-    name: editionName(event,date,eventNumber),
+    name: editionName(event, date, eventNumber),
     format,
     information,
     plannedRounds,
@@ -190,10 +206,11 @@ function buildEdition(event: EventSeries, date: string, now: Date, eventNumber:n
 }
 export function syncDemoEvents(tournaments: Tournament[], now = new Date()) {
   const events = demoEvents(tournaments);
-  if (!events.length) return tournaments;
+  if (!events.length && !tournaments.some((t) => t.eventId)) return tournaments;
   const next: Tournament[] = [];
   for (const tournament of tournaments) {
     const event = events.find((e) => e.id === tournament.eventId);
+    if (tournament.eventId && !event) continue; // Su evento se eliminó.
     if (!event || !tournament.eventDate) {
       next.push(tournament);
       continue;
@@ -216,9 +233,9 @@ export function syncDemoEvents(tournaments: Tournament[], now = new Date()) {
     );
     const today = localDate(event.timeZone, now);
     if (!event.activeDates.includes(today) && upcomingDates(event, 1, today, now)[0] === today) {
-      const editions = next.filter(t => t.eventId === event.id);
+      const editions = next.filter((t) => t.eventId === event.id);
       const last = editions.reduce((max, t) => Math.max(max, t.eventNumber ?? 0), editions.length);
-      next.push(buildEdition(event, today, now, last+1));
+      next.push(buildEdition(event, today, now, last + 1));
     }
   }
   store(events);

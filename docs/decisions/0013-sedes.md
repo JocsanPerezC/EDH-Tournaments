@@ -14,7 +14,7 @@ El organizador puede señalar un punto en un mapa de Leaflet con [mapas de OpenS
 
 ## Consecuencias
 
-- El directorio es privado. Cada evento comparte los datos de su sede con quienes puedan verlo, incluidos el punto y los datos de contacto opcionales.
+- El directorio es privado (cambió con la [decisión 0014](0014-directorio-de-sedes.md)). Cada evento comparte los datos de su sede con quienes puedan verlo, incluidos el punto y los datos de contacto opcionales.
 - Corregir una sede actualiza también los eventos pasados que la usan. Para trasladar solo una serie, el organizador elige otra sede en ese evento.
 - Una sede vinculada queda protegida frente al borrado. Al eliminar la cuenta del organizador se eliminan sus eventos y sedes.
 - Al abrir el mapa, el navegador solicita las imágenes de la zona visible a OpenStreetMap. Se conserva la atribución y la caché HTTP del navegador. Si no hay conexión o el proveedor no responde, se puede guardar la sede con su dirección.

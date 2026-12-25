@@ -9,6 +9,7 @@ import {
   syncDemoEvents,
   demoVenues,
   deleteDemoVenue,
+  deleteDemoEvent,
   saveDemoVenue,
 } from '@/data/demoEvents';
 
@@ -84,6 +85,21 @@ describe('Jornadas locales', () => {
     });
     expect(syncDemoEvents(next, new Date('2027-01-02T06:00:00Z'))[0].format).toBe('cEDH');
   });
+  it('elimina solo un evento finalizado y retira sus jornadas sin tocar las demás', () => {
+    const id = saveDemoEvent(draft, []);
+    const other = saveDemoEvent(draft, []);
+    const items = syncDemoEvents([], saturday);
+    expect(items).toHaveLength(2);
+    expect(() => deleteDemoEvent(id, items)).toThrow('event_not_ended');
+    saveDemoEvent({ ...draft, id, status: 'ended' }, items);
+    deleteDemoEvent(id, items);
+    const left = syncDemoEvents(items, saturday);
+    expect(left.map((t) => t.eventId)).toEqual([other]);
+    saveDemoEvent({ ...draft, id: other, status: 'ended' }, left);
+    deleteDemoEvent(other, left);
+    expect(syncDemoEvents(left, saturday)).toEqual([]);
+  });
+
   it('omite una fecha cancelada y preserva las ediciones que ya iniciaron', () => {
     const id = saveDemoEvent(draft, []);
     cancelDemoDate(id, draft.startsOn, []);

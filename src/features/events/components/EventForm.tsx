@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Plus, MapPin, Trophy } from 'lucide-react';
+import { CalendarDays, Plus, ScrollText, X, MapPin, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
@@ -49,7 +49,15 @@ type InputName =
   | 'startTime';
 type Errors = Partial<Record<InputName | 'weekdays' | 'venueId', string>>;
 
-export function EventForm({ initial, venues, canPublish=false, onVenueAdded, busy, onSave, onCancel }: Props) {
+export function EventForm({
+  initial,
+  venues,
+  canPublish = false,
+  onVenueAdded,
+  busy,
+  onSave,
+  onCancel,
+}: Props) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [addingVenue, setAddingVenue] = useState(false);
@@ -211,19 +219,38 @@ export function EventForm({ initial, venues, canPublish=false, onVenueAdded, bus
               maxLength: 50,
             })}
           </div>
-          {canPublish && <>
-            <label>
-              {t('app.events.naming')}
-              <select className="app-field" name="event-naming" value={draft.naming ?? 'date'}
-                onChange={e=>patch({naming:e.target.value as EventDraft['naming']})}>
-                {(['date','number','name'] as const).map(value=><option value={value} key={value}>{t('app.events.names.'+value)}</option>)}
-              </select>
-            </label>
-            <p className="venue-hint">
-              {t('app.events.example',{name:editionName({...draft,name:draft.name.trim() || t('app.createTournament.namePlaceholder')},draft.startsOn || today,minTarget)})}
-              {' '}{t('app.events.namingHint')}
-            </p>
-          </>}
+          {canPublish && (
+            <>
+              <label>
+                {t('app.events.naming')}
+                <select
+                  className="app-field"
+                  name="event-naming"
+                  value={draft.naming ?? 'date'}
+                  onChange={(e) => patch({ naming: e.target.value as EventDraft['naming'] })}
+                >
+                  {(['date', 'number', 'name'] as const).map((value) => (
+                    <option value={value} key={value}>
+                      {t('app.events.names.' + value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="venue-hint">
+                {t('app.events.example', {
+                  name: editionName(
+                    {
+                      ...draft,
+                      name: draft.name.trim() || t('app.createTournament.namePlaceholder'),
+                    },
+                    draft.startsOn || today,
+                    minTarget,
+                  ),
+                })}{' '}
+                {t('app.events.namingHint')}
+              </p>
+            </>
+          )}
           <label>
             {t('app.eventFields.description')}
             <textarea
@@ -300,33 +327,34 @@ export function EventForm({ initial, venues, canPublish=false, onVenueAdded, bus
           {draft.frequency === 'monthly' ? (
             <p>{t('app.eventFields.monthlyHint')}</p>
           ) : (
-            <div
-              className="event-form__days"
-              role="group"
-              aria-label={t('app.eventFields.weekdays')}
-            >
-              {weekdays.map((day) => {
-                const selected = draft.weekdays.includes(day);
-                return (
-                  <button
-                    type="button"
-                    key={day}
-                    aria-pressed={selected}
-                    aria-label={weekday(day, 'long')}
-                    {...described('weekdays')}
-                    onClick={() => {
-                      setDaysEdited(true);
-                      patch({
-                        weekdays: selected
-                          ? draft.weekdays.filter((d) => d !== day)
-                          : [...draft.weekdays, day],
-                      });
-                    }}
-                  >
-                    {weekday(day, 'short')}
-                  </button>
-                );
-              })}
+            <div>
+              <span className="event-form__label" id={id + '-weekdays'}>
+                {t('app.eventFields.weekdays')}
+              </span>
+              <div className="event-form__days" role="group" aria-labelledby={id + '-weekdays'}>
+                {weekdays.map((day) => {
+                  const selected = draft.weekdays.includes(day);
+                  return (
+                    <button
+                      type="button"
+                      key={day}
+                      aria-pressed={selected}
+                      aria-label={weekday(day, 'long')}
+                      {...described('weekdays')}
+                      onClick={() => {
+                        setDaysEdited(true);
+                        patch({
+                          weekdays: selected
+                            ? draft.weekdays.filter((d) => d !== day)
+                            : [...draft.weekdays, day],
+                        });
+                      }}
+                    >
+                      {weekday(day, 'short')}
+                    </button>
+                  );
+                })}
+              </div>
               {error('weekdays')}
             </div>
           )}
@@ -399,20 +427,30 @@ export function EventForm({ initial, venues, canPublish=false, onVenueAdded, bus
                   </select>
                 </label>
               )}
-              {selected && <p>{venueAddress(selected)} {canPublish && <> · {t(selected.isPublic?'app.venues.public':'app.venues.private')}</>}</p>}
+              {selected && (
+                <p>
+                  {venueAddress(selected)}{' '}
+                  {canPublish && (
+                    <> · {t(selected.isPublic ? 'app.venues.public' : 'app.venues.private')}</>
+                  )}
+                </p>
+              )}
               {canPublish && selected && !selected.isPublic && <p>{t('app.venues.privateData')}</p>}
               {!venues.length && <p>{t('app.venues.intro')}</p>}
-              {onVenueAdded && (
+              {/* Un evento tiene un solo lugar: se quita el elegido antes de agregar otro. */}
+              {(selected || onVenueAdded) && (
                 <div className="events-actions">
                   <Button
                     type="button"
-                    className="app-button app-button--secondary"
+                    className={'app-button app-button--' + (selected ? 'danger' : 'secondary')}
                     variant="outline"
                     {...(!venues.length && described('venueId'))}
-                    onClick={() => setAddingVenue(true)}
+                    onClick={() =>
+                      selected ? patch({ venueId: undefined }) : setAddingVenue(true)
+                    }
                   >
-                    <Plus aria-hidden size={16} />
-                    {t(venues.length ? 'app.venues.addAnother' : 'app.venues.add')}
+                    {selected ? <X aria-hidden size={16} /> : <Plus aria-hidden size={16} />}
+                    {t(selected ? 'app.venues.unset' : 'app.venues.add')}
                   </Button>
                 </div>
               )}
@@ -434,7 +472,10 @@ export function EventForm({ initial, venues, canPublish=false, onVenueAdded, bus
           )}
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>{t('app.eventFields.tournament')}</legend>
+          <legend>
+            <ScrollText aria-hidden size={20} />
+            {t('app.eventFields.tournament')}
+          </legend>
           <p>{t('app.eventFields.rulesHint')}</p>
           <div className="event-form__grid event-form__grid--numbers">
             {input('plannedRounds', t('app.createTournament.rounds'), {

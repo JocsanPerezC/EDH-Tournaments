@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  editionName,
   eventStatus,
   localDate,
   newEventDraft,
@@ -144,5 +145,17 @@ describe('Clasificación del evento', () => {
     const { rows } = eventStandings([tournament]);
     expect(rows.map((row) => row.rank)).toEqual([1, 1, 1]);
     expect(rows[0].kills).toBe(0);
+  });
+});
+
+describe('nombre de cada jornada', () => {
+  it('numera con el total solo si el evento lo tiene', () => {
+    const name = (naming: 'date' | 'number' | 'name', target: number | null, number = 6) =>
+      editionName({ name: 'Liga', naming, target }, '2027-01-02', number);
+    expect(name('number', 8)).toBe('Liga · Fecha 6 de 8');
+    expect(name('number', null)).toBe('Liga · Fecha 6');
+    expect(name('number', 8, 9)).toBe('Liga · Fecha 9');
+    expect(name('date', 8)).toBe('Liga · 02/01/2027');
+    expect(name('name', 8)).toBe('Liga');
   });
 });

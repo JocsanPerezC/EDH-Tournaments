@@ -4,10 +4,16 @@ export const events = {
   mine: 'Mis eventos',
   explore: 'Explorar',
   naming: 'Nombre de cada torneo',
-  names: { date: 'Nombre y fecha', number:'Nombre y número de jornada', name:'Solo el nombre del evento' },
-  example: 'Ejemplo de nombre — {{name}}.',
+  names: {
+    date: 'Nombre y fecha',
+    number: 'Nombre y número',
+    name: 'Solo el nombre del evento',
+  },
+  example: 'Ejemplo: «{{name}}».',
   namingHint: 'Puedes cambiar el nombre de un torneo en su configuración sin afectar a los demás.',
   renameHint: 'Este cambio solo afecta a esta jornada.',
+  edition: 'Fecha {{number}}',
+  editionOf: 'Fecha {{number}} de {{total}}',
   backToEvent: 'Ver evento',
   noEvents: 'Todavía no tienes eventos',
   intro:
@@ -27,6 +33,13 @@ export const events = {
   end: 'Finalizar evento',
   endHelp:
     'Se detendrá la programación. Las jornadas ya creadas seguirán disponibles y se conservarán los resultados.',
+  remove: 'Eliminar evento',
+  removeHelp_one:
+    'Se eliminará «{{name}}» y su torneo, con sus inscripciones y resultados. También dejará de contar en las estadísticas de los jugadores. Esta acción es permanente.',
+  removeHelp_other:
+    'Se eliminará «{{name}}» y sus torneos ({{count}}), con sus inscripciones y resultados. También dejarán de contar en las estadísticas de los jugadores. Esta acción es permanente.',
+  removed: 'Evento eliminado.',
+  removeFailed: 'No pudimos eliminar el evento. Actualiza la página y vuelve a intentarlo.',
   cancelDate: 'Cancelar fecha',
   cancelHelp:
     'Se cancelará la jornada del {{date}} y se eliminarán sus inscripciones. Las demás jornadas seguirán programadas.',

@@ -5,10 +5,13 @@ export const venues = {
   visibility: 'Visibilidad de la sede',
   public: 'Pública',
   private: 'Privada',
-  publicHint: 'Aparecerá en Explorar y tendrá un enlace público, aunque no haya torneos programados.',
+  publicHint:
+    'Aparecerá en Explorar y tendrá un enlace público, aunque no haya torneos programados.',
   privateHint: 'No tendrá página pública ni aparecerá en el directorio.',
-  publicData: 'Cualquiera podrá consultar la dirección, la ubicación marcada y el contacto. Solo se mostrarán los eventos y torneos públicos.',
-  privateData: 'En los eventos públicos se verán el nombre, el cantón y la provincia. Solo tú y los participantes del evento podrán consultar la dirección exacta y el contacto.',
+  publicData:
+    'Cualquiera podrá consultar la dirección, la ubicación marcada y el contacto. Solo se mostrarán los eventos y torneos públicos.',
+  privateData:
+    'En los eventos públicos se verán el nombre, el cantón y la provincia. Solo tú y los participantes del evento podrán consultar la dirección exacta y el contacto.',
   profile: 'Ver sede',
   notFound: 'Esta sede no está disponible públicamente.',
   profileFailed: 'No pudimos cargar esta sede.',
@@ -23,7 +26,7 @@ export const venues = {
   linkedPublic: 'El torneo público aparecerá en la página de esta sede.',
   linkedPrivate: 'Esta sede es privada. El torneo no mostrará un enlace a la sede.',
   add: 'Agregar sede',
-  addAnother: 'Agregar otra sede',
+  unset: 'Quitar lugar',
   edit: 'Editar sede',
   delete: 'Eliminar sede',
   confirm: '¿Quieres eliminar «{{name}}» de tus sedes? Esta acción es permanente.',

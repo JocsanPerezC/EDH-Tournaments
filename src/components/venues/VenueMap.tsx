@@ -32,7 +32,6 @@ export default function VenueMap({ value, onChange, disabled }: Props) {
     const element = container.current!;
     const view = map(element, {
       zoomControl: false,
-      scrollWheelZoom: false,
       minZoom: 2,
       zoomAnimation: false,
       fadeAnimation: false,

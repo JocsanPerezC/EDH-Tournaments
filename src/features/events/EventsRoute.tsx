@@ -12,7 +12,13 @@ import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { showToast } from '@/components/ui/toast';
-import { cancelEventDate, getEvent, listEvents, saveEvent } from '@/data/eventRepository';
+import {
+  cancelEventDate,
+  deleteEvent,
+  getEvent,
+  listEvents,
+  saveEvent,
+} from '@/data/eventRepository';
 import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import { EventForm } from '@/features/events/components/EventForm';
@@ -69,7 +75,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
   const [editing, setEditing] = useState(creating);
   const [version, setVersion] = useState(0);
   const [events, setEvents] = useState<EventSeries[]>();
-  const [venues,setVenues] = useState<Venue[]>();
+  const [venues, setVenues] = useState<Venue[]>();
   const [detail, setDetail] = useState<EventDetail>();
   const [loading, setLoading] = useState(!creating);
   const [failure, setFailure] = useState('');
@@ -81,7 +87,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     const load = async () => {
       try {
         if (id) {
-          const event = await getEvent(id, tournaments,mode==='public');
+          const event = await getEvent(id, tournaments, mode === 'public');
           if (!live) return;
           if (
             !event ||
@@ -105,7 +111,10 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
             if (live) setDetail(event);
           }
         } else {
-          const [items,directory] = await Promise.all([listEvents(tournaments),mode==='explore' ? listPublicVenues():undefined]);
+          const [items, directory] = await Promise.all([
+            listEvents(tournaments),
+            mode === 'explore' ? listPublicVenues() : undefined,
+          ]);
           if (live) {
             setEvents(items);
             setVenues(directory);
@@ -153,6 +162,21 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function remove() {
+    if (busy || !id) return;
+    setBusy(true);
+    try {
+      await deleteEvent(id, tournaments);
+    } catch (error) {
+      showToast(t(errorKey(error, 'app.events.removeFailed')), true);
+      setBusy(false);
+      return;
+    }
+    showToast(t('app.events.removed'));
+    navigate('/eventos', { replace: true });
+    await refreshTournaments();
   }
 
   const back = () => (creating ? navigate('/eventos') : setEditing(false));
@@ -238,10 +262,15 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
           busy={busy}
           onEdit={() => setEditing(true)}
           onChange={canEdit ? change : undefined}
+          onDelete={canEdit ? remove : undefined}
         />
       ) : (
         events &&
-        (mode === 'explore' ? <EventExplorer events={events} venues={venues} /> : <EventCards events={events} />)
+        (mode === 'explore' ? (
+          <EventExplorer events={events} venues={venues} />
+        ) : (
+          <EventCards events={events} />
+        ))
       )}
     </div>
   );

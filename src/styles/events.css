@@ -13,7 +13,7 @@
   overflow-wrap: anywhere;
 }
 .events-page--form {
-  max-width: 54rem;
+  width: min(100%, 52rem);
   margin-inline: auto;
 }
 .events-page .app-button--primary:not(:disabled) {

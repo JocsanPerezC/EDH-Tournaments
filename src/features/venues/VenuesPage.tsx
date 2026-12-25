@@ -16,13 +16,13 @@ import { supabaseConfigured } from '@/lib/supabase/client';
 
 type Props = {
   venues: Venue[];
-  canPublish:boolean;
+  canPublish: boolean;
   update: (venue: Venue) => void;
   remove: (id: string) => void;
 };
 
 export function VenuesPage({ venues, canPublish, update, remove }: Props) {
-  const {tournaments} = useTournaments();
+  const { tournaments } = useTournaments();
   const { t } = useTranslation();
   const [editing, edit] = useState<Venue | 'new'>();
   const [pending, confirm] = useState<Venue>();
@@ -34,7 +34,7 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
     setBusy(true);
     setFailure('');
     try {
-      await deleteVenue(venue.id,tournaments);
+      await deleteVenue(venue.id, tournaments);
       remove(venue.id);
     } catch (error) {
       setFailure(
@@ -116,7 +116,7 @@ export function VenueList({
   onDelete,
 }: {
   venues: Venue[];
-  canPublish:boolean;
+  canPublish: boolean;
   busy: boolean;
   onEdit: (venue: Venue) => void;
   onDelete: (venue: Venue) => void;
@@ -136,15 +136,25 @@ export function VenueList({
         <li className="app-panel events-section venue-card" key={venue.id}>
           <div className="events-heading">
             <h2>{venue.name}</h2>
-            {canPublish && <span className="events-state">{t(venue.isPublic ? 'app.venues.public':'app.venues.private')}</span>}
+            {canPublish && (
+              <span className="events-state">
+                {t(venue.isPublic ? 'app.venues.public' : 'app.venues.private')}
+              </span>
+            )}
           </div>
           <p>{venueAddress(venue)}</p>
           <VenueLinks place={venue} description={venue.name + ', ' + venueAddress(venue)} />
           <div className="events-actions">
-            {venue.isPublic && <>
-              <Link className="events-link" to={'/s/'+venue.id}>{t('app.venues.profile')}</Link>
-              {supabaseConfigured && <ShareButton title={venue.name} url={publicAppUrl('/s/'+venue.id)}/>}
-            </>}
+            {venue.isPublic && (
+              <>
+                <Link className="events-link" to={'/s/' + venue.id}>
+                  {t('app.venues.profile')}
+                </Link>
+                {supabaseConfigured && (
+                  <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
+                )}
+              </>
+            )}
             <Button
               variant="outline"
               className="app-button app-button--secondary"

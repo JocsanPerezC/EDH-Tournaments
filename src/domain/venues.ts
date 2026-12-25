@@ -14,7 +14,10 @@ export type VenueDraft = VenuePoint & {
   website: string;
 };
 export type Venue = VenueDraft & { id: string };
-export type VenueTournament = Pick<Tournament,'id'|'name'|'format'|'publicSlug'|'status'|'createdAt'> & {eventDate?:string|null; players:number};
+export type VenueTournament = Pick<
+  Tournament,
+  'id' | 'name' | 'format' | 'publicSlug' | 'status' | 'createdAt'
+> & { eventDate?: string | null; players: number };
 export type PublicVenue = Venue & { events: EventSeries[]; tournaments: VenueTournament[] };
 
 export function newVenueDraft(): VenueDraft {

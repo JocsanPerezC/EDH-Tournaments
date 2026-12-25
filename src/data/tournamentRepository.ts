@@ -137,7 +137,7 @@ export async function insertTournament(t: Tournament) {
   const { error } = await (await client()).from('tournaments').insert({
     id: t.id,
     owner_id: t.ownerId,
-    ...(!t.eventId && t.venueId ? {venue_id:t.venueId} : {}),
+    ...(!t.eventId && t.venueId ? { venue_id: t.venueId } : {}),
     name: t.name,
     format: t.format,
     information: t.information,
@@ -161,7 +161,7 @@ export async function persistTournament(t: Tournament) {
     .from('tournaments')
     .update({
       name: t.name,
-      ...(!t.eventId && t.venueId !== undefined ? {venue_id:t.venueId} : {}),
+      ...(!t.eventId && t.venueId !== undefined ? { venue_id: t.venueId } : {}),
       format: t.format,
       information: t.information,
       planned_rounds: t.plannedRounds,

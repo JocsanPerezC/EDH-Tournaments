@@ -7,14 +7,14 @@ import type { Venue } from '@/domain/venues';
 
 type Directory = {
   venues: Venue[] | null;
-  canPublish:boolean;
+  canPublish: boolean;
   update: (venue: Venue) => void;
   remove: (id: string) => void;
 };
 
 export function VenueDirectory({ children }: { children: (directory: Directory) => ReactNode }) {
   const { t } = useTranslation();
-  const { venues, canPublish,failed, retry, update, remove } = useVenues();
+  const { venues, canPublish, failed, retry, update, remove } = useVenues();
   if (failed)
     return (
       <div className="events-actions">
@@ -32,5 +32,5 @@ export function VenueDirectory({ children }: { children: (directory: Directory) 
       </div>
     );
   if (venues === undefined) return <TicketGridSkeleton count={2} label={t('app.common.loading')} />;
-  return children({ venues, canPublish,update, remove });
+  return children({ venues, canPublish, update, remove });
 }

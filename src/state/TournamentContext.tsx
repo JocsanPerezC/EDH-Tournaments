@@ -276,7 +276,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         const t: Tournament = {
           id: uid(),
           ownerId: tournamentOwnerId,
-          ...(input.venueId ? {venueId:input.venueId}:{}),
+          ...(input.venueId ? { venueId: input.venueId } : {}),
           name: input.name.trim(),
           format: input.format.trim() || 'Commander',
           information: '',

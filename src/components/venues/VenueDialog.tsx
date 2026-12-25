@@ -7,12 +7,12 @@ import type { Venue, VenueDraft } from '@/domain/venues';
 
 type Props = {
   initial?: Venue;
-  canPublish:boolean;
+  canPublish: boolean;
   onClose: () => void;
   onSaved: (venue: Venue) => void;
 };
 
-export function VenueDialog({ initial, canPublish,onClose, onSaved }: Props) {
+export function VenueDialog({ initial, canPublish, onClose, onSaved }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -35,7 +35,13 @@ export function VenueDialog({ initial, canPublish,onClose, onSaved }: Props) {
       }}
       dialogClassName="venue-dialog"
     >
-      <VenueForm initial={initial} canPublish={canPublish} onSave={submit} onCancel={onClose} busy={busy} />
+      <VenueForm
+        initial={initial}
+        canPublish={canPublish}
+        onSave={submit}
+        onCancel={onClose}
+        busy={busy}
+      />
       {failed && (
         <p className="app-inline-error" role="alert">
           {t('app.venues.saveFailed')}

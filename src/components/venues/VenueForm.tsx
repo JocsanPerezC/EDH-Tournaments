@@ -23,7 +23,7 @@ type Props = {
   busy: boolean;
 };
 
-type TextField = Exclude<keyof VenueDraft, 'latitude' | 'longitude'>;
+type TextField = Exclude<keyof VenueDraft, 'isPublic' | 'latitude' | 'longitude'>;
 const required = ['name', 'province', 'canton'] as const;
 
 export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props) {
@@ -55,7 +55,7 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
       return;
     }
     await onSave({
-      ...(canPublish && {isPublic:draft.isPublic===true}),
+      ...(canPublish && { isPublic: draft.isPublic === true }),
       name: draft.name.trim(),
       province: draft.province.trim(),
       canton: draft.canton.trim(),
@@ -94,18 +94,25 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
   return (
     <form className="venue-form" onSubmit={submit} noValidate autoComplete="off">
       {input('name', 120)}
-      {canPublish && <div className="venue-field">
-        <label htmlFor={id+'-visibility'}>{t('app.venues.visibility')}</label>
-        <select id={id+'-visibility'} className={field} value={draft.isPublic ? 'public' : 'private'} disabled={busy}
-          aria-describedby={id+'-visibility-help'}
-          onChange={e=>patch({isPublic:e.target.value==='public'})}>
-          <option value="private">{t('app.venues.private')}</option>
-          <option value="public">{t('app.venues.public')}</option>
-        </select>
-        <p className="venue-hint" id={id+'-visibility-help'}>
-          {t(draft.isPublic ? 'app.venues.publicHint' : 'app.venues.privateHint')}
-        </p>
-      </div>}
+      {canPublish && (
+        <div className="venue-field">
+          <label htmlFor={id + '-visibility'}>{t('app.venues.visibility')}</label>
+          <select
+            id={id + '-visibility'}
+            className={field}
+            value={draft.isPublic ? 'public' : 'private'}
+            disabled={busy}
+            aria-describedby={id + '-visibility-help'}
+            onChange={(e) => patch({ isPublic: e.target.value === 'public' })}
+          >
+            <option value="private">{t('app.venues.private')}</option>
+            <option value="public">{t('app.venues.public')}</option>
+          </select>
+          <p className="venue-hint" id={id + '-visibility-help'}>
+            {t(draft.isPublic ? 'app.venues.publicHint' : 'app.venues.privateHint')}
+          </p>
+        </div>
+      )}
       <div className="venue-form__row">
         {input('province', 80)}
         {input('canton', 80)}
@@ -120,7 +127,13 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
       <div className="venue-form__notice">
         <Info size={18} aria-hidden />
         <p>
-          {t(!canPublish ? 'app.venues.form.visible':draft.isPublic?'app.venues.publicData':'app.venues.privateData')}
+          {t(
+            !canPublish
+              ? 'app.venues.form.visible'
+              : draft.isPublic
+                ? 'app.venues.publicData'
+                : 'app.venues.privateData',
+          )}
           {initial && <strong> {t('app.venues.form.changes')}</strong>}
         </p>
       </div>

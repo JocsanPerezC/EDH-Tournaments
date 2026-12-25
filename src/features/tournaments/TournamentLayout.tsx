@@ -2,6 +2,8 @@ import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Badge } from '@/components/ui/Badge';
+import { useEventState } from '@/features/tournaments/useEventState';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { Notice } from '@/components/feedback/Notice';
 import { Button } from '@/components/ui/button';
 import { Standings } from '@/features/tournaments/components/Standings';
@@ -19,6 +21,7 @@ export function TournamentLayout() {
   const tournament = useTournament(id);
   const { ready, remoteError, refreshTournaments } = useTournaments();
   const { isAdmin, isSuperAdmin, isPlayer, loading } = useAuth();
+  const eventState = useEventState(tournament?.eventId);
   if (loading || !ready)
     return (
       <Layout wide>
@@ -44,10 +47,15 @@ export function TournamentLayout() {
         <div>
           <p>{tournament.format}</p>
           <h1>{tournament.name}</h1>
-          {tournament.eventId && !isAdmin && (
-            <Link className="underline" to={'/eventos/' + tournament.eventId}>
-              {i18n.t('app.events.backToEvent')}
-            </Link>
+          {tournament.eventId && (
+            <div className="events-actions tournament-masthead__event">
+              <EditionNumber number={tournament.eventNumber} total={eventState?.target} />
+              {!isAdmin && (
+                <Link className="underline" to={'/eventos/' + tournament.eventId}>
+                  {i18n.t('app.events.backToEvent')}
+                </Link>
+              )}
+            </div>
           )}
         </div>
         <Badge>{tournament.status}</Badge>

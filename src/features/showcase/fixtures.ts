@@ -15,7 +15,7 @@ export const showcaseVenues: Venue[] = [
   {
     ...newVenueDraft(),
     id: 'sede-mesa',
-    isPublic:true,
+    isPublic: true,
     name: 'La Mesa de Cartas',
     province: 'Alajuela',
     canton: 'San Carlos',
@@ -29,7 +29,7 @@ export const showcaseVenues: Venue[] = [
   {
     ...newVenueDraft(),
     id: 'sede-dado',
-    isPublic:true,
+    isPublic: true,
     name: 'El Dado Azul',
     province: 'San José',
     canton: 'Montes de Oca',
@@ -256,6 +256,7 @@ export const showcaseEventDetail: EventDetail = {
       ...showcaseTournament,
       id: 'edition-' + index,
       eventId: event.id,
+      eventNumber: index + 1,
       eventDate,
       createdAt: eventDate + 'T20:00:00Z',
       status: 'finalizado',

@@ -40,6 +40,11 @@
   font-size: var(--app-title-display);
   line-height: 1;
 }
+.tournament-masthead__event {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.7rem;
+}
 .tournament-masthead .app-badge {
   position: relative;
   z-index: 1;
@@ -214,6 +219,9 @@
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
+}
+.overview-columns > :only-child {
+  grid-column: 1 / -1;
 }
 .notice-board.overview-card {
   margin-top: 0;

@@ -113,7 +113,10 @@ describe('Explorar sedes y eventos', () => {
       });
       fireEvent.click(pin);
       const map = screen.getByRole('region', { name: i18n.t('app.eventFields.map') });
-      expect(within(map).getByRole('link', { name: /El dado/ })).toHaveAttribute('href', '/s/v2');
+      expect(await within(map).findByRole('link', { name: /El dado/ })).toHaveAttribute(
+        'href',
+        '/s/v2',
+      );
       expect(within(map).getByRole('link', { name: /La mesa/ })).toHaveAttribute('href', '/s/v1');
       fireEvent.click(screen.getByRole('button', { name: i18n.t('app.eventFields.list') }));
       expect(screen.queryByRole('region')).toBeNull();

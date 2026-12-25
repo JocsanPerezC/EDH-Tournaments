@@ -915,6 +915,7 @@ export type Database = {
         Args: { event_date: string; event_id: string };
         Returns: undefined;
       };
+      delete_event: { Args: { event_id: string }; Returns: undefined };
       complete_expired_rounds: {
         Args: Record<PropertyKey, never>;
         Returns: number;

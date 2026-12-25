@@ -46,7 +46,6 @@ export default function ExplorerMap({ pins }: { pins: ExplorerPin[] }) {
   useEffect(() => {
     const instance = map(container.current!, {
       zoomControl: false,
-      scrollWheelZoom: false,
       minZoom: 2,
       zoomAnimation: false,
       markerZoomAnimation: false,

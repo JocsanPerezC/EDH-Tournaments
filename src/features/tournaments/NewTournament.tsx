@@ -83,7 +83,7 @@ export function NewTournament() {
 }
 
 /** Formulario de nuevo torneo; exportado también para el muestrario. */
-export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?:Venue[] }) {
+export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?: Venue[] }) {
   const { createTournament } = useTournaments();
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
@@ -263,8 +263,11 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             </label>
           </div>
 
-          {venues ? <VenueSelect venues={venues} initial={source?.venueId}/> :
-             <TournamentVenueField initial={source?.venueId} disabled={busy}/>}
+          {venues ? (
+            <VenueSelect venues={venues} initial={source?.venueId} />
+          ) : (
+            <TournamentVenueField initial={source?.venueId} disabled={busy} />
+          )}
           <section
             className="new-tournament-form__section"
             aria-labelledby="tournament-setup-title"

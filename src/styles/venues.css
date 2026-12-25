@@ -13,24 +13,27 @@
   min-width: 0;
 }
 .venue-hint {
-  display:block;
+  display: block;
   color: var(--ink-soft);
   font-size: var(--app-text-md);
   font-weight: 400;
   overflow-wrap: anywhere;
-  margin-top: .35rem;
+  margin-top: 0.35rem;
 }
 .tournament-venue {
-  margin-block: .85rem;
+  margin-block: 0.85rem;
+}
+.new-tournament-form .tournament-venue {
+  margin-block: 0;
 }
 .tournament-venue select {
-  flex:1 1 14rem;
-  min-width:0;
-  max-width:100%;
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
 }
 .events-row h3 {
-  font-size:var(--app-title-md);
-  font-weight:700;
+  font-size: var(--app-title-md);
+  font-weight: 700;
 }
 .venue-field label {
   font-size: var(--app-text-md);

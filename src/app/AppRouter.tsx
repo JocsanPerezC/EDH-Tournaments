@@ -64,7 +64,10 @@ const DecksRoute = lazyNamed(() => import('@/features/decks/DecksRoute'), 'Decks
 const events = () => import('@/features/events/EventsRoute');
 const EventsRoute = lazyNamed(events, 'EventsRoute');
 const VenuesRoute = lazyNamed(() => import('@/features/venues/VenuesRoute'), 'VenuesRoute');
-const PublicVenueRoute = lazyNamed(() => import('@/features/venues/PublicVenueRoute'), 'PublicVenueRoute');
+const PublicVenueRoute = lazyNamed(
+  () => import('@/features/venues/PublicVenueRoute'),
+  'PublicVenueRoute',
+);
 const PublicEventRoute = lazyNamed(events, 'PublicEventRoute');
 const NewTournament = lazyNamed(
   () => import('@/features/tournaments/NewTournament'),

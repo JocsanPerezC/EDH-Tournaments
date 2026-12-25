@@ -194,7 +194,7 @@ export function AuthenticatedShell({
   const tournamentItems: NavigationItem[] = tournament
     ? [
         {
-          to: '/dashboard',
+          to: isAdmin ? '/dashboard' : '/dashboard/tournaments',
           label: t('app.shell.backToTournaments'),
           compactLabel: t('app.shell.tournamentsShort'),
           icon: ArrowLeft,
@@ -232,7 +232,14 @@ export function AuthenticatedShell({
     : [];
   const sidebarItems = tournamentItems.length
     ? tournamentItems
-    : globalItems.filter((item) => item.to !== generalSettingsItem.to);
+    : globalItems
+        .filter((item) => item.to !== generalSettingsItem.to)
+        // En celular se abre desde la cuenta o Mis eventos: la barra inferior no tiene espacio.
+        .flatMap((item) =>
+          item === eventsItem && !isPlayer
+            ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
+            : [item],
+        );
   const mobileItems = tournamentItems.length
     ? tournamentItems
     : globalItems.filter((item) => item.to !== generalSettingsItem.to);

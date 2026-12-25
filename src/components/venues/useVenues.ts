@@ -4,7 +4,7 @@ import type { Venue } from '@/domain/venues';
 
 export function useVenues() {
   const [venues, setVenues] = useState<Venue[] | null>();
-  const [canPublish,setCanPublish] = useState(false);
+  const [canPublish, setCanPublish] = useState(false);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -39,5 +39,5 @@ export function useVenues() {
   function remove(id: string) {
     setVenues((items) => items?.filter((v) => v.id !== id));
   }
-  return { venues, canPublish,failed, retry, update, remove };
+  return { venues, canPublish, failed, retry, update, remove };
 }

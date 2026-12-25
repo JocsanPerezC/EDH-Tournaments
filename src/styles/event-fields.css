@@ -68,6 +68,12 @@
   grid-template-columns: repeat(auto-fit, minmax(3.3rem, 1fr));
   gap: 0.4rem;
 }
+.event-form__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
 .event-form__days button {
   min-height: 2.7rem;
   border-radius: var(--app-radius-sm);
@@ -81,9 +87,6 @@
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: inset 0 0 0 2px currentColor;
-}
-.event-form__days .app-field-error {
-  grid-column: 1/-1;
 }
 .event-form fieldset > .app-button {
   justify-self: start;

@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   Flag,
+  Trash2,
   ArrowUpRightFromSquare,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { venueAddress } from '@/domain/venues';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import {
   eventStatus,
@@ -95,9 +97,10 @@ type Props = {
   busy: boolean;
   onEdit: () => void;
   onChange?: (draft: EventDraft, date?: string) => Promise<void>;
+  onDelete?: () => Promise<void>;
 };
 const secondary = 'app-button app-button--secondary';
-export function EventBoard({ event, busy, onEdit, onChange }: Props) {
+export function EventBoard({ event, busy, onEdit, onChange, onDelete }: Props) {
   const { t, i18n } = useTranslation();
   const format = useEventDate();
   const [limit, setLimit] = useState(6);
@@ -110,9 +113,13 @@ export function EventBoard({ event, busy, onEdit, onChange }: Props) {
   const state = eventStatus(event);
   const paused = state === 'paused';
   const end = confirmation === 'end';
+  const removing = confirmation === 'delete';
+  const confirmKey = removing ? 'remove' : end ? 'end' : 'cancelDate';
   const location = [event.venue, venueAddress(event)].filter(Boolean).join(', ');
   const path = '/e/' + event.id;
-  const weekdayNames = event.weekdays.map((d) =>
+  // La semana empieza el lunes, como en el formulario.
+  const weekOrder = [...event.weekdays].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const weekdayNames = weekOrder.map((d) =>
     new Date(Date.UTC(2023, 0, d + 1)).toLocaleDateString(i18n.language, {
       weekday: 'long',
       timeZone: 'UTC',
@@ -180,9 +187,13 @@ export function EventBoard({ event, busy, onEdit, onChange }: Props) {
           {event.endsOn && <span>{t('app.events.until', { date: format(event.endsOn) })}</span>}
           <p>{location}</p>
           {event.venuePublic && event.venueId && (
-            <Link className="events-link" to={'/s/'+event.venueId}>{t('app.venues.profile')}</Link>
+            <Link className="events-link" to={'/s/' + event.venueId}>
+              {t('app.venues.profile')}
+            </Link>
           )}
-          {(event.venuePublic !== false || event.venueId) && <VenueLinks place={event} description={location} />}
+          {(event.venuePublic !== false || event.venueId) && (
+            <VenueLinks place={event} description={location} />
+          )}
         </div>
       </section>
 
@@ -210,6 +221,17 @@ export function EventBoard({ event, busy, onEdit, onChange }: Props) {
               {t('app.events.end')}
             </Button>
           )}
+          {onDelete && event.status === 'ended' && (
+            <Button
+              className="app-button app-button--danger"
+              variant="outline"
+              disabled={busy}
+              onClick={() => confirm('delete')}
+            >
+              <Trash2 size={16} aria-hidden />
+              {t('app.events.remove')}
+            </Button>
+          )}
         </div>
       )}
 
@@ -221,6 +243,7 @@ export function EventBoard({ event, busy, onEdit, onChange }: Props) {
             return (
               <div className="events-row" key={edition.id}>
                 <div>
+                  <EditionNumber number={edition.eventNumber} total={event.target} />
                   <h3>{edition.name}</h3>
                   <strong>
                     {format(edition.eventDate!)} · {eventTime(event, edition.eventDate!)}
@@ -257,43 +280,48 @@ export function EventBoard({ event, busy, onEdit, onChange }: Props) {
         </section>
       )}
 
-      <section className="app-panel events-section">
-        <h2>{t('app.events.calendar')}</h2>
-        {next ? (
-          <ul>
-            {dates.slice(0, limit).map((date) => (
-              <li className="events-row" key={date}>
-                <time dateTime={date}>
-                  <strong>{format(date)}</strong> · {event.startTime}
-                </time>
-                {cancelButton(date)}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>{t('app.events.noDates')}</p>
-        )}
-        {dates.length > limit && (
-          <Button className={secondary} variant="outline" onClick={() => setLimit((n) => n + 6)}>
-            {t('app.events.more')}
-          </Button>
-        )}
-      </section>
+      {event.status !== 'ended' && (
+        <section className="app-panel events-section">
+          <h2>{t('app.events.calendar')}</h2>
+          {next ? (
+            <ul>
+              {dates.slice(0, limit).map((date) => (
+                <li className="events-row" key={date}>
+                  <time dateTime={date}>
+                    <strong>{format(date)}</strong> · {event.startTime}
+                  </time>
+                  {cancelButton(date)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t('app.events.noDates')}</p>
+          )}
+          {dates.length > limit && (
+            <Button className={secondary} variant="outline" onClick={() => setLimit((n) => n + 6)}>
+              {t('app.events.more')}
+            </Button>
+          )}
+        </section>
+      )}
       <EventResults event={event} managing={Boolean(onChange)} format={format} />
       {confirmation && onChange && (
         <ConfirmModal
-          title={t(end ? 'app.events.end' : 'app.events.cancelDate')}
-          confirmLabel={t(end ? 'app.events.end' : 'app.events.cancelDate')}
+          title={t('app.events.' + confirmKey)}
+          confirmLabel={t('app.events.' + confirmKey)}
           description={
-            end
-              ? t('app.events.endHelp')
-              : t('app.events.cancelHelp', { date: format(confirmation) })
+            removing
+              ? t('app.events.removeHelp', { name: event.name, count: event.tournaments.length })
+              : end
+                ? t('app.events.endHelp')
+                : t('app.events.cancelHelp', { date: format(confirmation) })
           }
           destructive
           onClose={() => confirm(undefined)}
           onConfirm={() => {
             confirm(undefined);
-            if (end) void onChange({ ...event, status: 'ended' });
+            if (removing) void onDelete?.();
+            else if (end) void onChange({ ...event, status: 'ended' });
             else void onChange(event, confirmation);
           }}
         />

@@ -19,7 +19,7 @@ export type EventDraft = Required<
   >
 > & {
   id?: string;
-  venueId?: string|null;
+  venueId?: string | null;
   venuePublic?: boolean;
   naming?: 'date' | 'number' | 'name';
   venue: string;
@@ -116,10 +116,19 @@ export function eventDraftFields(draft: EventDraft): EventDraft {
   ) as EventDraft;
 }
 
-/** La fecha ya es el día civil en la sede. No se convierte al huso del dispositivo. */
-export function editionName(event: Pick<EventDraft,'name'|'naming'>, date: string, number: number) {
+/**
+ * Mismo formato que generate_today en la base: el nombre se guarda en español.
+ * La fecha ya es el día civil en la sede. No se convierte al huso del dispositivo.
+ */
+export function editionName(
+  event: Pick<EventDraft, 'name' | 'naming' | 'target'>,
+  date: string,
+  number: number,
+) {
   if (event.naming === 'name') return event.name;
-  const suffix = event.naming === 'number' ? '#' + number : date.split('-').reverse().join('/');
+  const total = event.target && number <= event.target ? ' de ' + event.target : '';
+  const suffix =
+    event.naming === 'number' ? 'Fecha ' + number + total : date.split('-').reverse().join('/');
   return event.name + ' · ' + suffix;
 }
 

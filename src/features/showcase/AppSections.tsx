@@ -24,6 +24,7 @@ import { EventExplorer } from '@/features/events/components/EventExplorer';
 import { EventForm } from '@/features/events/components/EventForm';
 import { VenueForm } from '@/components/venues/VenueForm';
 import { VenueList } from '@/features/venues/VenuesPage';
+import { PublicVenuePage } from '@/features/venues/PublicVenuePage';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { OrganizerStatisticsLedger } from '@/features/dashboard/OrganizerStatisticsPage';
 import { Metric } from '@/components/ui/Metric';
@@ -451,13 +452,32 @@ export function VenuesSection() {
       titleKey="app.showcase.venues"
       sources={[
         'VenueList · src/features/venues/VenuesPage.tsx',
+        'PublicVenuePage · src/features/venues/PublicVenuePage.tsx',
         'VenueForm · src/components/venues/',
       ]}
     >
       <Variant label="VenueList">
         <div className="events-page">
-          <VenueList venues={showcaseVenues} canPublish busy={false} onEdit={noop} onDelete={noop} />
+          <VenueList
+            venues={showcaseVenues}
+            canPublish
+            busy={false}
+            onEdit={noop}
+            onDelete={noop}
+          />
         </div>
+      </Variant>
+      <Variant label="PublicVenuePage">
+        <PublicVenuePage
+          venue={{
+            ...showcaseVenues[0],
+            events: showcaseEvents.filter((event) => event.venueId === showcaseVenues[0].id),
+            tournaments: showcaseEventDetail.tournaments.map((item) => ({
+              ...item,
+              players: item.players.length,
+            })),
+          }}
+        />
       </Variant>
       <Variant label="VenueForm">
         <div className="app-panel venue-dialog">

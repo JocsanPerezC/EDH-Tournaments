@@ -66,6 +66,28 @@ describe('EventForm', () => {
     expect(screen.getByText(i18n.t('app.venues.required'))).toBeVisible();
     expect(onSave).not.toHaveBeenCalled();
   });
+  it('quita el lugar elegido, ofrece agregar una sede y exige elegir una al guardar', () => {
+    const onSave = vi.fn();
+    render(
+      <EventForm
+        venues={[venue]}
+        initial={sample}
+        onSave={onSave}
+        onVenueAdded={vi.fn()}
+        busy={false}
+        onCancel={vi.fn()}
+      />,
+    );
+    const button = (key: string) => screen.queryByRole('button', { name: i18n.t(key) });
+    expect(button('app.venues.add')).toBeNull();
+    fireEvent.click(button('app.venues.unset')!);
+    expect(button('app.venues.unset')).toBeNull();
+    expect(button('app.venues.add')).toBeVisible();
+    fireEvent.submit(document.querySelector('form')!);
+    expect(screen.getByText(i18n.t('app.venues.required'))).toBeVisible();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
   it('cambia de sede sin sustituir el nombre del evento', () => {
     const onSave = vi.fn();
     const other = {

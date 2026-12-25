@@ -1,5 +1,6 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
@@ -67,6 +68,7 @@ function TournamentDate({ tournament }: { tournament: Tournament }) {
     <span className="tournament-date">
       <CalendarDays aria-hidden="true" />
       {createdOn(tournament)}
+      <EditionNumber number={tournament.eventNumber} />
     </span>
   );
 }

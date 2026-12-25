@@ -1,8 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { startTransition, useEffect, useState, type FormEvent } from 'react';
-import { eventHasEnded } from '@/data/eventRepository';
+import { startTransition, useState, type FormEvent } from 'react';
+import { useEventState } from '@/features/tournaments/useEventState';
 import { CircleAlert, Minus, Plus, Trash2 } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
+import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { TournamentVenueField } from '@/components/venues/TournamentVenueField';
 import { showToast } from '@/components/ui/toast';
@@ -23,26 +24,13 @@ export function Settings() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { updateTournament, removeTournament } = useTournaments();
+  const { isAdmin } = useAuth();
   const [message, setMessage] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [endedEvent, setEndedEvent] = useState<string>();
   const eventId = tournament.eventId;
-  useEffect(() => {
-    if (!eventId) return;
-    let live = true;
-    void eventHasEnded(eventId)
-      .then((ended) => {
-        if (live) setEndedEvent(ended ? eventId : undefined);
-      })
-      .catch(() => {
-        if (live) setEndedEvent(undefined);
-      });
-    return () => {
-      live = false;
-    };
-  }, [eventId]);
-  const canDelete = !eventId || eventId === endedEvent;
+  const eventState = useEventState(eventId);
+  const canDelete = !eventId || Boolean(eventState?.ended);
   const [rounds, setRounds] = useState(String(tournament.plannedRounds));
   const [maxPlayers, setMaxPlayers] = useState(String(tournament.maxPlayers));
   const [maxTables, setMaxTables] = useState(String(tournament.maxTables));
@@ -131,8 +119,9 @@ export function Settings() {
     )
       return setMessage(i18n.t('app.createTournament.invalidLimits'));
     updateTournament(id!, {
-      name: String(form.get(eventId?'editionName':'name')).trim(),
-      ...(!eventId && form.has('venueId') && {venueId:String(form.get('venueId') ?? '') || null}),
+      name: String(form.get(eventId ? 'editionName' : 'name')).trim(),
+      ...(!eventId &&
+        form.has('venueId') && { venueId: String(form.get('venueId') ?? '') || null }),
       format: String(form.get('format')).trim(),
       plannedRounds,
       maxPlayers,
@@ -171,7 +160,13 @@ export function Settings() {
             <div className="settings-desk__fields">
               <label>
                 {i18n.t('app.common.name')}
-                <input required name={eventId?'editionName':'name'} maxLength={eventId?120:80} defaultValue={tournament.name} className={field} />
+                <input
+                  required
+                  name={eventId ? 'editionName' : 'name'}
+                  maxLength={eventId ? 120 : 80}
+                  defaultValue={tournament.name}
+                  className={field}
+                />
                 {eventId && <span className="venue-hint">{i18n.t('app.events.renameHint')}</span>}
               </label>
               <label>
@@ -179,7 +174,14 @@ export function Settings() {
                 <input required name="format" defaultValue={tournament.format} className={field} />
               </label>
             </div>
-            {!eventId && <TournamentVenueField key={tournament.id} initial={tournament.venueId} disabled={tournament.status==='finalizado'}/>}
+            {/* La lista solo trae sedes propias: un superadministrador quitaría la del dueño al guardar. */}
+            {!eventId && !isAdmin && (
+              <TournamentVenueField
+                key={tournament.id}
+                initial={tournament.venueId}
+                disabled={tournament.status === 'finalizado'}
+              />
+            )}
           </section>
           <section className="settings-desk__section" aria-labelledby="settings-size-title">
             <h3 id="settings-size-title">{i18n.t('app.tournament.settingsSize')}</h3>

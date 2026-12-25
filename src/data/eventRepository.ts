@@ -1,4 +1,4 @@
-import { cancelDemoDate, demoEvents, saveDemoEvent } from '@/data/demoEvents';
+import { cancelDemoDate, deleteDemoEvent, demoEvents, saveDemoEvent } from '@/data/demoEvents';
 import {
   eventDraftFields,
   type EventDetail,
@@ -17,20 +17,40 @@ export async function listEvents(local: Tournament[]): Promise<EventSeries[]> {
   return (data ?? []) as unknown as EventSeries[];
 }
 
-export async function eventHasEnded(id: string) {
+export async function getEventState(id: string) {
   const db = await loadSupabase();
-  if (!db) return demoEvents([]).some((event) => event.id === id && event.status === 'ended');
-  const { data, error } = await db.from('events').select('status').eq('id', id).maybeSingle();
+  if (!db) {
+    const event = demoEvents([]).find((item) => item.id === id);
+    return event && { ended: event.status === 'ended', target: event.target };
+  }
+  const { data, error } = await db
+    .from('events')
+    .select('status, target')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
-  return data?.status === 'ended';
+  return data ? { ended: data.status === 'ended', target: data.target } : undefined;
 }
 
-export async function getEvent(id: string, local: Tournament[], preview=false): Promise<EventDetail | undefined> {
+export async function getEvent(
+  id: string,
+  local: Tournament[],
+  preview = false,
+): Promise<EventDetail | undefined> {
   const db = await loadSupabase();
   if (!db) {
     const event = demoEvents(local).find((e) => e.id === id);
-    if(event && preview && !event.venuePublic) {
-      Object.assign(event,{venueId:undefined,address:'',district:'',phone:'',website:'',latitude:null,longitude:null,venuePublic:false});
+    if (event && preview && !event.venuePublic) {
+      Object.assign(event, {
+        venueId: undefined,
+        address: '',
+        district: '',
+        phone: '',
+        website: '',
+        latitude: null,
+        longitude: null,
+        venuePublic: false,
+      });
     }
     return (
       event && { ...event, canManage: true, tournaments: local.filter((t) => t.eventId === id) }
@@ -49,6 +69,13 @@ export async function saveEvent(draft: EventDraft, local: Tournament[]): Promise
   const { data, error } = await db.rpc('save_event', { payload: payload as unknown as Json });
   if (error) throw error;
   return data;
+}
+
+export async function deleteEvent(id: string, local: Tournament[]) {
+  const db = await loadSupabase();
+  if (!db) return deleteDemoEvent(id, local);
+  const { error } = await db.rpc('delete_event', { event_id: id });
+  if (error) throw error;
 }
 
 export async function cancelEventDate(id: string, date: string, local: Tournament[]) {

@@ -16,5 +16,6 @@ Cada jugador se inscribe por jornada con su cuenta. La clasificación se calcula
 
 - Los torneos independientes mantienen sus inscripciones manuales y su propio límite de diez. Las jornadas históricas no consumen ese cupo. El límite de diez eventos activos por organizador acota el trabajo automático.
 - Una fecha cancelada o sin juego se conserva en `event_exceptions` con su número de inscripciones. Se retiran el torneo sin partidas y sus inscripciones para que las consultas de estadísticas existentes no lo contabilicen.
+- Un evento finalizado se puede eliminar (`delete_event`, migración `20261227120000_eliminar_evento.sql`). Borra también sus torneos y resultados, que dejan de contar en las estadísticas. La sede se conserva.
 - Las jornadas activas reservan un lugar en el objetivo. Si se cancelan o caducan se libera y se programa la siguiente fecha disponible.
 - Los cambios de recurrencia deben mantenerse alineados entre `src/domain/events.ts` y `event_internal.scheduled`. Las semanas empiezan el lunes. Los meses que no contienen el día elegido se omiten.

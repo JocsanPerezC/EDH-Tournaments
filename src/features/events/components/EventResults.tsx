@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
@@ -60,6 +61,7 @@ export function EventResults({
               return (
                 <li key={entry.date} className="events-row">
                   <div>
+                    <EditionNumber number={tournament?.eventNumber} total={event.target} />
                     {tournament && <h3>{tournament.name}</h3>}
                     <strong>{format(entry.date)}</strong>
                     <p>

@@ -5,10 +5,13 @@ export const venues = {
   visibility: 'Venue visibility',
   public: 'Public',
   private: 'Private',
-  publicHint: 'It will appear in Explore and have a public link, even with no tournaments scheduled.',
+  publicHint:
+    'It will appear in Explore and have a public link, even with no tournaments scheduled.',
   privateHint: 'It won’t have a public page or appear in the directory.',
-  publicData: 'Anyone can see the address, map pin and contact details. Only public events and tournaments will appear here.',
-  privateData: 'Public events show the venue name, canton and province. Only you and event participants can see the exact address and contact details.',
+  publicData:
+    'Anyone can see the address, map pin and contact details. Only public events and tournaments will appear here.',
+  privateData:
+    'Public events show the venue name, canton and province. Only you and event participants can see the exact address and contact details.',
   profile: 'View venue',
   notFound: 'This venue isn’t publicly available.',
   profileFailed: 'We couldn’t load this venue.',
@@ -23,7 +26,7 @@ export const venues = {
   linkedPublic: 'This public tournament will appear on the venue page.',
   linkedPrivate: 'This venue is private. The tournament won’t show a link to the venue.',
   add: 'Add venue',
-  addAnother: 'Add another venue',
+  unset: 'Remove venue',
   edit: 'Edit venue',
   delete: 'Delete venue',
   confirm: 'Remove “{{name}}” from your venues? This action is permanent.',

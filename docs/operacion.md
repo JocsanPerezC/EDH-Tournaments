@@ -93,10 +93,15 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261201120000_actividad_completa`              | Actividad completa en Administración.  |
 | `20261223120000_eventos`                         | Eventos y jornadas automáticas.        |
 | `20261224120000_sedes`                           | Sedes por organizador.                 |
+| `20261225120000_directorio_de_sedes`             | Sedes públicas y nombres por jornada.  |
+| `20261226120000_nombre_por_fecha`                | Jornadas «Fecha 6 de 8».               |
+| `20261227120000_eliminar_evento`                 | Eliminar eventos finalizados.          |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
 Para Mis sedes, publica primero la versión compatible del formulario y luego ejecuta `20261224120000_sedes.sql` en el SQL Editor. La migración convierte las ubicaciones existentes en sedes y exige `venueId` al guardar un evento. Recarga los formularios abiertos antes del cambio. Comprueba en `/sedes` que los lugares existentes aparecen en la cuenta de su organizador y en `/eventos` que se pueden reutilizar. Regenera los tipos con `npm run types:supabase` una vez actualizada la base.
+
+Para el directorio, ejecuta después `20261225120000_directorio_de_sedes.sql`. Todas las sedes quedan privadas hasta que su organizador las publique en `/sedes`. Comprueba con una sede pública que aparece en Explorar y que `/s/:id` abre sin sesión.
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 
