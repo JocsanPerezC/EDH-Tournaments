@@ -1,9 +1,14 @@
 import { lazy, Suspense, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, LocateFixed, MapPin, Store } from 'lucide-react';
+import { ArrowUpRight, MapPin, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FilterSelect, SearchField, SearchSelect } from '@/components/ui/FilterControls';
+import {
+  FilterMenu,
+  SearchField,
+  SearchSelect,
+  type FilterGroup,
+} from '@/components/ui/FilterControls';
 import {
   eventStatus,
   eventTime,
@@ -35,6 +40,8 @@ const ExplorerMap = lazy(() =>
 const empty = { query: '', format: '', date: '', bracket: '' };
 // Infinity - Infinity no es un orden: dos lugares sin punto empatan.
 const compare = (a: number, b: number) => (a === b ? 0 : a - b);
+/** Opción de la lista de lugares que usa la ubicación del dispositivo. */
+const HERE = ':here';
 const RADII = ['10', '25', '50', '100'];
 
 export function EventExplorer({ events, venues }: { events: EventSeries[]; venues?: Venue[] }) {
@@ -115,29 +122,48 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
         eventTime(a.event, a.next).localeCompare(eventTime(b.event, b.next)),
     );
 
-  function select(key: 'format' | 'bracket', label: string) {
-    const values =
-      key === 'bracket'
-        ? BRACKETS.map(String)
-        : [...new Set(visible.map((event) => event.format))].sort((a, b) =>
-            a.localeCompare(b, i18n.language),
-          );
-    return (
-      <FilterSelect
-        label={label}
-        value={filters[key]}
-        onChange={(value) => setFilters({ ...filters, [key]: value })}
-        options={[
-          { value: '', label },
-          ...values.map((value) => ({
-            value,
-            label:
-              key === 'bracket' ? t('app.tournamentRules.bracketLabel', { bracket: value }) : value,
-          })),
-        ]}
-      />
-    );
-  }
+  const formats = [...new Set(visible.map((event) => event.format))].sort((a, b) =>
+    a.localeCompare(b, i18n.language),
+  );
+  const groups: FilterGroup[] = [];
+  if (point)
+    groups.push({
+      name: 'radius',
+      label: t('app.eventFields.radius'),
+      value: radius,
+      onChange: setRadius,
+      options: [
+        { value: '', label: t('app.eventFields.anyRadius') },
+        ...RADII.map((km) => ({ value: km, label: t('app.eventFields.within', { km }) })),
+      ],
+    });
+  // El formato solo aparece si hay eventos de más de un formato.
+  if (formats.length > 1 || format)
+    groups.push({
+      name: 'format',
+      label: t('app.dashboard.filters.format'),
+      value: format,
+      onChange: (format) => setFilters({ ...filters, format }),
+      options: [
+        { value: '', label: t('app.dashboard.filters.allFormats') },
+        ...formats.map((value) => ({ value, label: value })),
+      ],
+    });
+  if (!view.venues)
+    groups.push({
+      name: 'bracket',
+      label: t('app.eventFields.bracket'),
+      value: bracket,
+      onChange: (bracket) => setFilters({ ...filters, bracket }),
+      options: [
+        { value: '', label: t('app.eventFields.anyBracket') },
+        ...BRACKETS.map((value) => ({
+          value: String(value),
+          label: t('app.tournamentRules.bracketLabel', { bracket: value }),
+        })),
+      ],
+    });
+  const applied = [point && radius, format, bracket, date].filter(Boolean).length;
   const day = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', timeZone: 'UTC' });
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'short', timeZone: 'UTC' });
   const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', timeZone: 'UTC' });
@@ -181,87 +207,74 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
         role={view.hasDirectory ? 'tabpanel' : undefined}
         aria-labelledby={view.hasDirectory ? id + (view.venues ? '-venues' : '-events') : undefined}
       >
-        <div className="app-panel event-explorer__filters">
-          <div className="event-explorer__row">
-            <SearchField
-              value={query}
-              onChange={(query) => setFilters({ ...filters, query })}
-              label={t(view.venues ? 'app.eventFields.searchVenues' : 'app.eventFields.search')}
-            />
-          </div>
-          <div className="event-explorer__row event-explorer__place">
-            <SearchSelect
-              value={city}
-              onChange={(value) => {
-                setCity(value);
-                setHere(null);
+        <div className="event-explorer__filters">
+          <SearchField
+            value={query}
+            onChange={(query) => setFilters({ ...filters, query })}
+            label={t(view.venues ? 'app.eventFields.searchVenues' : 'app.eventFields.search')}
+          />
+          <SearchSelect
+            value={here || state === 'pending' ? HERE : city}
+            onChange={(value) => {
+              if (value === HERE)
+                return locate((point) => {
+                  setHere(point);
+                  setCity('');
+                });
+              setCity(value);
+              setHere(null);
+            }}
+            options={[
+              { value: '', label: t('app.eventFields.anywhere') },
+              {
+                value: HERE,
+                label: t(
+                  state === 'pending' ? 'app.eventFields.locating' : 'app.eventFields.nearby',
+                ),
+              },
+              ...[...cities.values()]
+                .map((item) => ({
+                  value: item.key,
+                  label: venueArea(item, foreignCountry(item, i18n.language)),
+                }))
+                .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
+            ]}
+            emptyLabel={t('app.eventFields.noCity')}
+            inputProps={{
+              'aria-label': t('app.eventFields.near'),
+              disabled: state === 'pending',
+            }}
+          />
+          {groups.length > 0 && (
+            <FilterMenu
+              label={t('app.dashboard.filters.menu') + (applied ? ' · ' + applied : '')}
+              groups={groups}
+              active={applied > 0}
+              clearLabel={t('app.dashboard.filters.clear')}
+              onClear={() => {
+                setFilters({ ...empty, query });
+                setRadius('');
               }}
-              options={[
-                {
-                  value: '',
-                  label: t(here ? 'app.eventFields.myLocation' : 'app.eventFields.anywhere'),
-                },
-                ...[...cities.values()]
-                  .map((item) => ({
-                    value: item.key,
-                    label: venueArea(item, foreignCountry(item, i18n.language)),
-                  }))
-                  .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
-              ]}
-              emptyLabel={t('app.eventFields.noCity')}
-              inputProps={{ 'aria-label': t('app.eventFields.near') }}
-            />
-            <Button
-              type="button"
-              className="app-button app-button--secondary"
-              variant="outline"
-              aria-pressed={Boolean(here)}
-              disabled={state === 'pending'}
-              onClick={() =>
-                here
-                  ? setHere(null)
-                  : locate((point) => {
-                      setHere(point);
-                      setCity('');
-                    })
-              }
             >
-              <LocateFixed aria-hidden size={17} />
-              {state === 'pending' ? t('app.eventFields.locating') : t('app.eventFields.nearby')}
-            </Button>
-            {point && (
-              <FilterSelect
-                label={t('app.eventFields.radius')}
-                value={radius}
-                onChange={setRadius}
-                options={[
-                  { value: '', label: t('app.eventFields.anyRadius') },
-                  ...RADII.map((km) => ({ value: km, label: t('app.eventFields.within', { km }) })),
-                ]}
-              />
-            )}
-          </div>
-          {state === 'unavailable' && (
-            <p role="alert" className="app-field-error">
-              {t('app.eventFields.locationFailed')}
-            </p>
-          )}
-          {!view.venues && (
-            <div className="event-explorer__row">
-              {select('format', t('app.dashboard.filters.format'))}
-              {select('bracket', t('app.eventFields.bracket'))}
-              <label className="event-explorer__date">
-                {t('app.eventFields.date')}
-                <input
-                  className="app-field"
-                  type="date"
-                  value={date}
-                  onChange={(e) => setFilters({ ...filters, date: e.target.value })}
-                />
-              </label>
-            </div>
+              {!view.venues && (
+                <label className="event-explorer__date">
+                  {t('app.eventFields.date')}
+                  <input
+                    className="app-field"
+                    type="date"
+                    value={date}
+                    onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+                  />
+                </label>
+              )}
+            </FilterMenu>
           )}
         </div>
+        {state === 'unavailable' && (
+          <p role="alert" className="app-field-error">
+            {t('app.eventFields.locationFailed')}
+          </p>
+        )}
         <div className="event-explorer__count">
           <strong role="status">
             {t(view.venues ? 'app.eventFields.venueResults' : 'app.eventFields.results', { count })}

@@ -19,7 +19,7 @@ export const eventFields = {
     'We couldn’t find your location. Check your permissions or choose an area manually.',
   near: 'Near',
   anywhere: 'Anywhere',
-  myLocation: 'My location',
+  anyBracket: 'Any bracket',
   noCity: 'No places there yet. Try “Near me”.',
   radius: 'Distance',
   anyRadius: 'Any distance',

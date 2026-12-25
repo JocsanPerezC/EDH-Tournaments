@@ -85,14 +85,13 @@ describe('Explorar sedes y eventos', () => {
     fireEvent.change(near, { target: { value: 'lejana' } });
     fireEvent.keyDown(near, { key: 'Enter' });
     expect(order()[0]).toBe('/s/lejos');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`^${i18n.t('app.eventFields.radius')}:`) }),
-    );
-    fireEvent.click(
-      screen.getByRole('option', { name: i18n.t('app.eventFields.within', { km: 50 }) }),
+      screen.getByRole('radio', { name: i18n.t('app.eventFields.within', { km: 50 }) }),
     );
     expect(order()).toEqual(['/s/lejos']);
-    fireEvent.click(screen.getByText(i18n.t('app.dashboard.filters.clear')));
+    // La de la página quita también la ciudad; la del panel, solo sus filtros.
+    fireEvent.click(screen.getAllByText(i18n.t('app.dashboard.filters.clear'))[0]);
     expect(order()).toHaveLength(3);
   });
 
@@ -109,7 +108,9 @@ describe('Explorar sedes y eventos', () => {
           <EventExplorer events={[{ ...event, venuePublic: false }]} venues={[]} />
         </MemoryRouter>,
       );
-      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.eventFields.nearby') }));
+      Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+      fireEvent.click(screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') }));
+      fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.nearby') }));
       expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
       expect(screen.queryByText(/km/)).toBeNull();
       expect(screen.getByText(i18n.t('app.eventFields.noPin', { count: 1 }))).toBeVisible();

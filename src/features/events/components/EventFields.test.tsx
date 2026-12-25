@@ -206,11 +206,15 @@ describe('EventExplorer', () => {
         </MemoryRouter>,
       );
       const order = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-      const button = screen.getByRole('button', { name: i18n.t('app.eventFields.nearby') });
+      Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+      const choose = (name: string) => {
+        fireEvent.click(screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') }));
+        fireEvent.click(screen.getByRole('option', { name: i18n.t(name) }));
+      };
       expect(getCurrentPosition).not.toHaveBeenCalled();
-      fireEvent.click(button);
+      choose('app.eventFields.nearby');
       expect(order()).toEqual(['/e/near', '/e/sample', '/e/far']);
-      fireEvent.click(button);
+      choose('app.eventFields.anywhere');
       expect(order()).toEqual(['/e/sample', '/e/far', '/e/near']);
       expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     } finally {
@@ -244,6 +248,7 @@ describe('EventExplorer', () => {
       </MemoryRouter>,
     );
     expect(screen.getAllByRole('link')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
     fireEvent.change(field('date'), { target: { value: sample.startsOn } });
     expect(screen.getAllByRole('link')).toHaveLength(2);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'san jose' } });

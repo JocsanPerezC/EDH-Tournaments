@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent,
   type InputHTMLAttributes,
+  type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
@@ -347,9 +348,12 @@ export function FilterMenu({
   active,
   clearLabel,
   onClear,
+  children,
 }: {
   label: string;
   groups: FilterGroup[];
+  /** Un campo que no es una lista de opciones, como una fecha; va antes de los grupos. */
+  children?: ReactNode;
   /** Hay algo distinto de lo predeterminado: el botón se marca y aparece "Limpiar". */
   active: boolean;
   clearLabel: string;
@@ -416,7 +420,9 @@ export function FilterMenu({
               // El panel vive al final del body: al salir con Tab se vuelve al botón.
               if (event.key !== 'Tab') return;
               const stops = [
-                ...(panel.current?.querySelectorAll<HTMLElement>('input:checked, button') ?? []),
+                ...(panel.current?.querySelectorAll<HTMLElement>(
+                  'input:checked, input:not([type=radio]), button',
+                ) ?? []),
               ];
               const edge = event.shiftKey ? stops[0] : stops.at(-1);
               if (document.activeElement !== edge) return;
@@ -424,6 +430,7 @@ export function FilterMenu({
               close();
             }}
           >
+            {children}
             {groups.map((group) => (
               <fieldset key={group.name}>
                 <legend>{group.label}</legend>

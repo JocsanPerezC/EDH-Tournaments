@@ -4,7 +4,6 @@
 .event-form__grid,
 .event-explorer,
 .event-explorer__panel,
-.event-explorer__filters,
 .event-explorer__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -86,15 +85,34 @@
   display: grid;
   gap: 0.65rem;
 }
-.event-explorer__place .app-field {
+/* Todo en una fila: qué, dónde y los demás filtros en su menú. */
+.event-explorer__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.event-explorer__filters .app-search {
+  flex: 2 1 16rem;
+  max-width: none;
+}
+.event-explorer__filters .app-search-select {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.event-explorer__filters .app-field {
   margin-top: 0;
 }
-.event-explorer__place .app-search-select {
-  flex: 1 1 14rem;
-  max-width: 24rem;
+/* A la misma altura y con la misma forma que los campos. */
+.event-explorer__filters .app-filter-select__button {
+  height: 100%;
+  min-height: 2.75rem;
+  border-color: var(--border-strong);
+  border-radius: var(--app-radius-sm);
 }
-.event-form__days button[aria-pressed='true'],
-.event-explorer__row .app-button[aria-pressed='true'] {
+.event-explorer__filters .app-filter-select__button.is-active {
+  border-color: var(--accent);
+}
+.event-form__days button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: inset 0 0 0 2px currentColor;
@@ -103,9 +121,7 @@
   justify-self: start;
 }
 .event-form__actions,
-.event-explorer__row,
 .event-explorer__count,
-.event-explorer__date,
 .event-result__tags,
 .event-result__when {
   display: flex;
@@ -153,7 +169,6 @@
   opacity: 1;
 }
 .event-explorer__count,
-.event-explorer__row:first-child,
 .event-result__when {
   justify-content: space-between;
 }
@@ -259,27 +274,14 @@
 .explorer-map .explorer-map__popup a + a {
   border-top: 1px solid var(--border-strong);
 }
+/* La fecha va dentro del panel «Filtros», con el título de los demás grupos. */
+.event-explorer__date {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.6rem 0;
+}
 .event-explorer__date .app-field {
-  width: auto;
-  max-width: 100%;
-  min-height: 2.45rem;
-  margin: 0;
-  padding-block: 0.35rem;
-  font-size: var(--app-text-md);
-}
-.event-explorer__row .app-search {
-  max-width: none;
-}
-.event-explorer__row .app-filter-select {
-  min-width: 0;
-  max-width: 100%;
-}
-.event-explorer__row .app-filter-select__button {
-  max-width: 100%;
-}
-.event-explorer__row .app-filter-select__button span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-top: 0.3rem;
 }
 .event-explorer__list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -387,7 +389,6 @@
   .tab-list > :has(~ :nth-child(3)) {
     flex: auto;
   }
-  .event-explorer__filters,
   .event-result,
   .event-form {
     padding: 0.8rem;
@@ -407,7 +408,6 @@
     padding-right: 1.6rem;
     gap: 0.2rem;
   }
-  .event-explorer__row .app-button,
   .event-form__actions .app-button {
     flex: auto;
   }
