@@ -10,10 +10,12 @@ import { supabaseConfigured } from '@/lib/supabase/client';
 
 export function EventResults({
   event,
+  view,
   managing,
   format,
 }: {
   event: EventDetail;
+  view: 'standings' | 'history';
   managing: boolean;
   format: (date: string) => string;
 }) {
@@ -34,6 +36,47 @@ export function EventResults({
     })),
   ].sort((a, b) => b.date.localeCompare(a.date));
 
+  if (view === 'history')
+    return (
+      <section className="app-panel events-section">
+        <h2>{t('app.events.history')}</h2>
+        {!history.length && <p>{t('app.events.noHistory')}</p>}
+        <ul>
+          {history.map((entry) => {
+            const tournament = 'tournament' in entry ? entry.tournament : undefined;
+            const champions = tournament ? winners.get(tournament.id) : undefined;
+            return (
+              <li key={entry.date} className="events-row">
+                <div>
+                  <EditionNumber number={tournament?.eventNumber} total={event.target} />
+                  {tournament && <h3>{tournament.name}</h3>}
+                  <strong>{format(entry.date)}</strong>
+                  <p>
+                    {'status' in entry && t('app.events.' + entry.status) + ' · '}
+                    {t('app.events.players', { count: entry.players })}
+                  </p>
+                  {champions?.length ? (
+                    <span>{t('app.events.winner', { name: names.format(champions) })}</span>
+                  ) : null}
+                </div>
+                {tournament && (managing || (supabaseConfigured && tournament.isPublic)) && (
+                  <Link
+                    className="events-link"
+                    to={
+                      managing
+                        ? '/tournaments/' + tournament.id + '/standings'
+                        : '/t/' + tournament.publicSlug
+                    }
+                  >
+                    {t('app.events.details')}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
   return (
     <>
       <section className="app-panel events-section">
@@ -51,45 +94,6 @@ export function EventResults({
           <p>{t('app.events.noResults')}</p>
         )}
       </section>
-      {history.length > 0 && (
-        <section className="app-panel events-section">
-          <h2>{t('app.events.history')}</h2>
-          <ul>
-            {history.map((entry) => {
-              const tournament = 'tournament' in entry ? entry.tournament : undefined;
-              const champions = tournament ? winners.get(tournament.id) : undefined;
-              return (
-                <li key={entry.date} className="events-row">
-                  <div>
-                    <EditionNumber number={tournament?.eventNumber} total={event.target} />
-                    {tournament && <h3>{tournament.name}</h3>}
-                    <strong>{format(entry.date)}</strong>
-                    <p>
-                      {'status' in entry && t('app.events.' + entry.status) + ' · '}
-                      {t('app.events.players', { count: entry.players })}
-                    </p>
-                    {champions?.length ? (
-                      <span>{t('app.events.winner', { name: names.format(champions) })}</span>
-                    ) : null}
-                  </div>
-                  {tournament && (managing || (supabaseConfigured && tournament.isPublic)) && (
-                    <Link
-                      className="events-link"
-                      to={
-                        managing
-                          ? '/tournaments/' + tournament.id + '/standings'
-                          : '/t/' + tournament.publicSlug
-                      }
-                    >
-                      {t('app.events.details')}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
       {rows.length > 0 && (
         <section className="app-panel events-section">
           <h2>{t('app.events.statistics')}</h2>

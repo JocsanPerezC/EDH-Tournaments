@@ -1,24 +1,7 @@
-import { type KeyboardEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CalendarDays, List, Map, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
-function changeTab(event: KeyboardEvent<HTMLDivElement>) {
-  const tabs = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-  const { key } = event;
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
-  event.preventDefault();
-  const next =
-    key === 'Home'
-      ? tabs[0]
-      : key === 'End'
-        ? tabs[1]
-        : tabs[0] === event.target
-          ? tabs[1]
-          : tabs[0];
-  next.focus();
-  next.click();
-}
+import { TabList } from '@/components/ui/TabList';
 
 export function ExplorerViews({
   id,
@@ -39,31 +22,16 @@ export function ExplorerViews({
   return (
     <div className="event-explorer__views">
       {view.hasDirectory && (
-        <div role="tablist" aria-label={t('app.events.explore')} onKeyDown={changeTab}>
-          {(
-            [
-              ['events', CalendarDays],
-              ['venues', Store],
-            ] as const
-          ).map(([key, Icon]) => {
-            const selected = view.venues === (key === 'venues');
-            return (
-              <button
-                type="button"
-                key={key}
-                id={id + '-' + key}
-                role="tab"
-                tabIndex={selected ? 0 : -1}
-                aria-selected={selected}
-                aria-controls={id}
-                onClick={() => toggle('tab', key === 'venues' ? key : '')}
-              >
-                <Icon size={18} aria-hidden />
-                {t(key === 'venues' ? 'app.venues.directory' : 'app.events.short')}
-              </button>
-            );
-          })}
-        </div>
+        <TabList
+          id={id}
+          label={t('app.events.explore')}
+          value={view.venues ? 'venues' : 'events'}
+          onChange={(key) => toggle('tab', key === 'venues' ? key : '')}
+          tabs={[
+            { key: 'events', label: t('app.events.short'), icon: CalendarDays },
+            { key: 'venues', label: t('app.venues.directory'), icon: Store },
+          ]}
+        />
       )}
       <div role="group" aria-label={t('app.eventFields.view')}>
         {(

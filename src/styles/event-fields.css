@@ -102,6 +102,34 @@
   align-items: center;
   gap: 0.65rem;
 }
+.event-image-field {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.event-image-field__label {
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.event-image-field img {
+  max-width: min(100%, 24rem);
+  max-height: 14rem;
+  border-radius: var(--app-radius-md);
+}
+.event-image-field label {
+  position: relative;
+  cursor: pointer;
+}
+.event-image-field label:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.event-image-field input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
 .event-form__actions {
   justify-content: flex-end;
 }
@@ -123,7 +151,9 @@
 }
 .event-explorer__views,
 .event-explorer__views > div,
-.event-explorer__views button {
+.event-explorer__views button,
+.tab-list,
+.tab-list button {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -132,7 +162,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.event-explorer__views button {
+.event-explorer__views button,
+.tab-list button {
   justify-content: center;
   padding: 0.5rem 0.8rem;
   min-height: 2.6rem;
@@ -141,10 +172,11 @@
   font-weight: 600;
   cursor: pointer;
 }
-.event-explorer__views [role='tab'] {
+.tab-list [role='tab'] {
+  white-space: nowrap;
   border-bottom: 3px solid transparent;
 }
-.event-explorer__views [aria-selected='true'] {
+.tab-list [aria-selected='true'] {
   color: var(--accent-text);
   border-bottom-color: currentColor;
 }
@@ -162,7 +194,8 @@
   font-size: var(--app-text-md);
 }
 .event-explorer__views [aria-pressed='true'],
-.event-explorer__views button:hover {
+.event-explorer__views button:hover,
+.tab-list button:hover {
   color: var(--accent-text);
   background: var(--accent-soft);
 }
@@ -170,6 +203,7 @@
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
 .event-explorer__views button:focus-visible,
+.tab-list button:focus-visible,
 .explorer-map.leaflet-container:focus-visible,
 .explorer-map .leaflet-marker-icon:focus-visible {
   outline: 3px solid var(--accent);
@@ -325,12 +359,22 @@
   color: var(--primary-strong);
 }
 @media (max-width: 480px) {
-  .event-explorer__views button {
+  .event-explorer__views button,
+  .tab-list button {
     padding-inline: 0.5rem;
     gap: 0.3rem;
   }
-  .event-explorer__views [aria-pressed] svg {
+  .event-explorer__views [aria-pressed] svg,
+  .tab-list:has(> :nth-child(3)) svg {
     display: none;
+  }
+  /* Tres pestañas comparten el ancho de un celular de 320 px. */
+  .tab-list:has(> :nth-child(3)) {
+    gap: 0;
+  }
+  .tab-list > :nth-child(3),
+  .tab-list > :has(~ :nth-child(3)) {
+    flex: auto;
   }
   .event-explorer__filters,
   .event-result,

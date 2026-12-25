@@ -49,6 +49,9 @@ export type EventSeries = EventDraft & {
   activeDates: string[];
   activeTimes?: Record<string, string>;
   completedDates?: string[];
+  /** Ruta en Storage. Solo la imagen lista para mostrar llega a la interfaz en `imageUrl`. */
+  imagePath?: string | null;
+  imageUrl?: string;
 };
 export type EventDetail = EventSeries & { tournaments: Tournament[]; canManage: boolean };
 

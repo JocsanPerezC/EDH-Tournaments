@@ -15,6 +15,7 @@ import {
 import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamentSetup';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { VenueLocation } from '@/components/venues/VenueLocation';
+import { EventImageField, type EventImage } from '@/features/events/components/EventImageField';
 import { useEventLocation } from '@/components/venues/useEventLocation';
 import { eventLocation, venueAddress, type Venue } from '@/domain/venues';
 
@@ -24,7 +25,7 @@ type Props = {
   canPublish?: boolean;
   onVenueAdded?: (venue: Venue) => void;
   busy: boolean;
-  onSave: (draft: EventDraft) => Promise<void>;
+  onSave: (draft: EventDraft, image?: EventImage) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -68,6 +69,7 @@ export function EventForm({
     return { ...newEventDraft(), ...(venues?.length === 1 && eventLocation(venues[0])) };
   });
   const selected = venues?.find((venue) => venue.id === draft.venueId);
+  const [image, setImage] = useState<EventImage>();
   const [submitted, setSubmitted] = useState(false);
   const [tablesEdited, setTablesEdited] = useState(Boolean(initial));
   const [daysEdited, setDaysEdited] = useState(Boolean(initial));
@@ -152,19 +154,22 @@ export function EventForm({
       requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
       return;
     }
-    void onSave({
-      ...draft,
-      name: draft.name.trim(),
-      information: draft.information.trim(),
-      format: draft.format.trim(),
-      venue: draft.venue.trim(),
-      price: draft.price.trim(),
-      province: draft.province.trim(),
-      canton: draft.canton.trim(),
-      address: draft.address.trim(),
-      ...(selected && eventLocation(selected)),
-      weekdays: draft.frequency === 'monthly' ? [] : draft.weekdays,
-    });
+    void onSave(
+      {
+        ...draft,
+        name: draft.name.trim(),
+        information: draft.information.trim(),
+        format: draft.format.trim(),
+        venue: draft.venue.trim(),
+        price: draft.price.trim(),
+        province: draft.province.trim(),
+        canton: draft.canton.trim(),
+        address: draft.address.trim(),
+        ...(selected && eventLocation(selected)),
+        weekdays: draft.frequency === 'monthly' ? [] : draft.weekdays,
+      },
+      image,
+    );
   }
 
   function input(
@@ -261,6 +266,7 @@ export function EventForm({
               onChange={(e) => patch({ information: e.target.value })}
             />
           </label>
+          <EventImageField saved={initial?.imageUrl} value={image} onChange={setImage} />
           <div className="event-form__grid">
             {input('price', t('app.eventFields.price'), {
               maxLength: 50,

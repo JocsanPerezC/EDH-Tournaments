@@ -343,6 +343,22 @@ Deno.serve(async (request) => {
     };
 
     /** Cuenta sobre la que se actúa; otro superadministrador solo se cambia desde la base. */
+    // Las imágenes de eventos viven en Storage: se borran antes que la cuenta para no dejarlas huérfanas.
+    const removeEventImages = async (ownerId: string) => {
+      const { data, error } = await adminClient
+        .from('events')
+        .select('image_path')
+        .eq('owner_id', ownerId)
+        .not('image_path', 'is', null);
+      // 42703: la base todavía no tiene la migración de imágenes, así que no hay nada que borrar.
+      if (error?.code === '42703') return;
+      if (error) throw error;
+      const paths = (data ?? []).map((event) => event.image_path as string);
+      if (!paths.length) return;
+      const { error: removeError } = await adminClient.storage.from('event-images').remove(paths);
+      if (removeError) throw removeError;
+    };
+
     const loadTarget = async (targetId: string) => {
       if (!targetId) throw new Error('Cuenta inválida');
       if (targetId === caller.id)
@@ -607,6 +623,8 @@ Deno.serve(async (request) => {
         );
         if (avatarRemoveError) throw avatarRemoveError;
       }
+
+      await removeEventImages(id);
 
       const { error } = await adminClient.auth.admin.deleteUser(id);
       if (error) throw error;

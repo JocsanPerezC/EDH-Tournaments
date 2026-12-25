@@ -50,6 +50,7 @@ describe('EventForm', () => {
         frequency: 'monthly',
         target: 8,
       }),
+      undefined,
     );
     expect(onSave.mock.calls[0][0]).not.toHaveProperty('completed');
   });
@@ -112,6 +113,7 @@ describe('EventForm', () => {
     fireEvent.click(screen.getByText(i18n.t('app.common.save')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ ...eventLocation(other), name: sample.name }),
+      undefined,
     );
   });
   it('conserva los lugares de juego si aún no existe el directorio', () => {
@@ -129,6 +131,7 @@ describe('EventForm', () => {
     fireEvent.click(screen.getByText(i18n.t('app.common.save')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ venue: venue.name, province: venue.province }),
+      undefined,
     );
   });
 });

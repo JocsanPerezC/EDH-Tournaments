@@ -98,6 +98,39 @@
   background: var(--secondary);
   color: var(--ink-soft);
 }
+/* La portada cubre el borde superior de una tarjeta. En la página se ve completa. */
+.event-cover {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 8.5rem;
+  object-fit: cover;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+:is(.events-card, .event-result):has(> .event-cover) {
+  position: relative;
+  padding-top: 9.5rem;
+}
+.event-poster {
+  justify-self: start;
+  border-radius: var(--app-radius-md);
+}
+.event-poster:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.event-poster img {
+  max-width: 100%;
+  max-height: 11rem;
+  border-radius: inherit;
+}
+/* Una tarjeta sin imagen no se estira hasta la altura de su vecina. */
+:is(.events-cards, .event-explorer__list):has(.event-cover) {
+  align-items: start;
+}
 .events-weekdays::first-letter {
   text-transform: uppercase;
 }
@@ -118,6 +151,46 @@
 }
 .events-when svg {
   color: var(--accent-text);
+}
+.events-when h2 {
+  font-size: var(--app-title-md);
+}
+.events-when > strong {
+  font-size: var(--app-title-lg);
+  line-height: 1.2;
+}
+.events-when .events-state {
+  justify-self: start;
+  background: var(--paper);
+}
+.events-today {
+  display: grid;
+  gap: 0.35rem;
+}
+.events-today + .events-today {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--accent-border);
+}
+.events-today h3 {
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
+.events-today .events-actions {
+  margin-top: 0.4rem;
+}
+.events-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+}
+.events-details > div {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+.events-manage {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-strong);
 }
 .events-when p {
   margin-top: 0.4rem;
@@ -164,7 +237,7 @@
   .events-banner {
     grid-template-columns: minmax(0, 1fr);
   }
-  .events-page .app-panel {
+  .events-page .app-panel:not(:has(> .event-cover)) {
     padding: 1rem;
   }
   .events-heading,

@@ -42,3 +42,4 @@
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
 - [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
+- [ ] Explorar abierto al público: ver eventos y sedes sin iniciar sesión (hoy exige cuenta), con enlace desde el landing, y un menú para ordenar por fecha o distancia.

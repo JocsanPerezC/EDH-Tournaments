@@ -58,6 +58,7 @@ export const showcaseEvents: EventSeries[] = [
   {
     ...event,
     id: 'showcase-viernes',
+    imageUrl: '/og-image.png',
     name: 'Viernes de Modern',
     format: 'Modern',
     weekdays: [5],

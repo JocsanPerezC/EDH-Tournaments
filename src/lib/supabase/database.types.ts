@@ -156,6 +156,7 @@ export type Database = {
           format: string;
           frequency: string;
           id: string;
+          image_path: string | null;
           information: string;
           max_bracket: number | null;
           max_players: number;
@@ -185,6 +186,7 @@ export type Database = {
           format: string;
           frequency: string;
           id?: string;
+          image_path?: string | null;
           information: string;
           max_bracket?: number | null;
           max_players: number;
@@ -213,6 +215,7 @@ export type Database = {
           format?: string;
           frequency?: string;
           id?: string;
+          image_path?: string | null;
           information?: string;
           max_bracket?: number | null;
           max_players?: number;
@@ -1066,6 +1069,10 @@ export type Database = {
       };
       save_event: { Args: { payload: Json }; Returns: string };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
+      set_event_image: {
+        Args: { event_id: string; path: string | null };
+        Returns: string | null;
+      };
       set_my_tournament_deck: {
         Args: { p_deck_id: string; p_tournament_id: string };
         Returns: undefined;

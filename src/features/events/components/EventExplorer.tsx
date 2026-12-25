@@ -274,6 +274,9 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
             return (
               <li key={event.id}>
                 <Link className="event-result" to={`/e/${event.id}`}>
+                  {event.imageUrl && (
+                    <img className="event-cover" src={event.imageUrl} alt="" loading="lazy" />
+                  )}
                   <time className="event-result__stamp" dateTime={next}>
                     <b>{day.format(date)}</b>
                     {month.format(date)}

@@ -127,6 +127,12 @@ export function cancelDemoDate(id: string, date: string, tournaments: Tournament
   store(events);
 }
 
+/** La demo guarda la imagen dentro del evento. Falla si se llena el almacenamiento. */
+export function setDemoEventImage(id: string, imageUrl: string | undefined) {
+  const { entries } = readCalendar();
+  store(entries.map((event) => (event.id === id ? { ...event, imageUrl } : event)));
+}
+
 /** Sus jornadas se retiran en la siguiente sincronización. */
 export function deleteDemoEvent(id: string, tournaments: Tournament[]) {
   const events = demoEvents(tournaments);

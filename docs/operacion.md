@@ -96,6 +96,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261225120000_directorio_de_sedes`             | Sedes públicas y nombres por jornada.  |
 | `20261226120000_nombre_por_fecha`                | Jornadas «Fecha 6 de 8».               |
 | `20261227120000_eliminar_evento`                 | Eliminar eventos finalizados.          |
+| `20261228120000_imagen_de_evento`                | Imagen o cartel del evento.            |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 

@@ -18,9 +18,11 @@ import {
   getEvent,
   listEvents,
   saveEvent,
+  setEventImage,
 } from '@/data/eventRepository';
 import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
+import type { EventImage } from '@/features/events/components/EventImageField';
 import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard, EventCards } from '@/features/events/components/EventBoard';
 
@@ -139,13 +141,18 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     setVersion((v) => v + 1);
   }
 
-  async function change(draft: EventDraft, date?: string) {
+  async function change(draft: EventDraft, date?: string, image?: EventImage) {
     if (busy) return;
     setBusy(true);
     try {
       if (date && id) await cancelEventDate(id, date, tournaments);
       else {
         const saved = await saveEvent(draft, tournaments);
+        // El evento ya quedó guardado: si falla la imagen se avisa sin perder los cambios.
+        if (image !== undefined)
+          await setEventImage(saved, image).catch(() =>
+            showToast(t('app.events.imageFailed'), true),
+          );
         if (creating) {
           await refreshTournaments();
           navigate('/eventos/' + saved, { replace: true });
@@ -168,7 +175,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     if (busy || !id) return;
     setBusy(true);
     try {
-      await deleteEvent(id, tournaments);
+      await deleteEvent(id, tournaments, detail?.imagePath);
     } catch (error) {
       showToast(t(errorKey(error, 'app.events.removeFailed')), true);
       setBusy(false);
@@ -195,7 +202,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
               onVenueAdded={update}
               onCancel={back}
               busy={busy}
-              onSave={change}
+              onSave={(draft, image) => change(draft, undefined, image)}
             />
           )}
         </VenueDirectory>
