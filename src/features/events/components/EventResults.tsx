@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
+import { SharePoints } from '@/features/events/components/SharePoints';
 import type { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { EventDetail } from '@/domain/events';
@@ -82,7 +83,10 @@ export function EventResults({
     <>
       {rows.length > 0 && (
         <section className="app-panel events-section">
-          <h2>{t('app.events.pointsByDate')}</h2>
+          <div className="events-heading">
+            <h2>{t('app.events.pointsByDate')}</h2>
+            <SharePoints event={event} results={results} />
+          </div>
           <p>{t('app.events.scoring')}</p>
           <PointsByDate results={results} target={event.target} format={format} />
         </section>

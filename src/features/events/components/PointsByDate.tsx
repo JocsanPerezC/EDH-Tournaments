@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
-import type { eventStandings } from '@/domain/eventStandings';
+import { pointsGrid, type eventStandings } from '@/domain/eventStandings';
 
 /**
  * Los puntos de cada persona en cada fecha y su total. Con una meta de torneos salen también las
@@ -17,14 +17,7 @@ export function PointsByDate({
   format: (date: string) => string;
 }) {
   const { t } = useTranslation();
-  const { rows, points, played, winners } = results;
-  const numbered = new Map(
-    played.map((tournament, index) => [tournament.eventNumber ?? index + 1, tournament]),
-  );
-  const last = Math.max(target ?? 0, ...numbered.keys());
-  const dates = Array.from({ length: last }, (_, index) => index + 1).filter(
-    (number) => target || numbered.has(number),
-  );
+  const { dates, rows } = pointsGrid(results, target);
   return (
     <div
       className="points-table"
@@ -36,8 +29,8 @@ export function PointsByDate({
         <thead>
           <tr>
             <th scope="col">{t('app.common.name')}</th>
-            {dates.map((number) => {
-              const date = numbered.get(number)?.eventDate;
+            {dates.map(({ number, tournament }) => {
+              const date = tournament?.eventDate;
               const name =
                 t('app.events.dateNumber', { number }) + (date ? ', ' + format(date) : '');
               return (
@@ -51,7 +44,7 @@ export function PointsByDate({
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ player, points: total }) => (
+          {rows.map(({ player, total, cells }) => (
             <tr key={player.id}>
               <th scope="row">
                 <span>
@@ -63,32 +56,22 @@ export function PointsByDate({
                   <span>{player.name}</span>
                 </span>
               </th>
-              {dates.map((number) => {
-                const tournament = numbered.get(number);
-                const value = tournament && points.get(player.id)?.get(tournament.id);
-                const won =
-                  tournament &&
-                  winners
-                    .get(tournament.id)
-                    ?.some((winner) => (winner.profileId || winner.id) === player.id);
-                return (
-                  <td key={number} className={won ? 'is-winner' : undefined}>
-                    {value !== undefined ? (
-                      <Fragment>
-                        <span>{value}</span>
-                        {won && <span className="sr-only"> · {t('app.events.wonDate')}</span>}
-                      </Fragment>
-                    ) : (
-                      tournament && (
-                        <>
-                          <span aria-hidden="true">–</span>
-                          <span className="sr-only">{t('app.events.absent')}</span>
-                        </>
-                      )
-                    )}
-                  </td>
-                );
-              })}
+              {cells.map((cell, index) => (
+                <td key={dates[index].number} className={cell?.won ? 'is-winner' : undefined}>
+                  {cell && (
+                    <Fragment>
+                      <span>{cell.value}</span>
+                      {cell.won && <span className="sr-only"> · {t('app.events.wonDate')}</span>}
+                    </Fragment>
+                  )}
+                  {cell === null && (
+                    <Fragment>
+                      <span aria-hidden="true">–</span>
+                      <span className="sr-only">{t('app.events.absent')}</span>
+                    </Fragment>
+                  )}
+                </td>
+              ))}
               <td>{total}</td>
             </tr>
           ))}

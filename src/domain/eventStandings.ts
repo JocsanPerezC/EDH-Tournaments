@@ -55,6 +55,40 @@ export function eventStandings(editions: Tournament[]) {
   return { rows, points, winners, tracksKills, tracksFirstBlood, played };
 }
 
+/** Puntos de una persona en una fecha: `undefined` si no se ha jugado y `null` si faltó. */
+export type PointsCell = { value: number; won: boolean } | null | undefined;
+
+/**
+ * Tabla de puntos por fecha: la comparten la página del evento y la imagen para compartir. Con una
+ * meta de torneos incluye también las fechas que faltan.
+ */
+export function pointsGrid(
+  { rows, points, played, winners }: ReturnType<typeof eventStandings>,
+  target: number | null,
+) {
+  const numbered = new Map(
+    played.map((tournament, index) => [tournament.eventNumber ?? index + 1, tournament]),
+  );
+  const last = Math.max(target ?? 0, ...numbered.keys());
+  const dates = Array.from({ length: last }, (_, index) => index + 1)
+    .filter((number) => target || numbered.has(number))
+    .map((number) => ({ number, tournament: numbered.get(number) }));
+  return {
+    dates,
+    rows: rows.map(({ player, points: total }) => ({
+      player,
+      total,
+      cells: dates.map(({ tournament }): PointsCell => {
+        if (!tournament) return undefined;
+        const value = points.get(player.id)?.get(tournament.id);
+        if (value === undefined) return null;
+        const champions = winners.get(tournament.id) ?? [];
+        return { value, won: champions.some((w) => (w.profileId || w.id) === player.id) };
+      }),
+    })),
+  };
+}
+
 /** Evento en el que participa una cuenta, con sus torneos finalizados. */
 export type PlayerEventSource = Pick<
   EventSeries,
