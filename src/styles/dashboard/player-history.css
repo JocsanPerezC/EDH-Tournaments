@@ -1,0 +1,178 @@
+.player-history {
+  margin-top: 2rem;
+}
+.player-history h2 {
+  margin: 0 0 0.85rem;
+  font-size: var(--app-title-xl);
+}
+.player-history ol {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.player-history__row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto auto 1.25rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 1.1rem 0.6rem 1.1rem 0.6rem;
+  background: var(--card);
+  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.1);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.player-history__row:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 6px 0 rgba(17, 17, 17, 0.14);
+}
+.player-history__row:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.player-history__position {
+  display: grid;
+  justify-items: center;
+  padding: 0.4rem 0.3rem;
+  border: 2px dashed var(--border);
+  border-radius: 0.85rem;
+  line-height: 1;
+}
+.player-history__position strong {
+  font-size: 1.45rem;
+}
+.player-history__position small {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+}
+.player-history__position.is-podium-1,
+.player-history__position.is-podium-2,
+.player-history__position.is-podium-3 {
+  border: 2px solid var(--foreground);
+}
+.player-history__position.is-podium-1 {
+  background: var(--gold-soft);
+}
+.player-history__position.is-podium-2 {
+  background: var(--secondary);
+}
+.player-history__position.is-podium-3 {
+  background: var(--danger-soft-strong);
+}
+.player-history__name {
+  display: grid;
+  min-width: 0;
+}
+.player-history__name strong {
+  overflow: hidden;
+  font-size: 1.02rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-history__name small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-history__live {
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--app-text-2xs);
+  font-style: normal;
+  font-weight: 700;
+}
+.player-history__record {
+  display: flex;
+  gap: 0.35rem;
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.player-history__record span {
+  padding: 0.15rem 0.45rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+}
+.player-history__record .is-win {
+  background: var(--success-tint);
+}
+.player-history__record .is-draw {
+  background: var(--gold-soft);
+}
+.player-history__record .is-loss {
+  background: var(--danger-soft-strong);
+}
+.player-history__points {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+}
+.player-history__points strong {
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+.player-history__points small {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+}
+.player-history__arrow {
+  width: 1.25rem;
+  color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+  .player-ledger .battle-ledger__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .player-ledger .battle-note {
+    grid-column: span 2;
+    min-height: 0;
+  }
+  .player-ledger .player-note--points,
+  .player-ledger .player-note--kills {
+    grid-column: span 1;
+  }
+  .player-history__row {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'position name points'
+      'position record record';
+    row-gap: 0.5rem;
+  }
+  .player-history__position {
+    grid-area: position;
+  }
+  .player-history__name {
+    grid-area: name;
+  }
+  .player-history__record {
+    grid-area: record;
+  }
+  .player-history__points {
+    grid-area: points;
+  }
+  .player-history__arrow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-history__row {
+    transition: none;
+  }
+  .player-history__row:hover {
+    transform: none;
+  }
+}

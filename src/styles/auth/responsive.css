@@ -1,0 +1,92 @@
+.auth-welcome a:focus-visible,
+.auth-welcome button:focus-visible,
+.auth-welcome input[type='checkbox']:focus-visible {
+  outline: 3px solid var(--auth-link);
+  outline-offset: 3px;
+}
+@keyframes auth-float-back {
+  to {
+    transform: translateY(-8px) rotate(-8deg);
+  }
+}
+@keyframes auth-float-front {
+  to {
+    transform: translateY(10px) rotate(5deg);
+  }
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (min-width: 901px) and (max-height: 950px) {
+  .auth-welcome__column--register {
+    padding-block: 1rem;
+  }
+  .auth-welcome__column--register .auth-welcome__content {
+    padding-block: 0.5rem;
+  }
+  .auth-welcome__form--register {
+    padding-block: 1.25rem;
+  }
+  .auth-welcome__form--register .auth-google {
+    margin-top: 0.75rem;
+  }
+  .auth-welcome__form--register .auth-google__divider {
+    margin-block: 0.5rem;
+  }
+  .auth-welcome__form--register form {
+    gap: 0.5rem;
+  }
+  .auth-welcome__column--register .auth-welcome__switch {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 900px) {
+  .auth-welcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-welcome__intro {
+    display: none;
+  }
+  .auth-welcome__column {
+    padding: 20px;
+  }
+  .auth-welcome__form {
+    padding: 24px;
+    border-radius: 22px;
+    box-shadow: 5px 5px 0 var(--auth-ink);
+  }
+  .auth-welcome__form h1 {
+    font-size: 30px;
+  }
+  .auth-welcome__form > p {
+    font-size: 0.9375rem;
+  }
+  .auth-welcome__names {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .auth-welcome__names #nickname-help {
+    margin-top: -0.75rem;
+  }
+  .auth-welcome .auth-consent > label {
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-welcome__card,
+  .auth-welcome__spinner {
+    animation: none;
+  }
+  .auth-welcome button {
+    transition: none;
+  }
+}
+html.reduce-motion .auth-welcome__card,
+html.reduce-motion .auth-welcome__spinner {
+  animation: none;
+}
+html.reduce-motion .auth-welcome button {
+  transition: none;
+}

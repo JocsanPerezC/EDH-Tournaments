@@ -1,0 +1,125 @@
+/* Vista de tarjetas de torneos. */
+.admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  list-style: none;
+}
+.admin-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.9rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--card);
+}
+.admin-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.admin-card__stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  margin: 0;
+}
+.admin-card__stats dt {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-card__stats dd {
+  margin: 0.35rem 0 0;
+}
+.admin-card .admin-meter__track {
+  width: 3.5rem;
+}
+
+/* Botón con aspecto de texto (nombres que abren el detalle de una cuenta). */
+.admin-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-link:not(.admin-account) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.admin-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.admin-link:focus-visible,
+.admin-sort:focus-visible,
+.admin-attention__items button:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-pill.is-suspended,
+.admin-pill.is-danger {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+/* Encabezado ordenable y paginación de las tablas. */
+.admin-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.admin-sort svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0.55;
+}
+.admin-sort:hover,
+.admin-sort.is-active {
+  color: var(--foreground);
+}
+.admin-sort.is-active svg {
+  opacity: 1;
+}
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1.5px solid var(--border-strong);
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.admin-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.admin-pagination__controls .app-button {
+  min-height: 2.1rem;
+  padding-inline: 0.55rem;
+}

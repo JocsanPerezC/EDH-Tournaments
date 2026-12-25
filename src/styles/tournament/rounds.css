@@ -1,0 +1,324 @@
+.rounds-deck__header {
+  align-items: center;
+}
+.rounds-deck__header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0;
+  font-size: var(--app-title-lg);
+}
+.rounds-deck__header h2 .app-help,
+.standings-board > header h2 .app-help {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 0.45rem 0.2rem 0.45rem 0.2rem;
+  background: var(--accent-soft);
+}
+.rounds-deck__header h2 .app-help svg,
+.standings-board > header h2 .app-help svg {
+  width: 0.72rem;
+  height: 0.72rem;
+}
+.rounds-deck__header h2 .app-help:hover,
+.standings-board > header h2 .app-help:hover {
+  background: var(--accent-tint);
+}
+.standings-board > header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.rounds-deck__header > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+.round-sheet {
+  padding: 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+@keyframes round-sheet-generated {
+  from {
+    opacity: 0;
+    transform: translateY(0.7rem) scale(0.985);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-0.08rem) scale(1.003);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes round-table-generated {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem) scale(0.99);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-0.04rem) scale(1.002);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.round-sheet--generated {
+  animation: round-sheet-generated 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.round-sheet--generated .game-table {
+  animation: round-table-generated 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.round-sheet--generated .game-table:nth-child(2) {
+  animation-delay: 40ms;
+}
+.round-sheet--generated .game-table:nth-child(3) {
+  animation-delay: 80ms;
+}
+.round-sheet--generated .game-table:nth-child(4) {
+  animation-delay: 120ms;
+}
+.round-sheet--generated .game-table:nth-child(5) {
+  animation-delay: 160ms;
+}
+.round-sheet--generated .game-table:nth-child(6) {
+  animation-delay: 200ms;
+}
+.round-sheet--generated .game-table:nth-child(7) {
+  animation-delay: 240ms;
+}
+.round-sheet--generated .game-table:nth-child(8) {
+  animation-delay: 280ms;
+}
+@keyframes round-status-feedback {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.006);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes round-status-check {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.round-sheet--status-feedback {
+  animation: round-status-feedback 300ms ease-out both;
+}
+.round-status-feedback__check {
+  align-self: center;
+  color: var(--primary-strong);
+  animation: round-status-check 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.round-sheet > div:first-child h3 {
+  margin: 0;
+  font-size: var(--app-title-md);
+}
+.round-sheet > div:first-child .round-timer {
+  margin-left: 0.25rem;
+}
+.round-timer {
+  display: inline-flex;
+  flex: none;
+  width: max-content;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  padding: 0.35rem 0.65rem;
+  background: var(--highlight);
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.1);
+}
+.rounds-deck__tables {
+  display: grid;
+  /* Dos columnas como máximo; una sola si cada mesa quedaría por debajo de 20rem. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(20rem, calc((100% - 1rem) / 2))), 1fr)
+  );
+  /* Cada mesa con su alto: una plegada no se estira hasta el de la mesa vecina abierta. */
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.game-table {
+  position: relative;
+  padding: 0.85rem;
+  overflow: hidden;
+  border: 2px solid var(--forest);
+  border-radius: 1.15rem 0.45rem 1.15rem 0.45rem;
+  background: var(--success-soft);
+  box-shadow: var(--app-shadow-sm);
+}
+.game-table::before {
+  content: '';
+  position: absolute;
+  inset: 0.4rem;
+  border: 1px dashed rgba(24, 59, 45, 0.25);
+  border-radius: 0.8rem 0.25rem 0.8rem 0.25rem;
+  pointer-events: none;
+}
+.game-table > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes game-table-saved {
+  0% {
+    transform: scale(1);
+  }
+  58% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.game-table--saved {
+  animation: game-table-saved 260ms ease-out both;
+}
+.game-table h4 {
+  margin: 0;
+  color: var(--primary-strong);
+  /* Título de la mesa: tiene que pesar más que los nombres de los jugadores. */
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.game-table h4 span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  font-weight: 500;
+}
+.game-table--draft {
+  background: var(--pastel-sky);
+  border-color: var(--accent);
+}
+.game-table--draft h4 {
+  color: var(--accent);
+}
+.game-table.is-drop-target {
+  background: var(--highlight);
+  box-shadow: 0 0 0 4px rgba(61, 90, 251, 0.17);
+}
+.game-table__drop {
+  border: 1px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem 0.45rem;
+  background: var(--highlight);
+  color: var(--foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+}
+.game-table__draft-players {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.game-table__draft-players button {
+  border: 1px solid var(--accent-border);
+  border-radius: var(--app-radius-sm);
+  padding: 0.52rem 0.6rem;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  cursor: grab;
+}
+.game-table__draft-players button:hover {
+  border-color: var(--accent);
+  transform: translateX(2px);
+}
+.game-table__draft-players button.is-dragging {
+  opacity: 0.4;
+  transform: scale(0.97);
+}
+.game-table [class*='bg-slate-900'] {
+  background: var(--card) !important;
+}
+.game-table [class*='border-slate-700'],
+.game-table [class*='border-slate-600'] {
+  border-color: var(--border-strong) !important;
+}
+.game-table [class*='text-slate-300'] {
+  color: var(--ink-soft) !important;
+}
+.game-table [class*='text-slate-100'] {
+  color: var(--foreground) !important;
+}
+.game-table form > p {
+  border-radius: 0.55rem;
+  background: var(--paper) !important;
+  color: var(--ink-soft) !important;
+}
+.outcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.outcome-chips__option {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  padding: 0.35rem 0.7rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.outcome-chips__option:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
+}
+.outcome-chips.is-invalid .outcome-chips__option:not(.is-selected) {
+  border-color: var(--danger-text);
+  border-style: dashed;
+}
+.outcome-chips__option:hover {
+  border-color: var(--foreground);
+}
+.outcome-chips__option--win.is-selected {
+  border-color: var(--primary-strong);
+  background: var(--success-tint);
+  /* Texto oscuro: el verde sobre verde claro quedaba en 4,3:1. */
+  color: var(--foreground);
+}
+.outcome-chips__option--win.is-selected svg {
+  color: var(--primary-strong);
+}
+.outcome-chips__option--loss.is-selected {
+  border-color: var(--danger-text);
+  background: var(--danger-soft-strong);
+  color: var(--danger-text);
+}
+.outcome-chips__option--draw.is-selected {
+  border-color: var(--violet);
+  background: var(--violet-soft);
+  color: var(--violet);
+}

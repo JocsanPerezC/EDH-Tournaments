@@ -1,0 +1,48 @@
+/* Sidebar colapsado: solo los íconos, con el nombre como etiqueta accesible. */
+.admin-sections.is-collapsed .admin-sections__label,
+.admin-sections.is-collapsed .admin-sections__count {
+  display: none;
+}
+.admin-sections.is-collapsed .admin-sections__item {
+  justify-content: center;
+  padding-inline: 0.4rem;
+}
+/* Celular: las secciones van en la barra inferior, con su contador sobre el ícono. */
+.admin-mobile-section {
+  position: relative;
+}
+.admin-mobile-section__count {
+  position: absolute;
+  top: 0.2rem;
+  left: calc(50% + 0.35rem);
+  min-width: 1.15rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.05rem 0.25rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+@media (max-width: 639px) {
+  .admin-toolbar {
+    padding: 0.9rem 1rem;
+  }
+  .admin-toolbar .app-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .admin-toolbar__end {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding-inline: 1rem;
+  }
+  .admin-cards {
+    padding: 1rem;
+  }
+}

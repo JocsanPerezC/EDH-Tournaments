@@ -1,0 +1,145 @@
+/* Landing: una hoja de mesa con fichas, anotaciones y resultados en movimiento. */
+.landing-theme main {
+  /* `clip` no crea un contenedor de scroll y deja funcionar position: sticky. */
+  overflow-x: clip;
+}
+.landing-header__bar,
+.app-shell-header__bar {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem;
+}
+.landing-header__brand,
+.app-shell-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--foreground);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+.landing-header__brand img,
+.app-shell-header__brand img {
+  width: 1.9rem;
+  height: 1.9rem;
+  transform: rotate(-7deg);
+}
+.landing-header__brand span,
+.app-shell-header__brand span {
+  color: var(--accent);
+}
+.landing-header__links {
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+  margin-left: 1.4rem;
+  margin-right: auto;
+}
+.landing-header__links a {
+  white-space: nowrap;
+}
+.landing-header__links a,
+.landing-menu a {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+.landing-header__links a:hover,
+.landing-menu a:hover {
+  color: var(--accent);
+  transform: rotate(-1deg);
+}
+.landing-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.landing-header .landing-login,
+.landing-header .landing-account {
+  height: 2.25rem;
+  padding-inline: 0.8rem;
+  font-size: 0.82rem;
+}
+.landing-header .landing-login {
+  border-color: #d9d2c1;
+  background: var(--card);
+}
+.landing-header__brand {
+  flex: none;
+}
+.landing-account__short {
+  display: none;
+}
+/* Los dos caminos del landing (LandingActions). */
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+.landing-actions a {
+  text-decoration: none;
+}
+.landing-actions .border-primary-strong {
+  border-color: var(--foreground);
+}
+.landing-menu {
+  position: relative;
+  display: none;
+}
+.landing-menu summary {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-content: center;
+  gap: 0.22rem;
+  list-style: none;
+  border: 1px solid #d9d2c1;
+  border-radius: 0.7rem;
+  background: var(--card);
+}
+.landing-menu summary::-webkit-details-marker {
+  display: none;
+}
+.landing-menu summary i {
+  display: block;
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--foreground);
+  transition: transform 160ms ease;
+}
+.landing-menu[open] summary i:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+.landing-menu[open] summary i:nth-child(2) {
+  opacity: 0;
+}
+.landing-menu[open] summary i:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+.landing-menu > div {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  min-width: 12rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.9rem 0.55rem 0.9rem 0.55rem;
+  background: #fffdf5;
+  box-shadow: 4px 5px 0 rgba(17, 17, 17, 0.1);
+}
+.landing-menu a {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+}

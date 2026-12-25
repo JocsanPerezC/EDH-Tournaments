@@ -1,0 +1,111 @@
+/* Detalle de cuenta (modal). */
+.admin-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-detail__head .admin-account__avatar {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+.admin-detail__head > div {
+  display: grid;
+}
+.admin-detail__head small {
+  color: var(--muted-foreground);
+}
+.admin-detail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.admin-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.85rem 1rem;
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--paper);
+}
+.admin-detail__facts dt {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-detail__facts dd {
+  margin: 0.3rem 0 0;
+  font-size: var(--app-text-md);
+  overflow-wrap: anywhere;
+}
+.admin-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.admin-detail__note {
+  margin: 1rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.admin-detail__suspend {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  border: 1.5px dashed var(--danger-text);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--danger-soft);
+}
+.admin-detail__suspend label {
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.admin-detail__suspend .app-field {
+  margin-top: 0;
+}
+.admin-detail__suspend p {
+  margin: 0;
+}
+.admin-detail__section {
+  margin-top: 1.5rem;
+}
+.admin-detail__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--app-title-sm);
+  font-weight: 800;
+}
+.admin-detail__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-detail__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+  font-size: var(--app-text-md);
+}
+.admin-detail__list li:last-child {
+  border-bottom: 0;
+}
+.admin-detail__list li > :first-child {
+  font-weight: 600;
+}
+.admin-detail__list .admin-status {
+  margin-left: auto;
+}

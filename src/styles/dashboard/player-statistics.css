@@ -1,0 +1,198 @@
+/* Mis estadísticas: usa las notas de batalla de battle-ledger.css. */
+.player-statistics {
+  max-width: 70rem;
+}
+.player-note--winrate {
+  --tilt: -0.5deg;
+  grid-column: span 7;
+  min-height: 15rem;
+  border-color: var(--primary-strong);
+  border-radius: 2rem 0.75rem 2.4rem 1rem;
+  background: var(--pastel-mint);
+}
+.player-note--winrate .battle-note__stamp,
+.player-note--winrate .battle-note__hero-number {
+  color: var(--primary-strong);
+}
+.player-note--winrate .battle-note__hero-number small {
+  margin-left: 0.15rem;
+  font-size: 0.4em;
+  letter-spacing: 0;
+}
+.player-note--form {
+  --tilt: 0.6deg;
+  grid-column: span 5;
+  min-height: 15rem;
+  border-radius: 0.8rem 2.4rem 0.8rem 2.4rem;
+  background: var(--paper);
+}
+.player-note--form p {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.player-note--tournaments {
+  --tilt: -0.4deg;
+  grid-column: span 4;
+  border-color: var(--accent);
+  border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
+  background: var(--pastel-sky);
+}
+.player-note--tournaments .battle-round-pips {
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}
+.player-note--points {
+  --tilt: 0.45deg;
+  grid-column: span 4;
+  border-style: dashed;
+  border-radius: 0.6rem 1.6rem 0.6rem 1.6rem;
+  background: var(--card);
+}
+.player-note--kills {
+  --tilt: -0.6deg;
+  grid-column: span 4;
+  border-color: var(--red);
+  border-radius: 1.5rem 0.6rem 1.5rem 0.6rem;
+  background: var(--danger-soft);
+}
+.player-note--kills .battle-note__stamp,
+.player-note--kills .battle-score {
+  color: var(--red);
+}
+.player-note--best {
+  --tilt: 0.2deg;
+  grid-column: span 7;
+  min-height: 8.5rem;
+  border-color: var(--violet);
+  border-radius: 0.8rem 2rem 0.8rem 2rem;
+  background: var(--pastel-lilac);
+}
+.player-note--best .battle-note__stamp,
+.player-note--best .battle-score {
+  color: var(--violet);
+}
+.player-note--time {
+  --tilt: -0.3deg;
+  grid-column: span 5;
+  border-color: var(--primary-strong);
+  border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
+  background: var(--pastel-mint);
+}
+.player-note--time .battle-note__stamp,
+.player-note--time .battle-score {
+  color: var(--primary-strong);
+}
+/* Tu forma de ganar: ocupa toda la fila, en el dorado de la victoria. */
+.player-note--methods {
+  --tilt: 0.2deg;
+  grid-column: 1 / -1;
+  border-color: var(--gold);
+  border-radius: 0.6rem 1.6rem 0.6rem 1.6rem;
+  background: var(--paper);
+}
+.player-note--methods .battle-note__stamp {
+  color: var(--gold-text);
+}
+.player-note--methods p {
+  margin-bottom: 0.85rem;
+}
+.player-best {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.player-best .battle-score {
+  margin: 0.6rem 0 0;
+}
+.player-best small {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-results-bar {
+  display: flex;
+  height: 0.95rem;
+  margin-top: 1.35rem;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  background: var(--card);
+}
+.player-results-bar span + span {
+  border-left: 2px solid var(--foreground);
+}
+.player-results-bar .is-win,
+.player-results-legend .is-win::before,
+.player-form .is-win {
+  background: var(--primary);
+}
+.player-results-bar .is-draw,
+.player-results-legend .is-draw::before,
+.player-form .is-draw {
+  background: #f5c84c;
+}
+.player-results-bar .is-loss,
+.player-results-legend .is-loss::before,
+.player-form .is-loss {
+  background: var(--red);
+}
+.player-results-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.player-results-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.player-results-legend li::before {
+  content: '';
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+}
+.player-results-legend strong {
+  margin-left: 0.1rem;
+  color: var(--foreground);
+}
+.player-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.player-form li {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  box-shadow: 2px 3px 0 var(--foreground);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  transform: rotate(-4deg);
+}
+.player-form li:nth-child(even) {
+  transform: rotate(4deg);
+}
+.player-form li:first-child {
+  width: 3.3rem;
+  height: 3.3rem;
+  font-size: 1.3rem;
+}
+.player-form .is-draw {
+  color: var(--foreground);
+}

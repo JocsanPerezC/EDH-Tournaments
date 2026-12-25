@@ -1,0 +1,214 @@
+/* "¿Quién ganó?": la forma corta de cargar la mesa. */
+.pod-quick {
+  min-width: 0;
+  margin: 0;
+  border: 1.5px solid var(--primary-strong);
+  border-radius: var(--app-radius-md);
+  padding: 0.7rem 0.75rem 0.75rem;
+  background: var(--card);
+}
+.pod-quick legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.pod-quick__options {
+  display: flex;
+  clear: both;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.pod-quick__option {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.35rem 0.9rem;
+  background: var(--paper);
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pod-quick__option:hover {
+  border-color: var(--foreground);
+}
+.pod-quick__option.is-selected {
+  border-color: var(--primary-strong);
+  background: var(--success-tint);
+}
+.pod-quick__option--draw {
+  border-style: dashed;
+}
+.pod-quick__option--draw.is-selected {
+  border-style: solid;
+  border-color: var(--violet);
+  background: var(--violet-soft);
+}
+.pod-quick p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+/* Un cuadro por jugador: nombre, resultado y puntos juntos, sin una línea que los separe. */
+.pod-form__players {
+  display: grid;
+  gap: 0.5rem;
+}
+.pod-form__players .pod-entry {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  background: var(--card);
+}
+.pod-form__players .pod-entry__fields {
+  border-top: 0;
+}
+.pod-form__players .pod-entry__fields label {
+  padding-top: 0;
+}
+/* Nombre arriba y los tres resultados a lo ancho: caben en una fila también en celular. */
+.pod-form__players .pod-entry__header {
+  display: grid;
+  gap: 0;
+}
+.pod-form__players .pod-entry__header h5 {
+  font-weight: 700;
+}
+.pod-entry__header .outcome-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 0.65rem;
+}
+.pod-entry__header .outcome-chips__option {
+  padding-inline: 0.4rem;
+}
+.pod-entry__error {
+  margin: -0.25rem 0.75rem 0.6rem;
+}
+.pod-entry__fields .app-field-error {
+  display: block;
+  margin-top: 0.35rem;
+}
+/* Pie de la mesa: el tiempo como una línea discreta a la izquierda y Guardar mesa a la derecha. */
+.pod-form__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.pod-form__save {
+  margin-left: auto;
+}
+.pod-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.pod-clock > svg,
+.pod-clock label svg {
+  flex: none;
+}
+.pod-clock strong {
+  color: var(--foreground);
+}
+.pod-clock label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.pod-clock__input {
+  width: 6rem;
+  padding-block: 0.4rem;
+  text-align: center;
+}
+.pod-clock__help {
+  flex-basis: 100%;
+  margin: 0;
+}
+.pod-form__note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.pod-form__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  font-size: var(--app-text-sm);
+}
+.pod-form > .app-button--primary {
+  justify-self: start;
+}
+/* Borrador: tocar a un jugador abre a qué mesa moverlo. */
+.game-table__draft-players button {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.game-table__draft-players button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--accent);
+}
+.game-table__draft-players button.is-moving {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.draft-move {
+  margin-top: 0.6rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--app-radius-md);
+  padding: 0.65rem;
+  background: var(--card);
+}
+.draft-move p {
+  margin: 0 0 0.45rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.draft-move__targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.draft-move button {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--app-radius-pill);
+  padding: 0.35rem 0.85rem;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.draft-move button:disabled {
+  border-color: var(--border-strong);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.draft-move .draft-move__cancel {
+  margin-top: 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}

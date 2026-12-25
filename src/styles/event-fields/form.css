@@ -1,0 +1,174 @@
+/* Formulario de programación y búsqueda por fecha o zona. */
+.event-form,
+.event-form fieldset,
+.event-form__grid,
+.event-explorer,
+.event-explorer__panel,
+.event-explorer__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+.event-form {
+  gap: 1.5rem;
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+.event-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.event-form fieldset + fieldset {
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--border-strong);
+}
+.event-form legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
+.event-form legend svg {
+  color: var(--accent-text);
+}
+.event-form fieldset > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.event-form :is(fieldset, .event-form__grid) > label,
+.event-explorer__date {
+  min-width: 0;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.event-form .app-field,
+.event-explorer .app-field {
+  min-width: 0;
+  min-height: 2.7rem;
+  font-size: var(--app-title-sm);
+  font-weight: 400;
+}
+.event-form .app-field-error {
+  display: block;
+}
+.event-form__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.event-form__grid--numbers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.event-form__days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.3rem, 1fr));
+  gap: 0.4rem;
+}
+.event-form__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.event-form__days button {
+  min-height: 2.7rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--secondary);
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+.event-form__zone {
+  display: grid;
+  gap: 0.65rem;
+}
+/* Todo en una fila: qué, dónde y los demás filtros en su menú. */
+.event-explorer__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.event-explorer__filters .app-search {
+  flex: 2 1 16rem;
+  max-width: none;
+}
+.event-explorer__filters .app-search-select {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.event-explorer__filters .app-field {
+  margin-top: 0;
+}
+/* A la misma altura y con la misma forma que los campos. */
+.event-explorer__filters .app-filter-select__button {
+  height: 100%;
+  min-height: 2.75rem;
+  border-color: var(--border-strong);
+  border-radius: var(--app-radius-sm);
+}
+.event-explorer__filters .app-filter-select__button.is-active {
+  border-color: var(--accent);
+}
+.event-form__days button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.event-form fieldset > .app-button {
+  justify-self: start;
+}
+.event-form__actions,
+.event-explorer__count,
+.event-result__tags,
+.event-result__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+.event-image-field {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.event-image-field__label {
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.event-image-field img {
+  max-width: min(100%, 24rem);
+  max-height: 14rem;
+  border-radius: var(--app-radius-md);
+}
+.event-image-field label {
+  position: relative;
+  cursor: pointer;
+}
+.event-image-field label:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.event-image-field input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.event-form__actions {
+  justify-content: flex-end;
+}
+.event-form__actions .app-button--primary:not(:disabled) {
+  color: var(--primary-foreground);
+}
+.event-explorer .app-field::placeholder,
+.event-form .app-field::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.event-explorer__count,
+.event-result__when {
+  justify-content: space-between;
+}

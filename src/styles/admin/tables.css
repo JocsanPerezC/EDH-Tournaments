@@ -1,0 +1,270 @@
+/* Herramientas de sección: filtros segmentados, buscador y acción a la derecha. */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+.admin-toolbar__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+.admin-toolbar__total {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-segmented {
+  display: inline-flex;
+  flex: none;
+  max-width: 100%;
+  gap: 0.2rem;
+  overflow-x: auto;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem;
+  background: var(--paper);
+}
+.admin-segmented button {
+  display: inline-flex;
+  min-height: 2rem;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--app-radius-pill);
+  padding: 0.3rem 0.8rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-segmented button.is-icon {
+  width: 2.2rem;
+  justify-content: center;
+  padding-inline: 0;
+}
+.admin-segmented button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.admin-segmented button:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.admin-segmented button[aria-pressed='true'] {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  color: var(--foreground);
+}
+.admin-segmented__count {
+  font-size: var(--app-text-2xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Panel de sección sin relleno: la barra de herramientas y la tabla llevan el suyo. */
+.app-panel.admin-panel {
+  padding: 0;
+}
+/* Sin overflow: hidden en el panel, para no recortar los desplegables de la barra de
+   herramientas: la primera y la última pieza heredan sus esquinas redondeadas. */
+.app-panel.admin-panel > :first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.app-panel.admin-panel > :last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+/* Tablas: encabezados discretos, filas con aire y acciones a la derecha. */
+.admin-table-wrap {
+  max-height: 38rem;
+  overflow: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--app-text-md);
+  text-align: left;
+}
+.admin-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1.5px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-table tbody tr:hover td {
+  background: var(--background);
+}
+/* Las acciones quedan a la vista aunque la tabla se desplace de lado. */
+.admin-table .is-end {
+  position: sticky;
+  z-index: 1;
+  right: 0;
+  padding-inline: 0.5rem;
+  background: var(--paper);
+  text-align: right;
+}
+.admin-table th.is-end {
+  z-index: 2;
+}
+.admin-card > header > :first-child,
+.admin-card .admin-table__primary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-card__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+}
+.admin-table td.is-end .admin-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-table__primary {
+  display: block;
+  min-width: 10rem;
+  font-weight: 700;
+}
+.admin-table__secondary {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+/* Error de la app: mensajes largos y, plegado, su detalle técnico. */
+.admin-error {
+  max-width: 30rem;
+  overflow-wrap: anywhere;
+}
+.admin-error summary {
+  width: fit-content;
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.admin-error pre {
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-sm);
+  padding: 0.75rem;
+  background: var(--secondary);
+  font-size: var(--app-text-xs);
+  white-space: pre-wrap;
+}
+/* Evento de un torneo, debajo de su nombre. */
+.admin-table__event {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.admin-table__event svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+.admin-event {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-event img {
+  width: 3.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: var(--app-radius-sm);
+  object-fit: cover;
+}
+.admin-muted {
+  color: var(--muted-foreground);
+}
+.admin-empty {
+  margin: 0;
+  padding: 1.25rem;
+  color: var(--muted-foreground);
+}
+.admin-status .app-badge {
+  gap: 0.35rem;
+}
+.admin-status .app-badge::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+.admin-pill {
+  display: inline-flex;
+  min-height: 1.55rem;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem 0.6rem;
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-pill.is-public {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.admin-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-meter__track {
+  width: 5rem;
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: var(--app-radius-pill);
+  background: var(--secondary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.admin-meter__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}

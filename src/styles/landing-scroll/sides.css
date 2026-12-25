@@ -1,0 +1,252 @@
+/* Una mesa, dos lados: quien organiza y quien juega. */
+.sides {
+  padding: clamp(4.5rem, 11vh, 7rem) 1.25rem;
+}
+.sides__inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.sides__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 2.5rem;
+}
+.sides__side {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border: 2px solid var(--foreground);
+  border-radius: 1.6rem 0.7rem 1.6rem 0.7rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.sides__side--player {
+  border-radius: 0.7rem 1.6rem 0.7rem 1.6rem;
+}
+.sides__side h3 {
+  margin: 1.5rem 0 0.65rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1;
+}
+.sides__list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.sides__list li {
+  position: relative;
+  padding-left: 1.35rem;
+  text-wrap: pretty;
+}
+.sides__list li::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.sides__side--player .sides__list li::before {
+  background: var(--accent);
+}
+.sides__actions {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+.sides-chat {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 1.1rem 0.5rem 1.1rem 0.5rem;
+  background: var(--secondary);
+}
+.sides-chat__bubble {
+  justify-self: start;
+  max-width: 85%;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 0.2rem 1rem 1rem 1rem;
+  background: var(--card);
+  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.12);
+  font-size: 0.95rem;
+  text-align: left;
+}
+.sides-chat__bubble b {
+  display: block;
+  color: var(--accent);
+  font-size: var(--app-text-xs);
+}
+.sides-chat__bubble--mine {
+  justify-self: end;
+  width: min(100%, 17rem);
+  border-radius: 1rem 0.2rem 1rem 1rem;
+  background: var(--success-soft);
+}
+.sides-chat__link {
+  display: block;
+  overflow: hidden;
+  border: 1.5px solid #183b2d;
+  border-radius: 0.7rem 0.3rem 0.7rem 0.3rem;
+  background: var(--paper);
+}
+.sides-chat__link-head {
+  display: grid;
+  padding: 0.5rem 0.65rem;
+  background: #176d4b;
+  color: #fff;
+}
+.sides-chat__link-head strong {
+  font-size: 0.92rem;
+}
+.sides-chat__link-head small {
+  color: var(--highlight);
+  font-size: var(--app-text-xs);
+}
+.sides-chat__link ol {
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  list-style: none;
+}
+.sides-chat__link li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+  font-size: var(--app-text-sm);
+}
+.sides-chat__link li > span:first-child {
+  width: 0.8rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+.sides-chat__link li strong {
+  flex: 1;
+}
+.sides-chat__link output {
+  color: var(--primary-strong);
+  font-weight: 700;
+}
+.sides-chat .night-token {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.sides-chat__url {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--accent);
+  font-size: var(--app-text-xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.sides-player {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'qr deck'
+    'qr life';
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.5rem 1.1rem 0.5rem 1.1rem;
+  background: var(--accent-soft);
+  text-align: left;
+}
+.sides-player__qr {
+  display: grid;
+  grid-area: qr;
+  justify-items: center;
+  align-content: start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.7rem 0.7rem 2.6rem;
+  border: 2px solid var(--foreground);
+  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
+  background: #fff;
+  box-shadow: var(--app-shadow-sm);
+}
+.sides-player__qr svg {
+  width: 7rem;
+  height: 7rem;
+  fill: var(--foreground);
+}
+.sides-player__qr figcaption {
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.sides-player__seat {
+  position: absolute;
+  bottom: 1.6rem;
+  left: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+  border: 2px solid var(--foreground);
+  border-radius: 1rem 0.45rem 1rem 0.45rem;
+  background: var(--paper);
+  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.2);
+  font-weight: 700;
+  transform: rotate(-4deg);
+}
+.sides-player__deck,
+.sides-player__life {
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--foreground);
+  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
+  background: var(--paper);
+}
+.sides-player__deck {
+  grid-area: deck;
+}
+.sides-player__life {
+  grid-area: life;
+}
+.sides-player__deck small,
+.sides-player__life small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 600;
+}
+.sides-player__deck strong {
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.sides-player__source {
+  color: var(--accent);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.sides-player__life span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sides-player__life strong {
+  font-size: 2.1rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sides-player__life svg {
+  box-sizing: content-box;
+  width: 0.95rem;
+  height: 0.95rem;
+  padding: 0.3rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--card);
+}

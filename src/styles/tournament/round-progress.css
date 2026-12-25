@@ -1,0 +1,205 @@
+/* Rondas: navegación entre rondas, progreso, mesas guardadas y carga rápida. */
+.round-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.round-switcher .app-button {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+.round-switcher > span {
+  min-width: 6.5rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-align: center;
+}
+.round-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.round-sheet__title,
+.round-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.round-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.3rem 0.65rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.round-progress.is-complete {
+  border-color: var(--primary-strong);
+  background: var(--success-soft);
+}
+.round-progress.is-complete svg {
+  color: var(--primary-strong);
+}
+.round-sheet__help {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.85rem 0 0;
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  line-height: 1.45;
+}
+.round-sheet__help p {
+  margin: 0;
+}
+.pod-quick__option:has(input:focus-visible),
+.draft-move button:focus-visible,
+.game-table__draft-players button:focus-visible {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
+}
+.round-sheet__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.75rem;
+}
+.game-table {
+  scroll-margin-top: 1.5rem;
+}
+.game-table__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+/* Mesa con todos sus resultados: borde verde y sello "Guardada". */
+.game-table--done {
+  border-color: var(--primary-strong);
+}
+.pod-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem 0.55rem;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.pod-status svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.pod-status--done {
+  border-color: var(--primary-strong);
+  background: var(--success-soft);
+  color: var(--foreground);
+}
+.pod-status--done svg {
+  color: var(--primary-strong);
+}
+/* Resultados de una mesa en una fila por jugador: guardada, plegada o de una ronda terminada. */
+.pod-summary {
+  margin: 0.75rem 0 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  padding: 0;
+  background: var(--card);
+  list-style: none;
+}
+.pod-summary__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--app-text-sm);
+}
+.pod-summary__row + .pod-summary__row {
+  border-top: 1px solid var(--border);
+}
+.pod-summary__name {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.pod-summary__first-blood {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--violet);
+  fill: currentColor;
+}
+.pod-summary__outcome {
+  border-radius: var(--app-radius-pill);
+  padding: 0.15rem 0.5rem;
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.pod-summary__row--win .pod-summary__outcome {
+  background: var(--success-tint);
+  color: var(--foreground);
+}
+.pod-summary__row--loss .pod-summary__outcome {
+  background: var(--danger-soft-strong);
+  color: var(--danger-text);
+}
+.pod-summary__row--draw .pod-summary__outcome {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.pod-summary__stat {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pod-summary__stat strong {
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+}
+.pod-summary__pending {
+  grid-column: 2 / -1;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.pod-summary__edit {
+  margin-top: 0.75rem;
+}
+@media (max-width: 420px) {
+  .pod-summary__row {
+    grid-template-columns: auto auto 1fr;
+  }
+  .pod-summary__name {
+    grid-column: 1 / -1;
+  }
+}
+.pod-form {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}

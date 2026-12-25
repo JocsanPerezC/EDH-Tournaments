@@ -1,0 +1,191 @@
+.battle-tally {
+  display: block;
+  width: min(100%, 10rem);
+  height: 1.85rem;
+  margin: 0.55rem 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--red);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+.battle-tally text {
+  fill: var(--red);
+  stroke: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.battle-flames {
+  display: block;
+  width: 10rem;
+  height: 4rem;
+  margin: 1rem 0 0;
+  fill: var(--red);
+  stroke: var(--red);
+  stroke-width: 1.4;
+}
+.battle-avatar-stack {
+  display: flex;
+  align-items: center;
+  padding-left: 0.4rem;
+}
+.battle-avatar-stack span,
+.battle-avatar-stack strong {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  margin-left: -0.38rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  box-shadow: 1px 2px 0 rgba(17, 17, 17, 0.25);
+}
+.battle-avatar-stack strong {
+  background: var(--foreground);
+}
+.battle-swords {
+  width: 3.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.battle-balance {
+  width: 5.8rem;
+  height: 4rem;
+  margin-top: 0.85rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.battle-balance text {
+  fill: var(--accent);
+  stroke: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.battle-arrow {
+  width: 5rem;
+  margin: 1rem 0 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+.battle-arrow text {
+  fill: var(--accent);
+  stroke: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.battle-draw-mark {
+  display: flex;
+  gap: 0.32rem;
+  margin: 1.25rem 0 0.45rem;
+}
+.battle-draw-mark span {
+  display: block;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid var(--violet);
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--violet) 0 47%, var(--card) 47% 53%, var(--violet) 53%);
+}
+.battle-score {
+  display: block;
+  margin: 1.15rem 0 -0.25rem;
+  color: var(--accent);
+  font-size: 4.5rem;
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+.battle-target {
+  width: 3.6rem;
+  margin: 1rem 0 0.1rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--danger-text);
+  stroke-width: 2.2;
+}
+.battle-rain {
+  display: flex;
+  gap: 0.35rem;
+  height: 2.7rem;
+  align-items: center;
+  margin: 1rem 0 0.15rem;
+}
+.battle-rain i {
+  display: block;
+  width: 0.28rem;
+  height: 2.3rem;
+  border-radius: 1rem;
+  background: var(--ink-soft);
+  transform: rotate(25deg);
+}
+.battle-sparkline {
+  width: 7.5rem;
+  height: 3.2rem;
+  margin: 1rem 0 0.1rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--primary-strong);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.battle-sparkline path:first-child {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.battle-sparkline circle {
+  fill: #fff;
+  stroke: var(--primary-strong);
+  stroke-width: 2;
+}
+.battle-crown {
+  width: 4.8rem;
+  height: 3.1rem;
+  margin: 1rem 0 0.1rem;
+  overflow: visible;
+  fill: var(--violet);
+  stroke: var(--violet);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.battle-crown path:last-child {
+  fill: none;
+}
+.battle-ledger__empty {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px dashed var(--border);
+  border-radius: 2rem 0.8rem 2rem 0.8rem;
+  background: var(--card);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.battle-ledger__empty svg {
+  width: 4.5rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.battle-ledger__empty p {
+  max-width: 22rem;
+  margin: 0;
+  font-weight: 600;
+}

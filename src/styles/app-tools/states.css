@@ -1,0 +1,271 @@
+.app-badge {
+  display: inline-flex;
+  min-height: 1.55rem;
+  align-items: center;
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem 0.55rem;
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: lowercase;
+}
+.app-loading-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.25rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.app-loading-note i {
+  width: 0.62rem;
+  height: 0.62rem;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: app-spin 750ms linear infinite;
+}
+/* Carga de una pantalla (Suspense del router): aparece a los 300 ms para no parpadear. */
+.app-route-loading {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+  opacity: 0;
+  animation: app-route-loading-in 160ms ease-out 300ms forwards;
+}
+@keyframes app-route-loading-in {
+  to {
+    opacity: 1;
+  }
+}
+/* Esqueletos: ocupan el lugar de los datos de Supabase mientras llegan (Skeleton.tsx). */
+.app-skeleton {
+  display: block;
+  width: 100%;
+  height: 0.8rem;
+  flex: none;
+  border-radius: var(--app-radius-pill);
+  background: linear-gradient(90deg, var(--border) 25%, var(--secondary) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: app-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.app-skeleton--title {
+  height: 1.5rem;
+}
+.app-skeleton--number {
+  height: 2.6rem;
+  border-radius: var(--app-radius-sm);
+}
+.app-skeleton--pill {
+  width: 4.5rem;
+  height: 1.35rem;
+}
+.app-skeleton--circle {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+@keyframes app-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-skeleton {
+    animation: none;
+  }
+}
+.app-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.05rem 1.1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+}
+.app-skeleton-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.app-skeleton-card--ticket {
+  min-height: 7.5rem;
+}
+.app-skeleton-card--focus {
+  min-height: 10rem;
+  padding: 1.35rem;
+}
+.app-skeleton-card--note {
+  min-height: 10.5rem;
+}
+.app-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.app-skeleton-row {
+  display: grid;
+  grid-template-columns: 1.7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 0.9rem;
+}
+.app-skeleton-row + .app-skeleton-row {
+  border-top: 1px solid var(--border);
+}
+.app-skeleton-row .app-skeleton--circle {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+/* Error en línea: mismo aspecto que el puente de red-* en global.css. */
+.app-inline-error {
+  border: 1px solid var(--danger-border);
+  border-radius: var(--app-radius-md);
+  background: var(--danger-soft);
+  padding: 1rem;
+  color: var(--danger-text);
+  font-size: var(--app-text-md);
+  line-height: 1.5rem;
+}
+.app-empty-state {
+  display: flex;
+  min-height: 8rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.15rem;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 1.1rem 0.5rem 1.1rem 0.5rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.app-empty-state > span {
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 700;
+}
+.app-empty-state > span svg {
+  width: 2rem;
+  height: 2rem;
+}
+.app-empty-state p {
+  max-width: 25rem;
+  margin: 0;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.app-help {
+  position: relative;
+  display: inline-grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  margin-left: 0.22rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--accent);
+  vertical-align: middle;
+}
+.app-help svg {
+  width: 0.7rem;
+}
+/* El ícono es chico, pero la zona que se toca mide al menos 24 px (WCAG 2.5.8). */
+.app-help::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+}
+.join-tournament-form {
+  display: grid;
+  gap: 0.75rem;
+}
+@keyframes join-confirmation-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.98);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-0.04rem) scale(1.01);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.join-submit--success,
+.join-confirmation {
+  animation: join-confirmation-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.join-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  color: var(--primary-strong);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.app-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.app-sidebar__toggle {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.app-sidebar__toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.app-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .authenticated-shell {
+    transition: grid-template-columns 180ms ease;
+  }
+  .authenticated-shell.is-sidebar-collapsed {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar {
+    padding-inline: 0.6rem;
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__header {
+    flex-direction: column;
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__brand > span,
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__context-name,
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__link > span {
+    display: none;
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__nav-wrap {
+    margin-top: 1.25rem;
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__link {
+    justify-content: center;
+  }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__link {
+    padding-inline: 0.4rem;
+  }
+}

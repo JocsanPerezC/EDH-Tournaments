@@ -1,0 +1,182 @@
+/* Vista pública del torneo (/t/:slug). */
+
+.public-scoreboard {
+  min-height: 100vh;
+  padding: 1.25rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+.public-scoreboard--status {
+  display: grid;
+  place-items: center;
+}
+.public-scoreboard__wrap {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+}
+.public-scoreboard__masthead {
+  position: relative;
+  padding: 1.25rem 1.25rem 1rem;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.public-scoreboard__back {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 2.75rem;
+  margin-bottom: 0.25rem;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.public-scoreboard__back:hover {
+  color: var(--accent);
+}
+/* Volver a la izquierda; hora de la última carga y «Actualizar» a la derecha. */
+.public-scoreboard__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.public-scoreboard__toolbar .public-scoreboard__back {
+  margin-bottom: 0;
+}
+.public-scoreboard__refresh {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+@media (max-width: 480px) {
+  /* La hora conserva su propia línea y las dos acciones quedan juntas. */
+  .public-scoreboard__refresh {
+    display: grid;
+    width: 100%;
+    margin-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .public-scoreboard__refresh > span {
+    grid-column: 1 / -1;
+  }
+  .public-scoreboard__refresh > .app-button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+}
+.public-scoreboard__masthead::after {
+  content: '';
+  position: absolute;
+  top: -3rem;
+  right: -2rem;
+  width: 9rem;
+  height: 9rem;
+  border: 2px solid var(--accent-tint);
+  border-radius: 50%;
+}
+.public-scoreboard__masthead > p {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 0.2rem;
+  color: var(--accent);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.public-scoreboard__masthead h1 {
+  text-wrap: balance; /* Evita que el número de la fecha quede solo en otra línea. */
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 4rem);
+  line-height: 0.95;
+}
+.public-scoreboard__meta,
+.public-scoreboard__links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+}
+.public-scoreboard__meta strong {
+  color: var(--foreground);
+}
+.public-scoreboard__links {
+  gap: 0 1.25rem;
+  margin-top: 0.6rem;
+  padding-top: 0.35rem;
+  border-top: 1.5px solid var(--border-strong);
+}
+.public-scoreboard__notice {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 0.8rem 0.4rem 0.8rem 0.4rem;
+  background: var(--pastel-sky);
+}
+.public-scoreboard__notice > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  color: var(--accent);
+}
+.public-scoreboard__notice h2 {
+  margin: 0;
+  font-size: var(--app-title-sm);
+}
+.public-scoreboard__notice p {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  font-size: var(--app-text-sm);
+  line-height: 1.45;
+}
+.public-scoreboard__view-nav {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.35rem;
+  scrollbar-width: thin;
+}
+.public-scoreboard__view-nav a {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.7rem 0.3rem 0.7rem 0.3rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.public-scoreboard__view-nav a:hover,
+.public-scoreboard__view-nav a.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--foreground);
+}

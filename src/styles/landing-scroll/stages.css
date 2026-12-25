@@ -1,0 +1,113 @@
+/* Barra de acciones en celular: aparece al dejar atrás el hero. */
+.landing-mobile-cta {
+  display: none;
+}
+
+/* Escenarios fijos: solo cuando se permite movimiento (del sistema y de Configuración). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .intro {
+    height: 200vh;
+  }
+  html:not(.reduce-motion) .intro__stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+  html:not(.reduce-motion) .intro__masked {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    -webkit-mask-image: url('/edh-mask-pods.svg');
+    mask-image: url('/edh-mask-pods.svg');
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: var(--intro-mask, 6000vh);
+    mask-size: var(--intro-mask, 6000vh);
+  }
+  html:not(.reduce-motion) .intro__logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 26vh;
+    height: 26vh;
+    margin: -13vh 0 0 -13vh;
+    transform: none;
+  }
+  html:not(.reduce-motion) .intro__final {
+    position: absolute;
+    top: calc(50% + 3vh);
+    right: 1rem;
+    left: 1rem;
+    /* Queda encima de la escena desde el inicio aunque su contenido esté oculto:
+       sin esto tapaba los botones de la primera pantalla. */
+    pointer-events: none;
+  }
+  html:not(.reduce-motion) .intro__final > * {
+    pointer-events: auto;
+  }
+  html:not(.reduce-motion) .intro-seat b.is-bumped {
+    animation: seat-bump 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:not(.reduce-motion) .intro-seat small.is-bumped {
+    animation: seat-flash 900ms ease-out;
+  }
+  /* Entrada de la mesa: cada jugador se sienta (en orden, empezando arriba), luego aparece su
+     puesto y al final la mini clasificación. Usa translate/scale/rotate sueltos para no pisar el
+     transform de cada asiento, y fill-mode backwards para no anular el hover al terminar.
+     Las filas de la clasificación no se animan: al reordenarse se reinsertan en el DOM, eso
+     reinicia cualquier animación CSS y chocaría con Flip. */
+  html:not(.reduce-motion) .intro-seat {
+    animation: seat-sit 560ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--seat-delay, 0.5s);
+  }
+  html:not(.reduce-motion) .intro-seat--east {
+    --seat-delay: 0.62s;
+  }
+  html:not(.reduce-motion) .intro-seat--south {
+    --seat-delay: 0.74s;
+  }
+  html:not(.reduce-motion) .intro-seat--west {
+    --seat-delay: 0.86s;
+  }
+  html:not(.reduce-motion) .intro-seat__rank {
+    animation: seat-rank 380ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--seat-delay, 0.5s) + 0.35s);
+  }
+  html:not(.reduce-motion) .intro-board {
+    animation: board-slide 520ms cubic-bezier(0.22, 1, 0.36, 1) 1.15s backwards;
+  }
+  html:not(.reduce-motion) .night {
+    height: 380vh;
+  }
+  html:not(.reduce-motion) .night__stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100svh;
+    align-items: center;
+    padding: 5.5rem 1.25rem 1.5rem;
+    overflow: hidden;
+  }
+  html:not(.reduce-motion) .night-step {
+    grid-area: 1 / 1;
+  }
+  html:not(.reduce-motion) .night__dots {
+    display: flex;
+  }
+  html:not(.reduce-motion) .night-standings__rows li {
+    order: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-height: 720px) {
+  html:not(.reduce-motion) .intro__try-note {
+    display: none;
+  }
+}

@@ -1,0 +1,221 @@
+/* Header, solo en celular: la marca y la cuenta. En computadora están en el sidebar. */
+.authenticated-shell__column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.app-topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.app-topbar__brand {
+  display: inline-flex;
+}
+.app-topbar__brand img {
+  width: 2rem;
+  height: 2rem;
+}
+/* La cuenta: foto, apodo, rol y su menú. */
+.app-account {
+  position: relative;
+}
+.app-account.is-sidebar {
+  flex: none;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-strong);
+}
+.app-account__trigger {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.3rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--app-radius-pill);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-account.is-sidebar .app-account__trigger {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.75rem 0.35rem 0.75rem 0.35rem;
+}
+.app-account__trigger:hover,
+.app-account__trigger.is-open {
+  border-color: var(--border-strong);
+  background: var(--paper);
+}
+.app-account.is-sidebar .app-account__trigger:is(:hover, .is-open) {
+  border-color: transparent;
+  background: var(--secondary);
+}
+.app-account__trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.app-account__avatar {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--highlight);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.app-account__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-account__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.app-account__text strong {
+  max-width: 11rem;
+  overflow: hidden;
+  font-size: var(--app-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-account__text small {
+  color: var(--accent-text);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+}
+.app-account__trigger > svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.app-menu {
+  position: absolute;
+  z-index: 40;
+  width: min(13.5rem, calc(100vw - 1.7rem));
+  padding: 0.5rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.85rem 0.4rem 0.85rem 0.4rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.app-menu > p {
+  margin: 0;
+  padding: 0.35rem 0.45rem 0.45rem;
+  color: var(--violet);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.app-menu > a,
+.app-menu > button {
+  display: flex;
+  width: 100%;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  padding: 0.45rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-menu > a:hover,
+.app-menu > button:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.app-menu > a:focus-visible,
+.app-menu > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.app-menu > a svg,
+.app-menu > button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  color: var(--accent);
+}
+.app-menu > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.app-menu > div {
+  height: 1px;
+  margin: 0.35rem 0;
+  background: var(--border);
+}
+.app-menu > button.is-danger {
+  color: var(--danger-text);
+}
+.app-menu > button.is-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+.app-menu > button.is-danger svg {
+  color: var(--danger-text);
+}
+/* En el sidebar se abre hacia arriba; en la cabecera, hacia abajo y a la derecha. */
+.app-account.is-sidebar .app-menu {
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+}
+.app-account.is-topbar .app-menu {
+  top: calc(100% + 0.5rem);
+  right: 0;
+}
+@media (min-width: 1024px) {
+  .app-topbar {
+    display: none;
+  }
+  /* Contraído, el menú sale del sidebar y queda sobre el contenido. */
+  .app-sidebar {
+    z-index: 30;
+    overflow: visible;
+  }
+  .is-sidebar-collapsed .app-account__trigger {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .is-sidebar-collapsed .app-account.is-sidebar .app-menu {
+    bottom: 0;
+    left: calc(100% + 0.65rem);
+  }
+}
+@media (max-width: 1023px) {
+  .authenticated-shell.is-immersive .app-topbar {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .app-account__text strong {
+    max-width: 7rem;
+  }
+}

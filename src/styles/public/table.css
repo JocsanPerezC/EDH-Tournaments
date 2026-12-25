@@ -1,0 +1,143 @@
+.public-scoreboard__statistics {
+  margin-top: 1rem;
+}
+.public-table {
+  padding: 0.7rem;
+  border: 1.5px solid var(--forest);
+  border-radius: var(--app-radius-md);
+  background: #1d855c;
+  color: #fff;
+}
+.public-table h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.7rem;
+  color: var(--highlight);
+  font-size: var(--app-title-md);
+}
+.public-table__time {
+  color: #fff;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+/* Tiempo en que terminó la mesa, en la vista de Rondas. */
+.pod-time {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.public-table > div {
+  display: grid;
+  gap: 0.5rem;
+}
+.public-table section {
+  display: grid;
+  /* Foto · nombre · resultado · (espacio) · puntos · kills. */
+  grid-template-columns: 2.2rem minmax(0, max-content) auto 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.55rem 0.22rem 0.55rem 0.22rem;
+  background: var(--paper);
+  color: var(--foreground);
+}
+/* Cómo ganó: en su propia fila, debajo del nombre del ganador. */
+.public-table section .win-method-tag {
+  grid-column: 2 / -1;
+  justify-self: start;
+  margin-left: 0;
+}
+.public-table__avatar {
+  width: 2.1rem;
+  height: 2.1rem;
+  background: var(--accent-tint);
+  font-size: var(--app-text-md);
+}
+.public-table section strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+}
+.public-table section b {
+  color: var(--accent);
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+.public-table section b small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+}
+.public-table section em {
+  color: var(--danger-text);
+  font-size: var(--app-text-md);
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Con primera sangre, una columna más (aunque esté vacía) para que las filas queden alineadas. */
+.public-table--first-blood section {
+  grid-template-columns: 2.2rem minmax(0, max-content) auto 1fr auto auto 1.1rem;
+}
+/* El resultado justo después del nombre; la primera sangre, un ícono tras las kills. */
+.public-table section .public-table__first-blood {
+  grid-row: 1;
+  grid-column: 7;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--violet);
+  fill: currentColor;
+}
+.public-table section .public-outcome {
+  grid-row: 1;
+  grid-column: 3;
+}
+.public-table section b {
+  grid-row: 1;
+  grid-column: 5;
+}
+.public-table section em {
+  grid-row: 1;
+  grid-column: 6;
+}
+.public-outcome {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: var(--app-radius-pill);
+  padding: 0.28rem 0.5rem;
+  font-size: var(--app-text-xs);
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.public-outcome--win {
+  background: var(--success-tint);
+  color: var(--primary-strong);
+}
+.public-outcome--loss {
+  background: var(--danger-soft-strong);
+  color: var(--danger-text);
+}
+.public-outcome--draw {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.public-outcome--pending {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Pestañas del esqueleto de carga: alineadas a la izquierda, como las reales. */
+.public-scoreboard__skeleton-nav {
+  justify-content: flex-start;
+  margin-top: 1rem;
+}

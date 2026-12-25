@@ -1,0 +1,162 @@
+.settings-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  gap: 1rem;
+}
+.settings-desk__form {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.15rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.settings-desk__form > header h2 {
+  margin: 0;
+}
+.settings-desk__section,
+.settings-desk__rules {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 1rem 0 0;
+}
+.settings-desk__section h3,
+.settings-desk__rules legend {
+  padding: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.settings-desk__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+.settings-desk__fields label {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.settings-desk__steppers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+.settings-desk__stepper > label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.settings-desk__stepper > div {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr) 2.35rem;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--card);
+}
+.settings-desk__stepper-button {
+  min-width: 0;
+  min-height: 2.45rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: var(--paper);
+}
+.settings-desk__stepper-button:first-child {
+  border-right: 1px solid var(--border);
+}
+.settings-desk__stepper-button:last-child {
+  border-left: 1px solid var(--border);
+}
+.settings-desk__stepper input {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+}
+.settings-desk__stepper:focus-within > div {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(61, 90, 251, 0.14);
+}
+.settings-desk__rules > p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.4;
+}
+.tournament-rule__copy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+.tournament-rule__copy > svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--ink-soft);
+}
+.tournament-rule__copy strong {
+  font-size: var(--app-text-sm);
+}
+/* Repetir torneo: inscribir de nuevo a los jugadores sin cuenta. */
+.new-tournament-form__repeat .new-tournament-form__switches {
+  grid-template-columns: minmax(0, 1fr);
+}
+.new-tournament-form__repeat .new-tournament-form__note {
+  margin-top: 0.75rem;
+}
+.tournament-rule__copy > span {
+  display: grid;
+  min-width: 0;
+}
+.tournament-rule__copy small {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tournament-rule--players:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tournament-rule--players:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--accent);
+}
+.new-tournament-form__note {
+  margin: 0;
+  border-radius: var(--app-radius-md);
+  padding: 0.55rem 0.8rem;
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.45;
+}
+.tournament-rule--kills:has(input:checked) {
+  border-color: var(--primary-strong);
+  background: var(--success-soft);
+}
+.tournament-rule--kills:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--primary-strong);
+}
+.tournament-rule--first-blood:has(input:checked) {
+  border-color: var(--violet);
+  background: var(--violet-soft);
+}
+.tournament-rule--first-blood:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--violet);
+}

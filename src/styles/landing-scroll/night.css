@@ -1,0 +1,205 @@
+/* La anécdota: el único texto que se enciende con el scroll. */
+.story {
+  padding: clamp(5rem, 16vh, 10rem) 1.25rem;
+}
+.story__text {
+  max-width: 19ch;
+  margin: 0 auto;
+  font-size: clamp(2rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.story__punch {
+  display: block;
+  margin-top: 0.35em;
+  color: var(--violet);
+}
+
+/* La noche en scroll */
+.night {
+  border-block: 1px solid rgba(231, 226, 210, 0.8);
+  background: rgba(255, 255, 255, 0.42);
+}
+.night__stage {
+  padding: 4.5rem 1.25rem;
+}
+.night__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.night__steps {
+  display: grid;
+  gap: 1.4rem;
+}
+.night-step b {
+  color: var(--red);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+.night-step h3 {
+  margin: 0.3rem 0 0.45rem;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  line-height: 1;
+}
+.night-step p {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.night-step__actions {
+  justify-content: flex-start;
+  margin-top: 1.1rem;
+}
+.night__dots {
+  display: none;
+  gap: 0.4rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.night__dots li {
+  width: 2.2rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  background: var(--border);
+}
+.night__dots li:first-child {
+  background: var(--primary);
+}
+.night__visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.night__tables {
+  display: grid;
+  gap: 1rem;
+}
+.night-table {
+  overflow: visible;
+}
+.night-table h4 span {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.night-table ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.night-chip {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  border: 1.5px solid #183b2d;
+  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
+  background: var(--card);
+  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.12);
+  font-size: var(--app-text-sm);
+}
+.night-chip strong,
+.night-standings__rows strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.night-chip__badge {
+  position: absolute;
+  top: -0.65rem;
+  right: -0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--foreground);
+  color: #fff;
+  font-size: var(--app-text-2xs);
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.night-chip__badge svg {
+  margin-left: 0.2rem;
+}
+.night-token {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  place-content: center;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  color: #fff;
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+}
+.night-standings {
+  padding: 1rem;
+  border: 2px solid var(--foreground);
+}
+.night-standings__title {
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.night-standings__body {
+  --row: 2.35rem;
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.night-standings__positions,
+.night-standings__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.night-standings__positions li {
+  display: grid;
+  height: var(--row);
+  align-items: center;
+  color: var(--accent);
+  font-weight: 700;
+}
+.night-standings__rows {
+  display: flex;
+  flex-direction: column;
+}
+.night-standings__rows li {
+  display: flex;
+  height: var(--row);
+  align-items: center;
+  gap: 0.5rem;
+  order: var(--final);
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+}
+.night-standings__rows strong {
+  flex: 1;
+  font-size: var(--app-text-md);
+}
+.night-standings__rows output {
+  color: var(--primary-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

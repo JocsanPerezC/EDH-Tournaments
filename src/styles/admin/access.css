@@ -1,0 +1,37 @@
+/* Accesos: periodo a la derecha, totales, accesos por día y rankings. */
+.admin-access__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.5rem 0 1rem;
+}
+.admin-access,
+.admin-access__tiles {
+  display: grid;
+  gap: 1rem;
+}
+@container (min-width: 36rem) {
+  .admin-access__tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 56rem) {
+  .admin-access {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-access__tiles,
+  .admin-access__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Jugadores activos: nota de solo lectura y campo de edición en línea. */
+.admin-players__note {
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-md);
+}
+.admin-players__input {
+  max-width: 20rem;
+  margin-top: 0;
+}

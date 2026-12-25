@@ -1,0 +1,195 @@
+/* Resumen del torneo: siguiente paso (o campeón), cifras y, debajo, dos tarjetas. */
+.overview {
+  display: grid;
+  gap: 1rem;
+}
+.overview-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--app-radius-md);
+}
+.overview-next p {
+  margin: 0;
+  font-size: var(--app-text-md);
+}
+.overview-next p b {
+  color: var(--accent);
+}
+.overview-next--finished {
+  border-color: var(--gold-border);
+  background: var(--gold-soft);
+}
+.overview-next__champion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.overview-next__champion svg {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--gold-text);
+}
+.overview-next__champion strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.overview-next__champion span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.overview-rounds {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.overview-rounds li {
+  flex: 0 1 3rem;
+  min-width: 0.75rem;
+  height: 0.45rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--border-strong);
+}
+.overview-rounds .is-done {
+  background: var(--primary);
+}
+.overview-rounds .is-current {
+  background: color-mix(in srgb, var(--primary) 45%, var(--border-strong));
+}
+.overview-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.overview-stats li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  background: var(--secondary);
+}
+.overview-stats b {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.overview-stats span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.overview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.overview-columns > :only-child {
+  grid-column: 1 / -1;
+}
+.notice-board.overview-card {
+  margin-top: 0;
+  padding: 1.1rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.notice-board {
+  position: relative;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-top: 2px dashed var(--border-strong);
+}
+.notice-board header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.notice-board header > span {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--red);
+}
+.notice-board h2 {
+  margin: 0;
+  font-size: var(--app-title-sm);
+}
+.notice-board header p {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.notice-board form {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.85rem;
+}
+.notice-board__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+/* Un enlace o código para copiar, con sus otras acciones como iconos en la misma fila. */
+.public-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.copy-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.copy-field .app-field {
+  margin: 0;
+  padding-right: 3rem;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+}
+.copy-field.is-code {
+  max-width: 20rem;
+}
+.copy-field.is-code .app-field {
+  color: var(--foreground);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.copy-field .app-button {
+  position: absolute;
+  inset-block: 0;
+  right: 0.1rem;
+  margin-block: auto;
+}
+.notice-board__saved {
+  margin: 0.65rem 0 0;
+  color: var(--primary-strong);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}

@@ -1,0 +1,199 @@
+/* El camino de la liga: línea continua en lo jugado y punteada en lo que falta. */
+.season {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.season .events-heading > span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.season__track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.4rem 0 0.5rem;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.season__stop {
+  position: relative;
+  max-width: 9rem;
+  flex: 1 0 5.6rem;
+  text-align: center;
+}
+.season__stop + .season__stop::before {
+  position: absolute;
+  top: 1.4rem;
+  right: calc(50% + 1.5rem);
+  width: calc(100% - 3rem);
+  border-top: 3px dotted var(--border-strong);
+  content: '';
+}
+.season__stop:is(.is-played, .is-active, .is-next, .is-missed, .is-cancelled)::before {
+  border-top-style: solid;
+  border-top-color: var(--primary);
+}
+.season__stop > * {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  border-radius: var(--app-radius-md);
+  padding-inline: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+.season__stop > a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.season__dot {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.season__dot.event-face {
+  border: 3px solid var(--gold);
+  background: var(--highlight);
+  color: var(--foreground);
+}
+.season__stop > a:hover .season__dot {
+  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.16);
+}
+.season__stop.is-played .season__dot:not(.event-face) {
+  border-color: var(--primary-strong);
+}
+.season__stop.is-next .season__dot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  color: var(--accent-text);
+}
+.season__stop.is-active .season__dot {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--success-soft);
+  color: var(--primary-foreground);
+}
+.season__stop:is(.is-cancelled, .is-missed) .season__dot {
+  border-style: dashed;
+  background: var(--secondary);
+}
+.season__stop.is-cancelled .season__caption > span {
+  text-decoration: line-through;
+}
+.season__caption {
+  display: grid;
+  width: 100%;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.3;
+}
+.season__caption strong {
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+}
+@media (max-width: 860px) {
+  .event-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-hero {
+    min-height: 0;
+  }
+}
+
+/* Puntos por fecha: personas a la izquierda, fechas arriba. Nombre y total fijos al deslizar. */
+.share-points {
+  display: grid;
+  gap: 1rem;
+}
+.share-points img {
+  max-width: 100%;
+  max-height: 55vh;
+  margin-inline: auto;
+  border-radius: var(--app-radius-md);
+}
+.points-table {
+  position: relative; /* Contiene los textos sr-only: sin esto ensanchan la página. */
+  overflow: auto;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+}
+.points-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.points-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--app-text-md);
+  font-variant-numeric: tabular-nums;
+}
+.points-table :is(th, td) {
+  min-width: 2.75rem;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.points-table thead th {
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.points-table tbody :is(th, td) {
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+.points-table :is(th:first-child, :is(th, td):last-child) {
+  position: sticky;
+  z-index: 1;
+}
+.points-table th:first-child {
+  left: 0;
+  max-width: 11rem;
+  padding-left: 0.75rem;
+  text-align: left;
+}
+.points-table tbody th > span {
+  display: flex;
+  align-items: center;
+}
+.points-table tbody th > span > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.points-table .standings-table__avatar {
+  flex: none;
+}
+.points-table :is(th, td):last-child {
+  right: 0;
+  padding-right: 0.75rem;
+  font-weight: 700;
+}
+.points-table td.is-winner > span:first-child {
+  display: inline-grid;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  margin-block: -0.4rem; /* No hace más alta su fila. */
+  place-items: center;
+  border-radius: var(--app-radius-pill);
+  background: var(--success-tint);
+  color: var(--foreground);
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .points-table th:first-child {
+    max-width: 8.5rem;
+  }
+}

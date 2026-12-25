@@ -1,0 +1,128 @@
+/* Torneo abierto: encabezado, pestañas, jugadores, rondas, mesas, clasificación y configuración. */
+
+.tournament-masthead {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+  padding: 1.1rem 1.25rem 1rem;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.tournament-masthead::after {
+  content: '✦';
+  position: absolute;
+  top: 0.35rem;
+  right: 7rem;
+  color: rgba(193, 39, 45, 0.2);
+  font-size: 3rem;
+  transform: rotate(16deg);
+}
+.tournament-masthead p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tournament-masthead h1 {
+  position: relative;
+  z-index: 1;
+  margin: 0.2rem 0 0;
+  font-size: var(--app-title-display);
+  line-height: 1;
+}
+.tournament-masthead__event {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.7rem;
+}
+.tournament-masthead__event:empty {
+  display: none;
+}
+.tournament-masthead .app-badge {
+  position: relative;
+  z-index: 1;
+}
+
+.overview-board {
+  padding: 1.1rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.overview-board > header > p,
+.settings-desk header > p,
+.players-ledger > header p {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.overview-board > header h2,
+.settings-desk h2,
+.standings-board h2,
+.players-ledger h2 {
+  margin: 0.25rem 0 0;
+  font-size: var(--app-title-lg);
+}
+.overview-board__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.app-stat-pill {
+  position: relative;
+  display: grid;
+  min-height: 7rem;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 0.95rem 0.4rem 0.95rem 0.4rem;
+  background: var(--pastel-sky);
+}
+.app-stat-pill--plain {
+  grid-template-columns: 1fr;
+}
+.app-stat-pill:nth-child(2) {
+  background: var(--pastel-mint);
+}
+.app-stat-pill:nth-child(3) {
+  background: var(--pastel-butter);
+}
+.app-stat-pill > span {
+  display: grid;
+  grid-row: span 2;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--red);
+}
+.app-stat-pill strong {
+  color: var(--foreground);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.app-stat-pill small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  line-height: 1.2;
+}

@@ -1,0 +1,137 @@
+/* Consola de administración: las secciones van en el sidebar de la app (en celular, como
+   tira dentro de la página); aquí, encabezado, bento de métricas, herramientas y tablas.
+   El activo usa el verde de la acción principal con texto oscuro (contraste > 4.5:1). */
+.admin-console {
+  min-width: 0;
+  container-type: inline-size;
+}
+.admin-sections {
+  display: grid;
+  gap: 1rem;
+}
+.admin-sections ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-sections__item {
+  display: flex;
+  width: 100%;
+  min-height: 2.65rem;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--app-radius-pill);
+  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+  text-align: left;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.admin-sections__item svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  color: var(--red);
+}
+.admin-sections__label {
+  min-width: 0;
+  flex: 1;
+}
+.admin-sections__item:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.admin-sections__item:focus-visible,
+.admin-segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-sections__item.is-active {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  color: var(--foreground);
+}
+.admin-sections__item.is-active svg {
+  color: var(--foreground);
+}
+.admin-sections__count {
+  min-width: 1.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.18rem 0.45rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+.admin-sections__item.is-active .admin-sections__count {
+  border-color: var(--primary-strong);
+  color: var(--foreground);
+}
+.admin-sections__note {
+  margin: 0;
+  padding: 0 0.85rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  line-height: 1.45;
+}
+
+.admin-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.admin-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.admin-breadcrumb li + li::before {
+  content: '/';
+  content: '/' / '';
+  margin-right: 0.4rem;
+}
+.admin-breadcrumb [aria-current='page'] {
+  color: var(--foreground);
+}
+.admin-masthead__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.admin-masthead h1 {
+  margin: 0.2rem 0 0;
+  font-size: var(--app-title-display);
+  font-weight: 900;
+  line-height: 1.05;
+}
+.admin-masthead__summary {
+  min-height: 1.4em;
+  margin: 0.45rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+}
