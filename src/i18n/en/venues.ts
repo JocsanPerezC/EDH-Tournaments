@@ -11,7 +11,7 @@ export const venues = {
   publicData:
     'Anyone can see the address, map pin and contact details. Only public events and tournaments will appear here.',
   privateData:
-    'Public events show the venue name, canton and province. Only you and event participants can see the exact address and contact details.',
+    'Public events show the venue name, city, region and country. Only you and event participants can see the exact address and contact details.',
   profile: 'View venue',
   notFound: 'This venue isn’t publicly available.',
   profileFailed: 'We couldn’t load this venue.',
@@ -42,9 +42,9 @@ export const venues = {
   required: 'Choose a venue or add a new one.',
   choose: 'Select a venue',
   website: 'Website',
-  point: 'Map pin (optional)',
+  point: 'Map pin (recommended)',
   pointHint:
-    'Helps players see the distance and get directions. Only use your location if you’re at the venue.',
+    'With a pin, people can find the venue in nearby searches and on the map. Use your location only if you’re at the venue.',
   pick: 'Select on map',
   adjust: 'Adjust on map',
   hideMap: 'Hide map',
@@ -58,9 +58,11 @@ export const venues = {
   mapFailed: 'The map didn’t finish loading. You can save the address without a pin.',
   form: {
     name: 'Venue name',
-    province: 'Province',
-    canton: 'Canton',
-    district: 'District (optional)',
+    country: 'Country',
+    noCountry: 'We couldn’t find that country.',
+    province: 'State, province or region (optional)',
+    canton: 'City',
+    district: 'Neighborhood or district (optional)',
     address: 'Address (optional)',
     phone: 'Phone number (optional)',
     website: 'Website (optional)',

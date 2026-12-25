@@ -213,12 +213,8 @@
   .events-row {
     gap: 0.5rem;
   }
-  .events-row > .events-actions,
-  .events-row--stat > * {
+  .events-row > .events-actions {
     width: 100%;
-  }
-  .events-row--stat {
-    gap: 0.1rem;
   }
   /* La acción principal va primero y completa; las demás comparten la fila. */
   .events-heading .events-actions .app-button--primary:not(:only-child) {
@@ -614,5 +610,81 @@ html.dark .event-hero__art.is-generated::before {
   }
   .event-hero {
     min-height: 0;
+  }
+}
+
+/* Puntos por fecha: personas a la izquierda, fechas arriba. Nombre y total fijos al deslizar. */
+.points-table {
+  overflow: auto;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+}
+.points-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.points-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--app-text-md);
+  font-variant-numeric: tabular-nums;
+}
+.points-table :is(th, td) {
+  min-width: 2.75rem;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.points-table thead th {
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.points-table tbody :is(th, td) {
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+.points-table :is(th:first-child, :is(th, td):last-child) {
+  position: sticky;
+  z-index: 1;
+}
+.points-table th:first-child {
+  left: 0;
+  max-width: 11rem;
+  padding-left: 0.75rem;
+  text-align: left;
+}
+.points-table tbody th > span {
+  display: flex;
+  align-items: center;
+}
+.points-table tbody th > span > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.points-table .standings-table__avatar {
+  flex: none;
+}
+.points-table :is(th, td):last-child {
+  right: 0;
+  padding-right: 0.75rem;
+  font-weight: 700;
+}
+.points-table td.is-winner > span:first-child {
+  display: inline-grid;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  margin-block: -0.4rem; /* No hace más alta su fila. */
+  place-items: center;
+  border-radius: var(--app-radius-pill);
+  background: var(--success-tint);
+  color: var(--foreground);
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .points-table th:first-child {
+    max-width: 8.5rem;
   }
 }

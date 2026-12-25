@@ -9,7 +9,8 @@ export function eventStandings(editions: Tournament[]) {
     .filter((t) => t.status === 'finalizado' && t.rounds.some((r) => r.status === 'completada'))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const players = new Map<string, Player>();
-  const attendance = new Map<string, { played: number; titles: number }>();
+  /** Puntos de cada cuenta en cada torneo; sin entrada, no jugó esa fecha. */
+  const points = new Map<string, Map<string, number>>();
   const winners = new Map<string, Player[]>();
   const rounds = played.flatMap((tournament) => {
     const keys = new Map(tournament.players.map((p) => [p.id, p.profileId || p.id]));
@@ -19,13 +20,8 @@ export function eventStandings(editions: Tournament[]) {
       if (!row.roundsPlayed) continue;
       const id = key(row.player.id);
       players.set(id, { ...row.player, id, active: true, deck: undefined });
-      const stats = attendance.get(id) ?? { played: 0, titles: 0 };
-      stats.played++;
-      if (row.rank === 1) {
-        stats.titles++;
-        champions.push(row.player);
-      }
-      attendance.set(id, stats);
+      points.set(id, (points.get(id) ?? new Map()).set(tournament.id, row.points));
+      if (row.rank === 1) champions.push(row.player);
     }
     winners.set(tournament.id, champions);
     return tournament.rounds
@@ -55,5 +51,5 @@ export function eventStandings(editions: Tournament[]) {
         tracksFirstBlood,
       })
     : [];
-  return { rows, attendance, winners, tracksKills, tracksFirstBlood, played };
+  return { rows, points, winners, tracksKills, tracksFirstBlood, played };
 }

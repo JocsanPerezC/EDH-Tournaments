@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { ShareButton } from '@/components/ui/ShareButton';
+import { foreignCountry } from '@/domain/countries';
 import type { eventStandings } from '@/domain/eventStandings';
 import {
   daysUntil,
@@ -106,10 +107,11 @@ function OpenEdition({
 }
 
 function Place({ event }: { event: EventDetail }) {
+  const { i18n } = useTranslation();
   return (
     <span className="event-moment__place">
       <MapPin size={16} aria-hidden="true" />
-      {[event.venue, event.canton].filter(Boolean).join(', ')}
+      {[event.venue, event.canton, foreignCountry(event, i18n.language)].filter(Boolean).join(', ')}
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { demoEvents, demoVenues, deleteDemoVenue, saveDemoVenue } from '@/data/demoEvents';
+import { LEGACY_COUNTRY, countryOf } from '@/domain/countries';
 import type { PublicVenue, Venue, VenueDraft } from '@/domain/venues';
 import type { Tournament } from '@/domain/types';
 import { loadSupabase } from '@/lib/supabase/client';
@@ -10,6 +11,12 @@ export async function listVenues() {
   const db = await loadSupabase();
   if (!db)
     return { venues: demoVenues().sort((a, b) => a.name.localeCompare(b.name)), canPublish: true };
+  const current = await db
+    .from('venues')
+    .select(`${fields},country,isPublic:is_public`)
+    .order('name');
+  if (!current.error) return { venues: current.data, canPublish: true };
+  // Falta alguna columna: se prueba sin el país y después sin la visibilidad.
   const { data, error } = await db
     .from('venues')
     .select(`${fields},isPublic:is_public`)
@@ -27,12 +34,26 @@ export async function saveVenue(draft: VenueDraft, id?: string): Promise<Venue> 
   const db = await loadSupabase();
   if (!db) return saveDemoVenue(draft, id);
   const venues = db.from('venues');
-  const { isPublic, ...place } = draft;
+  const { isPublic, country = LEGACY_COUNTRY, ...place } = draft;
   const payload = { ...place, ...(isPublic !== undefined && { is_public: isPublic }) };
-  const query = id ? venues.update(payload).eq('id', id) : venues.insert(payload);
-  const { data, error } = await query.select(fields).single();
+  const write = (values: typeof payload & { country?: string }) =>
+    (id ? venues.update(values).eq('id', id) : venues.insert(values)).select(fields).single();
+  let { data, error } = await write({ ...payload, country });
+  // Sin 20261230120000 no se puede guardar el país. Solo se omite si es el que tendrá después.
+  if (error?.code === 'PGRST204' && country === LEGACY_COUNTRY)
+    ({ data, error } = await write(payload));
   if (error) throw error;
-  return { ...data, isPublic };
+  return { ...data!, country, isPublic };
+}
+
+export type VenueArea = Pick<Venue, 'province' | 'canton'>;
+
+/** Regiones y ciudades ya usadas en un país. Son una ayuda: si fallan, se escribe sin ellas. */
+export async function listVenueAreas(country: string): Promise<VenueArea[]> {
+  const db = await loadSupabase();
+  if (!db) return demoVenues().filter((venue) => countryOf(venue) === country);
+  const { data } = await db.rpc('list_venue_areas', { country });
+  return (data ?? []) as unknown as VenueArea[];
 }
 
 export async function deleteVenue(id: string, local: Tournament[]) {

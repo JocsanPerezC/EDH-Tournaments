@@ -83,6 +83,17 @@
   text-transform: capitalize;
 }
 .event-form__days button[aria-pressed='true'],
+.event-form__zone {
+  display: grid;
+  gap: 0.65rem;
+}
+.event-explorer__place .app-field {
+  margin-top: 0;
+}
+.event-explorer__place .app-search-select {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
 .event-explorer__row .app-button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent-text);

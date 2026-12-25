@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EventBoard } from '@/features/events/components/EventBoard';
@@ -32,6 +32,18 @@ describe('Pestañas del evento', () => {
     expect(screen.getByRole('heading', { name: 'Historial de jornadas' })).toBeVisible();
     fireEvent.keyDown(history, { key: 'ArrowRight' });
     expect(info).toHaveFocus();
+  });
+
+  it('muestra los puntos de cada fecha y deja vacías las que faltan', () => {
+    board(true, '/?tab=standings');
+    const table = screen.getByRole('region', { name: 'Puntos por fecha' });
+    const headers = within(table).getAllByRole('columnheader');
+    expect(headers).toHaveLength((showcaseEventDetail.target ?? 0) + 2);
+    const [, first] = within(table).getAllByRole('row');
+    const cells = within(first).getAllByRole('cell');
+    const values = cells.map((cell) => parseInt(cell.textContent || '0', 10));
+    expect(values.slice(0, -1).reduce((a, b) => a + b, 0)).toBe(values.at(-1));
+    expect(cells.at(-2)).toBeEmptyDOMElement();
   });
 
   it('abre la pestaña de la URL y no muestra la administración al jugador', () => {

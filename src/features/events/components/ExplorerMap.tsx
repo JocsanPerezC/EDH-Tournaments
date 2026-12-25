@@ -36,7 +36,14 @@ function clusters(view: Map, pins: ExplorerPin[]) {
   return groups;
 }
 
-export default function ExplorerMap({ pins }: { pins: ExplorerPin[] }) {
+export default function ExplorerMap({
+  pins,
+  focus,
+}: {
+  pins: ExplorerPin[];
+  /** Los cercanos al lugar elegido. Si hay, el mapa se abre ahí y no en todos los países. */
+  focus: ExplorerPin[];
+}) {
   const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
   const view = useRef<Map | null>(null);
@@ -78,7 +85,7 @@ export default function ExplorerMap({ pins }: { pins: ExplorerPin[] }) {
     const instance = view.current!;
     // La posición del jugador se usa solo para ordenar la lista en su navegador.
     instance.fitBounds(
-      pins.map((pin) => pin.coords),
+      (focus.length ? focus : pins).map((pin) => pin.coords),
       { padding: [44, 48], maxZoom: 16, animate: false },
     );
     const markers = layerGroup().addTo(instance);
@@ -124,7 +131,7 @@ export default function ExplorerMap({ pins }: { pins: ExplorerPin[] }) {
       instance.off('zoomend', renderPins);
       markers.remove();
     };
-  }, [pins, t]);
+  }, [pins, focus, t]);
 
   return (
     <>

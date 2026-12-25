@@ -20,12 +20,14 @@ const VenueMap = lazy(() =>
 
 type Props = {
   value: VenuePoint;
+  country?: string;
+  near?: [number, number][];
   gps: ReturnType<typeof useEventLocation>;
   onChange: (point: VenuePoint) => void;
   disabled: boolean;
 };
 
-export function VenueLocation({ value, onChange, disabled, gps }: Props) {
+export function VenueLocation({ value, country, near, onChange, disabled, gps }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { state, locate } = gps;
@@ -77,7 +79,13 @@ export function VenueLocation({ value, onChange, disabled, gps }: Props) {
       )}
       {open && (
         <Suspense fallback={<p role="status">{t('app.common.loading')}</p>}>
-          <VenueMap value={value} onChange={onChange} disabled={locked} />
+          <VenueMap
+            value={value}
+            country={country}
+            near={near}
+            onChange={onChange}
+            disabled={locked}
+          />
         </Suspense>
       )}
       <div role="status" className="events-actions">

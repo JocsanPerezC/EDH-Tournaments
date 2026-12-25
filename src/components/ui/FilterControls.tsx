@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type InputHTMLAttributes,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useAnchoredLayer } from '@/components/ui/useAnchoredLayer';
@@ -193,11 +200,14 @@ export function SearchSelect<T extends string>({
   value,
   onChange,
   emptyLabel,
+  inputProps,
 }: {
   options: FilterOption<T>[];
   value: T;
   onChange: (value: T) => void;
   emptyLabel: string;
+  /** id, disabled o los atributos de error del campo. */
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -245,6 +255,7 @@ export function SearchSelect<T extends string>({
       choose(matches[active]);
     } else if (open && event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation(); // Cierra la lista y no el diálogo que la contiene.
       setOpen(false);
     }
   };
@@ -252,6 +263,7 @@ export function SearchSelect<T extends string>({
   return (
     <span className="app-search-select">
       <input
+        {...inputProps}
         ref={field}
         type="text"
         role="combobox"

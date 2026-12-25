@@ -82,6 +82,7 @@ export function VenueSelect({
       )}
       {creating && add && (
         <VenueDialog
+          venues={venues}
           canPublish
           onClose={() => setCreating(false)}
           onSaved={(v) => {

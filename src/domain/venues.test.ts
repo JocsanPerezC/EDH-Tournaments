@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { directionsUrl, normalizedWebsite, validPhone } from '@/domain/venues';
+import {
+  directionsUrl,
+  normalizedWebsite,
+  validPhone,
+  venueAddress,
+  venueArea,
+} from '@/domain/venues';
 
 describe('Datos públicos de una sede', () => {
   it('admite enlaces web y descarta otros protocolos y credenciales', () => {
@@ -24,6 +30,14 @@ describe('Datos públicos de una sede', () => {
     expect(validPhone('123')).toBe(false);
     expect(validPhone('1234567890123456')).toBe(false);
     expect(validPhone('55555;123')).toBe(false);
+  });
+  it('omite la región vacía y no repite nombres iguales', () => {
+    const place = { address: 'Calle 1', canton: 'Singapur', province: '' };
+    expect(venueArea(place)).toBe('Singapur');
+    expect(venueAddress(place, 'Singapur')).toBe('Calle 1, Singapur');
+    expect(venueArea({ canton: 'Cartago', province: 'Cartago' }, 'Costa Rica')).toBe(
+      'Cartago, Costa Rica',
+    );
   });
   it('usa el punto incluso en el ecuador y recurre a la dirección si falta', () => {
     expect(

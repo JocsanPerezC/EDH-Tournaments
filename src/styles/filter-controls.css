@@ -101,7 +101,7 @@
 }
 /* Lista y panel van en un portal al body con position: fixed (ver FilterControls). */
 .app-filter-select__list {
-  z-index: 40;
+  z-index: 60; /* Sobre los diálogos (50), que también tienen campos con lista. */
   max-width: calc(100vw - 1.5rem);
   overflow-y: auto;
   margin: 0;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
+import { PointsByDate } from '@/features/events/components/PointsByDate';
 import type { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { EventDetail } from '@/domain/events';
@@ -22,9 +23,8 @@ export function EventResults({
   format: (date: string) => string;
 }) {
   const { t, i18n } = useTranslation();
-  const { played, attendance, rows, winners, tracksKills, tracksFirstBlood } = results;
+  const { played, rows, winners, tracksKills, tracksFirstBlood } = results;
   const { commanders } = useMemo(() => organizerStatistics(played), [played]);
-  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
   const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
   const history = [
     ...event.exceptions,
@@ -80,54 +80,36 @@ export function EventResults({
     );
   return (
     <>
+      {rows.length > 0 && (
+        <section className="app-panel events-section">
+          <h2>{t('app.events.pointsByDate')}</h2>
+          <p>{t('app.events.scoring')}</p>
+          <PointsByDate results={results} target={event.target} format={format} />
+        </section>
+      )}
       <section className="app-panel events-section">
         <h2>{t('app.events.standings')}</h2>
         {rows.length ? (
-          <>
-            <p>{t('app.events.scoring')}</p>
-            <StandingsTable
-              rows={rows}
-              tracksKills={tracksKills}
-              tracksFirstBlood={tracksFirstBlood}
-            />
-          </>
+          <StandingsTable
+            rows={rows}
+            tracksKills={tracksKills}
+            tracksFirstBlood={tracksFirstBlood}
+          />
         ) : (
           <p>{t('app.events.noResults')}</p>
         )}
       </section>
-      {rows.length > 0 && (
+      {commanders.length > 0 && (
         <section className="app-panel events-section">
-          <h2>{t('app.events.statistics')}</h2>
+          <h2>{t('app.events.commanders')}</h2>
           <ul>
-            {rows.map(({ player }) => {
-              const stats = attendance.get(player.id)!;
-              return (
-                <li className="events-row events-row--stat" key={player.id}>
-                  <strong>{player.name}</strong>
-                  <span>
-                    {t('app.events.attendance', {
-                      ...stats,
-                      total: played.length,
-                      percent: percent.format(stats.played / played.length),
-                    })}
-                  </span>
-                </li>
-              );
-            })}
+            {commanders.map((c) => (
+              <li key={c.name} className="events-row">
+                <strong>{c.name}</strong>
+                <span>{t('app.events.players', { count: c.registrations })}</span>
+              </li>
+            ))}
           </ul>
-          {commanders.length > 0 && (
-            <>
-              <h3 className="font-bold">{t('app.events.commanders')}</h3>
-              <ul>
-                {commanders.map((c) => (
-                  <li key={c.name} className="events-row">
-                    <strong>{c.name}</strong>
-                    <span>{t('app.events.players', { count: c.registrations })}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </section>
       )}
     </>

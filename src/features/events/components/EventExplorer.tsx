@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, LocateFixed, MapPin, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FilterSelect, SearchField } from '@/components/ui/FilterControls';
+import { FilterSelect, SearchField, SearchSelect } from '@/components/ui/FilterControls';
 import {
   eventStatus,
   eventTime,
@@ -13,7 +13,9 @@ import {
 } from '@/domain/events';
 import { BRACKETS } from '@/domain/tournamentRules';
 import { useEventLocation, type EventLocation } from '@/components/venues/useEventLocation';
-import { venueAddress, type Venue, type VenuePoint } from '@/domain/venues';
+import { countryName, countryOf, foreignCountry, homeCountry } from '@/domain/countries';
+import { cityKey, distanceKm, knownCities, plainText } from '@/domain/places';
+import { venueAddress, venueArea, type Venue } from '@/domain/venues';
 import { ExplorerViews } from '@/features/events/components/ExplorerViews';
 import type { ExplorerPin } from '@/features/events/components/ExplorerMap';
 
@@ -30,20 +32,10 @@ const ExplorerMap = lazy(() =>
   import('@/features/events/components/ExplorerMap').catch(() => ({ default: MapUnavailable })),
 );
 
-function distanceKm(point: EventLocation | null, event: VenuePoint) {
-  if (!point || event.latitude === null || event.longitude === null) return Infinity;
-  const radians = Math.PI / 180;
-  const a =
-    Math.sin(((event.latitude - point.latitude) * radians) / 2) ** 2 +
-    Math.cos(event.latitude * radians) *
-      Math.cos(point.latitude * radians) *
-      Math.sin(((event.longitude - point.longitude) * radians) / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
-}
-
-const normalize = (value: string) =>
-  value.trim().toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-const empty = { query: '', province: '', canton: '', format: '', date: '', bracket: '' };
+const empty = { query: '', format: '', date: '', bracket: '' };
+// Infinity - Infinity no es un orden: dos lugares sin punto empatan.
+const compare = (a: number, b: number) => (a === b ? 0 : a - b);
+const RADII = ['10', '25', '50', '100'];
 
 export function EventExplorer({ events, venues }: { events: EventSeries[]; venues?: Venue[] }) {
   const { t, i18n } = useTranslation();
@@ -57,31 +49,55 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
   const eventFilters = useState(empty);
   const venueFilters = useState(empty);
   const [filters, setFilters] = view.venues ? venueFilters : eventFilters;
-  const [point, setPoint] = useState<EventLocation | null>(null);
+  // El lugar elegido vale para Eventos y para Sedes: una ciudad o la ubicación del dispositivo.
+  const [city, setCity] = useState('');
+  const [here, setHere] = useState<EventLocation | null>(null);
+  const [radius, setRadius] = useState('');
   const { locate, state } = useEventLocation();
-  const { query, province, date, canton, format, bracket } = filters;
-  const visible = (view.venues ? [] : events).filter(
+  const { query, date, format, bracket } = filters;
+  const published = events.filter(
     (event) => event.visibility === 'public' && eventStatus(event) === 'active',
   );
-  const places = view.venues ? (venues?.filter((v) => v.isPublic) ?? []) : [];
-  const matchesArea = (place: Venue | EventSeries) => {
-    if ((province && place.province !== province) || (canton && place.canton !== canton))
-      return false;
+  const visible = view.venues ? [] : published;
+  const directory = venues?.filter((v) => v.isPublic) ?? [];
+  const places = view.venues ? directory : [];
+  // Las coordenadas de una sede privada no se usan aunque llegaran.
+  const cities = knownCities([...directory, ...published.filter((e) => e.venuePublic !== false)]);
+  const point = here ?? cities.get(city) ?? null;
+  /** Sin punto público se ordena por el centro de su ciudad, pero no se muestra la distancia. */
+  const distances = (place: Venue | EventSeries) => {
+    const hidden = 'venue' in place && place.venuePublic === false;
+    const km = hidden ? Infinity : distanceKm(point, place);
+    const order = Number.isFinite(km) ? km : distanceKm(point, cities.get(cityKey(place))) + 0.001;
+    // Sin elegir un lugar, primero lo del propio país.
+    return { km, order: point ? order : Number(countryOf(place) !== homeCountry()) };
+  };
+  const inRadius = ({ order }: { order: number }) => !point || !radius || order <= Number(radius);
+  const matchesQuery = (place: Venue | EventSeries) => {
     if (!query) return true;
-    const fields = [place.name, place.canton, place.province];
+    const fields = [
+      place.name,
+      place.canton,
+      place.province,
+      countryName(countryOf(place), i18n.language),
+    ];
     if ('venue' in place) fields.push(place.venue);
     if (!('venue' in place) || place.venuePublic !== false)
       fields.push(place.district ?? '', place.address);
-    return normalize(fields.join(' ')).includes(normalize(query));
+    return plainText(fields.join(' ')).includes(plainText(query));
   };
   const venueMatches = places
-    .filter(matchesArea)
-    .map((venue) => ({ venue, km: distanceKm(point, venue) }))
-    .sort((a, b) => a.km - b.km || a.venue.name.localeCompare(b.venue.name, i18n.language));
+    .filter(matchesQuery)
+    .map((venue) => ({ venue, ...distances(venue) }))
+    .filter(inRadius)
+    .sort(
+      (a, b) =>
+        compare(a.order, b.order) || a.venue.name.localeCompare(b.venue.name, i18n.language),
+    );
   const matches = visible
     .flatMap((event) => {
       if (
-        !matchesArea(event) ||
+        !matchesQuery(event) ||
         (format && event.format !== format) ||
         (bracket && Number(bracket) !== event.maxBracket) ||
         (date && date < localDate(event.timeZone))
@@ -89,37 +105,28 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
         return [];
       const [next] = upcomingDates(event, 1, date || undefined);
       if (!next || (date && next !== date)) return [];
-      return [
-        { event, next, km: event.venuePublic === false ? Infinity : distanceKm(point, event) },
-      ];
+      return [{ event, next, ...distances(event) }];
     })
+    .filter(inRadius)
     .sort(
       (a, b) =>
-        a.km - b.km ||
+        compare(a.order, b.order) ||
         a.next.localeCompare(b.next) ||
         eventTime(a.event, a.next).localeCompare(eventTime(b.event, b.next)),
     );
 
-  function select(key: 'province' | 'canton' | 'format' | 'bracket', label: string) {
+  function select(key: 'format' | 'bracket', label: string) {
     const values =
       key === 'bracket'
         ? BRACKETS.map(String)
-        : [
-            ...new Set(
-              key === 'format'
-                ? visible.map((event) => event.format)
-                : (view.venues ? places : visible)
-                    .filter((place) => key !== 'canton' || !province || place.province === province)
-                    .map((place) => place[key]),
-            ),
-          ].sort((a, b) => a.localeCompare(b, i18n.language));
+        : [...new Set(visible.map((event) => event.format))].sort((a, b) =>
+            a.localeCompare(b, i18n.language),
+          );
     return (
       <FilterSelect
         label={label}
         value={filters[key]}
-        onChange={(value) =>
-          setFilters({ ...filters, [key]: value, ...(key === 'province' ? { canton: '' } : {}) })
-        }
+        onChange={(value) => setFilters({ ...filters, [key]: value })}
         options={[
           { value: '', label },
           ...values.map((value) => ({
@@ -140,25 +147,27 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
     maximumFractionDigits: 1,
   });
   const count = matches.length + venueMatches.length;
-  const pins: ExplorerPin[] = [];
+  const pins: (ExplorerPin & { km: number })[] = [];
   if (view.map) {
-    for (const { event, next } of matches) {
+    for (const { event, next, km } of matches) {
       if (event.venuePublic === false || event.latitude === null || event.longitude === null)
         continue;
       pins.push({
+        km,
         coords: [event.latitude, event.longitude],
         name: event.name,
         href: '/e/' + event.id,
         detail: [event.venue, weekday.format(new Date(next)), eventTime(event, next)].join(' · '),
       });
     }
-    for (const { venue } of venueMatches) {
+    for (const { venue, km } of venueMatches) {
       if (venue.latitude === null || venue.longitude === null) continue;
       pins.push({
+        km,
         coords: [venue.latitude, venue.longitude],
         name: venue.name,
         href: '/s/' + venue.id,
-        detail: venueAddress(venue),
+        detail: venueAddress(venue, foreignCountry(venue, i18n.language)),
       });
     }
   }
@@ -179,49 +188,96 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
               onChange={(query) => setFilters({ ...filters, query })}
               label={t(view.venues ? 'app.eventFields.searchVenues' : 'app.eventFields.search')}
             />
+          </div>
+          <div className="event-explorer__row event-explorer__place">
+            <SearchSelect
+              value={city}
+              onChange={(value) => {
+                setCity(value);
+                setHere(null);
+              }}
+              options={[
+                {
+                  value: '',
+                  label: t(here ? 'app.eventFields.myLocation' : 'app.eventFields.anywhere'),
+                },
+                ...[...cities.values()]
+                  .map((item) => ({
+                    value: item.key,
+                    label: venueArea(item, foreignCountry(item, i18n.language)),
+                  }))
+                  .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
+              ]}
+              emptyLabel={t('app.eventFields.noCity')}
+              inputProps={{ 'aria-label': t('app.eventFields.near') }}
+            />
             <Button
               type="button"
               className="app-button app-button--secondary"
               variant="outline"
-              aria-pressed={Boolean(point)}
+              aria-pressed={Boolean(here)}
               disabled={state === 'pending'}
-              onClick={() => (point ? setPoint(null) : locate(setPoint))}
+              onClick={() =>
+                here
+                  ? setHere(null)
+                  : locate((point) => {
+                      setHere(point);
+                      setCity('');
+                    })
+              }
             >
               <LocateFixed aria-hidden size={17} />
               {state === 'pending' ? t('app.eventFields.locating') : t('app.eventFields.nearby')}
             </Button>
+            {point && (
+              <FilterSelect
+                label={t('app.eventFields.radius')}
+                value={radius}
+                onChange={setRadius}
+                options={[
+                  { value: '', label: t('app.eventFields.anyRadius') },
+                  ...RADII.map((km) => ({ value: km, label: t('app.eventFields.within', { km }) })),
+                ]}
+              />
+            )}
           </div>
           {state === 'unavailable' && (
             <p role="alert" className="app-field-error">
               {t('app.eventFields.locationFailed')}
             </p>
           )}
-          <div className="event-explorer__row">
-            {select('province', t('app.eventFields.province'))}
-            {select('canton', t('app.eventFields.canton'))}
-            {!view.venues && (
-              <>
-                {select('format', t('app.dashboard.filters.format'))}
-                {select('bracket', t('app.eventFields.bracket'))}
-                <label className="event-explorer__date">
-                  {t('app.eventFields.date')}
-                  <input
-                    className="app-field"
-                    type="date"
-                    value={date}
-                    onChange={(e) => setFilters({ ...filters, date: e.target.value })}
-                  />
-                </label>
-              </>
-            )}
-          </div>
+          {!view.venues && (
+            <div className="event-explorer__row">
+              {select('format', t('app.dashboard.filters.format'))}
+              {select('bracket', t('app.eventFields.bracket'))}
+              <label className="event-explorer__date">
+                {t('app.eventFields.date')}
+                <input
+                  className="app-field"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+                />
+              </label>
+            </div>
+          )}
         </div>
         <div className="event-explorer__count">
           <strong role="status">
             {t(view.venues ? 'app.eventFields.venueResults' : 'app.eventFields.results', { count })}
           </strong>
-          {Object.values(filters).some(Boolean) && (
-            <Button type="button" size="sm" variant="ghost" onClick={() => setFilters(empty)}>
+          {(point || Object.values(filters).some(Boolean)) && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setFilters(empty);
+                setCity('');
+                setHere(null);
+                setRadius('');
+              }}
+            >
               {t('app.dashboard.filters.clear')}
             </Button>
           )}
@@ -235,7 +291,7 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
         )}
         {pins.length > 0 && (
           <Suspense fallback={<p role="status">{t('app.common.loading')}</p>}>
-            <ExplorerMap pins={pins} />
+            <ExplorerMap pins={pins} focus={pins.filter((pin) => pin.km <= 50)} />
           </Suspense>
         )}
         {view.map && pins.length < count && (
@@ -252,9 +308,7 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
                 </span>
                 <div className="event-result__details">
                   <div className="event-result__when">
-                    <span>
-                      {venue.canton}, {venue.province}
-                    </span>
+                    <span>{venueArea(venue, foreignCountry(venue, i18n.language))}</span>
                     {Number.isFinite(km) && <span>{distance.format(km)}</span>}
                   </div>
                   <h2>{venue.name}</h2>
@@ -291,7 +345,7 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
                     <h2>{event.name}</h2>
                     <p>
                       <MapPin size={16} aria-hidden />
-                      {event.venue} · {event.canton}, {event.province}
+                      {event.venue} · {venueArea(event, foreignCountry(event, i18n.language))}
                     </p>
                     <div className="event-result__tags">
                       <span>{event.format}</span>

@@ -9,6 +9,10 @@
 .venue-form__row {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
+/* País y región; ciudad y barrio. */
+.venue-form__row--place {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
 .venue-field {
   min-width: 0;
 }

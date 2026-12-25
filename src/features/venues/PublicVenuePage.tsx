@@ -6,6 +6,7 @@ import { ShareButton } from '@/components/ui/ShareButton';
 import { Button } from '@/components/ui/button';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import { eventStatus, eventTime, upcomingDates } from '@/domain/events';
+import { countryName, countryOf, foreignCountry } from '@/domain/countries';
 import { venueAddress, type PublicVenue, type VenueTournament } from '@/domain/venues';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -29,7 +30,8 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
   const ordered = [...venue.tournaments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const active = ordered.filter((item) => item.status === 'activo');
   const past = ordered.filter((item) => item.status === 'finalizado');
-  const address = venueAddress(venue);
+  const address = venueAddress(venue, foreignCountry(venue, i18n.language));
+  const directions = venueAddress(venue, countryName(countryOf(venue), i18n.language));
 
   function row(item: VenueTournament) {
     const stamp = item.eventDate
@@ -67,7 +69,7 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
           <p>{address}</p>
         </div>
         <div className="events-when">
-          <VenueLinks place={venue} description={venue.name + ', ' + address} />
+          <VenueLinks place={venue} description={venue.name + ', ' + directions} />
           {supabaseConfigured && (
             <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
           )}

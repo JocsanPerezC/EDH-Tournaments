@@ -15,16 +15,20 @@ import type { VenuePoint } from '@/domain/venues';
 
 type Props = {
   value: VenuePoint;
+  country?: string;
+  /** Otras sedes en ese país: sin punto marcado, el mapa se abre donde están. */
+  near?: [number, number][];
   onChange: (point: VenuePoint) => void;
   disabled: boolean;
 };
 
-export default function VenueMap({ value, onChange, disabled }: Props) {
+export default function VenueMap({ value, country = '', near, onChange, disabled }: Props) {
   const { t } = useTranslation();
   const hintId = useId();
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<Map | null>(null);
   const pin = useRef<Marker | null>(null);
+  const shown = useRef('');
   const [failed, setFailed] = useState(false);
   const { latitude, longitude } = value;
 
@@ -64,8 +68,14 @@ export default function VenueMap({ value, onChange, disabled }: Props) {
   useEffect(() => {
     const view = instance.current!;
     pin.current?.remove();
+    const moved = shown.current !== country;
+    shown.current = country;
     if (latitude === null || longitude === null) {
-      if (!view.getZoom()) view.setView([9.95, -84.1], 7);
+      // Al quitar el punto el mapa no se mueve; al cambiar de país, sí.
+      if (view.getZoom() !== undefined && !moved) return;
+      if (near?.length) view.fitBounds(near, { padding: [40, 40], maxZoom: 12, animate: false });
+      else if (country === 'CR') view.setView([9.95, -84.1], 7);
+      else view.setView([15, 0], 2);
       return;
     }
     const point: [number, number] = [latitude, longitude];
@@ -76,7 +86,7 @@ export default function VenueMap({ value, onChange, disabled }: Props) {
       interactive: false,
       keyboard: false,
     }).addTo(view);
-  }, [latitude, longitude, t]);
+  }, [latitude, longitude, country, near, t]);
 
   useEffect(() => {
     const view = instance.current!;

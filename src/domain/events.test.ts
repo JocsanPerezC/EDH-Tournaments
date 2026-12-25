@@ -126,7 +126,7 @@ describe('Clasificación del evento', () => {
     second.players[0].name = 'Anita';
     const pending = edition('2027-01-09', [3, 0, 0], ['b', 'a', 'd']);
     pending.status = 'activo';
-    const { rows, attendance, winners } = eventStandings([pending, second, first]);
+    const { rows, points, winners } = eventStandings([pending, second, first]);
     expect(rows).toHaveLength(4);
     expect(rows[0]).toMatchObject({
       player: { name: 'Anita' },
@@ -138,8 +138,11 @@ describe('Clasificación del evento', () => {
       rank: 1,
     });
     expect(rows[1].points).toBe(3);
-    expect(attendance.get('a')).toEqual({ played: 2, titles: 1 });
-    expect(attendance.get('d')).toEqual({ played: 1, titles: 0 });
+    // Cada fecha por separado: suman el total y quien faltó no tiene entrada.
+    for (const row of rows)
+      expect([...points.get(row.player.id)!.values()].reduce((a, b) => a + b, 0)).toBe(row.points);
+    expect(points.get('a')?.size).toBe(2);
+    expect(points.get('d')?.size).toBe(1);
     expect(winners.get(first.id)?.map((player) => player.name)).toEqual(['Ana']);
   });
   it('comparte puestos al empatar en todos los criterios y no suma kills desactivadas', () => {

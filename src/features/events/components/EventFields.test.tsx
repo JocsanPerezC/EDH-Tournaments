@@ -86,6 +86,27 @@ describe('EventForm', () => {
     });
   });
 
+  it('avisa si la hora no es la del país de la sede y permite corregirla', () => {
+    const onSave = vi.fn();
+    render(
+      <EventForm
+        venues={[{ ...venue, country: 'ES' }]}
+        initial={{ ...sample, timeZone: 'America/Costa_Rica' }}
+        onSave={onSave}
+        busy={false}
+        onCancel={vi.fn()}
+      />,
+    );
+    const button = () =>
+      screen.queryByRole('button', {
+        name: i18n.t('app.eventFields.useZone', { zone: 'Europe/Madrid' }),
+      });
+    fireEvent.click(button()!);
+    expect(button()).toBeNull();
+    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    expect(onSave.mock.calls[0][0]).toMatchObject({ timeZone: 'Europe/Madrid', country: 'ES' });
+  });
+
   it('marca la fecha final inválida y la falta de sede sin enviar el formulario', () => {
     const onSave = vi.fn();
     render(
@@ -178,7 +199,7 @@ describe('EventExplorer', () => {
           <EventExplorer
             events={[
               sample,
-              { ...sample, id: 'far', latitude: 9.9, longitude: -84 },
+              { ...sample, id: 'far', canton: 'Otra', latitude: 9.9, longitude: -84 },
               { ...sample, id: 'near', ...nearby },
             ]}
           />
@@ -188,7 +209,7 @@ describe('EventExplorer', () => {
       const button = screen.getByRole('button', { name: i18n.t('app.eventFields.nearby') });
       expect(getCurrentPosition).not.toHaveBeenCalled();
       fireEvent.click(button);
-      expect(order()).toEqual(['/e/near', '/e/far', '/e/sample']);
+      expect(order()).toEqual(['/e/near', '/e/sample', '/e/far']);
       fireEvent.click(button);
       expect(order()).toEqual(['/e/sample', '/e/far', '/e/near']);
       expect(getCurrentPosition).toHaveBeenCalledTimes(1);

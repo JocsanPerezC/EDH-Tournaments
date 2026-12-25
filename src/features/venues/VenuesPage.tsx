@@ -12,6 +12,7 @@ import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import { deleteVenue } from '@/data/venueRepository';
+import { countryName, countryOf, foreignCountry } from '@/domain/countries';
 import { venueAddress, type Venue } from '@/domain/venues';
 import { supabaseConfigured } from '@/lib/supabase/client';
 
@@ -86,6 +87,7 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
       />
       {editing && (
         <VenueDialog
+          venues={venues}
           canPublish={canPublish}
           initial={editing === 'new' ? undefined : editing}
           onClose={() => edit(undefined)}
@@ -122,7 +124,7 @@ export function VenueList({
   onEdit: (venue: Venue) => void;
   onDelete: (venue: Venue) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!venues.length)
     return (
       <section className="app-panel events-empty">
@@ -186,8 +188,13 @@ export function VenueList({
               />
             </div>
           </div>
-          <p>{venueAddress(venue)}</p>
-          <VenueLinks place={venue} description={venue.name + ', ' + venueAddress(venue)} />
+          <p>{venueAddress(venue, foreignCountry(venue, i18n.language))}</p>
+          <VenueLinks
+            place={venue}
+            description={
+              venue.name + ', ' + venueAddress(venue, countryName(countryOf(venue), i18n.language))
+            }
+          />
         </li>
       ))}
     </ul>

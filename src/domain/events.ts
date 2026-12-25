@@ -28,6 +28,7 @@ export type EventDraft = Required<
   district?: string;
   phone?: string;
   website?: string;
+  country?: string;
   province: string;
   canton: string;
   address: string;
@@ -96,6 +97,7 @@ export function newEventDraft(): EventDraft {
     district: '',
     phone: '',
     website: '',
+    country: '',
     province: '',
     canton: '',
     address: '',

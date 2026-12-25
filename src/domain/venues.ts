@@ -1,3 +1,4 @@
+import { homeCountry } from '@/domain/countries';
 import type { EventSeries } from '@/domain/events';
 import type { Tournament } from '@/domain/types';
 
@@ -6,7 +7,11 @@ export type VenuePoint = { latitude: number | null; longitude: number | null };
 export type VenueDraft = VenuePoint & {
   isPublic?: boolean;
   name: string;
+  /** Código ISO. Falta en las sedes anteriores: léelo con `countryOf`. */
+  country?: string;
+  /** Provincia, estado o región; vacía donde no se usa. */
   province: string;
+  /** Ciudad o cantón. */
   canton: string;
   district: string;
   address: string;
@@ -23,6 +28,7 @@ export type PublicVenue = Venue & { events: EventSeries[]; tournaments: VenueTou
 export function newVenueDraft(): VenueDraft {
   return {
     name: '',
+    country: homeCountry(),
     province: '',
     canton: '',
     district: '',
@@ -66,6 +72,7 @@ export function eventLocation({
   id,
   isPublic,
   name,
+  country,
   province,
   canton,
   district,
@@ -79,6 +86,7 @@ export function eventLocation({
     venueId: id,
     venuePublic: isPublic,
     venue: name,
+    country,
     province,
     canton,
     district,
@@ -90,15 +98,25 @@ export function eventLocation({
   };
 }
 
-export function venueAddress(place: {
-  address: string;
-  district?: string;
-  canton: string;
-  province: string;
-}) {
-  const parts = [place.address, place.district, place.canton, place.province].filter(Boolean);
-  // «Cartago, Cartago»: el cantón central se llama igual que su provincia.
-  return parts.filter((part, index) => part !== parts[index - 1]).join(', ');
+type Area = { canton: string; province: string };
+
+// «Cartago, Cartago»: el cantón central se llama igual que su provincia.
+const join = (parts: (string | undefined)[]) =>
+  parts
+    .filter(Boolean)
+    .filter((part, index, all) => part !== all[index - 1])
+    .join(', ');
+
+/** Ciudad y región. `country` es el nombre a mostrar, normalmente el de `foreignCountry`. */
+export function venueArea({ canton, province }: Area, country?: string) {
+  return join([canton, province, country]);
+}
+
+export function venueAddress(
+  place: Area & { address: string; district?: string },
+  country?: string,
+) {
+  return join([place.address, place.district, place.canton, place.province, country]);
 }
 
 export function directionsUrl(place: VenuePoint, description: string) {

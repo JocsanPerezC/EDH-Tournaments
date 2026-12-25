@@ -11,7 +11,7 @@ export const venues = {
   publicData:
     'Cualquiera podrá consultar la dirección, la ubicación marcada y el contacto. Solo se mostrarán los eventos y torneos públicos.',
   privateData:
-    'En los eventos públicos se verán el nombre, el cantón y la provincia. Solo tú y los participantes del evento podrán consultar la dirección exacta y el contacto.',
+    'En los eventos públicos se verán el nombre, la ciudad, la región y el país. Solo tú y los participantes del evento podrán consultar la dirección exacta y el contacto.',
   profile: 'Ver sede',
   notFound: 'Esta sede no está disponible públicamente.',
   profileFailed: 'No pudimos cargar esta sede.',
@@ -42,8 +42,9 @@ export const venues = {
   required: 'Elige una sede o agrega una nueva.',
   choose: 'Selecciona una sede',
   website: 'Sitio web',
-  point: 'Punto en el mapa (opcional)',
-  pointHint: 'Permite ver la distancia y cómo llegar. Usa tu ubicación solo si estás en la sede.',
+  point: 'Punto en el mapa (recomendado)',
+  pointHint:
+    'Con el punto, la sede sale al buscar lugares cercanos y se ve en el mapa. Usa tu ubicación solo si estás en la sede.',
   pick: 'Seleccionar en el mapa',
   adjust: 'Ajustar en el mapa',
   hideMap: 'Ocultar mapa',
@@ -57,9 +58,11 @@ export const venues = {
   mapFailed: 'El mapa no terminó de cargar. Puedes guardar la dirección sin marcar un punto.',
   form: {
     name: 'Nombre de la sede',
-    province: 'Provincia',
-    canton: 'Cantón',
-    district: 'Distrito (opcional)',
+    country: 'País',
+    noCountry: 'No encontramos ese país.',
+    province: 'Provincia, estado o región (opcional)',
+    canton: 'Ciudad o cantón',
+    district: 'Barrio, distrito o zona (opcional)',
     address: 'Dirección (opcional)',
     phone: 'Teléfono (opcional)',
     website: 'Sitio web (opcional)',

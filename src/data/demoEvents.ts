@@ -7,6 +7,7 @@ import {
   type EventSeries,
 } from '@/domain/events';
 import { uid, type Tournament } from '@/domain/types';
+import { LEGACY_COUNTRY } from '@/domain/countries';
 import { eventLocation, newVenueDraft, type Venue, type VenueDraft } from '@/domain/venues';
 
 const key = 'torneos-tcg.events.v1';
@@ -33,7 +34,7 @@ function readCalendar() {
         !v.district,
     );
     if (!match) {
-      match = { ...newVenueDraft(), ...location, id: uid() };
+      match = { ...newVenueDraft(), country: LEGACY_COUNTRY, ...location, id: uid() };
       venues.push(match);
     }
     event.venueId = match.id;

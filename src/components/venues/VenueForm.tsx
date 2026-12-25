@@ -1,12 +1,15 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { field, primary } from '@/components/ui/classes';
+import { SearchSelect } from '@/components/ui/FilterControls';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
 import { VenueLocation } from '@/components/venues/VenueLocation';
 import { useEventLocation } from '@/components/venues/useEventLocation';
+import { listVenueAreas, type VenueArea } from '@/data/venueRepository';
+import { COUNTRIES, countryName, countryOf } from '@/domain/countries';
 import {
   newVenueDraft,
   normalizedWebsite,
@@ -17,6 +20,8 @@ import {
 
 type Props = {
   initial?: Venue;
+  /** Las demás sedes del organizador, para abrir el mapa cerca de ellas. */
+  venues?: Venue[];
   canPublish?: boolean;
   onSave: (draft: VenueDraft) => Promise<void>;
   onCancel: () => void;
@@ -24,20 +29,58 @@ type Props = {
 };
 
 type TextField = Exclude<keyof VenueDraft, 'isPublic' | 'latitude' | 'longitude'>;
-const required = ['name', 'province', 'canton'] as const;
+const required = ['name', 'country', 'canton'] as const;
 
-export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props) {
-  const { t } = useTranslation();
+export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy }: Props) {
+  const { t, i18n } = useTranslation();
   const id = useId();
   const gps = useEventLocation();
   const savingDisabled = busy || gps.state === 'pending';
-  const [draft, setDraft] = useState<VenueDraft>(() => initial ?? newVenueDraft());
+  const [draft, setDraft] = useState<VenueDraft>(() =>
+    initial ? { ...initial, country: countryOf(initial) } : newVenueDraft(),
+  );
+  const country = draft.country ?? '';
+  const [areas, setAreas] = useState<VenueArea[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const patch = (values: Partial<VenueDraft>) => setDraft((prev) => ({ ...prev, ...values }));
+  const countries = useMemo(
+    () =>
+      COUNTRIES.map((value) => ({ value, label: countryName(value, i18n.language) })).sort((a, b) =>
+        a.label.localeCompare(b.label, i18n.language),
+      ),
+    [i18n.language],
+  );
+  const near = useMemo(
+    () =>
+      (venues ?? []).flatMap(({ latitude, longitude, ...venue }): [number, number][] =>
+        countryOf(venue) === country && latitude !== null && longitude !== null
+          ? [[latitude, longitude]]
+          : [],
+      ),
+    [venues, country],
+  );
+  useEffect(() => {
+    if (!country) return;
+    let live = true;
+    void listVenueAreas(country).then(
+      (items) => live && setAreas(items),
+      () => {},
+    );
+    return () => {
+      live = false;
+      setAreas([]);
+    };
+  }, [country]);
+  // Lo ya escrito en ese país se ofrece al escribir, para no crear «San José» y «San Jose».
+  const region = draft.province.trim();
+  const suggestions = {
+    province: areas.map((area) => area.province),
+    canton: areas.filter((area) => !region || area.province === region).map((area) => area.canton),
+  };
   const website = normalizedWebsite(draft.website);
   const errors: Partial<Record<TextField, string>> = {};
   for (const key of required) {
-    if (!draft[key].trim()) errors[key] = 'app.messages.required';
+    if (!draft[key]?.trim()) errors[key] = 'app.messages.required';
   }
   if (!validPhone(draft.phone)) errors.phone = 'app.venues.form.phoneError';
   if (website === null) errors.website = 'app.venues.form.websiteError';
@@ -57,6 +100,7 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
     await onSave({
       ...(canPublish && { isPublic: draft.isPublic === true }),
       name: draft.name.trim(),
+      country,
       province: draft.province.trim(),
       canton: draft.canton.trim(),
       district: draft.district.trim(),
@@ -71,6 +115,7 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
   function input(key: TextField, maxLength: number, type = 'text') {
     const inputId = id + '-' + key;
     const error = submitted ? errors[key] : undefined;
+    const known = key === 'province' || key === 'canton' ? suggestions[key] : [];
     return (
       <div className="venue-field">
         <label htmlFor={inputId}>{t('app.venues.form.' + key)}</label>
@@ -79,6 +124,7 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
           id={inputId}
           name={'venue-' + key}
           type={type}
+          list={known.length ? inputId + '-list' : undefined}
           value={draft[key]}
           onChange={(e) => patch({ [key]: e.target.value })}
           required={required.some((k) => k === key)}
@@ -86,6 +132,13 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
           disabled={busy}
           {...fieldErrorProps(inputId + '-error', error)}
         />
+        {known.length > 0 && (
+          <datalist id={inputId + '-list'}>
+            {[...new Set(known)].filter(Boolean).map((value) => (
+              <option value={value} key={value} />
+            ))}
+          </datalist>
+        )}
         <FieldError id={inputId + '-error'} error={error} />
       </div>
     );
@@ -113,13 +166,36 @@ export function VenueForm({ initial, canPublish, onSave, onCancel, busy }: Props
           </p>
         </div>
       )}
-      <div className="venue-form__row">
+      <div className="venue-form__row venue-form__row--place">
+        <div className="venue-field">
+          <label htmlFor={id + '-country'}>{t('app.venues.form.country')}</label>
+          <SearchSelect
+            value={country}
+            options={countries}
+            onChange={(country) => patch({ country })}
+            emptyLabel={t('app.venues.form.noCountry')}
+            inputProps={{
+              id: id + '-country',
+              required: true,
+              disabled: busy,
+              ...fieldErrorProps(id + '-country-error', submitted ? errors.country : undefined),
+            }}
+          />
+          <FieldError id={id + '-country-error'} error={submitted ? errors.country : undefined} />
+        </div>
         {input('province', 80)}
         {input('canton', 80)}
         {input('district', 80)}
       </div>
       {input('address', 300)}
-      <VenueLocation value={draft} onChange={patch} disabled={busy} gps={gps} />
+      <VenueLocation
+        value={draft}
+        country={country}
+        near={near}
+        onChange={patch}
+        disabled={busy}
+        gps={gps}
+      />
       <div className="venue-form__row">
         {input('phone', 30, 'tel')}
         {input('website', 300, 'url')}

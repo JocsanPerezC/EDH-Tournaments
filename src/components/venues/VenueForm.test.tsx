@@ -10,6 +10,7 @@ const initial = {
   name: 'Mesa',
   province: 'Alajuela',
   canton: 'San Carlos',
+  country: 'CR',
   latitude: 10.32,
   longitude: -84.43,
 };
@@ -29,6 +30,7 @@ describe('Formulario de sede', () => {
     expect(save).toHaveBeenCalledWith({
       ...newVenueDraft(),
       name: 'Mesa',
+      country: 'CR',
       province: initial.province,
       canton: initial.canton,
       website: 'https://ejemplo.com/',
@@ -50,6 +52,31 @@ describe('Formulario de sede', () => {
     expect(screen.getByText(i18n.t('app.venues.form.phoneError'))).toBeVisible();
     expect(screen.getByText(i18n.t('app.messages.required'))).toBeVisible();
     expect(save).not.toHaveBeenCalled();
+  });
+  it('guarda una sede de otro país sin exigir región y Escape no cierra el diálogo', () => {
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+    const save = vi.fn();
+    const escaped = vi.fn();
+    document.addEventListener('keydown', escaped);
+    render(
+      <VenueForm
+        initial={{ ...initial, province: '' }}
+        onSave={save}
+        onCancel={vi.fn()}
+        busy={false}
+      />,
+    );
+    const country = screen.getByLabelText(i18n.t('app.venues.form.country'));
+    expect(country).toHaveValue('Costa Rica');
+    fireEvent.click(country);
+    fireEvent.keyDown(country, { key: 'Escape' });
+    expect(escaped).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', escaped);
+    fireEvent.click(country);
+    fireEvent.change(country, { target: { value: 'singap' } });
+    fireEvent.keyDown(country, { key: 'Enter' });
+    fireEvent.click(screen.getByText(i18n.t('app.venues.form.save')));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ country: 'SG', province: '' }));
   });
   it('solo solicita GPS a petición y espera el resultado antes de guardar', () => {
     const getCurrentPosition = vi.fn();

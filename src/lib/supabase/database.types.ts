@@ -804,6 +804,7 @@ export type Database = {
         Row: {
           address: string;
           canton: string;
+          country: string;
           district: string;
           id: string;
           is_public: boolean;
@@ -819,6 +820,7 @@ export type Database = {
         Insert: {
           address?: string;
           canton: string;
+          country?: string;
           district?: string;
           id?: string;
           is_public?: boolean;
@@ -833,6 +835,7 @@ export type Database = {
         Update: {
           address?: string;
           canton?: string;
+          country?: string;
           district?: string;
           id?: string;
           is_public?: boolean;
@@ -1058,6 +1061,7 @@ export type Database = {
       };
       list_events: { Args: Record<PropertyKey, never>; Returns: Json };
       list_public_venues: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_venue_areas: { Args: { country: string }; Returns: Json };
       masked_ip: { Args: { ip: string }; Returns: string };
       record_legal_consent: {
         Args: {

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VenueLinks } from '@/components/venues/VenueLinks';
+import { countryName, countryOf, foreignCountry } from '@/domain/countries';
 import { venueAddress } from '@/domain/venues';
 import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
@@ -136,7 +137,9 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
   const end = confirmation === 'end';
   const removing = confirmation === 'delete';
   const confirmKey = removing ? 'remove' : end ? 'end' : 'cancelDate';
-  const location = [event.venue, venueAddress(event)].filter(Boolean).join(', ');
+  const location = [event.venue, venueAddress(event, countryName(countryOf(event), i18n.language))]
+    .filter(Boolean)
+    .join(', ');
   const path = '/e/' + event.id;
   const managing = Boolean(onChange);
   const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
@@ -323,7 +326,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
                 </div>
                 <div>
                   <strong>{event.venue}</strong>
-                  <span>{venueAddress(event)}</span>
+                  <span>{venueAddress(event, foreignCountry(event, i18n.language))}</span>
                   {event.venuePublic && event.venueId && (
                     <Link className="events-link" to={'/s/' + event.venueId}>
                       {t('app.venues.profile')}

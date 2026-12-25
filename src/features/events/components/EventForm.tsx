@@ -14,6 +14,7 @@ import {
   type EventSeries,
 } from '@/domain/events';
 import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamentSetup';
+import { countryName, countryOf, foreignCountry, otherZones } from '@/domain/countries';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { VenueLocation } from '@/components/venues/VenueLocation';
 import { EventImageField, type EventImage } from '@/features/events/components/EventImageField';
@@ -71,6 +72,8 @@ export function EventForm({
     return { ...newEventDraft(), ...(venues?.length === 1 && eventLocation(venues[0])) };
   });
   const selected = venues?.find((venue) => venue.id === draft.venueId);
+  // Al organizar en otro país, la hora del dispositivo no es la de la sede.
+  const venueZones = selected ? otherZones(countryOf(selected), draft.timeZone) : [];
   const [image, setImage] = useState<EventImage>();
   const [submitted, setSubmitted] = useState(false);
   const [tablesEdited, setTablesEdited] = useState(Boolean(initial));
@@ -436,9 +439,34 @@ export function EventForm({
                   {error('venueId')}
                 </label>
               )}
+              {selected && venueZones.length > 0 && (
+                <div className="events-note event-form__zone" role="status">
+                  <p>
+                    {t('app.eventFields.otherZone', {
+                      zone: draft.timeZone.replaceAll('_', ' '),
+                      country: countryName(countryOf(selected), i18n.language),
+                    })}
+                  </p>
+                  {venueZones.length <= 4 && (
+                    <div className="events-actions">
+                      {venueZones.map((timeZone) => (
+                        <Button
+                          type="button"
+                          key={timeZone}
+                          className="app-button app-button--secondary"
+                          variant="outline"
+                          onClick={() => patch({ timeZone })}
+                        >
+                          {t('app.eventFields.useZone', { zone: timeZone.replaceAll('_', ' ') })}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               {selected && (
                 <p>
-                  {venueAddress(selected)}{' '}
+                  {venueAddress(selected, foreignCountry(selected, i18n.language))}{' '}
                   {canPublish && (
                     <> · {t(selected.isPublic ? 'app.venues.public' : 'app.venues.private')}</>
                   )}
@@ -540,6 +568,7 @@ export function EventForm({
       </form>
       {addingVenue && onVenueAdded && (
         <VenueDialog
+          venues={venues ?? undefined}
           canPublish={canPublish}
           onClose={() => setAddingVenue(false)}
           onSaved={(venue) => {

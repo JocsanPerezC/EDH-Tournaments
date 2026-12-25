@@ -14,6 +14,7 @@ import { eventLocation, newVenueDraft, type Venue } from '@/domain/venues';
 export const showcaseVenues: Venue[] = [
   {
     ...newVenueDraft(),
+    country: 'CR',
     id: 'sede-mesa',
     isPublic: true,
     name: 'La Mesa de Cartas',
@@ -28,6 +29,7 @@ export const showcaseVenues: Venue[] = [
   },
   {
     ...newVenueDraft(),
+    country: 'CR',
     id: 'sede-dado',
     isPublic: true,
     name: 'El Dado Azul',

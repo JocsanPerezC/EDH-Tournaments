@@ -7,12 +7,13 @@ import type { Venue, VenueDraft } from '@/domain/venues';
 
 type Props = {
   initial?: Venue;
+  venues?: Venue[];
   canPublish: boolean;
   onClose: () => void;
   onSaved: (venue: Venue) => void;
 };
 
-export function VenueDialog({ initial, canPublish, onClose, onSaved }: Props) {
+export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -37,6 +38,7 @@ export function VenueDialog({ initial, canPublish, onClose, onSaved }: Props) {
     >
       <VenueForm
         initial={initial}
+        venues={venues}
         canPublish={canPublish}
         onSave={submit}
         onCancel={onClose}

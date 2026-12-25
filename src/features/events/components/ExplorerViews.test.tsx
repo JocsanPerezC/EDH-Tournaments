@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { newEventDraft, type EventSeries } from '@/domain/events';
+import { homeCountry } from '@/domain/countries';
 import { newVenueDraft, eventLocation } from '@/domain/venues';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import i18n from '@/i18n';
@@ -58,6 +59,41 @@ describe('Explorar sedes y eventos', () => {
     fireEvent.keyDown(venues, { key: 'Home' });
     expect(screen.getByRole('searchbox')).toHaveValue('sabados');
     expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
+  });
+
+  it('elige una ciudad, muestra lo más cercano primero y limita la distancia', () => {
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+    const abroad = homeCountry() === 'JP' ? 'MX' : 'JP';
+    const away = { province: 'Norte', canton: 'Lejana', latitude: 35, longitude: 139 };
+    const nearby = { province: 'Alajuela', canton: 'Grecia', latitude: 10.07, longitude: -84.31 };
+    render(
+      <MemoryRouter initialEntries={['/eventos?tab=venues']}>
+        <EventExplorer
+          events={[]}
+          venues={[
+            { ...venue, ...away, id: 'lejos', name: 'A lo lejos', country: abroad },
+            { ...venue, country: homeCountry() },
+            { ...venue, ...nearby, id: 'cerca', name: 'Cerca', country: homeCountry() },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    const order = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(order()).toEqual(['/s/cerca', '/s/v1', '/s/lejos']); // Primero el propio país.
+    const near = screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') });
+    fireEvent.click(near);
+    fireEvent.change(near, { target: { value: 'lejana' } });
+    fireEvent.keyDown(near, { key: 'Enter' });
+    expect(order()[0]).toBe('/s/lejos');
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${i18n.t('app.eventFields.radius')}:`) }),
+    );
+    fireEvent.click(
+      screen.getByRole('option', { name: i18n.t('app.eventFields.within', { km: 50 }) }),
+    );
+    expect(order()).toEqual(['/s/lejos']);
+    fireEvent.click(screen.getByText(i18n.t('app.dashboard.filters.clear')));
+    expect(order()).toHaveLength(3);
   });
 
   it('no revela la dirección ni la distancia de una sede privada aunque el evento sea público', () => {
