@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Copy, ExternalLink, Eye } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ExternalLink, Eye } from 'lucide-react';
 import { copyLinkWithToast } from '@/components/ui/clipboard';
+import { CopyField } from '@/components/ui/CopyField';
 import { ShareButton } from '@/components/ui/ShareButton';
-import { field, primary } from '@/components/ui/classes';
+import { primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 
@@ -34,33 +34,23 @@ export function PublicLinkPanel({
         </div>
       </header>
       <div className="public-link">
-        <input
-          readOnly
+        <CopyField
           value={url}
-          aria-label={i18n.t('app.tournament.publicLinkLabel')}
-          className={field}
-          onFocus={(event) => event.currentTarget.select()}
+          label={i18n.t('app.tournament.publicLinkLabel')}
+          copyLabel={i18n.t('app.joinLink.copy')}
+          onCopy={() => void copyLinkWithToast(url)}
         />
-        <Button
-          type="button"
-          variant="outline"
-          className="app-button app-button--secondary"
-          onClick={() => void copyLinkWithToast(url)}
-        >
-          <Copy size={16} aria-hidden />
-          {i18n.t('app.common.copy')}
-        </Button>
         <Link
-          className="app-button app-button--secondary"
+          className="app-button app-button--secondary app-button--icon"
           to={path}
           target="_blank"
           rel="noreferrer"
+          aria-label={i18n.t('app.tournament.openPublicView')}
+          title={i18n.t('app.tournament.openPublicView')}
         >
-          <Eye size={16} aria-hidden />
-          {i18n.t('app.tournament.publicView')}
-          <ExternalLink size={14} aria-hidden />
+          <ExternalLink size={16} aria-hidden />
         </Link>
-        <ShareButton url={url} title={name} className={primary} />
+        <ShareButton compact url={url} title={name} className={primary} />
       </div>
     </section>
   );

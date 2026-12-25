@@ -5,7 +5,16 @@ import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import type { Tournament } from '@/domain/types';
-import { ArrowLeft, Droplets, Hourglass, Info, RefreshCw, SearchX } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Droplets,
+  Hourglass,
+  Info,
+  RefreshCw,
+  SearchX,
+  Store,
+} from 'lucide-react';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
@@ -172,23 +181,29 @@ export function PublicView() {
         </div>
         <header className="public-scoreboard__masthead">
           <h1>{tournament.name}</h1>
-          {tournament.venueId && (
-            <Link className="underline" to={'/s/' + tournament.venueId}>
-              {i18n.t('app.venues.profile')}
-            </Link>
-          )}
-          {tournament.eventId && (
-            <div className="events-actions">
-              <EditionNumber number={tournament.eventNumber} />
-              <Link className="underline" to={'/e/' + tournament.eventId}>
-                {i18n.t('app.events.backToEvent')}
-              </Link>
+          <div className="public-scoreboard__meta">
+            <EditionNumber number={tournament.eventNumber} name={tournament.name} />
+            <span>
+              {tournament.format} · <strong>{status}</strong>
+            </span>
+          </div>
+          <TournamentRuleTags tournament={tournament} />
+          {(tournament.eventId || tournament.venueId) && (
+            <div className="public-scoreboard__links">
+              {tournament.eventId && (
+                <Link className="events-link" to={'/e/' + tournament.eventId}>
+                  <CalendarDays size={16} aria-hidden />
+                  {i18n.t('app.events.backToEvent')}
+                </Link>
+              )}
+              {tournament.venueId && (
+                <Link className="events-link" to={'/s/' + tournament.venueId}>
+                  <Store size={16} aria-hidden />
+                  {i18n.t('app.venues.profile')}
+                </Link>
+              )}
             </div>
           )}
-          <span>
-            {tournament.format} · <strong>{status}</strong>
-          </span>
-          <TournamentRuleTags tournament={tournament} />
         </header>
         {tournament.information && (
           <section className="public-scoreboard__notice">

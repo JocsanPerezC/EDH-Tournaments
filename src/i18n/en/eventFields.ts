@@ -58,7 +58,7 @@ export const eventFields = {
   privateHint: 'Only you and participants can view the event.',
   schedule: 'Schedule',
   startsOn: 'Start date',
-  startTime: 'Local time',
+  startTime: 'Start time',
   timeZone: 'Venue time zone',
   otherZone:
     'The event time is set to {{zone}}, but the venue is in {{country}}. Change the time zone so each date opens at local time.',

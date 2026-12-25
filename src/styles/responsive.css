@@ -169,10 +169,6 @@
   .tournament-guide-button span {
     display: none;
   }
-  /* Enlace de la vista pública: un botón por fila para que «Vista pública» no se parta. */
-  .public-link {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 760px) {
   .dashboard-focus,

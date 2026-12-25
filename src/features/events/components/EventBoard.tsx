@@ -10,6 +10,7 @@ import {
   Flag,
   History,
   Info,
+  MapPin,
   Trophy,
   Trash2,
   RefreshCw,
@@ -212,6 +213,8 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
       timeZone: 'UTC',
     }),
   );
+  const days = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(weekdayNames);
+  const frequency = t('app.eventFields.' + event.frequency);
   const cancelButton = (date: string) =>
     onChange && (
       <Button
@@ -305,36 +308,44 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
               {event.information && <p className="whitespace-pre-wrap">{event.information}</p>}
               <TournamentRuleTags tournament={event} />
               <div className="events-details">
-                <div>
-                  <strong>
-                    {t('app.events.schedule', {
-                      frequency: t('app.eventFields.' + event.frequency),
-                      time: event.startTime,
-                    })}
-                  </strong>
-                  {weekdayNames.length > 0 && (
-                    <span className="events-weekdays">{weekdayNames.join(' · ')}</span>
-                  )}
-                  {event.timeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone && (
-                    <span>
-                      {t('app.events.zone', { zone: event.timeZone.replaceAll('_', ' ') })}
-                    </span>
-                  )}
-                  {event.endsOn && (
-                    <span>{t('app.events.until', { date: format(event.endsOn) })}</span>
-                  )}
+                <div className="events-fact">
+                  <span className="venue-card__icon" aria-hidden="true">
+                    <CalendarDays size={20} />
+                  </span>
+                  <div>
+                    <h3>{t('app.events.when')}</h3>
+                    <strong className="events-weekdays">
+                      {(days || frequency) + ' · ' + event.startTime}
+                    </strong>
+                    {days && <span>{frequency}</span>}
+                    {event.timeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone && (
+                      <span>
+                        {t('app.events.zone', { zone: event.timeZone.replaceAll('_', ' ') })}
+                      </span>
+                    )}
+                    {event.endsOn && (
+                      <span>{t('app.events.until', { date: format(event.endsOn) })}</span>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <strong>{event.venue}</strong>
-                  <span>{venueAddress(event, foreignCountry(event, i18n.language))}</span>
-                  {event.venuePublic && event.venueId && (
-                    <Link className="events-link" to={'/s/' + event.venueId}>
-                      {t('app.venues.profile')}
-                    </Link>
-                  )}
-                  {(event.venuePublic !== false || event.venueId) && (
-                    <VenueLinks place={event} description={location} />
-                  )}
+                <div className="events-fact">
+                  <span className="venue-card__icon" aria-hidden="true">
+                    <MapPin size={20} />
+                  </span>
+                  <div>
+                    <h3>{t('app.events.where')}</h3>
+                    <strong>{event.venue}</strong>
+                    <span>{venueAddress(event, foreignCountry(event, i18n.language))}</span>
+                    {(event.venuePublic !== false || event.venueId) && (
+                      <VenueLinks
+                        place={event}
+                        description={location}
+                        profile={
+                          event.venuePublic && event.venueId ? '/s/' + event.venueId : undefined
+                        }
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </section>

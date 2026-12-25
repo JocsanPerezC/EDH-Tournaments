@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   MapPin,
   Plus,
+  QrCode,
   Repeat,
   Trophy,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { FocusCardSkeleton, ListSkeleton } from '@/components/feedback/Skeleton'
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
+import { StepIcon } from '@/components/tournament/StepIcon';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Avatar } from '@/components/ui/Avatar';
 import { primary } from '@/components/ui/classes';
@@ -99,15 +101,18 @@ function LiveCard({
         {main && !started && <JoinCode tournamentId={tournament.id} />}
         <div className="home-card__actions">
           <Link className={main ? primary : secondary} to={base + '/' + stepTarget(step)}>
+            <StepIcon step={step} />
             {stepAction(step)}
           </Link>
           {main && !started && step.kind !== 'players' && (
             <Link className={secondary} to={base + '/players?invitar'}>
+              <QrCode size={16} aria-hidden="true" />
               {t('app.organizerDashboard.invitations')}
             </Link>
           )}
           {main && (
             <Link className={secondary} to={base}>
+              <Trophy size={16} aria-hidden="true" />
               {t('app.events.play')}
             </Link>
           )}

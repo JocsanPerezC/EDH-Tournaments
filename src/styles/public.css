@@ -100,22 +100,32 @@
   text-transform: uppercase;
 }
 .public-scoreboard__masthead h1 {
+  text-wrap: balance; /* Evita que el número de la fecha quede solo en otra línea. */
   position: relative;
   z-index: 1;
   margin: 0;
   font-size: clamp(2rem, 7vw, 4rem);
   line-height: 0.95;
 }
-.public-scoreboard__masthead > span {
+.public-scoreboard__meta,
+.public-scoreboard__links {
   position: relative;
   z-index: 1;
-  display: block;
-  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.75rem;
   color: var(--ink-soft);
-  font-size: 0.9rem;
 }
-.public-scoreboard__masthead > span strong {
+.public-scoreboard__meta strong {
   color: var(--foreground);
+}
+.public-scoreboard__links {
+  gap: 0 1.25rem;
+  margin-top: 0.6rem;
+  padding-top: 0.35rem;
+  border-top: 1.5px solid var(--border-strong);
 }
 .public-scoreboard__notice {
   display: flex;

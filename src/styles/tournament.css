@@ -45,6 +45,9 @@
   z-index: 1;
   margin-top: 0.7rem;
 }
+.tournament-masthead__event:empty {
+  display: none;
+}
 .tournament-masthead .app-badge {
   position: relative;
   z-index: 1;
@@ -278,23 +281,39 @@
   color: var(--muted-foreground);
   font-size: var(--app-text-xs);
 }
-/* Resumen: enlace de la vista pública; debajo Copiar y Vista pública, y Compartir a lo ancho. */
+/* Un enlace o código para copiar, con sus otras acciones como iconos en la misma fila. */
 .public-link {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
   margin-top: 0.85rem;
 }
-.public-link .app-field,
-.public-link > :last-child {
-  grid-column: 1 / -1;
-}
-.public-link .app-field {
+.copy-field {
+  position: relative;
+  flex: 1;
   min-width: 0;
+}
+.copy-field .app-field {
   margin: 0;
+  padding-right: 3rem;
   color: var(--ink-soft);
+  text-overflow: ellipsis;
+}
+.copy-field.is-code {
+  max-width: 20rem;
+}
+.copy-field.is-code .app-field {
+  color: var(--foreground);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.copy-field .app-button {
+  position: absolute;
+  inset-block: 0;
+  right: 0.1rem;
+  margin-block: auto;
 }
 .notice-board__saved {
   margin: 0.65rem 0 0;

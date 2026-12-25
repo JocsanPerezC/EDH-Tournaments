@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Crown, MapPin, Play } from 'lucide-react';
+import { Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
+import { StepIcon } from '@/components/tournament/StepIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
@@ -74,14 +75,17 @@ function OpenEdition({
         {managing ? (
           <>
             <Link className={primary} to={base + stepTarget(step)}>
+              <StepIcon step={step} />
               {stepAction(step)}
             </Link>
             {!started && step.kind !== 'players' && (
               <Link className={secondary} to={base + 'players?invitar'}>
+                <QrCode size={16} aria-hidden="true" />
                 {t('app.organizerDashboard.invitations')}
               </Link>
             )}
             <Link className={secondary} to={'/tournaments/' + edition.id}>
+              <Trophy size={16} aria-hidden="true" />
               {t('app.events.play')}
             </Link>
           </>
@@ -90,11 +94,13 @@ function OpenEdition({
             <>
               {!started && (
                 <Link className={primary} to="/unirse">
+                  <Swords size={16} aria-hidden="true" />
                   {t('app.events.join')}
                 </Link>
               )}
               {edition.isPublic && (
                 <Link className={started ? primary : secondary} to={'/t/' + edition.publicSlug}>
+                  <Eye size={16} aria-hidden="true" />
                   {t('app.tournament.publicView')}
                 </Link>
               )}
@@ -171,6 +177,7 @@ export function EventMoment({
               </div>
             </div>
             <Button variant="outline" className={secondary} onClick={onStandings}>
+              <Trophy size={16} aria-hidden="true" />
               {t('app.events.seeStandings')}
             </Button>
           </>

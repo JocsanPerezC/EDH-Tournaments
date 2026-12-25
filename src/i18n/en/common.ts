@@ -77,7 +77,6 @@ export const common = {
     finished: 'finished',
     close: 'Close',
     share: 'Share',
-    copy: 'Copy',
     linkCopied: 'Link copied.',
     copyLinkFailed: 'Could not copy. The link is {{link}}',
   },

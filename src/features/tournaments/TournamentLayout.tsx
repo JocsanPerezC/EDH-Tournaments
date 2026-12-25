@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { CalendarDays } from 'lucide-react';
 import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Badge } from '@/components/ui/Badge';
@@ -49,9 +50,14 @@ export function TournamentLayout() {
           <h1>{tournament.name}</h1>
           {tournament.eventId && (
             <div className="events-actions tournament-masthead__event">
-              <EditionNumber number={tournament.eventNumber} total={eventState?.target} />
+              <EditionNumber
+                number={tournament.eventNumber}
+                total={eventState?.target}
+                name={tournament.name}
+              />
               {!isAdmin && (
-                <Link className="underline" to={'/eventos/' + tournament.eventId}>
+                <Link className="events-link" to={'/eventos/' + tournament.eventId}>
+                  <CalendarDays size={16} aria-hidden />
                   {i18n.t('app.events.backToEvent')}
                 </Link>
               )}

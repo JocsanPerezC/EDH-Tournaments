@@ -129,9 +129,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setLoading(false);
           return;
         }
+        // Cuenta ya aplicada. Supabase repite la sesión cada vez que se vuelve a la pestaña: con la
+        // misma cuenta, el perfil se actualiza sin pasar por `loading`, que desmontaría la pantalla
+        // y borraría lo escrito en un formulario.
+        let currentId: string | undefined;
         const applySession = async (nextUser: User | null) => {
           if (!active) return;
-          setUser(nextUser);
+          const known = nextUser !== null && nextUser.id === currentId;
+          currentId = nextUser?.id;
+          if (!known) setUser(nextUser);
           if (!nextUser) {
             setRole(null);
             setRequiresRoleSelection(false);
@@ -141,7 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           // Mientras llega el perfil (o si no llega, sin conexión), se usa el último rol conocido:
           // así no aparece por un momento el menú de otro rol.
-          const remembered = cachedRole(nextUser.id);
+          const remembered = known ? undefined : cachedRole(nextUser.id);
           if (remembered) setRole(remembered);
           const pendingConsent = sessionStorage.getItem(legalConsentStorageKey);
           if (pendingConsent) {
@@ -156,22 +162,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               // Authentication remains available if the optional post-OAuth write cannot run.
             }
           }
-          setLoading(true);
+          if (!known) setLoading(true);
           const { data, error } = await client
             .from('profiles')
             .select('role, role_locked, legal_consent_required, avatar_url, nickname')
             .eq('id', nextUser.id)
             .maybeSingle();
-          if (!active) return;
-          if (!error && data)
-            setUser({
+          // Mientras llegaba el perfil se cerró la sesión o se abrió otra cuenta.
+          if (!active || currentId !== nextUser.id) return;
+          // Sin conexión, la cuenta que ya estaba abierta se queda como estaba.
+          if (known && error) return;
+          if (!error && data) {
+            const loaded: User = {
               ...nextUser,
               user_metadata: {
                 ...nextUser.user_metadata,
                 avatar_url: data.avatar_url,
                 nickname: data.nickname,
               },
-            });
+            };
+            // Sin cambios se conserva el mismo objeto, para no volver a lanzar las cargas.
+            setUser((current) =>
+              JSON.stringify(current) === JSON.stringify(loaded) ? current : loaded,
+            );
+          }
           const roleSelectionNeeded = !error && data?.role_locked === false;
           setRequiresRoleSelection(roleSelectionNeeded);
           const knownRole = !error && isKnownRole(data?.role) ? data.role : undefined;

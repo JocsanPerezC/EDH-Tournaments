@@ -885,6 +885,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+/* Hacia dentro y sobre el borde: el menú recorta lo que sobresale y el activo ya tiene borde. */
+.app-sidebar__link:focus-visible {
+  outline-width: 3px;
+  outline-offset: -3px;
+}
 .tournament-ticket__link:hover strong {
   color: var(--accent);
 }

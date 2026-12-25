@@ -104,6 +104,7 @@ export const tournaments = {
     roundGenerated: 'Round generated. Start it when the tables are ready.',
     deleteLast: 'Delete last',
     publicView: 'Public view',
+    openPublicView: 'Open the public view',
     publicLinkDescription: 'Tables, rounds and standings for players and spectators.',
     publicLinkLabel: 'Public view link',
     startRound: 'Start round',

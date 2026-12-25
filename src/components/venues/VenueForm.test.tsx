@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { VenueForm } from '@/components/venues/VenueForm';
+import { countryName } from '@/domain/countries';
 import { newVenueDraft } from '@/domain/venues';
 import i18n from '@/i18n';
 
@@ -52,6 +53,21 @@ describe('Formulario de sede', () => {
     expect(screen.getByText(i18n.t('app.venues.form.phoneError'))).toBeVisible();
     expect(screen.getByText(i18n.t('app.messages.required'))).toBeVisible();
     expect(save).not.toHaveBeenCalled();
+  });
+  it('conserva el país escrito al pasar al campo siguiente con Tab', () => {
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
+    render(<VenueForm initial={initial} onSave={vi.fn()} onCancel={vi.fn()} busy={false} />);
+    const country = screen.getByLabelText(i18n.t('app.venues.form.country'));
+    fireEvent.click(country);
+    fireEvent.change(country, { target: { value: 'singap' } });
+    fireEvent.keyDown(country, { key: 'Tab' });
+    fireEvent.blur(country);
+    expect(country).toHaveValue(countryName('SG', i18n.language));
+    // Pasar de largo con la lista abierta, sin escribir, no cambia nada.
+    fireEvent.click(country);
+    fireEvent.keyDown(country, { key: 'Tab' });
+    fireEvent.blur(country);
+    expect(country).toHaveValue(countryName('SG', i18n.language));
   });
   it('guarda una sede de otro país sin exigir región y Escape no cierra el diálogo', () => {
     Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.

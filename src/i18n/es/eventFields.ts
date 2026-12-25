@@ -57,7 +57,7 @@ export const eventFields = {
   privateHint: 'Solo tú y los participantes pueden ver el evento.',
   schedule: 'Calendario',
   startsOn: 'Fecha de inicio',
-  startTime: 'Hora local',
+  startTime: 'Hora de inicio',
   timeZone: 'Zona horaria de la sede',
   otherZone:
     'La hora del evento está en {{zone}}, pero la sede es de {{country}}. Cambia la zona horaria para que cada fecha se abra a la hora local.',

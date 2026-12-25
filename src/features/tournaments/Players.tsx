@@ -9,10 +9,10 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Ticket,
   Trash2,
   UserCheck,
   UserMinus,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
@@ -119,12 +119,17 @@ export function Players() {
             <Button
               type="button"
               variant="outline"
-              className="app-button app-button--secondary"
+              // En un torneo de evento no se agregan jugadores a mano: invitar es la acción principal.
+              className={
+                tournament.eventId && tournament.status !== 'finalizado'
+                  ? primary
+                  : 'app-button app-button--secondary'
+              }
               aria-expanded={inviting}
               aria-controls="tournament-invitation"
               onClick={() => setInviting((open) => !open)}
             >
-              <Ticket size={16} aria-hidden />
+              <UserPlus size={16} aria-hidden />
               {i18n.t('app.joinLink.title')}
             </Button>
           )}

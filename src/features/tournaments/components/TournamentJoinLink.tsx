@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, QrCode, RefreshCw, Ticket, Trash2 } from 'lucide-react';
+import { Copy, QrCode, RefreshCw, Ticket, Trash2, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as QRCode from 'qrcode';
 import {
@@ -8,8 +8,10 @@ import {
   loadTournamentJoinLink,
   revokeTournamentJoinLink,
 } from '@/data/playerRepository';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/components/ui/clipboard';
+import { CopyField } from '@/components/ui/CopyField';
 import { Modal } from '@/components/ui/modal';
 import { errorMessage } from '@/lib/errorMessage';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -150,7 +152,7 @@ export function TournamentJoinLink({
     >
       <div>
         <h2 id="join-link-title" className="m-0 flex items-center gap-2 text-xl">
-          <Ticket className="shrink-0 text-accent" aria-hidden="true" />
+          <UserPlus className="shrink-0 text-accent" aria-hidden="true" />
           {t('app.joinLink.title')}
         </h2>
         <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground">
@@ -164,54 +166,45 @@ export function TournamentJoinLink({
           <span>{t('app.common.loading')}</span>
         </div>
       ) : token ? (
-        <div className={`mt-5 ${inviteFeedback === 'created' ? 'join-link-code--created' : ''}`}>
-          <label className="text-sm font-semibold">
-            {t('app.joinLink.code')}
-            <input readOnly value={code ?? ''} className="app-field font-mono text-xs" />
-          </label>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {/* Secundarios: en Jugadores, la acción principal es "Agregar jugadores". */}
-            <Button
-              type="button"
-              variant="outline"
-              className="app-button app-button--secondary"
-              disabled={!code}
-              onClick={() => {
+        <div className={inviteFeedback === 'created' ? 'join-link-code--created' : undefined}>
+          <div className="public-link">
+            <CopyField
+              className="is-code"
+              value={code ?? ''}
+              label={t('app.joinLink.code')}
+              copyLabel={t('app.joinLink.copyCode')}
+              onCopy={() => {
                 if (code) void copy(code, t('app.joinLink.codeCopied'));
               }}
-            >
-              <Copy size={16} aria-hidden="true" />
-              {t('app.joinLink.copyCode')}
-            </Button>
+            />
             <Button
               type="button"
               variant="outline"
-              className="app-button app-button--secondary"
-              disabled={busy}
-              onClick={() => void create()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('app.joinLink.rotate')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="app-button app-button--secondary"
+              className="app-button app-button--secondary app-button--icon"
+              aria-label={t('app.joinLink.showCode')}
+              title={t('app.joinLink.showCode')}
               onClick={() => setInvitationOpen(true)}
             >
-              <QrCode size={16} aria-hidden="true" />
-              {t('app.joinLink.showCode')}
+              <QrCode size={18} aria-hidden="true" />
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="app-button app-button--danger"
-              disabled={busy}
-              onClick={() => setRevokeOpen(true)}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              {t('app.joinLink.revoke')}
-            </Button>
+            <ActionMenu
+              label={t('app.common.optionsFor', { name: t('app.joinLink.code') })}
+              actions={[
+                {
+                  label: t('app.joinLink.rotate'),
+                  icon: RefreshCw,
+                  disabled: busy,
+                  onSelect: () => void create(),
+                },
+                {
+                  label: t('app.joinLink.revoke'),
+                  icon: Trash2,
+                  danger: true,
+                  disabled: busy,
+                  onSelect: () => setRevokeOpen(true),
+                },
+              ]}
+            />
           </div>
         </div>
       ) : (

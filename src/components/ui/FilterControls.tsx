@@ -192,7 +192,8 @@ const plain = (text: string) =>
 
 /**
  * Campo de formulario para listas largas: al escribir se filtran las opciones (patrón combobox
- * de ARIA). El foco no sale del campo; si se cierra sin elegir, conserva el valor anterior.
+ * de ARIA). El foco no sale del campo; Enter, o Tab tras escribir, elige la opción marcada y, si
+ * se cierra sin elegir, conserva el valor anterior.
  * Va dentro de un <label>, que le da el nombre accesible.
  */
 export function SearchSelect<T extends string>({
@@ -253,6 +254,8 @@ export function SearchSelect<T extends string>({
     } else if (open && event.key === 'Enter') {
       event.preventDefault(); // Elige la opción en vez de enviar el formulario.
       choose(matches[active]);
+    } else if (open && event.key === 'Tab' && words.length) {
+      choose(matches[active]); // Lo escrito no se pierde al pasar al campo siguiente.
     } else if (open && event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation(); // Cierra la lista y no el diálogo que la contiene.

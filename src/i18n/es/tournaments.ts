@@ -114,6 +114,7 @@ export const tournaments = {
       'La ronda se bloqueará después de validar todos los resultados y guardar el tiempo transcurrido.',
     roundCompleted: 'Ronda terminada. La clasificación se actualizó.',
     publicView: 'Vista pública',
+    openPublicView: 'Abrir la vista pública',
     publicLinkDescription: 'Mesas, rondas y clasificación para jugadores y público.',
     publicLinkLabel: 'Enlace de la vista pública',
     startRound: 'Iniciar ronda',

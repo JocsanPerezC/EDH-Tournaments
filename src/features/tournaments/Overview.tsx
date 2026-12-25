@@ -6,6 +6,7 @@ import { Crown, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
+import { StepIcon } from '@/components/tournament/StepIcon';
 import { nextStep } from '@/domain/nextStep';
 import { tournamentWinners } from '@/domain/playerSpot';
 import { finishedAt } from '@/domain/tournamentDates';
@@ -67,6 +68,7 @@ export function OverviewBoard({ tournament }: { tournament: Tournament }) {
               </div>
               <Button asChild className={primary}>
                 <Link to={`/tournaments/${tournament.id}/${stepTarget(step)}`}>
+                  <StepIcon step={step} />
                   {stepAction(step)}
                 </Link>
               </Button>
