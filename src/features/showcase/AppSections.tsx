@@ -94,6 +94,7 @@ import {
   showcaseWinMethodStatistics,
   showcaseJoinPreview,
   showcaseNames,
+  showcaseLeague,
   showcaseOrganizerTournaments,
   showcasePlayerStatistics,
   showcaseStatistics,
@@ -561,7 +562,14 @@ export function StatisticsSection() {
         <BattleLedger statistics={showcaseEmptyStatistics} />
       </Variant>
       <Variant label="OrganizerStatisticsLedger">
-        <OrganizerStatisticsLedger tournaments={showcaseOrganizerTournaments} />
+        <div className="organizer-statistics">
+          <OrganizerStatisticsLedger tournaments={showcaseOrganizerTournaments} />
+        </div>
+      </Variant>
+      <Variant label={`OrganizerStatisticsLedger · ${t('app.events.short')}`}>
+        <div className="organizer-statistics">
+          <OrganizerStatisticsLedger tournaments={showcaseLeague} />
+        </div>
       </Variant>
       <Variant label="StatisticsLedger">
         <StatisticsLedger {...showcasePlayerStatistics} />

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { BarChart3, ChevronRight } from 'lucide-react';
@@ -6,11 +6,19 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
+import { attendance } from '@/domain/attendance';
+import { finishedAt } from '@/domain/tournamentDates';
+import { useEventNames } from '@/features/dashboard/useEventNames';
+import { FilterSelect, type FilterOption } from '@/components/ui/FilterControls';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import { Notice } from '@/components/feedback/Notice';
 import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
 import { ColorPips } from '@/components/decks/ColorPips';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
+
+const RECENT_DATES = 12;
+/** Valor del filtro para los torneos que no pertenecen a un evento. */
+const STANDALONE = 'sin-evento';
 
 /** Estadísticas del organizador: se calculan con sus torneos, ya cargados en la app. */
 export function OrganizerStatisticsPage() {
@@ -18,6 +26,25 @@ export function OrganizerStatisticsPage() {
   const { tournaments, ready, remoteError } = useTournaments();
   const { user } = useAuth();
   const own = tournaments.filter((tournament) => tournament.ownerId === user?.id);
+  const eventNames = useEventNames(own);
+  const [params, setParams] = useSearchParams();
+  const scopeOf = (tournament: Tournament) => tournament.eventId ?? STANDALONE;
+  const inScope = (id: string) => own.filter((tournament) => scopeOf(tournament) === id);
+  const options: FilterOption<string>[] = [
+    { value: '', label: t('app.organizerStatistics.allTournaments'), count: own.length },
+    ...[...(eventNames ?? [])].map(([value, label]) => ({
+      value,
+      label,
+      count: inScope(value).length,
+    })),
+    {
+      value: STANDALONE,
+      label: t('app.organizerStatistics.standalone'),
+      count: inScope(STANDALONE).length,
+    },
+  ].filter((option) => !option.value || option.count > 0);
+  // Un enlace a un evento que ya no existe muestra todos los torneos.
+  const scope = options.find((option) => option.value === params.get('evento'))?.value ?? '';
   return (
     <div className="dashboard-board player-statistics organizer-statistics">
       <header className="dashboard-board__header">
@@ -27,6 +54,14 @@ export function OrganizerStatisticsPage() {
             {t('app.organizerStatistics.title')}
           </h1>
         </div>
+        {ready && options.length > 2 && (
+          <FilterSelect
+            label={t('app.organizerStatistics.scope')}
+            options={options}
+            value={scope}
+            onChange={(value) => setParams(value ? { evento: value } : {}, { replace: true })}
+          />
+        )}
       </header>
       {!ready && <StatisticsSkeleton label={t('app.common.loading')} count={4} />}
       {remoteError && (
@@ -34,7 +69,9 @@ export function OrganizerStatisticsPage() {
           <Notice error>{remoteError}</Notice>
         </div>
       )}
-      {ready && <OrganizerStatisticsLedger tournaments={own} />}
+      {ready && (
+        <OrganizerStatisticsLedger key={scope} tournaments={scope ? inScope(scope) : own} />
+      )}
     </div>
   );
 }
@@ -121,6 +158,8 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
           </p>
         </article>
       </div>
+
+      <AttendanceSection tournaments={tournaments} />
 
       <section className="player-history" aria-labelledby="organizer-champions-title">
         <h2 id="organizer-champions-title">{t('app.organizerStatistics.champions')}</h2>
@@ -295,6 +334,68 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
           </>
         )}
       </section>
+    </section>
+  );
+}
+
+/** Cuántas personas jugaron cada torneo finalizado, del más reciente al más antiguo. */
+function AttendanceSection({ tournaments }: { tournaments: Tournament[] }) {
+  const { t, i18n } = useTranslation();
+  const { dates, average, players, returning } = attendance(tournaments);
+  const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
+  const largest = Math.max(1, ...dates.map((date) => date.players));
+  const dayOf = (tournament: Tournament) =>
+    new Intl.DateTimeFormat(i18n.language, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      // La fecha de una jornada no tiene hora: en otra zona se vería el día anterior.
+      timeZone: tournament.eventDate ? 'UTC' : undefined,
+    }).format(new Date(tournament.eventDate ?? finishedAt(tournament)));
+  return (
+    <section className="player-history" aria-labelledby="organizer-attendance-title">
+      <h2 id="organizer-attendance-title">{t('app.organizerStatistics.attendance')}</h2>
+      {dates.length === 0 ? (
+        <p className="organizer-statistics__empty">
+          {t('app.organizerStatistics.attendanceEmpty')}
+        </p>
+      ) : (
+        <>
+          <p className="organizer-statistics__help">
+            {t('app.organizerStatistics.attendanceAverage', { value: decimal.format(average) })}{' '}
+            {dates.length > 1 &&
+              t('app.organizerStatistics.returning', { count: returning, total: players })}
+            {dates.length > RECENT_DATES &&
+              ` ${t('app.organizerStatistics.recentDates', { count: RECENT_DATES })}`}
+          </p>
+          <ol className="organizer-attendance">
+            {dates
+              .slice(-RECENT_DATES)
+              .reverse()
+              .map(({ tournament, players: count, newcomers }) => (
+                <li key={tournament.id}>
+                  <Link to={`/tournaments/${tournament.id}`}>
+                    <span className="organizer-attendance__name">
+                      <strong>{tournament.name}</strong>
+                      <small>{dayOf(tournament)}</small>
+                    </span>
+                    <span className="organizer-attendance__track" aria-hidden="true">
+                      <span style={{ width: `${(count / largest) * 100}%` }} />
+                    </span>
+                    <span className="organizer-attendance__value">
+                      <strong>{t('app.organizerStatistics.playersUnit', { count })}</strong>
+                      <small>
+                        {newcomers === undefined
+                          ? t('app.organizerStatistics.firstDate')
+                          : t('app.organizerStatistics.newcomers', { count: newcomers })}
+                      </small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ol>
+        </>
+      )}
     </section>
   );
 }

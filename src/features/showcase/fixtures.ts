@@ -268,6 +268,35 @@ export const showcaseEventDetail: EventDetail = {
     }),
   ),
 };
+/** Liga con asistencia distinta en cada fecha, para las estadísticas del organizador. */
+export const showcaseLeague: Tournament[] = [
+  [0, 4],
+  [0, 7],
+  [2, 8],
+  [1, 6],
+].map(([from, to], index) => {
+  const [base] = showcaseEventDetail.tournaments;
+  const players = base.players.slice(from, to);
+  const ids = new Set(players.map((player) => player.id));
+  const eventDate = `2026-11-${String(5 + index * 7).padStart(2, '0')}`;
+  return {
+    ...base,
+    id: `league-${index}`,
+    name: `Liga de los jueves · Fecha ${index + 1}`,
+    eventNumber: index + 1,
+    eventDate,
+    createdAt: `${eventDate}T20:00:00Z`,
+    players,
+    rounds: base.rounds.map((round) => ({
+      ...round,
+      pods: round.pods.map((pod) => ({
+        ...pod,
+        playerIds: pod.playerIds.filter((id) => ids.has(id)),
+        results: pod.results?.filter((result) => ids.has(result.playerId)),
+      })),
+    })),
+  };
+});
 export const showcaseStatistics = tournamentStatistics(showcaseTournament);
 type Line = [string, number, number, 'win' | 'loss' | 'draw'];
 const completedPod = (id: string, number: number, lines: Line[], finishedAt?: string): Pod => ({

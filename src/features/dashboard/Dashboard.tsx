@@ -1,9 +1,9 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
-import { listEventNames } from '@/data/eventRepository';
+import { useEventNames } from '@/features/dashboard/useEventNames';
 import type { Tournament } from '@/domain/types';
 import {
   Archive,
@@ -149,19 +149,7 @@ function TournamentCatalog({
   remoteError?: string;
 }) {
   const { configured } = useAuth();
-  const [eventNames, setEventNames] = useState<Map<string, string>>();
-  const needsEvents = ownTournaments.some((item) => item.eventId);
-  useEffect(() => {
-    if (!needsEvents) return;
-    let live = true;
-    // Si falla, la tarjeta solo pierde ese dato.
-    void listEventNames()
-      .then((names) => live && setEventNames(names))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [needsEvents]);
+  const eventNames = useEventNames(ownTournaments);
   const eventName = (tournament: Tournament) =>
     tournament.eventId ? eventNames?.get(tournament.eventId) : undefined;
   // Búsqueda y filtros de "Mis torneos", en la URL para que sobrevivan a recargar.

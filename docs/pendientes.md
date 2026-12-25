@@ -44,5 +44,5 @@
 - [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
 - [ ] Explorar abierto al público: ver eventos y sedes sin iniciar sesión (hoy exige cuenta), con enlace desde el landing, y un menú para ordenar por fecha o distancia.
 - [x] Eventos y sedes en Administración: secciones propias con filtros, ocultar y volver a mostrar, quitar la imagen de un evento, evento de cada torneo y su actividad.
-- [ ] Estadísticas del organizador por evento: ver todos los torneos o los de un solo evento, asistencia por fecha y quiénes vuelven más. Se calcula con los torneos ya cargados (`src/domain/organizerStatistics.ts`), probablemente sin migración.
+- [x] Estadísticas del organizador por evento: ver todos los torneos, los de un evento o los sueltos (`?evento=`), con la asistencia de cada torneo, cuántos llegaron por primera vez y cuántos volvieron.
 - [ ] Ligas del jugador en sus estadísticas: en cuáles participa, con su puesto, sus puntos y las fechas que jugó. Probablemente necesita una función nueva en la base.
