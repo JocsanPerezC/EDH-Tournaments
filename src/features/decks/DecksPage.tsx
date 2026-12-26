@@ -129,6 +129,7 @@ export function DecksPage() {
                 </div>
                 <ActionMenu
                   label={t('app.common.optionsFor', { name: deck.name })}
+                  className="app-button app-button--icon app-button--quiet"
                   actions={[
                     {
                       label: t(`app.decks.open.${deckSource(deck.url)}`),
