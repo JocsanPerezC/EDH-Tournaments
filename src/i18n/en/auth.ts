@@ -108,7 +108,7 @@ export const auth = {
     closeTab: 'Close tab',
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective date: September 22, 2026. Last updated: December 25, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 26, 2026',
       intro:
         'This Privacy Policy explains how EDH Tournaments handles personal information when you use the platform. It is an operational description of the current application and is not legal advice.',
       sections: [
@@ -122,8 +122,13 @@ export const auth = {
           title: '2. Information we process',
           paragraphs: [
             'Account information. When you register with email, EDH Tournaments processes your email address and display name. Password authentication is handled by Supabase Auth; the application does not receive or store password hashes.',
-            'Google Sign-In information. When you choose Google Sign-In, authentication is provided through Supabase Auth using Google’s basic OpenID Connect identity information. This may include the name and email address supplied by Google. EDH Tournaments uses the information to create or identify your account and display your name. We do not request access to Gmail, Google Drive, contacts, calendars, or other Google data.',
-            'Tournament content. Organizers may provide tournament names, formats, player names, rounds, table assignments, scores, kills, standings, and optional tournament information. Public tournaments can make the relevant tournament content available through their public link.',
+            'Google Sign-In information. When you choose Google Sign-In, authentication is provided through Supabase Auth using Google’s basic OpenID Connect identity information. This may include the name, email address, and profile photo supplied by Google. EDH Tournaments uses the information to create or identify your account and display your name and photo. We do not request access to Gmail, Google Drive, contacts, calendars, or other Google data.',
+            'Tournament content. Organizers may provide tournament names, formats, player names, rounds, table assignments, scores, kills, standings, and optional tournament information. Public tournaments can make the relevant tournament content available through their public link. An organizer can register people who do not have an account by name.',
+            'Decks. Players can save the name, link, and commander of their decks and choose which one they play in a tournament. The chosen deck may be visible on the tournament page.',
+            'Photos. You can upload a profile photo and, if you organize, images for your tournaments, events, and venues. They are optional. Anyone who has an image’s address can view it, even if the tournament, event, or venue is private.',
+            'Events and venues. Organizers can save events and venues with their name, address, phone number, website, and map location. All the details of a public venue are visible to anyone. The address and contact details of a private venue are only visible to its organizer, participants, and administrators.',
+            'Device location. We only ask for it if you press a button that uses it, and your browser asks for your permission. In Explore it is used in your browser to sort by distance and we do not store it. If you use it to place a venue, that point is saved as part of the venue.',
+            'Account access. Each time you sign in we store the date, IP address, approximate country and city, browser, operating system, and device type. For failed attempts we store the same data plus the email entered, partially hidden and as a code that cannot be read back. We use them to protect accounts and detect misuse.',
             'Public profile. If you have a player account and turn on “Public profile” in Settings, anyone with the /u/your-nickname link can see your nickname, photo, the date you created your account, and your results, decks, and commanders in public tournaments. It is off by default, you can turn it off at any time, and it never shows your email or name.',
             'Technical storage and analytics. The application uses browser local storage for the selected language, local demo data when the hosted backend is not configured, and authentication or session data required by Supabase Auth. In production, Vercel Web Analytics records aggregated, third-party-cookie-free visits, page views, and technical navigation data to understand how the site is used.',
             'Error log. When something fails in the application, we store in our database a technical description of the failure, the page where it happened, the browser and operating system and, if you were signed in, your account. We use it only to fix the problem, we remove emails and codes from the text, and it is deleted after about 90 days without happening again.',
@@ -132,7 +137,7 @@ export const auth = {
         {
           title: '3. Why we use information',
           paragraphs: [
-            'We use account information to authenticate users, maintain their organizer profile, and provide account recovery. We use tournament content to operate the tournament-management features and, when an organizer makes a tournament public, to provide its public view. We use strictly necessary technical storage to keep the application working and to maintain the selected language or session, and aggregated statistics to understand how the site is used.',
+            'We use account information to authenticate users, maintain their organizer profile, and provide account recovery. We use tournament content to operate the tournament-management features and, when an organizer makes a tournament public, to provide its public view. We use event and venue information to show where and when games take place, and access logs to keep the service secure. We use strictly necessary technical storage to keep the application working and to maintain the selected language or session, and aggregated statistics to understand how the site is used.',
           ],
         },
         {
@@ -144,20 +149,22 @@ export const auth = {
         {
           title: '5. Service providers and international transfers',
           paragraphs: [
-            'Supabase provides authentication and database services for the configured production application. Google provides the Google Sign-In identity service when that option is used. Google Fonts is loaded to display the site typeface. Vercel provides hosting and Vercel Web Analytics for aggregated visit statistics. These providers may process information in countries other than your own.',
+            'Supabase provides authentication, database, and image storage services for the configured production application. Google provides the Google Sign-In identity service when that option is used. Vercel provides hosting and Vercel Web Analytics for aggregated visit statistics. Cloudflare Turnstile checks that account forms are not being used by an automated program. These providers may process information in countries other than your own.',
+            'Other services receive only what a feature needs: ipwho.is receives the IP address at sign-in to work out the approximate country and city; OpenStreetMap delivers the maps and receives the area you are viewing; Scryfall receives the commander you search for and delivers card images; and PayPal delivers the icon for the support link on the home page. As with any website visit, the services your browser loads also receive your IP address. Links to other sites, such as PayPal, Google Maps, Magic Companion, Moxfield, or Archidekt, are governed by those sites’ policies.',
             'Information obtained through Google Sign-In is accessed only for basic authentication, used only to create or identify the account, stored only as needed for the account profile and authentication flow, and is not sold or shared for advertising. It is deleted with the account where applicable, subject to the retention limits below. This use is subject to the Google API Services User Data Policy, including its Limited Use requirements.',
           ],
         },
         {
           title: '6. Retention and security',
           paragraphs: [
-            'We retain account and tournament information while the account or related tournament remains active, and for a limited period afterward when reasonably necessary for security, fraud prevention, dispute handling, or legal obligations. We use reasonable technical and organizational safeguards, but no online service can guarantee absolute security.',
+            'We retain account and tournament information while the account or related tournament remains active, and for a limited period afterward when reasonably necessary for security, fraud prevention, dispute handling, or legal obligations. Access logs are kept while the account exists and are deleted with it. Failed attempts are deleted after about 90 days. We use reasonable technical and organizational safeguards, but no online service can guarantee absolute security.',
           ],
         },
         {
           title: '7. Your rights and account deletion',
           paragraphs: [
-            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. To request account and data deletion, email jocsanperezcoto@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. Deletion may remove the account and its associated tournament data; limited information may be retained where necessary for security, fraud prevention, or legal obligations.',
+            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. You can download your data from Settings and delete your account from Profile; if you have tournaments, you must delete them first. You can also request deletion by emailing jocsanperezcoto@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. When a player account is deleted, the tournaments it took part in keep their results and the name used to register, no longer linked to the account. You can ask for that name to be removed. Limited information may also be retained where necessary for security, fraud prevention, or legal obligations.',
+            'If an organizer entered your name and you do not have an account, you have the same rights: you can ask the tournament’s organizer or write to us at the same address.',
           ],
         },
         {
@@ -176,7 +183,7 @@ export const auth = {
     },
     terms: {
       title: 'Terms & Conditions',
-      updated: 'Effective date and last updated: September 22, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 26, 2026',
       intro:
         'These Terms & Conditions govern use of EDH Tournaments. They are an operational description of the current service and are not legal advice.',
       sections: [
@@ -202,6 +209,7 @@ export const auth = {
           title: '4. User content and public tournaments',
           paragraphs: [
             'You remain responsible for tournament content you submit, including participant names, scores, results, and optional information. You must have an appropriate basis to provide that information. If you make a tournament public, you understand that its public view can expose the tournament details intended for participants and spectators. Do not publish sensitive personal information through tournament fields.',
+            'If you register people who do not have an account, let them know that their name and results may appear on the tournament’s public page. Publish a venue’s address, phone number, or location only if you are allowed to, and upload only images you have the right to use.',
           ],
         },
         {
@@ -220,13 +228,13 @@ export const auth = {
         {
           title: '7. Availability, changes, and third parties',
           paragraphs: [
-            'We may maintain, modify, suspend, or discontinue parts of the service when reasonably necessary. We do not promise uninterrupted or error-free availability. Authentication and infrastructure may rely on third-party services, including Supabase, Google Sign-In, and Vercel, each governed by its own terms and privacy practices.',
+            'We may maintain, modify, suspend, or discontinue parts of the service when reasonably necessary. We do not promise uninterrupted or error-free availability. Authentication and infrastructure may rely on third-party services, including Supabase, Google Sign-In, Vercel, Cloudflare, OpenStreetMap, and Scryfall, each governed by its own terms and privacy practices.',
           ],
         },
         {
           title: '8. Suspension, cancellation, and deletion',
           paragraphs: [
-            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. To request deletion of your account and related personal data, follow the process in the Privacy Policy by contacting jocsanperezcoto@gmail.com; identity verification may be required.',
+            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. You can delete your account from Profile or request it at jocsanperezcoto@gmail.com, as explained in the Privacy Policy; identity verification may be required.',
           ],
         },
         {
@@ -238,7 +246,7 @@ export const auth = {
         {
           title: '10. Changes, governing law, and contact',
           paragraphs: [
-            'We may update these Terms when the service or applicable requirements change. The effective date will be shown at the top of this page. Applicable law and venue should be confirmed by Jocsan Pérez Coto with a qualified legal professional. Questions about these Terms can be sent to jocsanperezcoto@gmail.com.',
+            'We may update these Terms when the service or applicable requirements change. The effective date will be shown at the top of this page. These Terms are governed by the laws of the Republic of Costa Rica. This does not take away any rights that the law of your country of residence gives you and that cannot be waived. Questions about these Terms can be sent to jocsanperezcoto@gmail.com.',
           ],
         },
       ],

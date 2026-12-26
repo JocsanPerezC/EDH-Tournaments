@@ -111,7 +111,7 @@ export const auth = {
     privacy: {
       title: 'Política de privacidad',
       updated:
-        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 25 de diciembre de 2026',
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 26 de diciembre de 2026',
       intro:
         'Esta Política de privacidad explica cómo EDH Tournaments maneja la información personal cuando utilizas la plataforma. Es una descripción operativa de la aplicación actual y no constituye asesoría legal.',
       sections: [
@@ -125,8 +125,13 @@ export const auth = {
           title: '2. Información que procesamos',
           paragraphs: [
             'Información de la cuenta. Cuando te registras con correo electrónico, EDH Tournaments procesa tu dirección de correo y nombre para mostrar. Supabase Auth gestiona la autenticación de contraseñas; la aplicación no recibe ni almacena hashes de contraseñas.',
-            'Información de inicio de sesión con Google. Si eliges iniciar sesión con Google, Supabase Auth proporciona la autenticación mediante la información básica de identidad de OpenID Connect de Google. Puede incluir el nombre y correo facilitados por Google. EDH Tournaments utiliza esta información para crear o identificar tu cuenta y mostrar tu nombre. No solicitamos acceso a Gmail, Google Drive, contactos, calendarios ni otros datos de Google.',
-            'Contenido de torneos. Los organizadores pueden proporcionar nombres de torneos, formatos, nombres de jugadores, rondas, asignaciones de mesa, puntuaciones, eliminaciones, clasificaciones e información opcional. Los torneos públicos pueden mostrar el contenido relevante mediante su enlace público.',
+            'Información de inicio de sesión con Google. Si eliges iniciar sesión con Google, Supabase Auth proporciona la autenticación mediante la información básica de identidad de OpenID Connect de Google. Puede incluir el nombre, el correo y la foto de perfil facilitados por Google. EDH Tournaments utiliza esta información para crear o identificar tu cuenta y mostrar tu nombre y tu foto. No solicitamos acceso a Gmail, Google Drive, contactos, calendarios ni otros datos de Google.',
+            'Contenido de torneos. Los organizadores pueden proporcionar nombres de torneos, formatos, nombres de jugadores, rondas, asignaciones de mesa, puntuaciones, eliminaciones, clasificaciones e información opcional. Los torneos públicos pueden mostrar el contenido relevante mediante su enlace público. Un organizador puede inscribir por su nombre a personas que no tienen cuenta.',
+            'Mazos. Los jugadores pueden guardar el nombre, el enlace y el comandante de sus mazos y elegir con cuál participan en un torneo. El mazo elegido puede verse en la página del torneo.',
+            'Fotos. Puedes subir una foto de perfil y, si organizas, imágenes de tus torneos, eventos y sedes. Son opcionales. Cualquier persona que tenga la dirección de una imagen puede verla, aunque el torneo, el evento o la sede sea privado.',
+            'Eventos y sedes. Los organizadores pueden guardar eventos y sedes con su nombre, dirección, teléfono, sitio web y punto en el mapa. Todos los datos de una sede pública son visibles para cualquiera. La dirección y el contacto de una sede privada solo los ven quien organiza, quien participa y la administración.',
+            'Ubicación del dispositivo. Solo la pedimos si pulsas un botón para usarla y tu navegador te pide permiso. En Explorar se usa en tu navegador para ordenar por distancia y no la guardamos. Si la usas para marcar una sede, ese punto se guarda como parte de la sede.',
+            'Accesos a la cuenta. Cada vez que inicias sesión guardamos la fecha, la dirección IP, el país y la ciudad aproximados, el navegador, el sistema operativo y el tipo de dispositivo. De los intentos fallidos guardamos los mismos datos y el correo escrito, parcialmente oculto y como un código que no permite leerlo. Los usamos para proteger las cuentas y detectar usos indebidos.',
             'Perfil público. Si tienes una cuenta de jugador y activas «Perfil público» en Configuración, cualquier persona con el enlace /u/tu-apodo puede ver tu apodo, tu foto, la fecha en que creaste la cuenta y tus resultados, mazos y comandantes en torneos públicos. Está desactivado por defecto, puedes desactivarlo en cualquier momento y nunca muestra tu correo ni tu nombre.',
             'Almacenamiento técnico y analítica. La aplicación utiliza el almacenamiento local del navegador para el idioma elegido, datos locales de demostración cuando el backend alojado no está configurado, y datos de autenticación o sesión necesarios para Supabase Auth. En producción, Vercel Web Analytics registra de forma agregada y sin cookies de terceros las visitas, páginas vistas y datos técnicos de navegación para entender el uso del sitio.',
             'Registro de errores. Cuando algo falla en la aplicación, guardamos en nuestra base de datos una descripción técnica del fallo, la página donde ocurrió, el navegador y sistema operativo y, si iniciaste sesión, tu cuenta. Lo usamos solo para corregir el problema, quitamos correos y códigos del texto y se borra después de unos 90 días sin repetirse.',
@@ -135,7 +140,7 @@ export const auth = {
         {
           title: '3. Por qué usamos la información',
           paragraphs: [
-            'Usamos la información de la cuenta para autenticar usuarios, mantener su perfil de organizador y ofrecer recuperación de cuenta. Usamos el contenido de los torneos para operar las funciones de gestión y, cuando un organizador hace público un torneo, para mostrar su vista pública. Usamos el almacenamiento técnico estrictamente necesario para mantener la aplicación funcionando y conservar el idioma o sesión seleccionados, y las estadísticas agregadas para comprender el uso del sitio.',
+            'Usamos la información de la cuenta para autenticar usuarios, mantener su perfil de organizador y ofrecer recuperación de cuenta. Usamos el contenido de los torneos para operar las funciones de gestión y, cuando un organizador hace público un torneo, para mostrar su vista pública. Usamos los datos de eventos y sedes para mostrar dónde y cuándo se juega, y los registros de acceso para la seguridad del servicio. Usamos el almacenamiento técnico estrictamente necesario para mantener la aplicación funcionando y conservar el idioma o sesión seleccionados, y las estadísticas agregadas para comprender el uso del sitio.',
           ],
         },
         {
@@ -147,20 +152,22 @@ export const auth = {
         {
           title: '5. Proveedores de servicio y transferencias internacionales',
           paragraphs: [
-            'Supabase proporciona los servicios de autenticación y base de datos para la aplicación de producción configurada. Google proporciona el servicio de identidad para iniciar sesión con Google cuando se utiliza esa opción. Google Fonts se carga para mostrar la tipografía del sitio. Vercel proporciona el alojamiento y Vercel Web Analytics para las estadísticas agregadas de visitas. Estos proveedores pueden procesar información en países distintos al tuyo.',
+            'Supabase proporciona los servicios de autenticación, base de datos y almacenamiento de imágenes para la aplicación de producción configurada. Google proporciona el servicio de identidad para iniciar sesión con Google cuando se utiliza esa opción. Vercel proporciona el alojamiento y Vercel Web Analytics para las estadísticas agregadas de visitas. Cloudflare Turnstile comprueba que quien usa los formularios de cuenta no sea un programa automático. Estos proveedores pueden procesar información en países distintos al tuyo.',
+            'Otros servicios reciben solo lo necesario para una función: ipwho.is recibe la dirección IP al iniciar sesión para calcular el país y la ciudad aproximados; OpenStreetMap entrega los mapas y recibe la zona que estás viendo; Scryfall recibe el comandante que buscas y entrega las imágenes de las cartas; y PayPal entrega el icono del enlace de apoyo de la página principal. Como en cualquier visita a un sitio web, los servicios que carga tu navegador también reciben tu dirección IP. Los enlaces a otros sitios, como PayPal, Google Maps, Magic Companion, Moxfield o Archidekt, se rigen por las políticas de esos sitios.',
             'La información obtenida mediante inicio de sesión con Google se accede únicamente para autenticación básica, se utiliza solo para crear o identificar la cuenta, se almacena solo según sea necesario para el perfil y flujo de autenticación, y no se vende ni comparte para publicidad. Se elimina con la cuenta cuando corresponde, sujeto a los límites de conservación indicados abajo. Este uso está sujeto a la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado.',
           ],
         },
         {
           title: '6. Conservación y seguridad',
           paragraphs: [
-            'Conservamos la información de cuentas y torneos mientras la cuenta o torneo relacionado permanezca activo y durante un período limitado posterior cuando sea razonablemente necesario para seguridad, prevención de fraude, atención de disputas u obligaciones legales. Aplicamos salvaguardas técnicas y organizativas razonables, pero ningún servicio en línea puede garantizar seguridad absoluta.',
+            'Conservamos la información de cuentas y torneos mientras la cuenta o torneo relacionado permanezca activo y durante un período limitado posterior cuando sea razonablemente necesario para seguridad, prevención de fraude, atención de disputas u obligaciones legales. Los registros de acceso se conservan mientras exista la cuenta y se borran con ella. Los intentos fallidos se borran después de unos 90 días. Aplicamos salvaguardas técnicas y organizativas razonables, pero ningún servicio en línea puede garantizar seguridad absoluta.',
           ],
         },
         {
           title: '7. Tus derechos y eliminación de cuenta',
           paragraphs: [
-            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Para solicitar la eliminación de tu cuenta y datos, escribe a jocsanperezcoto@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. La eliminación puede retirar la cuenta y sus datos de torneos asociados; puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
+            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Puedes descargar tus datos desde Configuración y eliminar tu cuenta desde Perfil; si tienes torneos, primero debes eliminarlos. También puedes solicitarlo escribiendo a jocsanperezcoto@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. Al eliminar una cuenta de jugador, los torneos en los que participó conservan sus resultados y el nombre con el que se inscribió, ya sin relación con la cuenta. Puedes pedir que ese nombre se quite. También puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
+            'Si un organizador anotó tu nombre y no tienes cuenta, tienes los mismos derechos: puedes pedírselo a quien organizó el torneo o escribirnos al mismo correo.',
           ],
         },
         {
@@ -179,7 +186,8 @@ export const auth = {
     },
     terms: {
       title: 'Términos y condiciones',
-      updated: 'Fecha de vigencia y última actualización: 22 de septiembre de 2026',
+      updated:
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 26 de diciembre de 2026',
       intro:
         'Estos Términos y condiciones rigen el uso de EDH Tournaments. Son una descripción operativa del servicio actual y no constituyen asesoría legal.',
       sections: [
@@ -205,6 +213,7 @@ export const auth = {
           title: '4. Contenido de usuarios y torneos públicos',
           paragraphs: [
             'Sigues siendo responsable del contenido de torneos que envíes, incluidos nombres de participantes, puntuaciones, resultados e información opcional. Debes tener una base adecuada para proporcionar esa información. Si haces público un torneo, entiendes que su vista pública puede exponer los detalles destinados a participantes y espectadores. No publiques información personal sensible mediante los campos del torneo.',
+            'Si inscribes a personas que no tienen cuenta, avísales que su nombre y sus resultados pueden aparecer en la página pública del torneo. Publica la dirección, el teléfono o la ubicación de una sede solo si puedes hacerlo, y sube únicamente imágenes que tengas derecho a usar.',
           ],
         },
         {
@@ -223,13 +232,13 @@ export const auth = {
         {
           title: '7. Disponibilidad, cambios y terceros',
           paragraphs: [
-            'Podemos mantener, modificar, suspender o descontinuar partes del servicio cuando sea razonablemente necesario. No prometemos disponibilidad ininterrumpida ni libre de errores. La autenticación y la infraestructura pueden depender de servicios de terceros, incluidos Supabase, inicio de sesión con Google y Vercel, cada uno sujeto a sus propios términos y prácticas de privacidad.',
+            'Podemos mantener, modificar, suspender o descontinuar partes del servicio cuando sea razonablemente necesario. No prometemos disponibilidad ininterrumpida ni libre de errores. La autenticación y la infraestructura pueden depender de servicios de terceros, incluidos Supabase, inicio de sesión con Google, Vercel, Cloudflare, OpenStreetMap y Scryfall, cada uno sujeto a sus propios términos y prácticas de privacidad.',
           ],
         },
         {
           title: '8. Suspensión, cancelación y eliminación',
           paragraphs: [
-            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Para solicitar la eliminación de tu cuenta y datos personales relacionados, sigue el proceso de la Política de privacidad contactando a jocsanperezcoto@gmail.com; puede requerirse verificación de identidad.',
+            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Puedes eliminar tu cuenta desde Perfil o solicitarlo a jocsanperezcoto@gmail.com, como explica la Política de privacidad; puede requerirse verificación de identidad.',
           ],
         },
         {
@@ -241,7 +250,7 @@ export const auth = {
         {
           title: '10. Cambios, ley aplicable y contacto',
           paragraphs: [
-            'Podemos actualizar estos Términos cuando cambie el servicio o los requisitos aplicables. La fecha de vigencia se mostrará al inicio de esta página. La ley aplicable y jurisdicción deben ser confirmadas por Jocsan Pérez Coto con un profesional legal calificado. Las preguntas sobre estos Términos pueden enviarse a jocsanperezcoto@gmail.com.',
+            'Podemos actualizar estos Términos cuando cambie el servicio o los requisitos aplicables. La fecha de vigencia se mostrará al inicio de esta página. Estos Términos se rigen por las leyes de la República de Costa Rica. Esto no te quita los derechos que la ley de tu país de residencia te otorgue y que no puedan renunciarse. Las preguntas sobre estos Términos pueden enviarse a jocsanperezcoto@gmail.com.',
           ],
         },
       ],
