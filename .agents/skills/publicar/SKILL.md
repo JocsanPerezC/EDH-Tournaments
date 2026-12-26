@@ -26,6 +26,7 @@ En paralelo, y sin repetir lo que ya pasó sobre estos mismos archivos: `npm run
 ## 3. Commit y push
 
 - Un commit por tema, en inglés y con el formato del historial: `[FRONT] …`, `[DB] …`, `[FRONT][DB] …`, `[DOCS] …`, `[CHORE] …`. Una frase que diga qué cambia para quien usa la app.
+- **Título de 70 caracteres como máximo**, contando la etiqueta: GitHub corta los más largos. El detalle va en una descripción, tras una línea en blanco (segundo `-m`).
 - **Sin coautor:** ninguna línea `Co-Authored-By` ni firma de la herramienta.
 - `git push origin Local`; para producción, además `git push origin Local:main` y `git branch -f main Local`.
 - Nunca `--force`, `--no-verify` ni reescribir commits ya subidos.
