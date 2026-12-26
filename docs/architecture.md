@@ -25,7 +25,7 @@ Torneos TCG administra torneos multijugador de Commander y otros TCG. El organiz
 | `lib/`             | Por área: `supabase/` (cliente y tipos generados), `account/` (perfil, versión legal, validación de formularios de cuenta, Google), `decks/` (validación de enlaces y Scryfall), `appearance/` (modo oscuro, reducir animaciones, GSAP), `errors/` (aviso de fallos). En la raíz, utilidades generales (`utils.ts`, `errorMessage.ts`, `publicUrl.ts`, `useObjectUrl.ts`…). |
 | `test/`            | Configuración de Vitest.                                                                                                                                                                                                                                                                                                                                                    |
 
-Los archivos escritos a mano se mantienen por debajo de unas 400 líneas: cuando uno crece, se parte por tema (piezas en `components/`, lógica en un `.ts` o un hook). La excepción es `database.types.ts`, que se genera.
+El código se divide por responsabilidad: cada función o componente hace una sola cosa. Pasar de unas 400 líneas es una señal para revisar, no un límite; si un archivo mezcla temas, se parte (piezas en `components/`, lógica en un `.ts` o un hook). La excepción es `database.types.ts`, que se genera.
 
 Los imports dentro de `src/` usan el alias `@/` (por ejemplo, `@/components/ui/button`); los `@import` de CSS siguen siendo relativos. Las variables de entorno públicas están documentadas en `.env.example`.
 

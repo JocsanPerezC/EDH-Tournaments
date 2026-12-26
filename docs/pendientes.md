@@ -53,3 +53,4 @@
 - [ ] Seguridad: revisar la verificación en dos pasos de las cuentas de los servicios del proyecto (Google, GitHub, Supabase y Vercel). No requiere cambios en la app.
 - [ ] Seguridad: pedir verificación en dos pasos para entrar a Administración.
 - [ ] Seguridad: rechazar contraseñas filtradas al crear la cuenta o cambiarla (opción de Supabase Auth; confirmar si el plan la incluye).
+- [ ] Compartir la clasificación de un torneo como imagen: podio con foto, puntos y comandante, y el resto de la lista (hasta 16 y «y N más»), con «Ronda 3 de 5» si sigue en juego. Botón en «Clasificación» y en la página pública; en un torneo privado, solo para el organizador y sin enlace. Reutiliza la imagen de puntos de los eventos (`src/features/events/pointsImage.ts`).
