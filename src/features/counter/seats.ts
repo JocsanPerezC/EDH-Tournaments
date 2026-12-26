@@ -7,7 +7,7 @@ export const SEAT_COLORS = ['blue', 'red', 'green', 'violet', 'orange', 'teal'] 
 export const seatName = (
   seat: SeatState | undefined,
   index: number,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: (key: string, options: Record<string, unknown>) => string,
 ) => seat?.name ?? t('app.counter.player', { number: index + 1 });
 
 export const OUT_LABEL: Record<OutReason, string> = {

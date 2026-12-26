@@ -41,7 +41,7 @@ export function StatisticsLedger({
 }: PlayerStatisticsData & { voice?: LedgerVoice }) {
   const { t, i18n } = useTranslation();
   // Los textos que hablan de la persona cambian según de quién son las estadísticas.
-  const said = (key: string, options?: Record<string, unknown>) =>
+  const said = (key: string, options: Record<string, unknown> = {}) =>
     t(
       voice === 'public' ? `app.publicProfile.ledger.${key}` : `app.playerStatistics.${key}`,
       options,

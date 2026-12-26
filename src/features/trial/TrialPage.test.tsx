@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { TrialPage } from '@/features/trial/TrialPage';
 import i18n from '@/i18n';
 
-const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
+const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(key, options);
 
 describe('TrialPage', () => {
   it('crea el torneo, agrega jugadores, genera la ronda y finaliza solo con rondas cerradas', () => {
