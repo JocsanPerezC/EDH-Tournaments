@@ -5,8 +5,6 @@ export const admin = {
     restrictedAccess: 'ACCESO RESTRINGIDO',
     title: 'Administración',
     description: 'Vista global de la aplicación. Solo un superadministrador puede cambiar roles.',
-    refresh: 'Actualizar',
-    refreshing: 'Actualizando…',
     loadOverviewFailed: 'No se pudo cargar la información administrativa.',
     loadProfilesFailed: 'No se pudieron cargar los perfiles editables.',
     deleteAccountConfirm:

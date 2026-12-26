@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Compass, MapPinned, Plus, RefreshCw } from 'lucide-react';
+import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { listPublicVenues } from '@/data/venueRepository';
 import type { Venue } from '@/domain/venues';
@@ -238,16 +239,11 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
             </h1>
           )}
           <div className="events-actions">
-            <Button
-              variant="outline"
-              className="app-button app-button--icon app-button--quiet"
-              aria-label={t('app.public.refresh')}
-              title={t('app.public.refresh')}
+            <RefreshButton
+              refreshing={loading}
               disabled={loading || busy}
               onClick={() => void reload()}
-            >
-              <RefreshCw size={16} aria-hidden />
-            </Button>
+            />
             {!id && mode === 'manage' && (
               <>
                 <Button asChild variant="outline" className="app-button app-button--secondary">

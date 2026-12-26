@@ -1,20 +1,12 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import type { Tournament } from '@/domain/types';
-import {
-  ArrowLeft,
-  CalendarDays,
-  Droplets,
-  Hourglass,
-  Info,
-  RefreshCw,
-  SearchX,
-  Store,
-} from 'lucide-react';
+import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, SearchX, Store } from 'lucide-react';
 import { tournamentStatistics } from '@/domain/statistics';
 import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { standings } from '@/domain/scoring';
@@ -25,6 +17,7 @@ import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
+import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
@@ -162,15 +155,7 @@ export function PublicView() {
                 })}
               </span>
             )}
-            <button
-              type="button"
-              className="app-button app-button--secondary"
-              disabled={refreshing}
-              onClick={() => void refresh()}
-            >
-              <RefreshCw size={16} aria-hidden className={refreshing ? 'animate-spin' : ''} />
-              {i18n.t(refreshing ? 'app.public.refreshing' : 'app.public.refresh')}
-            </button>
+            <RefreshButton refreshing={refreshing} onClick={() => void refresh()} />
             {(!tournament.eventId || tournament.isPublic) && (
               <ShareButton
                 url={publicAppUrl(`/t/${tournament.publicSlug}`)}
@@ -337,17 +322,20 @@ export function PublicView() {
           ))}
         {view === 'standings' &&
           (rows.length > 0 ? (
-            <section className="public-podium" aria-labelledby="public-standings-title">
-              <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
-              <StandingsPodium rows={rows} tracksKills={tracksKills} />
-              <StandingsTable
-                rows={rows}
-                tracksKills={tracksKills}
-                tracksFirstBlood={tracksFirstBlood}
-                youId={youId}
-                className="public-podium__standings"
-              />
-            </section>
+            <>
+              <section className="public-podium" aria-labelledby="public-standings-title">
+                <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+                <StandingsPodium rows={rows} tracksKills={tracksKills} />
+                <StandingsTable
+                  rows={rows}
+                  tracksKills={tracksKills}
+                  tracksFirstBlood={tracksFirstBlood}
+                  youId={youId}
+                  className="public-podium__standings"
+                />
+              </section>
+              <StandingsHelp tracksKills={tracksKills} />
+            </>
           ) : (
             <section className="app-empty-state">
               <span aria-hidden>

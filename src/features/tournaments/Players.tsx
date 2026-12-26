@@ -1,3 +1,4 @@
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -8,7 +9,6 @@ import {
   BadgeCheck,
   Pencil,
   Plus,
-  RefreshCw,
   Trash2,
   UserCheck,
   UserMinus,
@@ -100,20 +100,9 @@ export function Players() {
               count: tournament.players.filter((player) => player.active).length,
             })}
           </p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-3">
             <h2>{i18n.t('app.tournament.players')}</h2>
-            <Button
-              type="button"
-              variant="outline"
-              className="app-button app-button--icon app-button--quiet"
-              aria-label={i18n.t('app.tournament.refreshPlayers')}
-              title={i18n.t('app.tournament.refreshPlayers')}
-              aria-busy={refreshing}
-              disabled={refreshing}
-              onClick={() => void refreshPlayers()}
-            >
-              <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden />
-            </Button>
+            <RefreshButton refreshing={refreshing} onClick={() => void refreshPlayers()} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

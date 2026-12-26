@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { deleteRemoteTournament } from '@/data/tournamentRepository';
 import { loadAdminOverview, type AdminOverview, type AdminProfile } from '@/data/adminRepository';
 import { deleteManagedUser, listManagedUsers, type ManagedUser } from '@/data/adminUsersRepository';
-import { RefreshCw, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ShieldCheck } from 'lucide-react';
 import { showToast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 
@@ -200,16 +200,7 @@ export function AdminDashboard() {
                 : !error && i18n.t('app.admin.loadingOverview')}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="app-button app-button--secondary"
-            disabled={refreshing}
-            onClick={() => void refreshAll()}
-          >
-            <RefreshCw size={16} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
-            {refreshing ? i18n.t('app.admin.refreshing') : i18n.t('app.admin.refresh')}
-          </Button>
+          <RefreshButton refreshing={refreshing} onClick={() => void refreshAll()} />
         </header>
         {error && <section className="app-inline-error mb-5">{error}</section>}
         {section === 'overview' && (

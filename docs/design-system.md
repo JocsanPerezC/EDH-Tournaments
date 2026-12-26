@@ -107,6 +107,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - En pantallas pequeñas, apila controles sin ocultar acciones esenciales ni forzar desplazamiento horizontal innecesario.
 - Conserva foco visible, navegación por teclado, objetivos táctiles cómodos, etiquetas accesibles y contraste suficiente.
 - Los iconos decorativos son `aria-hidden`; los iconos interactivos requieren nombre accesible.
+- Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
 
 ## Contenido e idiomas
 

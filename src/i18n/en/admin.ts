@@ -5,8 +5,6 @@ export const admin = {
     restrictedAccess: 'RESTRICTED ACCESS',
     title: 'Administration',
     description: 'Global application view. Only a super administrator can change roles.',
-    refresh: 'Refresh',
-    refreshing: 'Refreshing…',
     loadOverviewFailed: 'The administrative information could not be loaded.',
     loadProfilesFailed: 'The editable profiles could not be loaded.',
     deleteAccountConfirm:

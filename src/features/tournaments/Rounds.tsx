@@ -5,10 +5,11 @@ import { reopenRoundError } from '@/domain/roundReopen';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
-import { Info, LoaderCircle, RefreshCw } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
+import { RoundAction } from '@/features/tournaments/components/RoundAction';
 import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
 import { RoundSheetHead } from '@/features/tournaments/components/RoundSheetHead';
 import { RoundSwitcher } from '@/features/tournaments/components/RoundSwitcher';
@@ -17,7 +18,6 @@ import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';
-import { primary } from '@/components/ui/classes';
 
 type ActionFeedbackState = 'idle' | 'loading' | 'success';
 type Round = Tournament['rounds'][number];
@@ -44,15 +44,15 @@ export function Rounds() {
   const [dropTargetPod, setDropTargetPod] = useState<string>();
   const [movingPlayer, setMovingPlayer] = useState<string>();
   const [showRoundGenerationInfo, setShowRoundGenerationInfo] = useState(false);
-  const [roundGenerationState, setRoundGenerationState] = useState<ActionFeedbackState>('idle');
+  const [generation, setGeneration] = useState<ActionFeedbackState>('idle');
   const roundGenerationTimer = useRef<number | undefined>(undefined);
   const [roundStatusFeedback, setRoundStatusFeedback] = useState<string>();
   const roundStatusFeedbackTimer = useRef<number | undefined>(undefined);
   const last = tournament.rounds.at(-1);
   const finished = tournament.status === 'finalizado';
-  const hasOpenRound = tournament.rounds.some((round) => round.status !== 'completada');
+  const openRoundNow = tournament.rounds.find((round) => round.status !== 'completada');
   const canGenerate =
-    !finished && !hasOpenRound && tournament.rounds.length < tournament.plannedRounds;
+    !finished && !openRoundNow && tournament.rounds.length < tournament.plannedRounds;
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const selectedIndex = selectedRound
@@ -107,16 +107,25 @@ export function Rounds() {
   };
 
   const generateNextRound = async () => {
-    setRoundGenerationState('loading');
+    setGeneration('loading');
     const error = await generateRound(id!);
     if (error) {
       say(error, true);
-      setRoundGenerationState('idle');
+      setGeneration('idle');
       return;
     }
     say(i18n.t('app.tournament.roundGenerated'));
-    setRoundGenerationState('success');
-    roundGenerationTimer.current = window.setTimeout(() => setRoundGenerationState('idle'), 460);
+    setGeneration('success');
+    roundGenerationTimer.current = window.setTimeout(() => setGeneration('idle'), 460);
+  };
+
+  const startOpenRound = () => {
+    if (!openRoundNow) return;
+    // Quien veía una ronda anterior pasa a la que acaba de empezar.
+    setSelectedRoundId(undefined);
+    const error = startRound(id!, openRoundNow.id);
+    say(error ?? i18n.t('app.tournament.roundStarted'), Boolean(error));
+    if (!error) showRoundStatusFeedback(openRoundNow.id);
   };
 
   const goToPod = (podId: string) => {
@@ -160,27 +169,20 @@ export function Rounds() {
               onOpen={openRound}
             />
           )}
-          {(canGenerate || roundGenerationState !== 'idle') && (
-            <Button
-              disabled={roundGenerationState !== 'idle'}
-              className={primary}
-              onClick={() => void generateNextRound()}
-              aria-busy={roundGenerationState === 'loading'}
-              aria-label={
-                roundGenerationState === 'loading'
-                  ? i18n.t('app.tournament.generatingRound')
-                  : undefined
-              }
-            >
-              {roundGenerationState === 'loading' ? (
-                <LoaderCircle size={16} className="action-feedback-button__loader" aria-hidden />
-              ) : (
-                <>
-                  <RefreshCw size={16} aria-hidden />
-                  {i18n.t('app.tournament.generateRound')}
-                </>
-              )}
-            </Button>
+          {!finished && (openRoundNow || canGenerate || generation !== 'idle') && (
+            <RoundAction
+              // Recién generada, el botón espera un momento antes de pasar a «Iniciar ronda».
+              openRound={generation === 'idle' ? openRoundNow : undefined}
+              viewingOther={selectedRound?.id !== openRoundNow?.id}
+              generating={generation === 'loading'}
+              busy={generation !== 'idle'}
+              onGenerate={() => void generateNextRound()}
+              onStart={startOpenRound}
+              onComplete={() => {
+                setSelectedRoundId(undefined);
+                setRoundToComplete(openRoundNow);
+              }}
+            />
           )}
         </div>
       </div>
@@ -188,7 +190,7 @@ export function Rounds() {
       {selectedRound ? (
         <article
           className={`round-sheet ${
-            roundGenerationState === 'success' && selectedRound.id === last?.id
+            generation === 'success' && selectedRound.id === last?.id
               ? 'round-sheet--generated'
               : ''
           } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
@@ -197,15 +199,8 @@ export function Rounds() {
             round={selectedRound}
             publicSlug={tournament.publicSlug}
             pendingCount={pending.length}
-            finished={finished}
             canReopen={canReopen}
             justChanged={roundStatusFeedback === selectedRound.id}
-            onStart={() => {
-              const error = startRound(id!, selectedRound.id);
-              say(error ?? i18n.t('app.tournament.roundStarted'), Boolean(error));
-              if (!error) showRoundStatusFeedback(selectedRound.id);
-            }}
-            onComplete={() => setRoundToComplete(selectedRound)}
             onReopen={() => setRoundToReopen(selectedRound)}
             onDelete={
               selectedRound.id === last?.id && !finished ? () => setDeletingLast(true) : undefined

@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
 import { Layout } from '@/components/layout/Layout';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
-import { Button } from '@/components/ui/button';
 import type { PublicVenue } from '@/domain/venues';
 import { getPublicVenue } from '@/data/venueRepository';
 import { PublicVenuePage } from '@/features/venues/PublicVenuePage';
@@ -62,18 +62,13 @@ function VenueProfile({ id }: { id: string }) {
             isPlayer ? 'app.events.explore' : organizer ? 'app.venues.title' : 'app.public.goHome',
           )}
         </Link>
-        <Button
-          disabled={loading}
+        <RefreshButton
+          refreshing={loading}
           onClick={() => {
             setLoading(true);
             setRevision((n) => n + 1);
           }}
-          variant="outline"
-          className="app-button app-button--secondary"
-        >
-          <RefreshCw size={16} aria-hidden />
-          {t('app.public.refresh')}
-        </Button>
+        />
       </header>
       {loading ? (
         <TicketGridSkeleton count={2} label={t('app.common.loading')} />

@@ -267,7 +267,7 @@ export function PodCard({
           )}
         </div>
       </div>
-      {!editable && duration !== undefined && (
+      {(!editable || collapsed) && duration !== undefined && (
         <p className="pod-time">
           {i18n.t('app.tournament.finishedIn', { time: formatDuration(duration) })}
         </p>

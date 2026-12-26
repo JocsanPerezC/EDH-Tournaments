@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, QrCode, RefreshCw, Ticket, Trash2, UserPlus } from 'lucide-react';
+import { Copy, QrCode, KeyRound, Ticket, Trash2, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as QRCode from 'qrcode';
 import {
@@ -192,7 +192,7 @@ export function TournamentJoinLink({
               actions={[
                 {
                   label: t('app.joinLink.rotate'),
-                  icon: RefreshCw,
+                  icon: KeyRound,
                   disabled: busy,
                   onSelect: () => void create(),
                 },

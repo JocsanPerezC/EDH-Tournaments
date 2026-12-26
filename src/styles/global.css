@@ -115,28 +115,44 @@ select:focus {
 .toast-exit {
   animation: toast-exit 220ms ease-in forwards;
 }
-/* Aviso sin conexión de la app instalada: una píldora arriba, sobre el contenido. */
+/* Aviso sin conexión: llega como una notificación y queda como etiqueta, sobre el contenido. */
 .offline-notice {
   position: fixed;
   z-index: 45;
   top: 0.75rem;
   left: 50%;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+}
+.offline-notice button {
   display: flex;
-  max-width: calc(100vw - 1.5rem);
+  min-height: 2.25rem;
   align-items: center;
   gap: 0.5rem;
   border: 1.5px solid var(--foreground);
-  border-radius: var(--app-radius-pill);
-  padding: 0.45rem 0.85rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.4rem 0.75rem;
   background: var(--highlight);
   box-shadow: var(--app-shadow-sm);
   color: var(--foreground);
   font-size: var(--app-text-xs);
-  font-weight: 700;
-  transform: translateX(-50%);
+  text-align: left;
+}
+.offline-notice button[aria-expanded='true'] {
+  align-items: flex-start;
+  padding: 0.7rem 0.85rem;
+  font-size: var(--app-text-sm);
 }
 .offline-notice svg {
   flex: none;
+  margin-top: 0.1rem;
+}
+.offline-notice small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--app-text-xs);
+  line-height: 1.4;
 }
 .toast-viewport {
   position: fixed;

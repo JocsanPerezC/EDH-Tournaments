@@ -76,10 +76,9 @@ export function StandingsTable({
   const opponentHelp = i18n.t(
     tracksKills ? 'app.tournament.opponentHelp' : 'app.tournament.opponentHelpWithoutKills',
   );
-  // Columnas que en celular pasan al detalle de cada jugador.
+  // Columnas que en celular pasan al detalle de cada jugador. El récord ya va junto al nombre.
   const extras = (row: Standing) =>
     [
-      [i18n.t('app.tournament.record'), record(row)],
       [i18n.t('app.common.winRate'), percent(row.winRate)],
       tracksKills ? [i18n.t('app.common.kills'), String(row.kills)] : undefined,
       tracksFirstBlood ? [i18n.t('app.common.firstBlood'), String(row.firstBloods)] : undefined,

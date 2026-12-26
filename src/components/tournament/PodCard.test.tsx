@@ -72,6 +72,24 @@ describe('PodCard', () => {
     expect(screen.getByText(i18n.t('app.winMethods.combo'))).toBeInTheDocument();
   });
 
+  it('dice cuánto duró la mesa guardada aunque la ronda siga activa', () => {
+    render(
+      <PodCard
+        tournamentId="tournament"
+        roundId="round"
+        pod={{ ...pod, finishedAt: '2026-10-24T18:01:27.000Z' }}
+        names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+        readOnly={false}
+        editable
+        roundStartedAt="2026-10-24T18:00:00.000Z"
+      />,
+    );
+
+    expect(
+      screen.getByText(i18n.t('app.tournament.finishedIn', { time: '1:27' })),
+    ).toBeInTheDocument();
+  });
+
   it('pregunta cómo ganó y guarda la forma solo en el ganador', () => {
     const savePod = vi.fn(() => undefined);
     render(

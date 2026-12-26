@@ -75,12 +75,14 @@
   .standings-podium__place em {
     font-size: var(--app-text-2xs);
   }
+  /* Las flechas y la acción de la ronda ocupan todo el ancho, una debajo de la otra. */
   .rounds-deck__header > div {
-    justify-content: flex-start;
-  }
-  .round-sheet > div:first-child {
-    align-items: flex-start;
+    width: 100%;
     flex-direction: column;
+    align-items: stretch;
+  }
+  .round-switcher {
+    justify-content: space-between;
   }
   .app-shell-header__link {
     padding: 0.45rem;

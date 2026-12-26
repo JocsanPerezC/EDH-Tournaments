@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
+import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
@@ -42,56 +43,59 @@ export function Standings() {
     [],
   );
   return (
-    <section className="standings-board">
-      <header>
-        <h2>
-          {i18n.t('app.tournament.standings')}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="app-help"
-            aria-label={i18n.t('app.tournament.standingsInfo.button')}
-            aria-haspopup="dialog"
-            title={i18n.t('app.tournament.standingsInfo.button')}
-            onClick={() => setShowInfo(true)}
-          >
-            <Info aria-hidden />
-          </Button>
-        </h2>
-      </header>
-      {showInfo && (
-        <Modal
-          title={i18n.t('app.tournament.standingsInfo.title')}
-          description={i18n.t('app.tournament.standingsInfo.description')}
-          onClose={() => setShowInfo(false)}
-        >
-          <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground">
-            {(['points', 'results', 'winRate', 'kills', 'opponents', 'shared'] as const)
-              .filter((step) => tracksKills || step !== 'kills')
-              .map((step) => (
-                <li key={step}>{i18n.t(`app.tournament.standingsInfo.${step}`)}</li>
-              ))}
-          </ol>
-          <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            {i18n.t('app.tournament.standingsInfo.outcomes')}
-          </p>
-          <div className="mt-5 flex justify-end">
-            <Button className={primary} onClick={() => setShowInfo(false)}>
-              {i18n.t('app.tournament.standingsInfo.close')}
+    <>
+      <section className="standings-board">
+        <header>
+          <h2>
+            {i18n.t('app.tournament.standings')}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="app-help"
+              aria-label={i18n.t('app.tournament.standingsInfo.button')}
+              aria-haspopup="dialog"
+              title={i18n.t('app.tournament.standingsInfo.button')}
+              onClick={() => setShowInfo(true)}
+            >
+              <Info aria-hidden />
             </Button>
-          </div>
-        </Modal>
-      )}
-      {rows.length > 0 && (
-        <StandingsPodium rows={rows} tracksKills={tracksKills} movedRankIds={movedRankIds} />
-      )}
-      <StandingsTable
-        rows={rows}
-        tracksKills={tracksKills}
-        tracksFirstBlood={tracksFirstBlood}
-        movedRankIds={movedRankIds}
-      />
-    </section>
+          </h2>
+        </header>
+        {showInfo && (
+          <Modal
+            title={i18n.t('app.tournament.standingsInfo.title')}
+            description={i18n.t('app.tournament.standingsInfo.description')}
+            onClose={() => setShowInfo(false)}
+          >
+            <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground">
+              {(['points', 'results', 'winRate', 'kills', 'opponents', 'shared'] as const)
+                .filter((step) => tracksKills || step !== 'kills')
+                .map((step) => (
+                  <li key={step}>{i18n.t(`app.tournament.standingsInfo.${step}`)}</li>
+                ))}
+            </ol>
+            <p className="mt-4 text-xs leading-5 text-muted-foreground">
+              {i18n.t('app.tournament.standingsInfo.outcomes')}
+            </p>
+            <div className="mt-5 flex justify-end">
+              <Button className={primary} onClick={() => setShowInfo(false)}>
+                {i18n.t('app.tournament.standingsInfo.close')}
+              </Button>
+            </div>
+          </Modal>
+        )}
+        {rows.length > 0 && (
+          <StandingsPodium rows={rows} tracksKills={tracksKills} movedRankIds={movedRankIds} />
+        )}
+        <StandingsTable
+          rows={rows}
+          tracksKills={tracksKills}
+          tracksFirstBlood={tracksFirstBlood}
+          movedRankIds={movedRankIds}
+        />
+      </section>
+      {rows.length > 0 && <StandingsHelp tracksKills={tracksKills} />}
+    </>
   );
 }

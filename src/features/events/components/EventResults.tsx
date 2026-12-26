@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
+import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
 import { SharePoints } from '@/features/events/components/SharePoints';
@@ -103,6 +104,7 @@ export function EventResults({
           <p>{t('app.events.noResults')}</p>
         )}
       </section>
+      {rows.length > 0 && <StandingsHelp tracksKills={tracksKills} />}
       {commanders.length > 0 && (
         <section className="app-panel events-section">
           <h2>{t('app.events.commanders')}</h2>

@@ -220,7 +220,8 @@
 /* El récord bajo el nombre y el botón de detalle son solo para celular. */
 .standings-table__record,
 .standings-table__toggle,
-.standings-table__more {
+.standings-table__more,
+.standings-help {
   display: none;
 }
 .standings-table__toggle button {
@@ -286,6 +287,46 @@
     border-radius: var(--app-radius-md);
     padding: 0.65rem 0.75rem;
     background: var(--secondary);
+  }
+  .standings-help {
+    display: block;
+    margin-top: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-md);
+    padding: 0 0.75rem;
+    color: var(--ink-soft);
+    font-size: var(--app-text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .standings-help[open] {
+    border-color: var(--border);
+    padding-bottom: 0.35rem;
+    background: var(--paper);
+  }
+  .standings-help summary {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+  }
+  .standings-help summary::-webkit-details-marker {
+    display: none;
+  }
+  .standings-help summary svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+  .standings-help p {
+    margin: 0 0 0.5rem;
+  }
+  .standings-help strong {
+    color: var(--foreground);
   }
   .standings-table__more dt {
     color: var(--ink-soft);

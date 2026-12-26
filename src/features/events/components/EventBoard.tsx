@@ -15,6 +15,7 @@ import {
   RefreshCw,
   ArrowUpRightFromSquare,
 } from 'lucide-react';
+import { RefreshButton } from '@/components/ui/RefreshButton';
 import { Button } from '@/components/ui/button';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import { countryName, countryOf, foreignCountry } from '@/domain/countries';
@@ -98,7 +99,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
         ...(onReload
           ? [
               {
-                label: t('app.public.refresh'),
+                label: t('app.common.refresh'),
                 icon: RefreshCw,
                 disabled: busy,
                 onSelect: onReload,
@@ -185,18 +186,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
               {actions.length > 0 ? (
                 <ActionMenu label={t('app.events.options')} actions={actions} />
               ) : (
-                onReload && (
-                  <Button
-                    variant="outline"
-                    className={secondary + ' app-button--icon'}
-                    aria-label={t('app.public.refresh')}
-                    title={t('app.public.refresh')}
-                    disabled={busy}
-                    onClick={onReload}
-                  >
-                    <RefreshCw size={16} aria-hidden />
-                  </Button>
-                )
+                onReload && <RefreshButton disabled={busy} onClick={onReload} />
               )}
             </>
           }
