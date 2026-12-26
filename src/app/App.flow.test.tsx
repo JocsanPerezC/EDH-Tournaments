@@ -1,8 +1,8 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/app/App';
 import type { Tournament } from '@/domain/types';
-import i18n from '@/i18n';
+import { click, confirm, resetBrowser, t, visit, wait } from '@/test/appFlow';
 
 // La app completa, como la usa quien organiza: rutas, pantallas y estado, sin Supabase.
 vi.mock('@/lib/supabase/client', () => ({
@@ -20,26 +20,6 @@ vi.mock('@/data/tournamentRepository', async (original) => ({
 const saved = (): Tournament[] =>
   JSON.parse(localStorage.getItem('torneos-tcg.tournaments.v1') ?? '[]');
 const tournament = () => saved().find((item) => item.name === 'Liga del sábado')!;
-const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(key, options);
-const wait = { timeout: 10_000 };
-
-/** Pulsa y deja que termine lo que el botón pone en marcha. */
-const press = (element: HTMLElement) =>
-  act(async () => {
-    fireEvent.click(element);
-  });
-const button = (key: string, options?: Record<string, unknown>) =>
-  screen.findByRole('button', { name: t(key, options) }, wait);
-const click = async (key: string, options?: Record<string, unknown>) =>
-  press(await button(key, options));
-/** Confirma en el diálogo abierto. */
-const confirm = async (key: string) =>
-  press(within(await screen.findByRole('dialog')).getByRole('button', { name: t(key) }));
-const visit = (path: string) =>
-  act(() => {
-    window.history.pushState({}, '', path);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
 const table = (number: number) =>
   screen
     .getByRole('heading', { name: t('app.common.table', { number }) })
@@ -63,20 +43,7 @@ const seatedNames = (round: number) => {
 };
 
 describe('El recorrido de quien organiza', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-    window.scrollTo = vi.fn();
-    // Lo pide GSAP, que se carga aparte.
-    window.matchMedia = vi.fn(() => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    })) as never;
-    Element.prototype.scrollIntoView = vi.fn();
-  });
+  beforeEach(resetBrowser);
   afterEach(cleanup);
 
   it('crea un torneo, juega sus rondas, lo finaliza y se ve en la página pública', async () => {
