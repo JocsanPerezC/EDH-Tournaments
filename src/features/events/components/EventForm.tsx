@@ -1,18 +1,15 @@
 import { useId, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollText, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
-import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import {
-  editionName,
   eventDraftFields,
   localDate,
   newEventDraft,
   type EventDraft,
   type EventSeries,
 } from '@/domain/events';
-import { automaticTableCount } from '@/domain/tournamentSetup';
 import {
   eventDraftErrors,
   type EventDraftErrors,
@@ -21,7 +18,8 @@ import {
 import { EventScheduleFields } from '@/features/events/components/EventScheduleFields';
 import { EventVenueFields } from '@/features/events/components/EventVenueFields';
 import { VenueDialog } from '@/components/venues/VenueDialog';
-import { EventImageField, type EventImage } from '@/features/events/components/EventImageField';
+import type { EventImage } from '@/features/events/components/EventImageField';
+import { EventMoreOptions } from '@/features/events/components/EventMoreOptions';
 import { useEventLocation } from '@/components/venues/useEventLocation';
 import { eventLocation, type Venue } from '@/domain/venues';
 
@@ -35,7 +33,15 @@ type Props = {
   onCancel: () => void;
 };
 
-const visibility = ['public', 'unlisted', 'private'] as const;
+/** Campos que viven en «Más opciones»: si uno falla, se despliega. */
+const advanced = new Set<keyof EventDraftErrors>([
+  'format',
+  'plannedRounds',
+  'maxPlayers',
+  'maxTables',
+  'target',
+  'endsOn',
+]);
 
 export function EventForm({
   initial,
@@ -59,10 +65,9 @@ export function EventForm({
   const selected = venues?.find((venue) => venue.id === draft.venueId);
   const [image, setImage] = useState<EventImage>();
   const [submitted, setSubmitted] = useState(false);
-  const [tablesEdited, setTablesEdited] = useState(Boolean(initial));
+  // Al editar se abren: ahí está casi todo lo que se ajusta después de crear el evento.
+  const [showMore, setShowMore] = useState(Boolean(initial));
   const [daysEdited, setDaysEdited] = useState(Boolean(initial));
-  const { tracksKills, tracksFirstBlood, tracksWinMethod, winMethods, maxBracket, ruleTags } =
-    draft;
   const patch = (change: Partial<EventDraft>) => setDraft((current) => ({ ...current, ...change }));
   const minTarget = Math.max(1, (initial?.completed ?? 0) + (initial?.activeDates.length ?? 0));
   const today = localDate(draft.timeZone);
@@ -90,7 +95,9 @@ export function EventForm({
     e.preventDefault();
     if (savingDisabled || addingVenue) return;
     setSubmitted(true);
-    if (Object.keys(validate()).length) {
+    const invalid = Object.keys(validate()) as (keyof EventDraftErrors)[];
+    if (invalid.length) {
+      if (invalid.some((key) => advanced.has(key))) setShowMore(true);
       const element = e.currentTarget;
       requestAnimationFrame(() =>
         element.querySelector<HTMLElement>('[aria-invalid=true]')?.focus(),
@@ -133,9 +140,6 @@ export function EventForm({
           value={value || ''}
           onChange={(e) => {
             const raw = e.target.value;
-            if (key === 'maxTables') setTablesEdited(true);
-            if (key === 'maxPlayers' && !tablesEdited)
-              patch({ maxTables: raw ? automaticTableCount(Number(raw)) : 0 });
             if (key === 'startsOn' && raw && !daysEdited)
               patch({ weekdays: [new Date(raw).getUTCDay()] });
             patch({
@@ -165,81 +169,15 @@ export function EventForm({
               maxLength: 100,
               placeholder: t('app.createTournament.namePlaceholder'),
             })}
-            {input('format', t('app.createTournament.gameOrFormat'), {
-              required: true,
-              maxLength: 50,
-            })}
-          </div>
-          {canPublish && (
-            <>
-              <label>
-                {t('app.events.naming')}
-                <select
-                  className="app-field"
-                  name="event-naming"
-                  value={draft.naming ?? 'date'}
-                  onChange={(e) => patch({ naming: e.target.value as EventDraft['naming'] })}
-                >
-                  {(['date', 'number', 'name'] as const).map((value) => (
-                    <option value={value} key={value}>
-                      {t('app.events.names.' + value)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="venue-hint">
-                {t('app.events.example', {
-                  name: editionName(
-                    {
-                      ...draft,
-                      language,
-                      name: draft.name.trim() || t('app.createTournament.namePlaceholder'),
-                    },
-                    draft.startsOn || today,
-                    minTarget,
-                  ),
-                })}{' '}
-                {t('app.events.namingHint')}
-              </p>
-            </>
-          )}
-          <label>
-            {t('app.eventFields.description')}
-            <textarea
-              className="app-field"
-              rows={3}
-              maxLength={2000}
-              value={draft.information}
-              onChange={(e) => patch({ information: e.target.value })}
-            />
-          </label>
-          <EventImageField saved={initial?.imageUrl} value={image} onChange={setImage} />
-          <div className="event-form__grid">
             {input('price', t('app.eventFields.price'), {
               maxLength: 50,
               placeholder: t('app.eventFields.priceHint'),
             })}
-            <label>
-              {t('app.eventFields.visibility')}
-              <select
-                value={draft.visibility}
-                className="app-field"
-                onChange={(e) => patch({ visibility: e.target.value as EventDraft['visibility'] })}
-              >
-                {visibility.map((v) => (
-                  <option value={v} key={v}>
-                    {t(`app.eventFields.${v}`)}
-                  </option>
-                ))}
-              </select>
-              <span className="venue-hint">{t(`app.eventFields.${draft.visibility}Hint`)}</span>
-            </label>
           </div>
         </fieldset>
         <EventScheduleFields
           form={form}
           today={today}
-          minTarget={minTarget}
           isNew={!initial}
           onDaysEdited={() => setDaysEdited(true)}
         />
@@ -251,44 +189,18 @@ export function EventForm({
           gps={gps}
           onAddVenue={onVenueAdded && (() => setAddingVenue(true))}
         />
-        <fieldset disabled={busy}>
-          <legend>
-            <ScrollText aria-hidden size={20} />
-            {t('app.eventFields.tournament')}
-          </legend>
-          <p>{t('app.eventFields.rulesHint')}</p>
-          <div className="event-form__grid event-form__grid--numbers">
-            {input('plannedRounds', t('app.createTournament.rounds'), {
-              type: 'number',
-              min: 1,
-              max: 15,
-              required: true,
-            })}
-            {input('maxPlayers', t('app.createTournament.maxPlayersShort'), {
-              type: 'number',
-              min: 3,
-              max: 256,
-              required: true,
-            })}
-            {input('maxTables', t('app.createTournament.maxTablesShort'), {
-              type: 'number',
-              min: 1,
-              max: 64,
-              required: true,
-            })}
-          </div>
-          <HouseRulesFields
-            value={{
-              tracksKills,
-              tracksFirstBlood,
-              tracksWinMethod,
-              winMethods,
-              maxBracket,
-              ruleTags,
-            }}
-            onChange={patch}
-          />
-        </fieldset>
+        <EventMoreOptions
+          form={form}
+          errors={errors}
+          open={showMore}
+          onOpenChange={setShowMore}
+          today={today}
+          minTarget={minTarget}
+          canPublish={canPublish}
+          savedImage={initial?.imageUrl}
+          image={image}
+          onImageChange={setImage}
+        />
         <div className="event-form__actions">
           <Button
             type="button"

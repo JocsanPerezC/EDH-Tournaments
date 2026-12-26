@@ -180,13 +180,11 @@ describe('PodCard', () => {
     fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
 
     expect(savePod).not.toHaveBeenCalled();
-    expect(screen.getAllByText(i18n.t('app.tournament.entryErrors.outcomeRequired'))).toHaveLength(
-      3,
-    );
-    expect(screen.getAllByRole('radio', { name: i18n.t('app.common.win') })[1]).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    );
+    // Un solo aviso para la mesa: falta decir quién ganó.
+    expect(
+      screen.getByText(i18n.t('app.tournament.entryErrors.winnerRequired')),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Bruno' })).toHaveAttribute('aria-invalid', 'true');
     // Los puntos vacíos también se marcan junto al campo.
     fireEvent.change(screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })), {
       target: { value: '' },
@@ -195,5 +193,71 @@ describe('PodCard', () => {
     expect(
       screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })),
     ).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('"Resultado por jugador" permite lo que un solo ganador no describe', () => {
+    const savePod = vi.fn(() => undefined);
+    render(
+      <TournamentContext.Provider value={{ savePod } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] }}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly={false}
+          editable
+        />
+      </TournamentContext.Provider>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.tableOptions', { number: 1 }) }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.outcomePerPlayer') }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    expect(screen.getAllByText(i18n.t('app.tournament.entryErrors.outcomeRequired'))).toHaveLength(
+      3,
+    );
+    const wins = screen.getAllByRole('radio', { name: i18n.t('app.common.win') });
+    fireEvent.click(wins[0]);
+    fireEvent.click(wins[1]);
+    fireEvent.click(screen.getAllByRole('radio', { name: i18n.t('app.common.loss') })[2]);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+
+    const saved = (savePod.mock.calls[0] as unknown[])[3] as { results: { outcome?: string }[] };
+    expect(saved.results.map((result) => result.outcome)).toEqual(['win', 'win', 'loss']);
+  });
+
+  it('tocar otra vez el ganador, el empate o la primera sangre lo quita', () => {
+    render(
+      <TournamentContext.Provider value={{ savePod: vi.fn() } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] }}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly={false}
+          editable
+          tracksFirstBlood
+        />
+      </TournamentContext.Provider>,
+    );
+    for (const name of [
+      i18n.t('app.tournament.quickDraw'),
+      'Ana',
+      i18n.t('app.tournament.firstBloodFor', { player: 'Ana' }),
+    ]) {
+      fireEvent.click(screen.getByRole('radio', { name }));
+      expect(screen.getByRole('radio', { name })).toBeChecked();
+      fireEvent.click(screen.getByRole('radio', { name }));
+      expect(screen.getByRole('radio', { name })).not.toBeChecked();
+    }
+    // Sin nada elegido, guardar vuelve a pedir quién ganó.
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    expect(
+      screen.getByText(i18n.t('app.tournament.entryErrors.winnerRequired')),
+    ).toBeInTheDocument();
   });
 });

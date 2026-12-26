@@ -168,6 +168,18 @@ describe('EventForm', () => {
       undefined,
     );
   });
+  it('deja «Más opciones» plegadas al crear y las abre si ahí falta algo', async () => {
+    render(<EventForm venues={[venue]} onSave={vi.fn()} busy={false} onCancel={vi.fn()} />);
+    const more = document.querySelector('details')!;
+    expect(more.open).toBe(false);
+    fireEvent.change(field('name'), { target: { value: 'Liga' } });
+    fireEvent.change(screen.getByLabelText(i18n.t('app.createTournament.gameOrFormat')), {
+      target: { value: '' },
+    });
+    fireEvent.submit(document.querySelector('form')!);
+    expect(more.open).toBe(true);
+    expect(screen.getByText(i18n.t('app.messages.required'))).toBeVisible();
+  });
   it('conserva los lugares de juego si aún no existe el directorio', () => {
     const onSave = vi.fn();
     render(

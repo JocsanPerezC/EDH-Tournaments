@@ -1,6 +1,6 @@
 /* Formulario de programación y búsqueda por fecha o zona. */
 .event-form,
-.event-form fieldset,
+:is(.event-form, .event-more) > fieldset,
 .event-form__grid,
 .event-explorer,
 .event-explorer__panel,
@@ -15,16 +15,16 @@
   width: min(100%, 52rem);
   margin-inline: auto;
 }
-.event-form fieldset {
+:is(.event-form, .event-more) > fieldset {
   margin: 0;
   padding: 0;
   border: 0;
 }
-.event-form fieldset + fieldset {
+:is(.event-form, .event-more) > fieldset + fieldset {
   padding-top: 1.25rem;
   border-top: 1.5px solid var(--border-strong);
 }
-.event-form legend {
+:is(.event-form, .event-more) > fieldset > legend {
   float: left;
   display: flex;
   align-items: center;
@@ -35,7 +35,7 @@
 .event-form legend svg {
   color: var(--accent-text);
 }
-.event-form fieldset > p {
+:is(.event-form, .event-more) > fieldset > p {
   margin: 0;
   color: var(--ink-soft);
   font-size: var(--app-text-md);
@@ -59,13 +59,15 @@
 .event-form__grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
-.event-form__grid--numbers {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+/* Fecha y hora son cortas: van juntas. */
+.event-form__grid--when {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Los siete días caben en una fila hasta en un celular de 320 px. */
 .event-form__days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(3.3rem, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
 }
 .event-form__label {
   display: block;
@@ -171,4 +173,51 @@
 .event-explorer__count,
 .event-result__when {
   justify-content: space-between;
+}
+/* Más opciones: plegadas, muestran en una línea los valores con que quedará el evento. */
+.event-more {
+  border-top: 1px solid var(--border);
+}
+.event-more > summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.event-more > summary::-webkit-details-marker {
+  display: none;
+}
+.event-more > summary > span {
+  display: grid;
+  gap: 0.15rem;
+}
+.event-more > summary small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.event-more > summary > svg {
+  flex: none;
+  transition: transform 150ms ease;
+}
+.event-more[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.event-more > summary + fieldset {
+  padding-top: 0.75rem;
+}
+.event-more > fieldset + fieldset {
+  margin-top: 1.25rem;
+}
+/* Dentro de «Más opciones» los grupos son secundarios: título más chico que las secciones. */
+.event-more > fieldset > legend {
+  font-size: var(--app-title-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-more > summary > svg {
+    transition: none;
+  }
 }

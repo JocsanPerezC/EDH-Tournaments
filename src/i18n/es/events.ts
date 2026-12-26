@@ -10,7 +10,6 @@ export const events = {
     name: 'Solo el nombre del evento',
   },
   example: 'Ejemplo: «{{name}}».',
-  namingHint: 'Puedes cambiar el nombre de un torneo en su configuración sin afectar a los demás.',
   renameHint: 'Este cambio solo afecta a esta jornada.',
   edition: 'Fecha {{number}}',
   editionOf: 'Fecha {{number}} de {{total}}',

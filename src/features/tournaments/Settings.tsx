@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { startTransition, useState, type FormEvent } from 'react';
 import { useEventState } from '@/features/tournaments/useEventState';
-import { CircleAlert, Minus, Plus, Trash2 } from 'lucide-react';
+import { Flag, RotateCcw, Trash2 } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -11,13 +11,15 @@ import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
+import {
+  TournamentSizeFields,
+  type TournamentSize,
+} from '@/components/tournament/TournamentSizeFields';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 import { Current } from '@/features/tournaments/currentTournament';
 import { field, primary } from '@/components/ui/classes';
-
-type SettingsNumberField = 'rounds' | 'maxPlayers' | 'maxTables';
 
 export function Settings() {
   const tournament = Current();
@@ -31,9 +33,11 @@ export function Settings() {
   const eventId = tournament.eventId;
   const eventState = useEventState(eventId);
   const canDelete = !eventId || Boolean(eventState?.ended);
-  const [rounds, setRounds] = useState(String(tournament.plannedRounds));
-  const [maxPlayers, setMaxPlayers] = useState(String(tournament.maxPlayers));
-  const [maxTables, setMaxTables] = useState(String(tournament.maxTables));
+  const [size, setSize] = useState<TournamentSize>({
+    rounds: String(tournament.plannedRounds),
+    maxPlayers: String(tournament.maxPlayers),
+    maxTables: String(tournament.maxTables),
+  });
   const [rules, setRules] = useState<HouseRules>({
     tracksKills: tournament.tracksKills !== false,
     tracksFirstBlood: tournament.tracksFirstBlood === true,
@@ -42,69 +46,12 @@ export function Settings() {
     maxBracket: isBracket(tournament.maxBracket) ? tournament.maxBracket : null,
     ruleTags: cleanRuleTags(tournament.ruleTags),
   });
-  const limits = {
-    rounds: Math.max(1, tournament.rounds.length),
-    maxPlayers: Math.max(3, tournament.players.length),
-    maxTables: 1,
-  } as const;
-  const values = { rounds, maxPlayers, maxTables } as const;
-
-  function setNumber(fieldName: SettingsNumberField, rawValue: string) {
-    const value = rawValue.replace(/\D/g, '');
-    if (fieldName === 'rounds') setRounds(value);
-    if (fieldName === 'maxPlayers') setMaxPlayers(value);
-    if (fieldName === 'maxTables') setMaxTables(value);
-  }
-
-  function changeNumber(fieldName: SettingsNumberField, change: number) {
-    const minimum = limits[fieldName];
-    const next = Math.max(minimum, (Number(values[fieldName]) || minimum) + change);
-    setNumber(fieldName, String(next));
-  }
-
-  function numberInput(fieldName: SettingsNumberField, label: string) {
-    return (
-      <div className="settings-desk__stepper">
-        <label htmlFor={`settings-${fieldName}`}>{label}</label>
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            className="settings-desk__stepper-button"
-            onClick={() => changeNumber(fieldName, -1)}
-            aria-label={i18n.t('app.createTournament.decrease', { label })}
-          >
-            <Minus aria-hidden size={16} />
-          </Button>
-          <input
-            required
-            id={`settings-${fieldName}`}
-            name={fieldName}
-            value={values[fieldName]}
-            inputMode="numeric"
-            pattern="[0-9]*"
-            onChange={(event) => setNumber(fieldName, event.target.value)}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="settings-desk__stepper-button"
-            onClick={() => changeNumber(fieldName, 1)}
-            aria-label={i18n.t('app.createTournament.increase', { label })}
-          >
-            <Plus aria-hidden size={16} />
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const plannedRounds = Number(form.get('rounds'));
-    const maxPlayers = Number(form.get('maxPlayers'));
-    const maxTables = Number(form.get('maxTables'));
+    const plannedRounds = Number(size.rounds);
+    const maxPlayers = Number(size.maxPlayers);
+    const maxTables = Number(size.maxTables);
     if (
       !Number.isInteger(plannedRounds) ||
       plannedRounds < tournament.rounds.length ||
@@ -155,8 +102,7 @@ export function Settings() {
             <h2>{i18n.t('app.tournament.settingsTitle')}</h2>
           </header>
           {message && <Notice error>{message}</Notice>}
-          <section className="settings-desk__section" aria-labelledby="settings-details-title">
-            <h3 id="settings-details-title">{i18n.t('app.tournament.settingsDetails')}</h3>
+          <section className="settings-desk__section">
             <div className="settings-desk__fields">
               <label>
                 {i18n.t('app.common.name')}
@@ -185,17 +131,19 @@ export function Settings() {
           </section>
           <section className="settings-desk__section" aria-labelledby="settings-size-title">
             <h3 id="settings-size-title">{i18n.t('app.tournament.settingsSize')}</h3>
-            <div className="settings-desk__steppers">
-              {numberInput('rounds', i18n.t('app.createTournament.rounds'))}
-              {numberInput('maxPlayers', i18n.t('app.createTournament.maxPlayersShort'))}
-              {numberInput('maxTables', i18n.t('app.createTournament.maxTablesShort'))}
-            </div>
+            <TournamentSizeFields
+              value={size}
+              onChange={setSize}
+              minimum={{
+                rounds: Math.max(1, tournament.rounds.length),
+                maxPlayers: Math.max(3, tournament.players.length),
+              }}
+              advisory
+            />
           </section>
           <fieldset className="settings-desk__rules" disabled={tournament.status === 'finalizado'}>
-            <legend>{i18n.t('app.createTournament.gameRules')}</legend>
-            <p>{i18n.t('app.createTournament.gameRulesHelp')}</p>
+            <legend className="sr-only">{i18n.t('app.createTournament.gameRules')}</legend>
             <HouseRulesFields value={rules} onChange={setRules} />
-            <p className="settings-desk__hint">{i18n.t('app.tournament.pointsManual')}</p>
           </fieldset>
           <div className="settings-desk__actions">
             <Button disabled={tournament.status === 'finalizado'} className={primary}>
@@ -204,53 +152,55 @@ export function Settings() {
           </div>
         </form>
       </div>
-      <div className="settings-desk__side">
-        <aside className="settings-desk__finish">
-          <CircleAlert aria-hidden />
-          <div>
-            <h2>{i18n.t('app.tournament.settingsFinish')}</h2>
-            <p>{i18n.t('app.tournament.settingsFinishHelp')}</p>
-          </div>
+      {/* Acciones poco frecuentes: van aparte y sin competir con «Guardar cambios». */}
+      <aside
+        className="settings-desk__closing"
+        aria-label={i18n.t('app.tournament.settingsFinish')}
+      >
+        <div>
           {tournament.status === 'finalizado' ? (
             <Button
+              variant="outline"
               className="app-button app-button--secondary"
               onClick={() => {
                 updateTournament(id!, { status: 'activo' });
                 showToast(i18n.t('app.tournament.tournamentReopened'));
               }}
             >
+              <RotateCcw size={16} aria-hidden />
               {i18n.t('app.tournament.reopenTournament')}
             </Button>
           ) : (
             <Button
               disabled={!canFinish}
               variant="outline"
-              className="app-button app-button--danger"
+              className="app-button app-button--secondary"
+              aria-describedby={canFinish ? undefined : 'settings-finish-help'}
               onClick={() => setFinishing(true)}
             >
+              <Flag size={16} aria-hidden />
               {i18n.t('app.tournament.finishTournament')}
             </Button>
           )}
-        </aside>
+          {!canFinish && tournament.status !== 'finalizado' && (
+            <p id="settings-finish-help">{i18n.t('app.tournament.settingsFinishHelp')}</p>
+          )}
+        </div>
         {/* Eliminar vive aquí y no en la tarjeta del panel: es la acción más grave y la menos usada. */}
-        <aside className="settings-desk__finish settings-desk__delete">
-          <Trash2 aria-hidden />
-          <div>
-            <h2>{i18n.t('app.tournament.deleteTitle')}</h2>
-            <p>
-              {i18n.t(!canDelete ? 'app.events.deleteHelp' : 'app.tournament.settingsDeleteHelp')}
-            </p>
-          </div>
+        <div>
           <Button
             variant="outline"
-            className="app-button app-button--danger"
+            className="app-button app-button--quiet settings-desk__delete"
             disabled={!canDelete}
+            aria-describedby={canDelete ? undefined : 'settings-delete-help'}
             onClick={() => setDeleting(true)}
           >
+            <Trash2 size={16} aria-hidden />
             {i18n.t('app.tournament.deleteTitle')}
           </Button>
-        </aside>
-      </div>
+          {!canDelete && <p id="settings-delete-help">{i18n.t('app.events.deleteHelp')}</p>}
+        </div>
+      </aside>
       {finishing && (
         <ConfirmModal
           title={i18n.t('app.tournament.finishTournament')}

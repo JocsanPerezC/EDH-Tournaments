@@ -100,21 +100,23 @@ export function Players() {
               count: tournament.players.filter((player) => player.active).length,
             })}
           </p>
-          <h2>{i18n.t('app.tournament.players')}</h2>
+          <div className="flex items-center gap-1">
+            <h2>{i18n.t('app.tournament.players')}</h2>
+            <Button
+              type="button"
+              variant="outline"
+              className="app-button app-button--icon app-button--quiet"
+              aria-label={i18n.t('app.tournament.refreshPlayers')}
+              title={i18n.t('app.tournament.refreshPlayers')}
+              aria-busy={refreshing}
+              disabled={refreshing}
+              onClick={() => void refreshPlayers()}
+            >
+              <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden />
+            </Button>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="app-button app-button--secondary"
-            disabled={refreshing}
-            onClick={() => void refreshPlayers()}
-          >
-            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden />
-            {refreshing
-              ? i18n.t('app.tournament.refreshingPlayers')
-              : i18n.t('app.tournament.refreshPlayers')}
-          </Button>
           {(!tournament.eventId || supabaseConfigured) && (
             <Button
               type="button"
@@ -191,9 +193,9 @@ export function Players() {
                     <BadgeCheck size={16} aria-hidden />
                   </span>
                 )}
-                <span className={`player-slip__status ${player.active ? 'is-active' : ''}`}>
-                  {player.active ? i18n.t('app.common.active') : i18n.t('app.common.withdrawn')}
-                </span>
+                {!player.active && (
+                  <span className="player-slip__status">{i18n.t('app.common.withdrawn')}</span>
+                )}
               </div>
               <ActionMenu
                 label={i18n.t('app.common.optionsFor', { name: player.name })}

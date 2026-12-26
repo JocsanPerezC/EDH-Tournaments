@@ -53,7 +53,6 @@ export function HouseRulesSection() {
           <Variant label={t('app.showcase.houseRulesForm')}>
             <section className="new-tournament-form__section">
               <h2>{t('app.createTournament.gameRules')}</h2>
-              <p>{t('app.createTournament.gameRulesHelp')}</p>
               <HouseRulesFields value={rules} onChange={setRules} />
             </section>
           </Variant>

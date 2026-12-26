@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, CircleAlert, LoaderCircle, Minus, Plus, Users } from 'lucide-react';
+import { Check, LoaderCircle, Users } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -10,52 +10,20 @@ import { showToast } from '@/components/ui/toast';
 import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
 import { repeatablePlayers } from '@/domain/repeatTournament';
-import {
-  automaticTableCount,
-  validateTournamentSetup,
-  type TournamentSetupValidation,
-} from '@/domain/tournamentSetup';
+import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamentSetup';
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
+import {
+  TournamentSizeFields,
+  type TournamentSize,
+} from '@/components/tournament/TournamentSizeFields';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import i18n from '@/i18n';
 
 type ActionFeedbackState = 'idle' | 'loading' | 'success';
-
-type NumberField = 'rounds' | 'maxPlayers' | 'maxTables';
-
-const limits: Record<NumberField, { min: number; max: number }> = {
-  rounds: { min: 1, max: 15 },
-  maxPlayers: { min: 3, max: 256 },
-  maxTables: { min: 1, max: 64 },
-};
-
-function setupMessage(setup: TournamentSetupValidation, tables: number, players: number) {
-  if (setup.valid) {
-    const key = setup.low === setup.high ? 'tableSummaryEqual' : 'tableSummaryMixed';
-    return i18n.t(`app.createTournament.${key}`, {
-      count: tables,
-      players,
-      tables,
-      low: setup.low,
-      high: setup.high,
-    });
-  }
-  if (setup.reason === 'limits') return i18n.t('app.createTournament.invalidLimits');
-  if (setup.reason === 'fewPlayers')
-    return i18n.t('app.createTournament.tooFewPlayersForTables', {
-      tables,
-      minimum: tables * 3,
-    });
-  return i18n.t('app.createTournament.tooManyPlayersForTables', {
-    tables,
-    maximum: tables * 5,
-    minimumTables: setup.minimumTables,
-  });
-}
 
 /** Formulario de nuevo torneo; exportado también para el muestrario. */
 export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?: Venue[] }) {
@@ -63,11 +31,11 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [rounds, setRounds] = useState(String(source?.plannedRounds ?? 3));
-  const [maxPlayers, setMaxPlayers] = useState(String(source?.maxPlayers ?? 32));
-  const [maxTables, setMaxTables] = useState(String(source?.maxTables ?? automaticTableCount(32)));
-  // Al repetir, las mesas copiadas se respetan aunque cambien los jugadores.
-  const [tablesEdited, setTablesEdited] = useState(Boolean(source));
+  const [size, setSize] = useState<TournamentSize>({
+    rounds: String(source?.plannedRounds ?? 3),
+    maxPlayers: String(source?.maxPlayers ?? 32),
+    maxTables: String(source?.maxTables ?? automaticTableCount(32)),
+  });
   // Reglas de la casa: un torneo nuevo arranca solo con puntos y resultado (todo apagado);
   // al repetir, se copian las del torneo original.
   const [rules, setRules] = useState<HouseRules>({
@@ -79,7 +47,6 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
     ruleTags: cleanRuleTags(source?.ruleTags),
   });
   const { tracksKills, tracksFirstBlood, tracksWinMethod } = rules;
-  const previewWinMethod = rules.winMethods.includes('combo') ? 'combo' : rules.winMethods[0];
   // Al repetir: los jugadores sin cuenta se inscriben de nuevo; los que tienen cuenta, no.
   const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
@@ -92,32 +59,10 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   if (isPlayer) return <Navigate to="/dashboard" replace />;
 
   const setup = validateTournamentSetup({
-    rounds: Number(rounds),
-    players: Number(maxPlayers),
-    tables: Number(maxTables),
+    rounds: Number(size.rounds),
+    players: Number(size.maxPlayers),
+    tables: Number(size.maxTables),
   });
-  const setupHelp = setupMessage(setup, Number(maxTables), Number(maxPlayers));
-
-  function setNumber(fieldName: NumberField, rawValue: string) {
-    const value = rawValue.replace(/\D/g, '');
-    if (fieldName === 'rounds') setRounds(value);
-    if (fieldName === 'maxPlayers') {
-      setMaxPlayers(value);
-      if (!tablesEdited) setMaxTables(value ? String(automaticTableCount(Number(value))) : '');
-    }
-    if (fieldName === 'maxTables') {
-      setMaxTables(value);
-      setTablesEdited(true);
-    }
-  }
-
-  function changeNumber(fieldName: NumberField, change: number) {
-    const current =
-      fieldName === 'rounds' ? rounds : fieldName === 'maxPlayers' ? maxPlayers : maxTables;
-    const { min, max } = limits[fieldName];
-    const next = Math.min(max, Math.max(min, (Number(current) || min) + change));
-    setNumber(fieldName, String(next));
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,9 +82,9 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         name,
         venueId: String(values.get('venueId') ?? '') || undefined,
         format: String(values.get('format') ?? ''),
-        plannedRounds: Number(rounds),
-        maxPlayers: Number(maxPlayers),
-        maxTables: Number(maxTables),
+        plannedRounds: Number(size.rounds),
+        maxPlayers: Number(size.maxPlayers),
+        maxTables: Number(size.maxTables),
         tracksKills,
         tracksFirstBlood,
         tracksWinMethod,
@@ -160,42 +105,6 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
       setBusy(false);
     }
   }
-
-  const numberInput = (fieldName: NumberField, label: string, value: string) => (
-    <div className="new-tournament-form__stepper">
-      <label htmlFor={fieldName}>{label}</label>
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          className="new-tournament-form__stepper-button"
-          onClick={() => changeNumber(fieldName, -1)}
-          aria-label={i18n.t('app.createTournament.decrease', { label })}
-        >
-          <Minus aria-hidden size={16} />
-        </Button>
-        <input
-          id={fieldName}
-          name={fieldName}
-          value={value}
-          inputMode="numeric"
-          pattern="[0-9]*"
-          aria-invalid={!setup.valid}
-          aria-describedby="tournament-setup-help"
-          onChange={(event) => setNumber(fieldName, event.target.value)}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          className="new-tournament-form__stepper-button"
-          onClick={() => changeNumber(fieldName, 1)}
-          aria-label={i18n.t('app.createTournament.increase', { label })}
-        >
-          <Plus aria-hidden size={16} />
-        </Button>
-      </div>
-    </div>
-  );
 
   return (
     <Layout>
@@ -248,28 +157,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             aria-labelledby="tournament-setup-title"
           >
             <h2 id="tournament-setup-title">{i18n.t('app.createTournament.configuration')}</h2>
-            <p>{i18n.t('app.createTournament.configurationHelp')}</p>
-            <div className="new-tournament-form__steppers">
-              {numberInput('rounds', i18n.t('app.createTournament.rounds'), rounds)}
-              {numberInput(
-                'maxPlayers',
-                i18n.t('app.createTournament.maxPlayersShort'),
-                maxPlayers,
-              )}
-              {numberInput('maxTables', i18n.t('app.createTournament.maxTablesShort'), maxTables)}
-            </div>
-            <p
-              id="tournament-setup-help"
-              className={
-                setup.valid
-                  ? 'new-tournament-form__help'
-                  : 'app-field-error new-tournament-form__warning'
-              }
-              aria-live="polite"
-            >
-              {!setup.valid && <CircleAlert aria-hidden size={16} className="shrink-0" />}
-              {setupHelp}
-            </p>
+            <TournamentSizeFields value={size} onChange={setSize} />
           </section>
 
           {source && (repeat.manual.length > 0 || repeat.linked.length > 0) && (
@@ -319,37 +207,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             aria-labelledby="tournament-rules-title"
           >
             <h2 id="tournament-rules-title">{i18n.t('app.createTournament.gameRules')}</h2>
-            <p>{i18n.t('app.createTournament.gameRulesHelp')}</p>
             <HouseRulesFields value={rules} onChange={setRules} />
-            <div className="new-tournament-form__preview">
-              <p>{i18n.t('app.createTournament.playerPreview')}</p>
-              <div>
-                <strong>{i18n.t('app.createTournament.previewPlayer')}</strong>
-                <span>
-                  {i18n.t('app.common.points')} <b>0</b>
-                </span>
-                {tracksKills && (
-                  <span>
-                    {i18n.t('app.common.kills')} <b>0</b>
-                  </span>
-                )}
-                {tracksFirstBlood && (
-                  <span>
-                    {i18n.t('app.common.firstBlood')} <b>{i18n.t('app.common.no')}</b>
-                  </span>
-                )}
-                <span>
-                  {i18n.t('app.common.outcome')}{' '}
-                  <b>{i18n.t('app.createTournament.previewOutcome')}</b>
-                </span>
-                {tracksWinMethod && (
-                  <span>
-                    {i18n.t('app.winMethods.previewLabel')}{' '}
-                    <b>{i18n.t(`app.winMethods.${previewWinMethod}`)}</b>
-                  </span>
-                )}
-              </div>
-            </div>
           </section>
 
           <div className="new-tournament-form__actions">

@@ -82,7 +82,7 @@ export const showcase = {
     tournament: 'Torneo',
     houseRules: 'Reglas de la casa',
     houseRulesNote:
-      'Componentes reales con datos de ejemplo: las mesas siguen a los interruptores y nada se guarda.',
+      'Componentes reales con datos de ejemplo: las mesas siguen a las reglas elegidas y nada se guarda.',
     houseRulesForm: 'Crear torneo y Configuración · HouseRulesFields',
     houseRulesTable: 'Rondas · Mesa editable con forma de victoria',
     houseRulesSaved: 'Rondas · Mesa guardada',

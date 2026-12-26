@@ -1,20 +1,28 @@
-import { Droplets } from 'lucide-react';
+import { Circle, Crown, Droplets, Equal } from 'lucide-react';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
 import { field } from '@/components/ui/classes';
 import type { PodEntryDraft, PodEntryErrors } from '@/domain/podEntry';
 import i18n from '@/i18n';
 
-/** Resultado, puntos, bajas y primera sangre de un jugador al llenar la mesa. */
+/**
+ * Un jugador al llenar la mesa, en una fila: su nombre (tocarlo lo marca como ganador), puntos,
+ * kills y primera sangre. Tocar otra vez lo elegido lo quita (un radio no lo hace solo). En modo `detailed`, el nombre no se toca y cada quien elige su resultado.
+ */
 export function PodPlayerEntry({
   podId,
   playerId,
   name,
   entry,
-  errors: playerErrors,
+  errors,
   killsMax,
   tracksKills,
   tracksFirstBlood,
-  hadFirstBlood,
+  firstBlood,
+  onFirstBlood,
+  detailed,
+  missingWinner,
+  onWin,
+  onClear,
   onChange,
 }: {
   podId: string;
@@ -25,97 +33,98 @@ export function PodPlayerEntry({
   killsMax: number;
   tracksKills: boolean;
   tracksFirstBlood: boolean;
-  /** Primera sangre ya guardada: la elección inicial. */
-  hadFirstBlood: boolean;
+  firstBlood: boolean;
+  onFirstBlood: (on: boolean) => void;
+  detailed: boolean;
+  /** Se intentó guardar sin decir quién ganó. */
+  missingWinner: boolean;
+  onWin: () => void;
+  onClear: () => void;
   onChange: (patch: Partial<PodEntryDraft>) => void;
 }) {
   const fieldId = (part: string) => `pod-${podId}-${playerId}-${part}`;
+  const number = (key: 'points' | 'kills', label: string, max?: number) => (
+    <input
+      name={`${key}-${playerId}`}
+      type="number"
+      min="0"
+      max={max}
+      inputMode="numeric"
+      value={entry[key]}
+      aria-label={label}
+      aria-invalid={Boolean(errors[key])}
+      aria-describedby={errors[key] ? fieldId(`${key}-error`) : undefined}
+      // El 0 inicial se reemplaza al escribir, sin borrarlo antes.
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => onChange({ [key]: event.target.value })}
+      className={`${field} pod-row__number`}
+    />
+  );
+  const won = entry.outcome === 'win';
+  const Mark = won ? Crown : entry.outcome === 'draw' ? Equal : Circle;
   return (
-    <section className="pod-entry pod-entry--editable" aria-labelledby={fieldId('name')}>
-      <div className="pod-entry__header">
-        <h5 id={fieldId('name')}>{name}</h5>
+    <div className={`pod-row${entry.outcome ? ` pod-row--${entry.outcome}` : ''}`}>
+      {detailed ? (
+        <span className="pod-row__name">{name}</span>
+      ) : (
+        <label className="pod-row__name">
+          <input
+            className="sr-only"
+            type="radio"
+            name={`quick-${podId}`}
+            checked={won}
+            aria-invalid={missingWinner || undefined}
+            aria-describedby={missingWinner ? `pod-${podId}-winner-error` : undefined}
+            onChange={onWin}
+            onClick={() => won && onClear()}
+          />
+          <Mark aria-hidden size={18} />
+          <span>{name}</span>
+        </label>
+      )}
+      {number('points', i18n.t('app.tournament.pointsFor', { player: name }))}
+      {tracksKills &&
+        number('kills', i18n.t('app.tournament.killsFor', { player: name }), killsMax)}
+      {tracksFirstBlood && (
+        <span className="pod-first-blood">
+          <input
+            type="radio"
+            name="firstBlood"
+            value={playerId}
+            checked={firstBlood}
+            onChange={() => onFirstBlood(true)}
+            onClick={() => firstBlood && onFirstBlood(false)}
+            aria-label={i18n.t('app.tournament.firstBloodFor', { player: name })}
+          />
+          <Droplets aria-hidden />
+        </span>
+      )}
+      {detailed && (
         <OutcomeButtons
           playerId={`${podId}-${playerId}`}
           playerName={name}
           value={entry.outcome ?? null}
-          invalid={Boolean(playerErrors.outcome)}
-          describedBy={playerErrors.outcome ? fieldId('outcome-error') : undefined}
-          onChange={(next) => onChange({ outcome: next })}
+          invalid={Boolean(errors.outcome)}
+          describedBy={errors.outcome ? fieldId('outcome-error') : undefined}
+          onChange={(outcome) => onChange({ outcome })}
         />
-      </div>
-      {playerErrors.outcome && (
-        <p id={fieldId('outcome-error')} className="app-field-error pod-entry__error">
+      )}
+      {detailed && errors.outcome && (
+        <p id={fieldId('outcome-error')} className="app-field-error">
           {i18n.t('app.tournament.entryErrors.outcomeRequired')}
         </p>
       )}
-      <div
-        className={`pod-entry__fields ${
-          tracksFirstBlood ? 'pod-entry__fields--with-first-blood' : ''
-        }`}
-      >
-        <label>
-          {i18n.t('app.common.points')}
-          <input
-            name={`points-${playerId}`}
-            type="number"
-            min="0"
-            inputMode="numeric"
-            value={entry.points}
-            aria-label={i18n.t('app.tournament.pointsFor', { player: name })}
-            aria-invalid={Boolean(playerErrors.points)}
-            aria-describedby={playerErrors.points ? fieldId('points-error') : undefined}
-            onChange={(event) => onChange({ points: event.target.value })}
-            className={`${field} mt-2 py-2`}
-          />
-          {playerErrors.points && (
-            <span id={fieldId('points-error')} className="app-field-error">
-              {i18n.t('app.tournament.entryErrors.pointsInvalid')}
-            </span>
-          )}
-        </label>
-        {tracksKills && (
-          <label>
-            {i18n.t('app.common.kills')}
-            <input
-              name={`kills-${playerId}`}
-              type="number"
-              min="0"
-              max={killsMax}
-              inputMode="numeric"
-              value={entry.kills}
-              aria-label={i18n.t('app.tournament.killsFor', { player: name })}
-              aria-invalid={Boolean(playerErrors.kills)}
-              aria-describedby={playerErrors.kills ? fieldId('kills-error') : undefined}
-              onChange={(event) => onChange({ kills: event.target.value })}
-              className={`${field} mt-2 py-2`}
-            />
-            {playerErrors.kills && (
-              <span id={fieldId('kills-error')} className="app-field-error">
-                {i18n.t('app.tournament.entryErrors.killsInvalid', { max: killsMax })}
-              </span>
-            )}
-          </label>
-        )}
-        {tracksFirstBlood && (
-          <label className="pod-first-blood">
-            {i18n.t('app.common.firstBlood')}
-            <span className="pod-first-blood__control">
-              <input
-                type="radio"
-                name="firstBlood"
-                value={playerId}
-                defaultChecked={hadFirstBlood}
-                aria-label={i18n.t('app.tournament.firstBloodFor', { player: name })}
-                className="pod-first-blood__input"
-              />
-              <Droplets aria-hidden />
-              {/* El texto sigue al radio por CSS: solo una persona por mesa dice "Sí". */}
-              <span className="pod-first-blood__no">{i18n.t('app.common.no')}</span>
-              <span className="pod-first-blood__yes">{i18n.t('app.common.yes')}</span>
-            </span>
-          </label>
-        )}
-      </div>
-    </section>
+      {errors.points && (
+        <p id={fieldId('points-error')} className="app-field-error">
+          {i18n.t('app.common.points')}: {i18n.t('app.tournament.entryErrors.pointsInvalid')}
+        </p>
+      )}
+      {errors.kills && (
+        <p id={fieldId('kills-error')} className="app-field-error">
+          {i18n.t('app.common.kills')}:{' '}
+          {i18n.t('app.tournament.entryErrors.killsInvalid', { max: killsMax })}
+        </p>
+      )}
+    </div>
   );
 }

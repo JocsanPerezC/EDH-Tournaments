@@ -81,7 +81,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 
 - Las hojas (encabezado del torneo, contenido de cada pestaña, mesas de juego, notas de la bitácora) llevan el borde oscuro y la sombra desplazada: son la identidad.
 - **Dentro de una hoja no hay otra caja con borde.** Cada elemento de un grupo (interruptor de reglas, cifra del resumen, récord) es una **ficha**: fondo suave (`--secondary` o el tono pastel que ya tenga) y esquinas redondeadas, sin borde.
-- Excepciones: las mesas de juego son objetos y conservan su marco dentro de la ronda; la lista de jugadores y el cuadro de cada jugador al cargar una mesa son filas blancas con borde fino. Al cargar una mesa, nombre, resultado y puntos van en el mismo cuadro, sin línea que los separe.
+- Excepciones: las mesas de juego son objetos y conservan su marco dentro de la ronda; la lista de jugadores son filas blancas con borde fino. Al cargar una mesa, los jugadores van en una sola tabla: una fila por persona con nombre, puntos y kills, y el ganador con corona y fondo verde.
 
 ## Componentes y estados
 
@@ -96,6 +96,10 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
 - Los formularios usan `noValidate` y muestran el motivo de cada error debajo de su campo con `.app-field-error`, `aria-invalid` y `aria-describedby`; el foco va al primer campo con error. No dependas de los globos nativos del navegador.
 - Las estadísticas (del torneo y del jugador) reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
+
+- Muestra primero lo que casi todos necesitan. Lo que ya trae un valor razonable va plegado en «Más opciones», con un resumen de esos valores (`EventMoreOptions`); los casos raros van en el menú «⋯». Si un campo plegado tiene un error, se despliega.
+- Un grupo de opciones de sí o no se elige con etiquetas (`RuleChip` en `HouseRulesFields`), no con una columna de interruptores. La encendida lleva una marca, no solo color.
+- No escribas una explicación que repita lo que ya se ve. Una ayuda ocupa una línea; el estado normal (por ejemplo, «Activo») no lleva etiqueta, solo la excepción.
 
 ## Diseño responsive y accesible
 

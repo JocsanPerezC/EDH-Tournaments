@@ -15,7 +15,7 @@
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
 - [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
-- [x] Reglas de la casa: interruptor que agrupa kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).
+- [x] Reglas de la casa: etiquetas para kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).
 - [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
 - [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.
@@ -37,6 +37,7 @@
 - [x] Vista previa al compartir (Open Graph y Twitter): imagen general y tarjeta propia para `/t/:slug`, `/u/:apodo` y `/unirse/:token` con una función de Vercel (`api/share.ts`); «Compartir» en el Resumen del torneo y en la vista pública.
 - [x] Emparejamiento suizo y sus pruebas (`src/domain/pairing.test.ts`): primera ronda mezclada, luego por puntos sin repetir rivales mientras se pueda (intercambio entre mesas); tamaños de mesa y mesas máximas.
 - [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
+- [x] Pantallas más simples: una fila por jugador en cada mesa, «Más opciones» al crear un evento, mesas calculadas solas, reglas como etiquetas y menos texto y botones.
 - [x] Rondas: avisar antes de cambiar de ronda (o recargar la pestaña) si una mesa tiene cambios sin guardar.
 - [x] Avisos emergentes: en celular van abajo (sobre la barra inferior) y un aviso de éxito nuevo reemplaza al anterior.
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.

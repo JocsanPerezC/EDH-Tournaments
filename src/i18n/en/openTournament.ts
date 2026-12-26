@@ -16,7 +16,6 @@ export const openTournament = {
     viewStandings: 'View standings',
     tablesGenerated: '{{count}} tables generated.',
     resultsRecorded: 'Results recorded.',
-    registerResults: 'Record results for each table.',
     goToRounds: 'Go to rounds',
     information: 'Tournament information',
     informationHelp:
@@ -52,7 +51,6 @@ export const openTournament = {
     noPlayers: 'There are no players yet.',
     noPlayersFound: 'No players were found.',
     refreshPlayers: 'Refresh',
-    refreshingPlayers: 'Refreshing…',
     addPlayersTitle: 'Add players',
     addPlayersDescription: 'Enter one name per line. Duplicate names are not allowed.',
     playerNames: 'Ana\nBruno\nCarla',
@@ -76,19 +74,15 @@ export const openTournament = {
     opponentHelpWithoutKills:
       'Average total points of the people you played against. It is the last tiebreaker, after wins, draws, losses, and win rate.',
     settingsTitle: 'Tournament settings',
-    settingsDetails: 'Tournament details',
     settingsSize: 'Size and rounds',
     settingsFinish: 'Tournament close',
     settingsFinishHelp: 'Finish only when there are no pending rounds.',
-    settingsDeleteHelp:
-      'Deletes the tournament with its rounds, tables, and results. This cannot be undone.',
     deleteTitle: 'Delete tournament',
     deleteDescription:
       'You will delete “{{name}}” and all of its rounds, tables, and results. This cannot be undone.',
     saveChanges: 'Save changes',
     plannedRounds: 'Planned rounds',
     maxTablesPerRound: 'Maximum tables per round',
-    pointsManual: 'Points are entered manually for each table.',
     finishTournament: 'Finish tournament',
     reopenTournament: 'Reopen tournament',
     finishHelp:
@@ -109,7 +103,6 @@ export const openTournament = {
     podiumWinRate: '{{rate}}% win rate',
     winWithoutPoints: '{{names}} has a Win with 0 points. Check whether the points are missing.',
     tableTime: 'Table time',
-    tableTimeAuto: 'Recorded when you save',
     tableTimeHelp:
       'Minutes:seconds since the round started (for example 42:15). Leave it empty to record it automatically.',
     tableTimeInvalid: 'Use minutes:seconds, for example 42:15, or leave it empty.',
@@ -117,13 +110,17 @@ export const openTournament = {
     saveTable: 'Save table',
     tableTimeEdit: 'Type the table time',
     firstBloodFor: 'Mark first blood for {{player}}',
-    quickWinner: 'Who won the table?',
-    quickWinnerHelp: 'Everyone else gets a loss. Fix any player below if needed.',
+    quickWinner: 'Who won?',
+    outcomePerPlayer: 'Result per player',
+    singleWinner: 'Pick only the winner',
+    tableOptions: 'Options for table {{number}}',
+    roundOptions: 'Options for round {{number}}',
     quickDraw: 'Draw',
     outcomeFor: 'Result for {{player}}',
     pointsFor: 'Points for {{player}}',
     killsFor: 'Kills for {{player}}',
     entryErrors: {
+      winnerRequired: 'Pick who won or mark a draw.',
       outcomeRequired: 'Pick Win, Loss, or Draw.',
       pointsInvalid: 'Enter a whole number, 0 or more.',
       killsInvalid: 'Between 0 and {{max}}.',

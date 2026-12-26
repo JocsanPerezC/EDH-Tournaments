@@ -65,18 +65,13 @@
 .round-sheet__help p {
   margin: 0;
 }
-.pod-quick__option:has(input:focus-visible),
+.pod-row__name:has(input:focus-visible),
+.pod-draw:has(input:focus-visible),
+.pod-first-blood:has(input:focus-visible),
 .draft-move button:focus-visible,
 .game-table__draft-players button:focus-visible {
   outline: 3px solid rgba(61, 90, 251, 0.28);
   outline-offset: 2px;
-}
-.round-sheet__footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1rem;
-  border-top: 1px dashed var(--border-strong);
-  padding-top: 0.75rem;
 }
 .game-table {
   scroll-margin-top: 1.5rem;

@@ -240,12 +240,13 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
           <div className="events-actions">
             <Button
               variant="outline"
-              className="app-button app-button--secondary"
+              className="app-button app-button--icon app-button--quiet"
+              aria-label={t('app.public.refresh')}
+              title={t('app.public.refresh')}
               disabled={loading || busy}
               onClick={() => void reload()}
             >
               <RefreshCw size={16} aria-hidden />
-              {t('app.public.refresh')}
             </Button>
             {!id && mode === 'manage' && (
               <>

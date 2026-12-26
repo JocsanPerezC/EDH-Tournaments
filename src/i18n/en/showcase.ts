@@ -81,7 +81,7 @@ export const showcase = {
     tournament: 'Tournament',
     houseRules: 'House rules',
     houseRulesNote:
-      'Real components with sample data: the tables follow the switches and nothing is saved.',
+      'Real components with sample data: the tables follow the chosen rules and nothing is saved.',
     houseRulesForm: 'Create tournament and Settings · HouseRulesFields',
     houseRulesTable: 'Rounds · Editable table with win method',
     houseRulesSaved: 'Rounds · Saved table',

@@ -40,17 +40,28 @@ describe('reglas del torneo', () => {
     ]);
   });
 
-  it('el interruptor maestro apaga bracket y etiquetas y los recupera al encenderlo', () => {
+  it('enciende y apaga cada regla al tocarla', () => {
     let latest = initial;
     render(<Harness onRules={(rules) => (latest = rules)} />);
-    const master = screen.getByRole('switch', { name: new RegExp(i18n.t('app.houseRules.title')) });
+    const chip = (key: string) => screen.getByRole('checkbox', { name: i18n.t(key) });
 
-    fireEvent.click(master);
-    expect(latest).toMatchObject({ tracksKills: false, maxBracket: null, ruleTags: [] });
-    expect(screen.queryByText(i18n.t('app.tournamentRules.bracket'))).not.toBeInTheDocument();
+    fireEvent.click(chip('app.common.kills'));
+    fireEvent.click(chip('app.tournamentRules.mulligan'));
+    fireEvent.click(screen.getByRole('radio', { name: i18n.t('app.tournamentRules.noBracket') }));
+    expect(latest).toMatchObject({
+      tracksKills: false,
+      maxBracket: null,
+      ruleTags: ['proxies', 'mulligan'],
+    });
+  });
 
-    fireEvent.click(master);
-    expect(latest).toMatchObject({ tracksKills: true, maxBracket: 2, ruleTags: ['proxies'] });
+  it('deja siempre al menos una forma de victoria', () => {
+    let latest = initial;
+    render(<Harness onRules={(rules) => (latest = rules)} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: i18n.t('app.winMethods.title') }));
+    for (const method of WIN_METHODS)
+      fireEvent.click(screen.getByRole('checkbox', { name: i18n.t(`app.winMethods.${method}`) }));
+    expect(latest.winMethods).toEqual([WIN_METHODS.at(-1)]);
   });
 
   it('muestra las etiquetas solo si el torneo tiene alguna', () => {

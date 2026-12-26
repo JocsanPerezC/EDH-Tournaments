@@ -5,7 +5,7 @@ import { reopenRoundError } from '@/domain/roundReopen';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
-import { Info, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { Info, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
@@ -59,7 +59,6 @@ export function Rounds() {
     ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
     : -1;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
-  const timeHelpId = selectedRound ? `round-time-help-${selectedRound.id}` : undefined;
   const canReopen =
     selectedRound !== undefined && reopenRoundError(tournament, selectedRound) === undefined;
   const say = (text: string, error = false) => setMessage({ text, error });
@@ -153,7 +152,7 @@ export function Rounds() {
           </Button>
         </h2>
         <div>
-          {selectedRound && (
+          {selectedRound && tournament.rounds.length > 1 && (
             <RoundSwitcher
               rounds={tournament.rounds}
               index={selectedIndex}
@@ -208,17 +207,12 @@ export function Rounds() {
             }}
             onComplete={() => setRoundToComplete(selectedRound)}
             onReopen={() => setRoundToReopen(selectedRound)}
+            onDelete={
+              selectedRound.id === last?.id && !finished ? () => setDeletingLast(true) : undefined
+            }
           />
           {selectedRound.status === 'borrador' && (
             <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
-          )}
-          {selectedRound.status === 'activa' && (
-            <div className="round-sheet__help">
-              <p>{i18n.t('app.tournament.registerResults')}</p>
-              {selectedRound.startedAt && (
-                <p id={timeHelpId}>{i18n.t('app.tournament.tableTimeHelp')}</p>
-              )}
-            </div>
           )}
           <div className="rounds-deck__tables">
             {selectedRound.pods.map((pod) =>
@@ -263,26 +257,12 @@ export function Rounds() {
                   winMethods={
                     tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
                   }
-                  timeHelpId={selectedRound.startedAt ? timeHelpId : undefined}
                   onSaved={() => setMessage(undefined)}
                   onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
                 />
               ),
             )}
           </div>
-          {selectedRound.id === last?.id && !finished && (
-            <div className="round-sheet__footer">
-              <Button
-                type="button"
-                variant="ghost"
-                className="app-button app-button--danger-quiet"
-                onClick={() => setDeletingLast(true)}
-              >
-                <Trash2 size={15} aria-hidden />
-                {i18n.t('app.tournament.deleteRoundNumber', { number: selectedRound.number })}
-              </Button>
-            </div>
-          )}
         </article>
       ) : (
         <div className="app-empty-state">{i18n.t('app.tournament.noRounds')}</div>

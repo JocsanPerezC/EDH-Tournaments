@@ -1,100 +1,139 @@
-/* "¿Quién ganó?": la forma corta de cargar la mesa. */
-.pod-quick {
-  min-width: 0;
-  margin: 0;
-  border: 1.5px solid var(--primary-strong);
+/* Mesa por llenar: una fila por jugador. Tocar el nombre lo marca como ganador. */
+.pod-rows {
+  --pod-columns: minmax(0, 1fr) 3.6rem;
+  container-type: inline-size;
   border-radius: var(--app-radius-md);
-  padding: 0.7rem 0.75rem 0.75rem;
   background: var(--card);
 }
-.pod-quick legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0;
+.pod-rows--kills {
+  --pod-columns: minmax(0, 1fr) 3.6rem 3.6rem;
+}
+.pod-rows--first-blood {
+  --pod-columns: minmax(0, 1fr) 3.6rem 2.75rem;
+}
+.pod-rows--kills.pod-rows--first-blood {
+  --pod-columns: minmax(0, 1fr) 3.6rem 3.6rem 2.75rem;
+}
+.pod-rows__head,
+.pod-row {
+  display: grid;
+  grid-template-columns: var(--pod-columns);
+  align-items: center;
+  gap: 0.35rem 0.4rem;
+  padding: 0.35rem 0.6rem;
+}
+.pod-rows__head {
+  padding-block: 0.6rem 0.2rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  text-align: center;
+}
+.pod-rows__head strong {
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  text-align: left;
+}
+.pod-rows__head svg {
+  justify-self: center;
+}
+.pod-row + .pod-row {
+  border-top: 1px solid var(--border);
+}
+.pod-row:last-child {
+  border-radius: 0 0 var(--app-radius-md);
+}
+.pod-row__name {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--foreground);
   font-size: var(--app-text-md);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
-.pod-quick__options {
-  display: flex;
-  clear: both;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+label.pod-row__name {
+  border-radius: var(--app-radius-sm);
+  cursor: pointer;
 }
-.pod-quick__option {
+.pod-row__name svg {
+  flex: none;
+  color: var(--muted-foreground);
+}
+label.pod-row__name:hover svg {
+  color: var(--foreground);
+}
+.pod-row--win {
+  background: var(--success-tint);
+}
+.pod-row--win .pod-row__name svg {
+  color: var(--gold);
+  fill: currentColor;
+}
+.pod-row--loss .pod-row__name {
+  color: var(--ink-soft);
+}
+.pod-row--draw {
+  background: var(--violet-soft);
+}
+.pod-row--draw .pod-row__name svg {
+  color: var(--violet);
+}
+.pod-row__name:has(input[aria-invalid='true']) svg {
+  color: var(--danger-text);
+}
+.pod-row__number {
+  margin: 0;
+  padding: 0.35rem 0.2rem;
+  min-height: 2.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.pod-row__number::-webkit-inner-spin-button {
+  appearance: none;
+}
+.pod-row > .outcome-chips,
+.pod-row > .app-field-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.pod-row > .outcome-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0.3rem;
+}
+.pod-row .outcome-chips__option {
+  padding-inline: 0.4rem;
+}
+.pod-draw {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border: 1.5px solid var(--border-strong);
+  gap: 0.35rem;
+  border: 1.5px dashed var(--ink-soft);
   border-radius: var(--app-radius-pill);
   padding: 0.35rem 0.9rem;
   background: var(--paper);
   color: var(--foreground);
-  font-size: var(--app-text-md);
+  font-size: var(--app-text-sm);
   font-weight: 700;
   cursor: pointer;
 }
-.pod-quick__option:hover {
-  border-color: var(--foreground);
-}
-.pod-quick__option.is-selected {
-  border-color: var(--primary-strong);
-  background: var(--success-tint);
-}
-.pod-quick__option--draw {
-  border-style: dashed;
-}
-.pod-quick__option--draw.is-selected {
+.pod-draw.is-selected {
   border-style: solid;
   border-color: var(--violet);
   background: var(--violet-soft);
+  color: var(--violet);
 }
-.pod-quick p {
-  margin: 0.5rem 0 0;
-  color: var(--ink-soft);
-  font-size: var(--app-text-xs);
+.game-table__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
-/* Un cuadro por jugador: nombre, resultado y puntos juntos, sin una línea que los separe. */
-.pod-form__players {
-  display: grid;
-  gap: 0.5rem;
-}
-.pod-form__players .pod-entry {
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--app-radius-md);
-  background: var(--card);
-}
-.pod-form__players .pod-entry__fields {
-  border-top: 0;
-}
-.pod-form__players .pod-entry__fields label {
-  padding-top: 0;
-}
-/* Nombre arriba y los tres resultados a lo ancho: caben en una fila también en celular. */
-.pod-form__players .pod-entry__header {
-  display: grid;
-  gap: 0;
-}
-.pod-form__players .pod-entry__header h5 {
-  font-weight: 700;
-}
-.pod-entry__header .outcome-chips {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0 0 0.65rem;
-}
-.pod-entry__header .outcome-chips__option {
-  padding-inline: 0.4rem;
-}
-.pod-entry__error {
-  margin: -0.25rem 0.75rem 0.6rem;
-}
-.pod-entry__fields .app-field-error {
-  display: block;
-  margin-top: 0.35rem;
-}
-/* Pie de la mesa: el tiempo como una línea discreta a la izquierda y Guardar mesa a la derecha. */
+/* Pie de la mesa: Empate a la izquierda y Guardar mesa a la derecha. */
 .pod-form__footer {
   display: flex;
   flex-wrap: wrap;
@@ -149,9 +188,6 @@
   gap: 0.6rem;
   padding: 0.65rem 0.75rem;
   font-size: var(--app-text-sm);
-}
-.pod-form > .app-button--primary {
-  justify-self: start;
 }
 /* Borrador: tocar a un jugador abre a qué mesa moverlo. */
 .game-table__draft-players button {

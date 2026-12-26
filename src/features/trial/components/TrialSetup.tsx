@@ -89,7 +89,6 @@ export function TrialSetup({
           </div>
           <section className="new-tournament-form__section">
             <h2>{t('app.createTournament.gameRules')}</h2>
-            <p>{t('app.createTournament.gameRulesHelp')}</p>
             <HouseRulesFields value={rules} onChange={onRulesChange} showTournamentRules={false} />
           </section>
           <div className="flex justify-end">

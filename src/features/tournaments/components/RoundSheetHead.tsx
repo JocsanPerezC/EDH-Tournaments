@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Check, ExternalLink, Eye, Play, RotateCcw, Square } from 'lucide-react';
+import { Check, ExternalLink, Play, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ export function RoundSheetHead({
   onStart,
   onComplete,
   onReopen,
+  onDelete,
 }: {
   round: Tournament['rounds'][number];
   publicSlug: string;
@@ -30,6 +31,8 @@ export function RoundSheetHead({
   onStart: () => void;
   onComplete: () => void;
   onReopen: () => void;
+  /** Solo la última ronda de un torneo activo se puede eliminar. */
+  onDelete?: () => void;
 }) {
   return (
     <div className="round-sheet__head">
@@ -58,16 +61,6 @@ export function RoundSheetHead({
         )}
       </div>
       <div className="round-sheet__actions">
-        <Link
-          className="app-button app-button--secondary"
-          to={`/t/${publicSlug}?round=${round.id}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Eye size={16} aria-hidden />
-          {i18n.t('app.tournament.publicView')}
-          <ExternalLink size={14} aria-hidden />
-        </Link>
         {round.status === 'borrador' && !finished && (
           <Button className={`${primary} inline-flex items-center gap-2`} onClick={onStart}>
             <Play size={16} fill="currentColor" aria-hidden />
@@ -80,13 +73,38 @@ export function RoundSheetHead({
             {i18n.t('app.tournament.endRound')}
           </Button>
         )}
-        {canReopen && (
-          <Button variant="outline" className="app-button app-button--secondary" onClick={onReopen}>
-            <RotateCcw size={15} aria-hidden />
-            {i18n.t('app.tournament.reopenRound')}
-          </Button>
-        )}
         {justChanged && <Check className="round-status-feedback__check" size={18} aria-hidden />}
+        <ActionMenu
+          label={i18n.t('app.tournament.roundOptions', { number: round.number })}
+          className="app-button app-button--icon app-button--quiet"
+          actions={[
+            {
+              label: i18n.t('app.tournament.openPublicView'),
+              icon: ExternalLink,
+              onSelect: () =>
+                window.open(`/t/${publicSlug}?round=${round.id}`, '_blank', 'noopener'),
+            },
+            ...(canReopen
+              ? [
+                  {
+                    label: i18n.t('app.tournament.reopenRound'),
+                    icon: RotateCcw,
+                    onSelect: onReopen,
+                  },
+                ]
+              : []),
+            ...(onDelete
+              ? [
+                  {
+                    label: i18n.t('app.tournament.deleteRoundNumber', { number: round.number }),
+                    icon: Trash2,
+                    danger: true,
+                    onSelect: onDelete,
+                  },
+                ]
+              : []),
+          ]}
+        />
       </div>
     </div>
   );

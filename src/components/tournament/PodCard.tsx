@@ -1,6 +1,6 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
-import { Check, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
+import { Check, Equal, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod } from '@/domain/types';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
@@ -17,7 +17,8 @@ import { supabaseConfigured } from '@/lib/supabase/client';
 import { WinMethodField } from '@/components/tournament/WinMethodField';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { PodPlayerEntry } from '@/components/tournament/PodPlayerEntry';
+import { PodEntryRows } from '@/components/tournament/PodEntryRows';
+import { PodOptions } from '@/components/tournament/PodOptions';
 import { PodSummary } from '@/components/tournament/PodSummary';
 import { PodTimeField } from '@/components/tournament/PodTimeField';
 import i18n from '@/i18n';
@@ -34,7 +35,6 @@ export function PodCard({
   tracksKills = true,
   tracksFirstBlood = false,
   winMethods = [],
-  timeHelpId,
   onSave,
   onSaved,
   onDirtyChange,
@@ -51,11 +51,6 @@ export function PodCard({
   tracksFirstBlood?: boolean;
   /** Formas de victoria habilitadas; vacío si el torneo no registra la forma de victoria. */
   winMethods?: WinMethod[];
-  /**
-   * Ayuda del tiempo de mesa que ya está en la pantalla (una sola para toda la ronda). Sin ella,
-   * la mesa muestra la suya.
-   */
-  timeHelpId?: string;
   /**
    * Guarda la mesa sin pasar por el estado de torneos (p. ej. el modo prueba). Devuelve el
    * mensaje para el aviso, igual que `savePod`.
@@ -95,6 +90,8 @@ export function PodCard({
   const [editingTime, setEditingTime] = useState(false);
   const [collapsed, setCollapsed] = useState(editable && done);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
+  // Resultado por jugador, para lo que «¿Quién ganó?» no describe (p. ej. dos ganadores).
+  const [perPlayer, setPerPlayer] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   // Se tocó algo de la mesa desde la última vez que se guardó.
   const [dirty, setDirty] = useState(false);
@@ -110,6 +107,9 @@ export function PodCard({
       (playerId) => entries[playerId]?.outcome === 'win' && !Number(entries[playerId]?.points || 0),
     )
     .map((playerId) => names[playerId]);
+  const pointsMissing =
+    winnersWithoutPoints.length > 0 &&
+    (done || pod.playerIds.some((playerId) => Number(entries[playerId]?.points || 0) > 0));
   const outcomes = Object.fromEntries(
     pod.playerIds.map((playerId) => [playerId, entries[playerId]?.outcome]),
   );
@@ -118,6 +118,9 @@ export function PodCard({
   const savedWinMethod = pod.results?.find((item) => item.outcome === 'win')?.winMethod;
   const killsMax = maxKills(pod.playerIds.length);
   const hasErrors = Object.keys(errors).length > 0;
+  const detailed =
+    perPlayer || (!quick && pod.playerIds.some((playerId) => outcomes[playerId] !== undefined));
+  const missingWinner = !detailed && pod.playerIds.some((playerId) => errors[playerId]?.outcome);
 
   useEffect(
     () => () => {
@@ -160,6 +163,16 @@ export function PodCard({
   const chooseQuick = (winner: string | 'draw') => {
     const next = quickOutcomes(pod.playerIds, winner);
     for (const playerId of pod.playerIds) setEntry(playerId, { outcome: next[playerId] });
+  };
+
+  const clearOutcomes = () => {
+    for (const playerId of pod.playerIds) setEntry(playerId, { outcome: undefined });
+  };
+
+  const togglePerPlayer = () => {
+    setPerPlayer(!detailed);
+    // De vuelta a un solo ganador: un resultado que esa forma no puede mostrar se elige de nuevo.
+    if (detailed && !quick) clearOutcomes();
   };
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -242,7 +255,17 @@ export function PodCard({
     >
       <div className="game-table__head">
         <h4>{i18n.t('app.common.table', { number: pod.number })}</h4>
-        {statusChip}
+        <div className="game-table__tools">
+          {statusChip}
+          {editable && !collapsed && !readOnly && (
+            <PodOptions
+              number={pod.number}
+              detailed={detailed}
+              onToggleDetailed={togglePerPlayer}
+              onEditTime={roundStartedAt ? () => setEditingTime(true) : undefined}
+            />
+          )}
+        </div>
       </div>
       {!editable && duration !== undefined && (
         <p className="pod-time">
@@ -280,46 +303,20 @@ export function PodCard({
           noValidate
           className="pod-form"
         >
-          <fieldset className="pod-quick">
-            <legend>{i18n.t('app.tournament.quickWinner')}</legend>
-            <div className="pod-quick__options">
-              {[...pod.playerIds, 'draw' as const].map((option) => (
-                <label
-                  key={option}
-                  className={`pod-quick__option${option === 'draw' ? ' pod-quick__option--draw' : ''}${
-                    quick === option ? ' is-selected' : ''
-                  }`}
-                >
-                  <input
-                    className="sr-only"
-                    type="radio"
-                    name={`quick-${pod.id}`}
-                    checked={quick === option}
-                    onChange={() => chooseQuick(option)}
-                  />
-                  {option === 'draw' ? i18n.t('app.tournament.quickDraw') : names[option]}
-                </label>
-              ))}
-            </div>
-            <p>{i18n.t('app.tournament.quickWinnerHelp')}</p>
-          </fieldset>
-          <div className="pod-form__players">
-            {pod.playerIds.map((playerId) => (
-              <PodPlayerEntry
-                key={playerId}
-                podId={pod.id}
-                playerId={playerId}
-                name={names[playerId]}
-                entry={entries[playerId]}
-                errors={errors[playerId] ?? {}}
-                killsMax={killsMax}
-                tracksKills={tracksKills}
-                tracksFirstBlood={tracksFirstBlood}
-                hadFirstBlood={Boolean(result(playerId)?.firstBlood)}
-                onChange={(patch) => setEntry(playerId, patch)}
-              />
-            ))}
-          </div>
+          <PodEntryRows
+            pod={pod}
+            names={names}
+            entries={entries}
+            errors={errors}
+            killsMax={killsMax}
+            tracksKills={tracksKills}
+            tracksFirstBlood={tracksFirstBlood}
+            detailed={detailed}
+            missingWinner={missingWinner}
+            onWin={chooseQuick}
+            onClear={clearOutcomes}
+            onChange={setEntry}
+          />
           {winMethods.length > 0 && winners.length === 1 && (
             <WinMethodField
               key={winners[0]}
@@ -331,8 +328,8 @@ export function PodCard({
           {winMethods.length > 0 && winners.length > 1 && (
             <p className="pod-form__note">{i18n.t('app.winMethods.oneWinnerOnly')}</p>
           )}
-          {/* Los puntos se escriben a mano: un aviso, sin bloquear, si alguien ganó con 0. */}
-          {winnersWithoutPoints.length > 0 && (
+          {/* Aviso, sin bloquear: ya hay puntos anotados y el ganador sigue en 0. */}
+          {pointsMissing && (
             <p className="pod-form__note" role="status">
               {i18n.t('app.tournament.winWithoutPoints', {
                 names: winnersWithoutPoints.join(', '),
@@ -353,25 +350,34 @@ export function PodCard({
               </Button>
             </div>
           )}
-          {hasErrors && (
+          {hasErrors && !missingWinner && (
             <p className="app-field-error" role="alert">
               {i18n.t('app.tournament.entryErrorsSummary')}
             </p>
           )}
+          {roundStartedAt && (
+            <PodTimeField
+              podId={pod.id}
+              savedTime={savedTime}
+              editing={editingTime}
+              error={timeError}
+              onInput={() => setTimeError(false)}
+            />
+          )}
           <div className="pod-form__footer">
-            {/* El tiempo casi siempre se anota solo: es una línea a la izquierda de Guardar mesa y
-                el campo aparece solo si el organizador quiere escribirlo. */}
-            {roundStartedAt && (
-              <PodTimeField
-                podId={pod.id}
-                savedTime={savedTime}
-                editing={editingTime}
-                error={timeError}
-                helpId={timeHelpId}
-                readOnly={readOnly}
-                onEdit={() => setEditingTime(true)}
-                onInput={() => setTimeError(false)}
-              />
+            {!detailed && (
+              <label className={`pod-draw${quick === 'draw' ? ' is-selected' : ''}`}>
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name={`quick-${pod.id}`}
+                  checked={quick === 'draw'}
+                  onChange={() => chooseQuick('draw')}
+                  onClick={() => quick === 'draw' && clearOutcomes()}
+                />
+                <Equal size={15} aria-hidden />
+                {i18n.t('app.tournament.quickDraw')}
+              </label>
             )}
             <Button
               disabled={readOnly || remoteState === 'saving'}

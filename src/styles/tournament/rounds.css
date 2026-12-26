@@ -267,11 +267,6 @@
 .game-table [class*='text-slate-100'] {
   color: var(--foreground) !important;
 }
-.game-table form > p {
-  border-radius: 0.55rem;
-  background: var(--paper) !important;
-  color: var(--ink-soft) !important;
-}
 .outcome-chips {
   display: flex;
   flex-wrap: wrap;

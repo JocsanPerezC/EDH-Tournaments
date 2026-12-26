@@ -229,12 +229,13 @@
   .events-row {
     gap: 0.5rem;
   }
+  .events-heading > .events-actions,
   .events-row > .events-actions {
     width: 100%;
   }
-  /* La acción principal va primero y completa; las demás comparten la fila. */
+  /* La acción principal va primero y ocupa lo que sobre de la fila. */
   .events-heading .events-actions .app-button--primary:not(:only-child) {
     order: -1;
-    flex: 1 1 100%;
+    flex: 1 1 9rem;
   }
 }
