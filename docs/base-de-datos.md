@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 45 migraciones de `supabase/migrations/` aplicadas (falta aplicar en producción `20270111120000_conservar_accesos_sin_ip`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 45 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 

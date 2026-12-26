@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { type RegistrationRole, useAuth } from '@/state/AuthContext';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
-import { nicknameError, type FieldErrors } from '@/lib/account/authValidation';
+import { LegalConsentField } from '@/features/auth/components/LegalConsentField';
+import { consentErrors, nicknameError, type FieldErrors } from '@/lib/account/authValidation';
 import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 
 function destinationFrom(value: string | null) {
   return value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
 }
+
+type Field = 'legalConsent' | 'ageConsent' | 'nickname';
+/** Orden en pantalla: el primer campo con error recibe el foco. */
+const FIELD_ORDER: Field[] = ['legalConsent', 'ageConsent', 'nickname'];
 
 export function CompleteRolePage() {
   const { t } = useTranslation();
@@ -23,11 +28,12 @@ export function CompleteRolePage() {
     saveNickname,
     isNicknameAvailable,
   } = useAuth();
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors<'nickname' | 'legalConsent'>>({});
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [role, setRole] = useState<RegistrationRole>('player');
-  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalConsent, setLegalConsent] = useState(false);
+  const [ageConsent, setAgeConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const destination = destinationFrom(searchParams.get('next'));
@@ -74,7 +80,7 @@ export function CompleteRolePage() {
   /** Muestra cada error junto a su campo y lleva el foco al primero. Devuelve si hubo alguno. */
   function showFieldErrors(form: HTMLFormElement, found: typeof fieldErrors) {
     setFieldErrors(found);
-    const first = found.legalConsent ? 'legalConsent' : found.nickname ? 'nickname' : undefined;
+    const first = FIELD_ORDER.find((name) => found[name]);
     if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     return Boolean(first);
   }
@@ -84,8 +90,9 @@ export function CompleteRolePage() {
     const form = event.currentTarget;
     const nickname = String(new FormData(form).get('nickname') ?? '');
     setError('');
-    const found: FieldErrors<'nickname' | 'legalConsent'> = {};
-    if (requiresLegalConsent && !legalAccepted) found.legalConsent = 'app.legalConsent.required';
+    const found: FieldErrors<Field> = requiresLegalConsent
+      ? consentErrors({ legalConsent, ageConsent })
+      : {};
     if (choosesNickname) found.nickname = nicknameError(nickname);
     if (showFieldErrors(form, found)) return;
     setBusy(true);
@@ -124,35 +131,28 @@ export function CompleteRolePage() {
               <p className="mt-2 text-sm text-muted-foreground">
                 {t('app.legalConsent.description')}
               </p>
-              <label
-                className={`mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border bg-secondary/40 p-3 text-sm leading-5 ${fieldErrors.legalConsent ? 'border-danger-text' : 'border-border'}`}
-              >
-                <input
-                  required
-                  name="legalConsent"
-                  checked={legalAccepted}
-                  onChange={(event) => {
-                    setLegalAccepted(event.target.checked);
-                    if (event.target.checked)
-                      setFieldErrors((current) => ({ ...current, legalConsent: undefined }));
+              <div className="mt-4">
+                <LegalConsentField
+                  legal={{
+                    checked: legalConsent,
+                    error: fieldErrors.legalConsent,
+                    onChange: (checked) => {
+                      setLegalConsent(checked);
+                      if (checked)
+                        setFieldErrors((current) => ({ ...current, legalConsent: undefined }));
+                    },
                   }}
-                  type="checkbox"
-                  {...fieldErrorProps('legalConsent-error', fieldErrors.legalConsent)}
-                  className="mt-1 size-4 accent-primary"
+                  age={{
+                    checked: ageConsent,
+                    error: fieldErrors.ageConsent,
+                    onChange: (checked) => {
+                      setAgeConsent(checked);
+                      if (checked)
+                        setFieldErrors((current) => ({ ...current, ageConsent: undefined }));
+                    },
+                  }}
                 />
-                <span>
-                  {t('app.auth.legalAgreement')}{' '}
-                  <Link to="/terms" target="_blank" rel="noreferrer" className="app-text-link">
-                    {t('app.auth.terms')}
-                  </Link>
-                  {t('app.auth.legalAgreementConnector')}
-                  <Link to="/privacy" target="_blank" rel="noreferrer" className="app-text-link">
-                    {t('app.auth.privacy')}
-                  </Link>
-                  {t('app.auth.legalAgreementSuffix')}
-                </span>
-              </label>
-              <FieldError id="legalConsent-error" error={fieldErrors.legalConsent} />
+              </div>
             </section>
           )}
           {choosesNickname && (
