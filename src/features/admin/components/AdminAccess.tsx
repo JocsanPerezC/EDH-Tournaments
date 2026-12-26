@@ -12,11 +12,16 @@ import type { AdminProfile } from '@/data/adminRepository';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { Avatar } from '@/components/ui/Avatar';
 import { displayDate, displayDateTime, storedLabel } from '@/features/admin/adminFormat';
+import {
+  ACCESS_PERIODS,
+  FAILED_LOGIN_DAYS,
+  accessColumns,
+  columnDays,
+} from '@/features/admin/accessPeriods';
 import { AdminBarList, AdminColumnChart } from '@/features/admin/components/AdminCharts';
 
 import i18n from '@/i18n';
 
-const PERIODS = [7, 30, 90] as const;
 const INACTIVE_PERIODS = [30, 60, 90] as const;
 const INACTIVE_PREVIEW = 10;
 const UNKNOWN_LOCATION = 'Ubicación no disponible';
@@ -35,27 +40,30 @@ function countryName(code: string) {
   }
 }
 
-/** Todos los días del periodo, con 0 donde no hubo registros (la base solo devuelve días con datos). */
-function fillDays(since: string, days: number, counts: DayCount[]) {
-  const byDay = new Map(counts.map((count) => [count.day, count.count]));
-  const start = new Date(since);
+/** Columnas de la gráfica, con la fecha en el idioma activo. */
+function chartColumns(since: string, days: number, counts: DayCount[]) {
   const short = new Intl.DateTimeFormat(locale(), {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
   });
   const long = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: 'UTC' });
-  return Array.from({ length: days }, (_, index) => {
-    const date = new Date(start.getTime() + index * DAY);
-    const key = date.toISOString().slice(0, 10);
-    return {
-      key,
-      label: short.format(date),
-      detail: long.format(date),
-      count: byDay.get(key) ?? 0,
-    };
-  });
+  return accessColumns(since, days, counts).map(({ date, count }) => ({
+    key: date.toISOString(),
+    label: short.format(date),
+    detail:
+      columnDays(days) > 1
+        ? i18n.t('app.admin.access.weekOf', { date: long.format(date) })
+        : long.format(date),
+    count,
+  }));
 }
+
+const periodLabel = (days: number) => {
+  if (days === 182) return i18n.t('app.admin.access.lastHalfYear');
+  if (days === 364) return i18n.t('app.admin.access.lastYear');
+  return i18n.t('app.admin.access.lastDays', { count: days });
+};
 
 function StatTile({
   icon: Icon,
@@ -98,7 +106,7 @@ export function AdminAccess({
   onChange: (changes: Record<string, string | number | null>) => void;
   onOpenAccount: (id: string) => void;
 }) {
-  const period = (PERIODS as readonly number[]).includes(days) ? days : 30;
+  const period = (ACCESS_PERIODS as readonly number[]).includes(days) ? days : 30;
   const inactivePeriod = (INACTIVE_PERIODS as readonly number[]).includes(inactiveDays)
     ? inactiveDays
     : 30;
@@ -136,8 +144,10 @@ export function AdminAccess({
         (a.lastAccess ? new Date(a.lastAccess.accessedAt).getTime() : 0) -
         (b.lastAccess ? new Date(b.lastAccess.accessedAt).getTime() : 0),
     );
-  const accessDays = stats ? fillDays(stats.since, period, stats.byDay) : [];
-  const failedDays = stats ? fillDays(stats.since, period, stats.failedByDay) : [];
+  const weekly = columnDays(period) > 1;
+  const allFailed = period <= FAILED_LOGIN_DAYS;
+  const accessTitle = i18n.t(weekly ? 'app.admin.access.perWeek' : 'app.admin.access.perDay');
+  const columnLabel = i18n.t(weekly ? 'app.admin.access.weekColumn' : 'app.admin.access.dayColumn');
   const bars = (items: { label: string; count: number }[], format = (label: string) => label) =>
     items.map((item) => ({ key: item.label, label: format(item.label), count: item.count }));
 
@@ -148,9 +158,9 @@ export function AdminAccess({
           label={i18n.t('app.admin.access.period')}
           value={String(period)}
           onChange={(value) => onChange({ dias: value === '30' ? null : value })}
-          options={PERIODS.map((value) => ({
+          options={ACCESS_PERIODS.map((value) => ({
             value: String(value),
-            label: i18n.t('app.admin.access.lastDays', { count: value }),
+            label: periodLabel(value),
           }))}
         />
       </div>
@@ -174,25 +184,27 @@ export function AdminAccess({
             <StatTile
               icon={ShieldAlert}
               tone="butter"
-              label={i18n.t('app.admin.access.failed')}
+              label={i18n.t(
+                allFailed ? 'app.admin.access.failed' : 'app.admin.access.failedRecent',
+                { count: FAILED_LOGIN_DAYS },
+              )}
               value={stats.failed}
             />
           </div>
-          <section
-            className="app-panel admin-access__wide"
-            aria-label={i18n.t('app.admin.access.perDay')}
-          >
-            <div className="admin-home__charts">
+          <section className="app-panel admin-access__wide" aria-label={accessTitle}>
+            <div className={allFailed ? 'admin-home__charts' : undefined}>
               <AdminColumnChart
-                title={i18n.t('app.admin.access.perDay')}
-                data={accessDays}
-                periodLabel={i18n.t('app.admin.access.dayColumn')}
+                title={accessTitle}
+                data={chartColumns(stats.since, period, stats.byDay)}
+                periodLabel={columnLabel}
               />
-              <AdminColumnChart
-                title={i18n.t('app.admin.access.failedPerDay')}
-                data={failedDays}
-                periodLabel={i18n.t('app.admin.access.dayColumn')}
-              />
+              {allFailed && (
+                <AdminColumnChart
+                  title={i18n.t('app.admin.access.failedPerDay')}
+                  data={chartColumns(stats.since, period, stats.failedByDay)}
+                  periodLabel={columnLabel}
+                />
+              )}
             </div>
           </section>
           {(

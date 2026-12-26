@@ -234,7 +234,7 @@ Recursos adicionales:
 | -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
 | Registro de cuenta               | Sí      | `profiles.created_at`; fallback `auth.users.created_at`                                                               |
 | Último acceso                    | Sí      | Vista `latest_login_accesses`                                                                                         |
-| Historial de accesos             | Sí      | Una fila por inicio exitoso en `login_accesses`; se borran a los 90 días (`purge_login_records`)                      |
+| Historial de accesos             | Sí      | Una fila por inicio exitoso en `login_accesses`; la IP se borra a los 90 días (`purge_login_records`)                 |
 | Intentos fallidos                | Sí      | `failed_login_attempts`, por la acción `log-login-failure` (sin sesión, 10 por correo y 100 por IP por hora, 90 días) |
 | Creación de torneo               | Sí      | `tournaments.created_at`                                                                                              |
 | Creación de jugador/inscripción  | No      | `players` no tiene `created_at`                                                                                       |
@@ -635,6 +635,6 @@ La pestaña genera `{ tournament, player }` localmente; `tournament` conserva la
 - No encontré credenciales ni conexión a producción para comprobar datos, conteos o migraciones remotas.
 - No encontré un modelo propio completo de `auth.users`; esa tabla pertenece a Supabase Auth y el repositorio solo consume campos concretos.
 - La consola tiene pruebas de componentes (`AdminErrors`, `AdminEvents`, `adminStats`) y los permisos, pruebas de base (`tests/db/`); `admin-users` no tiene pruebas propias.
-- `login_accesses` se borra a los 90 días; del último acceso de cada cuenta queda la fecha.
+- `login_accesses` conserva todo menos la IP, que se borra a los 90 días.
 - No encontré manera de distinguir un cierre automático de uno manual.
 - No encontré persistencia de preferencias de Administración.
