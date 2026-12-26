@@ -55,8 +55,6 @@ export const player = {
     deleted: 'Deck deleted.',
     deleteTitle: 'Delete deck',
     deleteConfirm: 'Delete the deck “{{name}}”? This cannot be undone.',
-    edit: 'Edit {{name}}',
-    delete: 'Delete {{name}}',
     open: { moxfield: 'View on Moxfield', archidekt: 'View on Archidekt' },
     colors: {
       W: 'White',

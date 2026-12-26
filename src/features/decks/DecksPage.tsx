@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { showToast } from '@/components/ui/toast';
@@ -119,44 +120,34 @@ export function DecksPage() {
                 )}
               </div>
               <div className="deck-card__body">
-                <h2>{deck.name}</h2>
-                <p>
-                  {deck.commanderName ?? t('app.decks.noCommander')}
-                  {deck.commanderName && <ColorPips colors={deck.colorIdentity} />}
-                </p>
-                <div className="deck-card__actions">
-                  <a
-                    href={deck.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="app-button app-button--secondary"
-                  >
-                    <ExternalLink aria-hidden="true" />
-                    {t(`app.decks.open.${deckSource(deck.url)}`)}
-                  </a>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="app-icon-button"
-                    aria-label={t('app.decks.edit', { name: deck.name })}
-                    title={t('app.decks.edit', { name: deck.name })}
-                    onClick={() => setEditing(deck)}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="app-icon-button deck-card__delete"
-                    aria-label={t('app.decks.delete', { name: deck.name })}
-                    title={t('app.decks.delete', { name: deck.name })}
-                    onClick={() => setDeleting(deck)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
+                <div className="deck-card__text">
+                  <h2>{deck.name}</h2>
+                  <p>
+                    {deck.commanderName ?? t('app.decks.noCommander')}
+                    {deck.commanderName && <ColorPips colors={deck.colorIdentity} />}
+                  </p>
                 </div>
+                <ActionMenu
+                  label={t('app.common.optionsFor', { name: deck.name })}
+                  actions={[
+                    {
+                      label: t(`app.decks.open.${deckSource(deck.url)}`),
+                      icon: ExternalLink,
+                      href: deck.url,
+                    },
+                    {
+                      label: t('app.decks.editTitle'),
+                      icon: Pencil,
+                      onSelect: () => setEditing(deck),
+                    },
+                    {
+                      label: t('app.decks.deleteTitle'),
+                      icon: Trash2,
+                      danger: true,
+                      onSelect: () => setDeleting(deck),
+                    },
+                  ]}
+                />
               </div>
             </li>
           ))}

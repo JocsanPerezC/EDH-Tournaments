@@ -55,8 +55,6 @@ export const player = {
     deleted: 'Mazo eliminado.',
     deleteTitle: 'Eliminar mazo',
     deleteConfirm: '¿Eliminar el mazo «{{name}}»? Esta acción no se puede deshacer.',
-    edit: 'Editar {{name}}',
-    delete: 'Eliminar {{name}}',
     open: { moxfield: 'Ver en Moxfield', archidekt: 'Ver en Archidekt' },
     colors: {
       W: 'Blanco',

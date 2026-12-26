@@ -13,7 +13,12 @@ export type MenuAction = {
   disabled?: boolean;
   /** Por qué no se puede usar, debajo de la etiqueta. */
   help?: string;
-} & ({ to: string } | { onSelect: () => void });
+} & (
+  | { to: string }
+  /** Página de otro sitio: se abre en otra pestaña. */
+  | { href: string }
+  | { onSelect: () => void }
+);
 
 /**
  * Botón «⋯» con las acciones que no compiten con la principal de la pantalla. El menú va en un
@@ -103,6 +108,17 @@ export function ActionMenu({
                   <Icon aria-hidden="true" />
                   {text}
                 </Link>
+              ) : 'href' in action ? (
+                <a
+                  key={text}
+                  href={action.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon aria-hidden="true" />
+                  {text}
+                </a>
               ) : (
                 <button
                   key={text}
