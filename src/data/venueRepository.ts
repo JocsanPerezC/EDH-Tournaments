@@ -1,4 +1,11 @@
-import { demoEvents, demoVenues, deleteDemoVenue, saveDemoVenue } from '@/data/demoEvents';
+import {
+  demoEvents,
+  demoVenues,
+  deleteDemoVenue,
+  saveDemoVenue,
+  setDemoVenueImage,
+} from '@/data/demoEvents';
+import { dataUrl, discardImages, imageUrl, replaceImage } from '@/data/imageStorage';
 import { LEGACY_COUNTRY, countryOf } from '@/domain/countries';
 import type { PublicVenue, Venue, VenueDraft } from '@/domain/venues';
 import type { Tournament } from '@/domain/types';
@@ -6,17 +13,36 @@ import { loadSupabase } from '@/lib/supabase/client';
 
 const fields = 'id, name, province, canton, district, address, latitude, longitude, phone, website';
 
+type Client = NonNullable<Awaited<ReturnType<typeof loadSupabase>>>;
+/** Las funciones públicas mandan la ruta de la foto; a la interfaz llega su dirección. */
+const withImage = <T extends Venue>(db: Client, venue: T & { imagePath?: string }): T => ({
+  ...venue,
+  imageUrl: imageUrl(db, 'venue-images', venue.imagePath),
+});
+
 // null indica que la base aún usa las ubicaciones dentro de cada evento.
 export async function listVenues() {
   const db = await loadSupabase();
   if (!db)
     return { venues: demoVenues().sort((a, b) => a.name.localeCompare(b.name)), canPublish: true };
+  const latest = await db
+    .from('venues')
+    .select(`${fields},country,isPublic:is_public,imagePath:image_path`)
+    .order('name');
+  if (!latest.error)
+    return {
+      venues: latest.data.map(({ imagePath, ...venue }) => ({
+        ...venue,
+        imageUrl: imageUrl(db, 'venue-images', imagePath),
+      })),
+      canPublish: true,
+    };
+  // Falta alguna columna: se prueba sin la foto, después sin el país y al final sin la visibilidad.
   const current = await db
     .from('venues')
     .select(`${fields},country,isPublic:is_public`)
     .order('name');
   if (!current.error) return { venues: current.data, canPublish: true };
-  // Falta alguna columna: se prueba sin el país y después sin la visibilidad.
   const { data, error } = await db
     .from('venues')
     .select(`${fields},isPublic:is_public`)
@@ -47,6 +73,33 @@ export async function saveVenue(draft: VenueDraft, id?: string): Promise<Venue> 
   return { ...data!, country, isPublic };
 }
 
+const savedPath = async (db: Client, id: string) =>
+  (await db.from('venues').select('image_path').eq('id', id).maybeSingle()).data?.image_path ??
+  null;
+
+/** Cambia la foto, o la quita con `null`. Devuelve la dirección para mostrarla. */
+export async function setVenueImage(id: string, image: Blob | null) {
+  const db = await loadSupabase();
+  if (!db) {
+    const url = image ? await dataUrl(image) : undefined;
+    setDemoVenueImage(id, url);
+    return url;
+  }
+  const path = await replaceImage(db, 'venue-images', id, image, async (next) => {
+    const previous = await savedPath(db, id);
+    // `single` falla si la sede no es de esta cuenta.
+    const { error } = await db
+      .from('venues')
+      .update({ image_path: next })
+      .eq('id', id)
+      .select('id')
+      .single();
+    if (error) throw error;
+    return previous;
+  });
+  return imageUrl(db, 'venue-images', path);
+}
+
 export type VenueArea = Pick<Venue, 'province' | 'canton'>;
 
 /** Regiones y ciudades ya usadas en un país. Son una ayuda: si fallan, se escribe sin ellas. */
@@ -60,9 +113,12 @@ export async function listVenueAreas(country: string): Promise<VenueArea[]> {
 export async function deleteVenue(id: string, local: Tournament[]) {
   const db = await loadSupabase();
   if (!db) return deleteDemoVenue(id, local);
+  // Antes de borrar: después ya no se podría saber qué foto tenía.
+  const path = await savedPath(db, id);
   const { error } = await db.from('venues').delete().eq('id', id).select('id').single();
   if (error?.code === '23503') throw new Error('venue_in_use');
   if (error) throw error;
+  await discardImages(db, 'venue-images', [path]);
 }
 
 export async function listPublicVenues(): Promise<Venue[] | undefined> {
@@ -71,7 +127,7 @@ export async function listPublicVenues(): Promise<Venue[] | undefined> {
   const { data, error } = await db.rpc('list_public_venues');
   if (error?.code === 'PGRST202') return undefined;
   if (error) throw error;
-  return (data ?? []) as unknown as Venue[];
+  return ((data ?? []) as unknown as Venue[]).map((venue) => withImage(db, venue));
 }
 
 export async function getPublicVenue(
@@ -83,7 +139,7 @@ export async function getPublicVenue(
     const { data, error } = await db.rpc('get_public_venue', { venue_id: id });
     if (error?.code === 'PGRST202' || error?.code === '22P02') return;
     if (error) throw error;
-    return (data ?? undefined) as unknown as PublicVenue | undefined;
+    return data ? withImage(db, data as unknown as PublicVenue) : undefined;
   }
   const venue = demoVenues().find((v) => v.id === id && v.isPublic);
   if (!venue) return;

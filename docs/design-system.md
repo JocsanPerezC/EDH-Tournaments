@@ -86,7 +86,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 ## Componentes y estados
 
 - Reutiliza `Button`, `Modal`, `LanguageSelector` y las clases compartidas, como `.app-button`, antes de crear equivalentes.
-- Las acciones primarias usan verde; las secundarias, una superficie clara con borde; las peligrosas, rojo.
+- Las acciones primarias usan verde; las secundarias, una superficie clara con borde; las peligrosas y las de quitar algo, rojo.
 - Usa azul para navegación, selección e información breve, no para competir con la acción primaria.
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
 - Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.

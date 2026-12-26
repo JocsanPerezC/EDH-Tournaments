@@ -317,6 +317,7 @@ export const admin = {
         account_suspended: 'Suspendió la cuenta',
         account_unsuspended: 'Reactivó la cuenta',
         tournament_deleted: 'Eliminó el torneo',
+        tournament_image_changed: 'Cambió la foto del torneo',
         event_created: 'Creó el evento',
         event_updated: 'Editó el evento',
         event_finished: 'Finalizó el evento',

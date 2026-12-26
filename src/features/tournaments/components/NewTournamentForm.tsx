@@ -5,6 +5,8 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { TournamentVenueField, VenueSelect } from '@/components/venues/TournamentVenueField';
+import { MoreOptions } from '@/components/ui/MoreOptions';
+import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import type { Venue } from '@/domain/venues';
 import { showToast } from '@/components/ui/toast';
 import { tournamentLimitMessage } from '@/state/tournamentMessages';
@@ -27,7 +29,7 @@ type ActionFeedbackState = 'idle' | 'loading' | 'success';
 
 /** Formulario de nuevo torneo; exportado también para el muestrario. */
 export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?: Venue[] }) {
-  const { createTournament } = useTournaments();
+  const { createTournament, setTournamentImage } = useTournaments();
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -50,6 +52,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   // Al repetir: los jugadores sin cuenta se inscriben de nuevo; los que tienen cuenta, no.
   const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
+  const [image, setImage] = useState<ImageChange>();
   const [nameError, setNameError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,6 +66,20 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
     players: Number(size.maxPlayers),
     tables: Number(size.maxTables),
   });
+
+  /** Lo que ya se eligió en «Más opciones», para verlo con el bloque plegado. */
+  const chosen = [
+    image && i18n.t('app.createTournament.photo'),
+    tracksKills && i18n.t('app.common.kills'),
+    tracksFirstBlood && i18n.t('app.common.firstBlood'),
+    tracksWinMethod && i18n.t('app.winMethods.title'),
+    ...rules.ruleTags.map((tag) => i18n.t(`app.tournamentRules.${tag}`)),
+    rules.maxBracket &&
+      i18n.t('app.tournamentRules.upTo', {
+        bracket: rules.maxBracket,
+        name: i18n.t(`app.tournamentRules.names.${rules.maxBracket}`),
+      }),
+  ].filter(Boolean);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,9 +111,16 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         isPublic: true,
         players: copyPlayers ? repeat.manual : [],
       });
-      const message = i18n.t('app.createTournament.created');
+      // El torneo ya existe: si falla la foto se avisa y se puede agregar en Configuración.
+      const imageSaved =
+        !image ||
+        (await setTournamentImage(tournament.id, image).then(
+          () => true,
+          () => false,
+        ));
       setCreationState('success');
-      showToast(message);
+      if (imageSaved) showToast(i18n.t('app.createTournament.created'));
+      else showToast(i18n.t('app.createTournament.imageFailed'), true);
       window.setTimeout(() => navigate(`/tournaments/${tournament.id}`), 1200);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : tournamentLimitMessage());
@@ -202,13 +226,23 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
               )}
             </section>
           )}
-          <section
-            className="new-tournament-form__section"
-            aria-labelledby="tournament-rules-title"
-          >
-            <h2 id="tournament-rules-title">{i18n.t('app.createTournament.gameRules')}</h2>
-            <HouseRulesFields value={rules} onChange={setRules} />
-          </section>
+          <MoreOptions summary={chosen.join(' · ') || i18n.t('app.createTournament.moreSummary')}>
+            <div className="new-tournament-form__more">
+              <ImageField
+                label={i18n.t('app.tournament.image')}
+                value={image}
+                busy={busy}
+                onChange={setImage}
+              />
+              <section
+                className="new-tournament-form__section"
+                aria-labelledby="tournament-rules-title"
+              >
+                <h2 id="tournament-rules-title">{i18n.t('app.createTournament.gameRules')}</h2>
+                <HouseRulesFields value={rules} onChange={setRules} />
+              </section>
+            </div>
+          </MoreOptions>
 
           <div className="new-tournament-form__actions">
             <Button

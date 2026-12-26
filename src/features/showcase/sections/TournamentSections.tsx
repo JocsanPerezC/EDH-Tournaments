@@ -6,6 +6,7 @@ import { OrganizerStatisticsLedger } from '@/features/dashboard/components/Organ
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
+import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { PodCard } from '@/components/tournament/PodCard';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
@@ -198,7 +199,15 @@ export function TournamentSection() {
           <Standings />
         </Variant>
         <Variant label="ShareStandings">
-          <ShareStandings tournament={showcaseTournament} rows={showcaseStandings} />
+          <ShareStandings
+            tournament={{ ...showcaseTournament, imageUrl: '/og-image.png' }}
+            rows={showcaseStandings}
+          />
+        </Variant>
+        <Variant label="TournamentImageSettings">
+          <TournamentImageSettings
+            tournament={{ ...showcaseTournament, imageUrl: '/og-image.png' }}
+          />
         </Variant>
         <Variant label="TournamentJoinLink">
           <TournamentJoinLink tournamentId={showcaseTournament.id} preview={showcaseJoinPreview} />

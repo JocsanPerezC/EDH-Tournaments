@@ -94,8 +94,8 @@ export function VenueLocation({ value, country, near, onChange, disabled, gps }:
             <span>{t('app.venues.marked')}</span>
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
+              className="app-button app-button--danger"
               disabled={locked}
               onClick={() => onChange({ latitude: null, longitude: null })}
             >

@@ -34,6 +34,8 @@ export const venues = {
   empty: 'Add your first venue',
   intro: 'Save a store, café or meeting place to use in your events.',
   loadFailed: 'We couldn’t load your venues.',
+  imageFailed: 'The venue was saved, but the photo wasn’t. Edit it to try again.',
+  imageAlt: 'View the full {{name}} photo',
   saveFailed: 'We couldn’t save the venue. Please try again.',
   hiddenByAdmin:
     'An administrator hid this venue. You can only save it as private; write to us if you think this is a mistake.',
@@ -59,6 +61,7 @@ export const venues = {
   zoomOut: 'Zoom out',
   mapFailed: 'The map didn’t finish loading. You can save the address without a pin.',
   form: {
+    image: 'Venue photo (optional)',
     name: 'Venue name',
     country: 'Country',
     noCountry: 'We couldn’t find that country.',

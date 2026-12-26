@@ -28,6 +28,22 @@ export async function loadShareImage(url: string) {
   return image;
 }
 
+/** Portada completa, a todo el ancho o centrada si es muy alta. Sin imagen no ocupa nada. */
+export function shareCover(image: HTMLImageElement | undefined, maxHeight: number) {
+  const scale = image
+    ? Math.min(SHARE_WIDTH / image.naturalWidth, maxHeight / image.naturalHeight)
+    : 0;
+  const height = image ? Math.round(image.naturalHeight * scale) : 0;
+  return {
+    height,
+    draw(context: CanvasRenderingContext2D) {
+      if (!image) return;
+      const width = image.naturalWidth * scale;
+      context.drawImage(image, (SHARE_WIDTH - width) / 2, 0, width, height);
+    },
+  };
+}
+
 type TextOptions = { size: number; weight?: number; color: string } & {
   align?: CanvasTextAlign;
   maxWidth?: number;

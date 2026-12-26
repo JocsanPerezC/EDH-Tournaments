@@ -1,3 +1,4 @@
+import { imageUrl } from '@/data/imageStorage';
 import { eventStatus, type EventSeries } from '@/domain/events';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import type { Venue } from '@/domain/venues';
@@ -152,12 +153,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
         'id, owner_id, venue_id, name, format, status, visibility, hidden_visibility, image_path, ends_on, time_zone, target, information, price, starts_on, start_time, frequency, weekdays, planned_rounds, max_players, tracks_kills, tracks_first_blood, tracks_win_method, max_bracket, rule_tags',
       )
       .order('name'),
-    db
-      .from('venues')
-      .select(
-        'id, owner_id, name, country, province, canton, district, address, phone, website, latitude, longitude, is_public, hidden',
-      )
-      .order('name'),
+    db.from('venues').select('*').order('name'),
     db.from('app_errors').select('*').order('last_seen_at', { ascending: false }).limit(200),
   ]);
 
@@ -195,9 +191,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       closed: row.status === 'ended',
       visibility: row.visibility as EventSeries['visibility'],
       hidden: row.hidden_visibility !== null,
-      imageUrl: row.image_path
-        ? db.storage.from('event-images').getPublicUrl(row.image_path).data.publicUrl
-        : undefined,
+      imageUrl: imageUrl(db, 'event-images', row.image_path),
       tournamentCount: editions.length,
       information: row.information,
       price: row.price,
@@ -251,6 +245,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       website: row.website,
       latitude: row.latitude,
       longitude: row.longitude,
+      imageUrl: imageUrl(db, 'venue-images', row.image_path),
       ownerId: row.owner_id,
       isPublic: row.is_public,
       hidden: row.hidden,

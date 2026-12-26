@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal';
 import { VenueForm } from '@/components/venues/VenueForm';
-import { saveVenue } from '@/data/venueRepository';
+import type { ImageChange } from '@/components/ui/ImageField';
+import { showToast } from '@/components/ui/toast';
+import { saveVenue, setVenueImage } from '@/data/venueRepository';
 import type { Venue, VenueDraft } from '@/domain/venues';
 
 type Props = {
@@ -17,12 +19,21 @@ export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: P
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
-  async function submit(draft: VenueDraft) {
+  async function submit(draft: VenueDraft, image?: ImageChange) {
     if (busy) return;
     setBusy(true);
     setFailure(undefined);
     try {
-      onSaved(await saveVenue(draft, initial?.id));
+      const saved = await saveVenue(draft, initial?.id);
+      let imageUrl = initial?.imageUrl;
+      // La sede ya quedó guardada: si falla la foto se avisa sin perder los cambios.
+      if (image !== undefined)
+        try {
+          imageUrl = await setVenueImage(saved.id, image);
+        } catch {
+          showToast(t('app.venues.imageFailed'), true);
+        }
+      onSaved({ ...saved, imageUrl });
     } catch (error) {
       setFailure(
         error instanceof Error && error.message === 'venue_hidden'

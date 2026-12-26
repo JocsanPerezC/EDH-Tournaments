@@ -18,7 +18,7 @@ import {
 import { EventScheduleFields } from '@/features/events/components/EventScheduleFields';
 import { EventVenueFields } from '@/features/events/components/EventVenueFields';
 import { VenueDialog } from '@/components/venues/VenueDialog';
-import type { EventImage } from '@/features/events/components/EventImageField';
+import type { ImageChange } from '@/components/ui/ImageField';
 import { EventMoreOptions } from '@/features/events/components/EventMoreOptions';
 import { useEventLocation } from '@/components/venues/useEventLocation';
 import { eventLocation, type Venue } from '@/domain/venues';
@@ -29,7 +29,7 @@ type Props = {
   canPublish?: boolean;
   onVenueAdded?: (venue: Venue) => void;
   busy: boolean;
-  onSave: (draft: EventDraft, image?: EventImage) => Promise<void>;
+  onSave: (draft: EventDraft, image?: ImageChange) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -63,7 +63,7 @@ export function EventForm({
     return { ...newEventDraft(), ...(venues?.length === 1 && eventLocation(venues[0])) };
   });
   const selected = venues?.find((venue) => venue.id === draft.venueId);
-  const [image, setImage] = useState<EventImage>();
+  const [image, setImage] = useState<ImageChange>();
   const [submitted, setSubmitted] = useState(false);
   // Al editar se abren: ahí está casi todo lo que se ajusta después de crear el evento.
   const [showMore, setShowMore] = useState(Boolean(initial));

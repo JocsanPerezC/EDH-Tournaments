@@ -3,6 +3,7 @@ import {
   insertPlayers,
   insertTournament,
   persistTournament,
+  setTournamentImage,
 } from '@/data/tournamentRepository';
 import { removeDemoEdition } from '@/data/demoEvents';
 import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
@@ -25,7 +26,10 @@ export function tournamentActions(
     setRemoteError,
   }: TournamentActionsContext,
   ownerId?: string,
-): Pick<TournamentStore, 'createTournament' | 'updateTournament' | 'removeTournament'> {
+): Pick<
+  TournamentStore,
+  'createTournament' | 'updateTournament' | 'setTournamentImage' | 'removeTournament'
+> {
   return {
     async createTournament(input) {
       const tournamentOwnerId = ownerId ?? 'local-organizer';
@@ -90,6 +94,10 @@ export function tournamentActions(
       )
         return;
       mutate(id, (t) => Object.assign(t, patch), persistTournament);
+    },
+    async setTournamentImage(id, image) {
+      const imageUrl = await setTournamentImage(id, image);
+      setTournaments((items) => items.map((t) => (t.id === id ? { ...t, imageUrl } : t)));
     },
     removeTournament(id) {
       if (!supabaseConfigured) {

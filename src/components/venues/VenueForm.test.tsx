@@ -28,15 +28,18 @@ describe('Formulario de sede', () => {
     });
     fireEvent.click(screen.getByText(i18n.t('app.venues.clear')));
     fireEvent.click(screen.getByText(i18n.t('app.venues.form.save')));
-    expect(save).toHaveBeenCalledWith({
-      ...newVenueDraft(),
-      name: 'Mesa',
-      country: 'CR',
-      province: initial.province,
-      canton: initial.canton,
-      website: 'https://ejemplo.com/',
-      phone: '+506 2000 0000',
-    });
+    expect(save).toHaveBeenCalledWith(
+      {
+        ...newVenueDraft(),
+        name: 'Mesa',
+        country: 'CR',
+        province: initial.province,
+        canton: initial.canton,
+        website: 'https://ejemplo.com/',
+        phone: '+506 2000 0000',
+      },
+      undefined,
+    );
   });
   it('avisa junto a cada campo inválido y no envía el formulario', () => {
     const save = vi.fn();
@@ -92,7 +95,10 @@ describe('Formulario de sede', () => {
     fireEvent.change(country, { target: { value: 'singap' } });
     fireEvent.keyDown(country, { key: 'Enter' });
     fireEvent.click(screen.getByText(i18n.t('app.venues.form.save')));
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ country: 'SG', province: '' }));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ country: 'SG', province: '' }),
+      undefined,
+    );
   });
   it('solo solicita GPS a petición y espera el resultado antes de guardar', () => {
     const getCurrentPosition = vi.fn();

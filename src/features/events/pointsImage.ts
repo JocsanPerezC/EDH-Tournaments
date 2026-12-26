@@ -6,6 +6,7 @@ import {
   SHARE_MARGIN as MARGIN,
   SHARE_WIDTH as WIDTH,
   shareCanvas,
+  shareCover,
 } from '@/lib/shareCanvas';
 
 type Grid = ReturnType<typeof pointsGrid>;
@@ -53,8 +54,7 @@ export async function drawPointsImage(
     loadShareFont(),
   ]);
 
-  const scale = cover ? Math.min(WIDTH / cover.naturalWidth, MAX_COVER / cover.naturalHeight) : 0;
-  const coverHeight = cover ? Math.round(cover.naturalHeight * scale) : 0;
+  const { height: coverHeight, draw: drawCover } = shareCover(cover, MAX_COVER);
   const notes = [
     ...(hidden > 0 ? [texts.more(hidden)] : []),
     ...(dates.length < grid.dates.length && dates[0].number !== grid.dates[0].number
@@ -67,10 +67,7 @@ export async function drawPointsImage(
   const footerBase = firstRow + people.length * ROW + 64;
 
   const { context, text, title, toPng } = shareCanvas(footerBase + 44);
-  if (cover) {
-    const width = cover.naturalWidth * scale;
-    context.drawImage(cover, (WIDTH - width) / 2, 0, width, coverHeight);
-  }
+  drawCover(context);
   title(texts.name, titleBase);
 
   const right = WIDTH - MARGIN;

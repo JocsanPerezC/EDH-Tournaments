@@ -18,7 +18,7 @@ export type VenueDraft = VenuePoint & {
   phone: string;
   website: string;
 };
-export type Venue = VenueDraft & { id: string };
+export type Venue = VenueDraft & { id: string; imageUrl?: string };
 export type VenueTournament = Pick<
   Tournament,
   'id' | 'name' | 'format' | 'publicSlug' | 'status' | 'createdAt'

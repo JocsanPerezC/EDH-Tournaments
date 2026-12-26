@@ -42,6 +42,8 @@ export const tournaments = {
     maxPlayersShort: 'Max. players',
     maxTablesShort: 'Max. tables',
     configuration: 'Configuration',
+    photo: 'Photo',
+    moreSummary: 'Photo and game rules',
     gameRules: 'Game rules',
     changeTables: 'Change tables',
     automaticTables: 'Calculate tables',
@@ -63,6 +65,7 @@ export const tournaments = {
     nameRequired: 'Enter a name to recognize the tournament.',
     namePlaceholder: 'Saturday Commander',
     creating: 'Creating…',
+    imageFailed: 'The tournament was created, but the photo wasn’t saved. Add it in Settings.',
     created: 'Tournament created.',
   },
   tournamentGuide: {

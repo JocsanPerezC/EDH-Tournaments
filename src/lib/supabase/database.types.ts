@@ -768,6 +768,7 @@ export type Database = {
           event_starts_at: string | null;
           format: string;
           id: string;
+          image_path: string | null;
           information: string;
           is_public: boolean;
           max_bracket: number | null;
@@ -794,6 +795,7 @@ export type Database = {
           event_starts_at?: string | null;
           format?: string;
           id?: string;
+          image_path?: string | null;
           information?: string;
           is_public?: boolean;
           max_bracket?: number | null;
@@ -819,6 +821,7 @@ export type Database = {
           event_starts_at?: string | null;
           format?: string;
           id?: string;
+          image_path?: string | null;
           information?: string;
           is_public?: boolean;
           max_bracket?: number | null;
@@ -868,6 +871,7 @@ export type Database = {
           district: string;
           hidden: boolean;
           id: string;
+          image_path: string | null;
           is_public: boolean;
           latitude: number | null;
           longitude: number | null;
@@ -885,6 +889,7 @@ export type Database = {
           district?: string;
           hidden?: boolean;
           id?: string;
+          image_path?: string | null;
           is_public?: boolean;
           latitude?: number | null;
           longitude?: number | null;
@@ -901,6 +906,7 @@ export type Database = {
           district?: string;
           hidden?: boolean;
           id?: string;
+          image_path?: string | null;
           is_public?: boolean;
           latitude?: number | null;
           longitude?: number | null;
@@ -1164,6 +1170,10 @@ export type Database = {
       };
       save_event: { Args: { payload: Json }; Returns: string };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
+      set_tournament_image: {
+        Args: { tournament_id: string; path: string | null };
+        Returns: string | null;
+      };
       set_event_image: {
         Args: { event_id: string; path: string | null };
         Returns: string | null;

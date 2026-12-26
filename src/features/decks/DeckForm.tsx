@@ -179,7 +179,7 @@ export function DeckForm({
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                className="app-button app-button--icon app-button--danger-quiet"
                 aria-label={t('app.decks.removeCommander')}
                 title={t('app.decks.removeCommander')}
                 onClick={() => setCommander(undefined)}

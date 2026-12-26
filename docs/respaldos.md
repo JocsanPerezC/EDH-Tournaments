@@ -31,7 +31,7 @@ Siempre en un **proyecto nuevo de Supabase**, nunca sobre el actual: `restaurar.
 
 1. Crear el proyecto y aplicar las migraciones hasta la fecha de la copia ([operacion.md](operacion.md)).
 2. Cargar los datos: `npx supabase db query --remote=<proyecto nuevo> --file <carpeta>/restaurar.sql`.
-3. Subir el contenido de `imagenes/` a los buckets `profile-avatars` y `event-images`, con las mismas rutas. Las direcciones guardadas en la base apuntan al proyecto anterior: hay que cambiarlas por las del nuevo.
+3. Subir el contenido de `imagenes/` a los buckets `profile-avatars`, `event-images`, `tournament-images` y `venue-images`, con las mismas rutas. Las direcciones guardadas en la base apuntan al proyecto anterior: hay que cambiarlas por las del nuevo.
 4. Configurar Auth, desplegar la Edge Function y poner las variables del proyecto nuevo en Vercel.
 
 El paso de los datos está probado en memoria con cada copia; el recorrido completo en un proyecto nuevo todavía no se ha ensayado.

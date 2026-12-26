@@ -185,6 +185,7 @@ Fallos inesperados de la app, agrupados, con pantalla, versión, navegador, cuá
 | Eliminar torneo ajeno                      | `super_admin`          | RPC `delete_tournament`                                 | Trigger `tournament.deleted`                        |
 | Ocultar o mostrar evento o sede            | `super_admin`          | RPC `admin_set_event_hidden`, `admin_set_venue_hidden`  | Sí                                                  |
 | Quitar la imagen de un evento              | `super_admin`          | RPC `admin_remove_event_image`                          | Sí                                                  |
+| Cambiar o quitar la foto de un torneo      | `super_admin`          | RPC `set_tournament_image`, desde su Configuración      | Sí                                                  |
 | Cambiar rol por RPC                        | `super_admin`          | `set_profile_role`                                      | Trigger `account.role_changed`                      |
 | Crear, renombrar o eliminar jugador manual | `super_admin`          | `players.*`                                             | No se registra                                      |
 

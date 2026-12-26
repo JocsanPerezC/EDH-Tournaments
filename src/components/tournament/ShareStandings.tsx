@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { drawStandingsImage } from '@/components/tournament/standingsImage';
 import { ShareImage } from '@/components/ui/ShareImage';
-import type { Standing, Tournament } from '@/domain/types';
+import { tournamentImage, type Standing, type Tournament } from '@/domain/types';
 import { publicAppUrl } from '@/lib/publicUrl';
 
 /**
@@ -13,9 +13,11 @@ export function ShareStandings({ tournament, rows }: { tournament: Tournament; r
   const { t } = useTranslation();
   const { name, isPublic, publicSlug, plannedRounds, status, rounds } = tournament;
   const round = rounds.length;
-  const draw = useCallback(
-    async () => ({
-      blob: await drawStandingsImage(rows, {
+  const cover = tournamentImage(tournament);
+  const draw = useCallback(async () => {
+    const { blob, coverFailed } = await drawStandingsImage(
+      rows,
+      {
         name,
         status:
           status === 'finalizado'
@@ -27,10 +29,11 @@ export function ShareStandings({ tournament, rows }: { tournament: Tournament; r
           isPublic && publicSlug
             ? publicAppUrl(`/t/${publicSlug}`).replace(/^https?:\/\//, '')
             : 'EDH Tournaments',
-      }),
-    }),
-    [rows, name, status, round, plannedRounds, isPublic, publicSlug, t],
-  );
+      },
+      cover,
+    );
+    return { blob, notice: coverFailed ? t('app.tournament.imageNotIncluded') : undefined };
+  }, [rows, name, status, round, plannedRounds, isPublic, publicSlug, cover, t]);
   if (!rows.some((row) => row.roundsPlayed)) return null;
   return (
     <ShareImage

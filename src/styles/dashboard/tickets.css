@@ -94,6 +94,20 @@
 .tournament-ticket:nth-child(even):hover {
   transform: translateY(-4px) rotate(0.1deg);
 }
+/* Miniatura al costado: no corta tanto los carteles verticales ni estira a las tarjetas vecinas. */
+.tournament-ticket:has(.tournament-ticket__image) {
+  min-height: 7rem;
+  padding-left: 8.1rem;
+}
+.tournament-ticket__image {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7rem;
+  height: 100%;
+  border-right: 2px solid var(--foreground);
+  object-fit: cover;
+  object-position: center 25%;
+}
 .tournament-ticket__top {
   display: flex;
   align-items: flex-start;

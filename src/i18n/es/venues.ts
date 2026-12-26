@@ -34,6 +34,8 @@ export const venues = {
   empty: 'Agrega tu primer lugar de juego',
   intro: 'Guarda una tienda, cafetería o lugar de reunión para elegirlo en tus eventos.',
   loadFailed: 'No pudimos cargar tus sedes.',
+  imageFailed: 'La sede se guardó, pero la foto no. Edítala para volver a intentarlo.',
+  imageAlt: 'Ver la foto de {{name}} completa',
   saveFailed: 'No pudimos guardar la sede. Vuelve a intentarlo.',
   hiddenByAdmin:
     'Administración ocultó esta sede. Solo puedes guardarla como privada; escríbenos si crees que es un error.',
@@ -59,6 +61,7 @@ export const venues = {
   zoomOut: 'Alejar',
   mapFailed: 'El mapa no terminó de cargar. Puedes guardar la dirección sin marcar un punto.',
   form: {
+    image: 'Foto de la sede (opcional)',
     name: 'Nombre de la sede',
     country: 'País',
     noCountry: 'No encontramos ese país.',

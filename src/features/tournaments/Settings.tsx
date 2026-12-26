@@ -5,6 +5,7 @@ import { Flag, RotateCcw, Trash2 } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
+import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
 import { TournamentVenueField } from '@/components/venues/TournamentVenueField';
 import { showToast } from '@/components/ui/toast';
 import { Notice } from '@/components/feedback/Notice';
@@ -152,6 +153,7 @@ export function Settings() {
           </div>
         </form>
       </div>
+      <TournamentImageSettings tournament={tournament} />
       {/* Acciones poco frecuentes: van aparte y sin competir con «Guardar cambios». */}
       <aside
         className="settings-desk__closing"

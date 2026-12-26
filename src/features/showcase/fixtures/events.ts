@@ -11,6 +11,7 @@ import { withDecks } from '@/features/showcase/fixtures/organizer';
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
 export const showcaseVenues: Venue[] = [
   {
+    imageUrl: '/og-image.png',
     ...newVenueDraft(),
     country: 'CR',
     id: 'sede-mesa',

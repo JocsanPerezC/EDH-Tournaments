@@ -5,6 +5,7 @@ import {
   saveDemoEvent,
   setDemoEventImage,
 } from '@/data/demoEvents';
+import { dataUrl, discardImages, imageUrl, replaceImage } from '@/data/imageStorage';
 import {
   eventDraftFields,
   type EventDetail,
@@ -16,11 +17,10 @@ import { loadSupabase } from '@/lib/supabase/client';
 import type { Json } from '@/lib/supabase/database.types';
 
 type Client = NonNullable<Awaited<ReturnType<typeof loadSupabase>>>;
-const imageBucket = (db: Client) => db.storage.from('event-images');
 
 function withImage<T extends EventSeries>(db: Client, event: T): T {
   if (!event.imagePath) return event;
-  return { ...event, imageUrl: imageBucket(db).getPublicUrl(event.imagePath).data.publicUrl };
+  return { ...event, imageUrl: imageUrl(db, 'event-images', event.imagePath) };
 }
 
 export async function listEvents(local: Tournament[]): Promise<EventSeries[]> {
@@ -94,47 +94,30 @@ export async function saveEvent(draft: EventDraft, local: Tournament[]): Promise
   return data;
 }
 
-/** Un archivo que no se pudo borrar queda sin uso y no afecta al evento. */
-async function discardImage(db: Client, path: string | null | undefined) {
-  if (path)
-    await imageBucket(db)
-      .remove([path])
-      .catch(() => undefined);
-}
-
 /** Cambia la imagen, o la quita con `null`. El evento ya tiene que estar guardado. */
 export async function setEventImage(id: string, image: Blob | null) {
   const db = await loadSupabase();
   if (!db) return setDemoEventImage(id, image ? await dataUrl(image) : undefined);
-  // Un nombre nuevo por imagen evita que se siga viendo la anterior en caché.
-  const path = image && id + '/' + crypto.randomUUID();
-  if (image) {
-    const { error } = await imageBucket(db).upload(path!, image, { contentType: image.type });
+  await replaceImage(db, 'event-images', id, image, async (path) => {
+    const { data, error } = await db.rpc('set_event_image', { event_id: id, path });
     if (error) throw error;
-  }
-  const { data, error } = await db.rpc('set_event_image', { event_id: id, path });
-  if (error) {
-    await discardImage(db, path);
-    throw error;
-  }
-  await discardImage(db, data);
-}
-
-function dataUrl(image: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(image);
+    return data;
   });
 }
 
 export async function deleteEvent(id: string, local: Tournament[], imagePath?: string | null) {
   const db = await loadSupabase();
   if (!db) return deleteDemoEvent(id, local);
+  // Se borra con sus torneos: después ya no se podría saber qué fotos tenían.
+  const { data: editions } = await db
+    .from('tournaments')
+    .select('image_path')
+    .eq('event_id', id)
+    .not('image_path', 'is', null);
   const { error } = await db.rpc('delete_event', { event_id: id });
   if (error) throw error;
-  await discardImage(db, imagePath);
+  await discardImages(db, 'event-images', [imagePath]);
+  await discardImages(db, 'tournament-images', editions?.map((item) => item.image_path) ?? []);
 }
 
 export async function cancelEventDate(id: string, date: string, local: Tournament[]) {

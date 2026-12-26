@@ -23,7 +23,7 @@ import {
 } from '@/data/eventRepository';
 import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
-import type { EventImage } from '@/features/events/components/EventImageField';
+import type { ImageChange } from '@/components/ui/ImageField';
 import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { EventCards } from '@/features/events/components/EventCards';
@@ -145,7 +145,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     setVersion((v) => v + 1);
   }
 
-  async function change(draft: EventDraft, date?: string, image?: EventImage) {
+  async function change(draft: EventDraft, date?: string, image?: ImageChange) {
     if (busy) return;
     setBusy(true);
     try {

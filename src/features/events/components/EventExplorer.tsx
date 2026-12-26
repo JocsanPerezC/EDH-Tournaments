@@ -313,6 +313,9 @@ export function EventExplorer({ events, venues }: { events: EventSeries[]; venue
           {venueMatches.map(({ venue, km }) => (
             <li key={venue.id}>
               <Link className="event-result" to={'/s/' + venue.id}>
+                {venue.imageUrl && (
+                  <img className="event-cover" src={venue.imageUrl} alt="" loading="lazy" />
+                )}
                 <span className="event-result__stamp event-result__store">
                   <Store size={25} aria-hidden />
                 </span>

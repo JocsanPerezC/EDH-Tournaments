@@ -61,6 +61,16 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
   return (
     <article className="events-page venue-profile">
       <header className="app-panel events-banner">
+        {venue.imageUrl && (
+          <a
+            className="venue-profile__photo"
+            href={venue.imageUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <img src={venue.imageUrl} alt={t('app.venues.imageAlt', { name: venue.name })} />
+          </a>
+        )}
         <div className="events-summary">
           <div className="events-actions">
             <Store aria-hidden size={22} />

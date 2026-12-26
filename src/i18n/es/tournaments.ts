@@ -42,6 +42,8 @@ export const tournaments = {
     maxPlayersShort: 'Máx. de jugadores',
     maxTablesShort: 'Máx. de mesas',
     configuration: 'Configuración',
+    photo: 'Foto',
+    moreSummary: 'Foto y reglas de la partida',
     gameRules: 'Reglas de la partida',
     changeTables: 'Cambiar mesas',
     automaticTables: 'Calcular mesas',
@@ -62,6 +64,7 @@ export const tournaments = {
     nameRequired: 'Escribe un nombre para reconocer el torneo.',
     namePlaceholder: 'Commander de sábado',
     creating: 'Creando…',
+    imageFailed: 'El torneo se creó, pero la foto no se guardó. Agrégala en Configuración.',
     created: 'Torneo creado.',
   },
   tournamentGuide: {

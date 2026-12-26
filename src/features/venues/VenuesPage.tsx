@@ -137,10 +137,15 @@ export function VenueList({
     <ul className="events-cards">
       {venues.map((venue) => (
         <li className="app-panel events-section venue-card" key={venue.id}>
+          {venue.imageUrl && (
+            <img className="venue-card__photo" src={venue.imageUrl} alt="" loading="lazy" />
+          )}
           <div className="venue-card__top">
-            <span className="venue-card__icon" aria-hidden="true">
-              <Store size={20} />
-            </span>
+            {!venue.imageUrl && (
+              <span className="venue-card__icon" aria-hidden="true">
+                <Store size={20} />
+              </span>
+            )}
             <div className="venue-card__name">
               <h2>
                 {venue.isPublic ? <Link to={'/s/' + venue.id}>{venue.name}</Link> : venue.name}

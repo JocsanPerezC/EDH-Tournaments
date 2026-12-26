@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 36 migraciones de `supabase/migrations/` aplicadas (todas lo están en producción, hasta `20270102120000_errores_de_la_app`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 41 migraciones de `supabase/migrations/` aplicadas (todas lo están en producción, hasta `20270107120000_imagen_de_sede`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
@@ -33,15 +33,15 @@ Todas tienen RLS activada.
 
 ### Torneos
 
-| Tabla                   | Qué guarda                                                                                                                                      |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tournaments`           | Datos, límites, reglas de la casa y `public_slug`. Si es la jornada de un evento: `event_id`, `event_date`, `event_starts_at` y `event_number`. |
-| `players`               | Inscripciones: manuales (`profile_id` vacío) o vinculadas a una cuenta, con la copia del mazo elegido (`deck_*`).                               |
-| `rounds`                | Rondas: número, estado, semilla del emparejamiento, inicio y fin.                                                                               |
-| `pods`                  | Mesas y la hora en que terminaron (`finished_at`).                                                                                              |
-| `pod_players`           | Quién se sienta en cada mesa.                                                                                                                   |
-| `pod_results`           | Resultado por jugador: puntos, kills, primera sangre y forma de victoria.                                                                       |
-| `tournament_join_links` | Invitación del torneo: token del enlace y código corto; `revoked_at` si se anuló.                                                               |
+| Tabla                   | Qué guarda                                                                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tournaments`           | Datos, límites, reglas de la casa y `public_slug`. Si es la jornada de un evento: `event_id`, `event_date`, `event_starts_at` y `event_number`. `image_path` es su foto, si tiene. |
+| `players`               | Inscripciones: manuales (`profile_id` vacío) o vinculadas a una cuenta, con la copia del mazo elegido (`deck_*`).                                                                  |
+| `rounds`                | Rondas: número, estado, semilla del emparejamiento, inicio y fin.                                                                                                                  |
+| `pods`                  | Mesas y la hora en que terminaron (`finished_at`).                                                                                                                                 |
+| `pod_players`           | Quién se sienta en cada mesa.                                                                                                                                                      |
+| `pod_results`           | Resultado por jugador: puntos, kills, primera sangre y forma de victoria.                                                                                                          |
+| `tournament_join_links` | Invitación del torneo: token del enlace y código corto; `revoked_at` si se anuló.                                                                                                  |
 
 ### Eventos y sedes
 
@@ -87,7 +87,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Páginas públicas  | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                        |
 | Registro y cuenta | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                      |
-| Torneos           | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama)                                                                                                                                        |
+| Torneos           | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`                                                                                                                |
 | Invitaciones      | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
 | Jugador           | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
 | Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_venue_areas`                                                                                           |
@@ -119,7 +119,7 @@ Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `e
 
 ## Storage
 
-Dos buckets públicos, con imágenes JPG, PNG o WebP de hasta 2 MB: `profile-avatars` (una carpeta por cuenta) y `event-images` (la sube el organizador del evento; un `super_admin` puede borrarla).
+Cuatro buckets públicos, con imágenes JPG, PNG o WebP de hasta 2 MB: `profile-avatars` (una carpeta por cuenta), `event-images`, `tournament-images` y `venue-images` (una carpeta por evento, torneo o sede; las sube quien organiza y un `super_admin` puede borrarlas).
 
 ## Al cambiar la base
 

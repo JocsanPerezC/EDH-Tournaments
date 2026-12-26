@@ -2,7 +2,8 @@
   display: grid;
   gap: 1rem;
 }
-.settings-desk__form {
+.settings-desk__form,
+.settings-desk__image {
   display: grid;
   gap: 1.15rem;
   padding: 1.15rem;

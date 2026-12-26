@@ -4,7 +4,7 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { useEventNames } from '@/features/dashboard/useEventNames';
-import type { Tournament } from '@/domain/types';
+import { tournamentImage, type Tournament } from '@/domain/types';
 import {
   Archive,
   BadgeCheck,
@@ -363,6 +363,14 @@ function TournamentCatalog({
                         to={`/tournaments/${tournament.id}`}
                         className="tournament-ticket__link"
                       >
+                        {tournamentImage(tournament) && (
+                          <img
+                            className="tournament-ticket__image"
+                            src={tournamentImage(tournament)}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
                         <div className="tournament-ticket__top">
                           <strong>{tournament.name}</strong>
                           <Badge>{tournament.status}</Badge>

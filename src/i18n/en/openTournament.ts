@@ -74,6 +74,13 @@ export const openTournament = {
       'Average total points of the people you played against. It is the last tiebreaker, after wins, draws, losses, win rate and kills.',
     opponentHelpWithoutKills:
       'Average total points of the people you played against. It is the last tiebreaker, after wins, draws, losses, and win rate.',
+    image: 'Tournament photo (optional)',
+    imageEventHelp: 'If you don’t choose one, the event image is used.',
+    imageSaved: 'Photo saved.',
+    imageRemoved: 'Photo removed.',
+    imageFailed: 'We couldn’t save the photo. Try again.',
+    imageAlt: 'View the full {{name}} photo',
+    imageNotIncluded: 'The tournament photo couldn’t be included.',
     settingsTitle: 'Tournament settings',
     settingsSize: 'Size and rounds',
     settingsFinish: 'Tournament close',

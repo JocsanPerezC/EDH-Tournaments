@@ -5,7 +5,7 @@ import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
-import type { Tournament } from '@/domain/types';
+import { tournamentImage, type Tournament } from '@/domain/types';
 import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, SearchX, Store } from 'lucide-react';
 import { tournamentStatistics } from '@/domain/statistics';
 import { winMethodStatistics } from '@/domain/winMethodStatistics';
@@ -117,6 +117,7 @@ export function PublicView() {
   const avatars = Object.fromEntries(
     tournament.players.map((player) => [player.id, player.avatarUrl]),
   );
+  const image = tournamentImage(tournament);
   const rows = standings(tournament);
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
@@ -167,6 +168,11 @@ export function PublicView() {
           </div>
         </div>
         <header className="public-scoreboard__masthead">
+          {image && (
+            <a className="public-scoreboard__image" href={image} target="_blank" rel="noreferrer">
+              <img src={image} alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })} />
+            </a>
+          )}
           <h1>{tournament.name}</h1>
           <div className="public-scoreboard__meta">
             <EditionNumber number={tournament.eventNumber} name={tournament.name} />

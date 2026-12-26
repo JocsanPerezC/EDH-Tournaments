@@ -94,6 +94,18 @@ export function NavigationSection() {
           </Variant>
         ))}
       </div>
+      <Variant label="Dashboard · tournament-ticket">
+        <ShowcaseAuthProvider>
+          <ShowcaseTournamentProvider
+            tournaments={[
+              { ...showcaseTournament, imageUrl: '/og-image.png' },
+              { ...showcaseTournament, id: 'showcase-plain', status: 'finalizado' },
+            ]}
+          >
+            <Dashboard view="tournaments" />
+          </ShowcaseTournamentProvider>
+        </ShowcaseAuthProvider>
+      </Variant>
       <Variant label={`OrganizerHome · ${t('app.organizerDashboard.week')}`}>
         <OrganizerHome tournaments={[showcaseTournament]} ready events={showcaseEvents} />
       </Variant>

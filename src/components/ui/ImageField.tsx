@@ -9,21 +9,30 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 15 * 1024 * 1024;
 
 /** `undefined` conserva la imagen guardada y `null` la quita. */
-export type EventImage = Blob | null | undefined;
+export type ImageChange = Blob | null | undefined;
 
-export function EventImageField({
+/** Elegir, cambiar o quitar una imagen, con vista previa. */
+export function ImageField({
+  label,
+  help,
   saved,
   value,
+  busy = false,
   onChange,
 }: {
+  label: string;
+  /** Aclaración propia de la pantalla, antes de los formatos aceptados. */
+  help?: string;
   saved?: string;
-  value: EventImage;
-  onChange: (value: EventImage) => void;
+  value: ImageChange;
+  busy?: boolean;
+  onChange: (value: ImageChange) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const [state, setState] = useState<'idle' | 'reading' | 'invalid'>('idle');
   const chosen = useObjectUrl(value ?? undefined);
+  const waiting = busy || state === 'reading';
   const preview = value === undefined ? saved : chosen;
 
   async function choose(event: ChangeEvent<HTMLInputElement>) {
@@ -44,25 +53,25 @@ export function EventImageField({
   }
 
   return (
-    <div className="event-image-field" role="group" aria-labelledby={id + '-label'}>
-      <span id={id + '-label'} className="event-image-field__label">
-        {t('app.eventFields.image')}
+    <div className="image-field" role="group" aria-labelledby={id + '-label'}>
+      <span id={id + '-label'} className="image-field__label">
+        {label}
       </span>
-      {preview && <img src={preview} alt={t('app.eventFields.imagePreview')} />}
+      {preview && <img src={preview} alt={t('app.common.imagePreview')} />}
       <div className="events-actions">
         <label className="app-button app-button--secondary">
           <ImagePlus aria-hidden size={16} />
           {t(
-            state === 'reading'
+            waiting
               ? 'app.common.loading'
               : preview
-                ? 'app.eventFields.imageChange'
-                : 'app.eventFields.imageAdd',
+                ? 'app.common.imageChange'
+                : 'app.common.imageAdd',
           )}
           <input
             type="file"
             accept={TYPES.join(',')}
-            disabled={state === 'reading'}
+            disabled={waiting}
             aria-invalid={state === 'invalid'}
             aria-describedby={id + '-help'}
             onChange={(event) => void choose(event)}
@@ -72,6 +81,7 @@ export function EventImageField({
           <Button
             type="button"
             variant="outline"
+            disabled={waiting}
             className="app-button app-button--danger"
             onClick={() => {
               setState('idle');
@@ -79,17 +89,18 @@ export function EventImageField({
             }}
           >
             <X aria-hidden size={16} />
-            {t('app.eventFields.imageRemove')}
+            {t('app.common.imageRemove')}
           </Button>
         )}
       </div>
       {state === 'invalid' ? (
         <span id={id + '-help'} role="alert" className="app-field-error">
-          {t('app.eventFields.imageInvalid')}
+          {t('app.common.imageInvalid')}
         </span>
       ) : (
         <span id={id + '-help'} className="venue-hint">
-          {t('app.eventFields.imageHelp')}
+          {help && help + ' '}
+          {t('app.common.imageHelp')}
         </span>
       )}
     </div>

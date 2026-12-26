@@ -252,3 +252,67 @@ describe('Clasificación', () => {
     }
   });
 });
+
+describe('Foto del torneo', () => {
+  const setImage = (account: string | null, id: string, path: string | null) =>
+    db
+      .as<{ previous: string | null }>(account, 'select set_tournament_image($1, $2) as previous', [
+        id,
+        path,
+      ])
+      .then(([row]) => row.previous);
+  const upload = (account: string, path: string) =>
+    db.as(
+      account,
+      "insert into storage.objects(bucket_id, name, owner_id) values ('tournament-images', $1, $2)",
+      [path, account],
+    );
+
+  it('la cambia quien organiza, también con el torneo terminado', async () => {
+    const { id, public_slug } = await createTournament();
+    await db.admin("update tournaments set status = 'finalizado' where id = $1", [id]);
+    const [first, second] = [`${id}/${randomUUID()}`, `${id}/${randomUUID()}`];
+    await upload(owner, first);
+    expect(await setImage(owner, id, first)).toBeNull();
+    expect(await setImage(owner, id, second)).toBe(first);
+    const [{ snapshot }] = await db.as<{ snapshot: { imagePath: string } }>(
+      null,
+      'select get_public_tournament($1) as snapshot',
+      [public_slug],
+    );
+    expect(snapshot.imagePath).toBe(second);
+    expect(await setImage(owner, id, null)).toBe(second);
+  });
+
+  it('no la cambia otra cuenta ni acepta la imagen de otro torneo', async () => {
+    const { id } = await createTournament();
+    const foreign = (await createTournament()).id;
+    for (const account of [other, player]) {
+      await expect(setImage(account, id, null)).rejects.toThrow('tournament_forbidden');
+      await expect(upload(account, `${id}/${randomUUID()}`)).rejects.toThrow('row-level security');
+    }
+    await expect(setImage(null, id, null)).rejects.toThrow('permission denied');
+    await expect(setImage(owner, id, `${foreign}/${randomUUID()}`)).rejects.toThrow(
+      'tournaments_image_path_check',
+    );
+  });
+
+  it('un superadministrador la quita, borra el archivo y queda registrado', async () => {
+    const root = await db.account('super_admin');
+    const { id } = await createTournament();
+    const path = `${id}/${randomUUID()}`;
+    await upload(owner, path);
+    await setImage(owner, id, path);
+    expect(await setImage(root, id, null)).toBe(path);
+    const remove = (account: string) =>
+      db.as(account, 'delete from storage.objects where name = $1 returning name', [path]);
+    expect(await remove(other)).toEqual([]);
+    expect(await remove(root)).toEqual([{ name: path }]);
+    expect(
+      await db.admin(
+        "select actor_id from admin_audit_log where action = 'tournament.image_changed' and target_id = $1",
+        [id],
+      ),
+    ).toEqual([{ actor_id: root }]);
+  });
+});

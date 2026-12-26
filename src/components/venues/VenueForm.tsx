@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { field, primary } from '@/components/ui/classes';
+import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import { SearchSelect } from '@/components/ui/SearchSelect';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
@@ -23,7 +24,8 @@ type Props = {
   /** Las demás sedes del organizador, para abrir el mapa cerca de ellas. */
   venues?: Venue[];
   canPublish?: boolean;
-  onSave: (draft: VenueDraft) => Promise<void>;
+  /** `image` solo llega si se eligió otra foto o se quitó (`null`). */
+  onSave: (draft: VenueDraft, image?: ImageChange) => Promise<void>;
   onCancel: () => void;
   busy: boolean;
 };
@@ -41,6 +43,7 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
   );
   const country = draft.country ?? '';
   const [areas, setAreas] = useState<VenueArea[]>([]);
+  const [image, setImage] = useState<ImageChange>();
   const [submitted, setSubmitted] = useState(false);
   const patch = (values: Partial<VenueDraft>) => setDraft((prev) => ({ ...prev, ...values }));
   const countries = useMemo(
@@ -97,7 +100,7 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
       );
       return;
     }
-    await onSave({
+    const venue = {
       ...(canPublish && { isPublic: draft.isPublic === true }),
       name: draft.name.trim(),
       country,
@@ -109,7 +112,8 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
       website,
       latitude: draft.latitude,
       longitude: draft.longitude,
-    });
+    };
+    await onSave(venue, image);
   }
 
   function input(key: TextField, maxLength: number, type = 'text') {
@@ -200,6 +204,13 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
         {input('phone', 30, 'tel')}
         {input('website', 300, 'url')}
       </div>
+      <ImageField
+        label={t('app.venues.form.image')}
+        saved={initial?.imageUrl}
+        value={image}
+        busy={busy}
+        onChange={setImage}
+      />
       <div className="venue-form__notice">
         <Info size={18} aria-hidden />
         <p>

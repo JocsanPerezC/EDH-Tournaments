@@ -54,6 +54,7 @@ const tournamentStore: TournamentStore = {
   refreshTournaments: noop,
   createTournament: async () => showcaseTournament,
   updateTournament: () => undefined,
+  setTournamentImage: async () => undefined,
   removeTournament: async () => true,
   addPlayers: () => ({ added: 0, addedIds: [] }),
   renamePlayer: () => undefined,

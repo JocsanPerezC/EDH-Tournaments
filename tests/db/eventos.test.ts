@@ -68,6 +68,18 @@ describe('Eventos', () => {
     expect(await editions(id)).toMatchObject([{ event_number: 1, is_public: true }]);
   });
 
+  it('sus torneos muestran la imagen del evento', async () => {
+    const id = await save(owner, { visibility: 'public' });
+    const path = id + '/' + crypto.randomUUID();
+    await db.as(owner, 'select set_event_image($1, $2)', [id, path]);
+    const [{ event }] = await db.as<{ event: { tournaments: Record<string, unknown>[] } }>(
+      owner,
+      'select get_event($1) as event',
+      [id],
+    );
+    expect(event.tournaments).toMatchObject([{ imagePath: null, eventImagePath: path }]);
+  });
+
   it('solo quien organiza puede editarlo, cancelar fechas o eliminarlo', async () => {
     const id = await save(owner);
     for (const account of [other, player]) {
@@ -233,6 +245,37 @@ describe('Sedes', () => {
     await db.as(owner, 'update venues set is_public = true where id = $1', [venue]);
     expect(await directory()).toContain(venue);
     expect(await page()).toMatchObject({ address: 'Dirección secreta' });
+  });
+
+  it('solo su dueño o un superadministrador cambia la foto, y sale en su página', async () => {
+    const path = `${venue}/${crypto.randomUUID()}`;
+    const change = (account: string, value: string | null) =>
+      db.as(account, 'update venues set image_path = $2 where id = $1 returning id', [
+        venue,
+        value,
+      ]);
+    const upload = (account: string) =>
+      db.as(
+        account,
+        "insert into storage.objects(bucket_id, name, owner_id) values ('venue-images', $1, $2)",
+        [path, account],
+      );
+    for (const account of [other, player]) {
+      expect(await change(account, path)).toEqual([]);
+      await expect(upload(account)).rejects.toThrow('row-level security');
+    }
+    await expect(change(owner, `${crypto.randomUUID()}/${crypto.randomUUID()}`)).rejects.toThrow(
+      'venues_image_path_check',
+    );
+    await upload(owner);
+    await change(owner, path);
+    await db.as(owner, 'update venues set is_public = true where id = $1', [venue]);
+    const [{ page }] = await db.as(null, 'select get_public_venue($1) as page', [venue]);
+    expect(page).toMatchObject({ imagePath: path });
+    expect(await change(root, null)).toHaveLength(1);
+    expect(
+      await db.as(root, 'delete from storage.objects where name = $1 returning name', [path]),
+    ).toEqual([{ name: path }]);
   });
 
   it('nadie usa en su evento la sede de otra cuenta', async () => {

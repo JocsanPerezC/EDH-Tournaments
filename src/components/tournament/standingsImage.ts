@@ -6,11 +6,14 @@ import {
   SHARE_MARGIN as MARGIN,
   SHARE_WIDTH as WIDTH,
   shareCanvas,
+  shareCover,
 } from '@/lib/shareCanvas';
 import { nameInitial } from '@/lib/utils';
 
 /** Jugadores que se leen bien en un celular; el resto se resume en «y N más». */
 const MAX_PLAYERS = 16;
+/** Menos que en los eventos: el podio debe verse sin bajar mucho. */
+const MAX_COVER = 720;
 const ROW = 68;
 const GAP = 24;
 const CARD_WIDTH = (WIDTH - 2 * MARGIN - 2 * GAP) / 3;
@@ -48,10 +51,17 @@ const deckName = ({ player: { deck } }: Standing) => deck?.commander ?? deck?.na
 /** Si una foto no carga, la imagen sale igual sin ella. */
 const load = (url?: string) => (url ? loadShareImage(url).catch(() => undefined) : undefined);
 
-/** Dibuja la clasificación: podio con foto, puntos y comandante, y debajo el resto de la lista. */
-export async function drawStandingsImage(rows: Standing[], texts: StandingsImageTexts) {
+/**
+ * Dibuja la clasificación: la foto del torneo si tiene, el podio con foto, puntos y comandante, y
+ * debajo el resto de la lista. `coverFailed` avisa que la foto del torneo no se pudo leer.
+ */
+export async function drawStandingsImage(
+  rows: Standing[],
+  texts: StandingsImageTexts,
+  coverUrl?: string,
+): Promise<{ blob: Blob; coverFailed: boolean }> {
   const { podium, list, hidden } = standingsLayout(rows);
-  const [pictures] = await Promise.all([
+  const [pictures, coverImage] = await Promise.all([
     Promise.all(
       podium.map(async ({ player }) => {
         const [avatar, art] = await Promise.all([
@@ -61,12 +71,16 @@ export async function drawStandingsImage(rows: Standing[], texts: StandingsImage
         return { avatar, art };
       }),
     ),
+    load(coverUrl),
     loadShareFont(),
   ]);
 
   const listTop = PODIUM_BOTTOM + 36;
   const footer = listTop + list.length * ROW + 56;
-  const { context, text, title, toPng } = shareCanvas(footer + 44);
+  const cover = shareCover(coverImage, MAX_COVER);
+  const { context, text, title, toPng } = shareCanvas(cover.height + footer + 44);
+  cover.draw(context);
+  context.translate(0, cover.height);
   const right = WIDTH - MARGIN;
 
   /** Llena una zona ya recortada con la foto, centrada y sin deformarla. */
@@ -197,5 +211,5 @@ export async function drawStandingsImage(rows: Standing[], texts: StandingsImage
 
   if (hidden) text(texts.more(hidden), MARGIN, footer, { size: 24, color: COLOR.muted });
   text(texts.site, right, footer, { size: 24, color: COLOR.muted, align: 'right' });
-  return toPng();
+  return { blob: await toPng(), coverFailed: Boolean(coverUrl) && !coverImage };
 }

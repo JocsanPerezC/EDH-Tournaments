@@ -23,6 +23,25 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
+/* A todo el ancho, sobre el relleno; se abre completa al tocarla. */
+.public-scoreboard__image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: -1.25rem -1.25rem 1.1rem;
+  border-bottom: 2px solid var(--foreground);
+}
+.public-scoreboard__image img {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 32vw, 18rem);
+  object-fit: cover;
+  object-position: center 25%; /* En un cartel vertical, las caras suelen ir arriba. */
+}
+.public-scoreboard__image:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
 .public-scoreboard__back {
   position: relative;
   z-index: 1;

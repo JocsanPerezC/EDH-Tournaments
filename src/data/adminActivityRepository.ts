@@ -12,6 +12,7 @@ export type AuditAction =
   | 'tournament.created'
   | 'tournament.finished'
   | 'tournament.deleted'
+  | 'tournament.image_changed'
   | 'event.created'
   | 'event.updated'
   | 'event.finished'

@@ -68,6 +68,10 @@ export interface Tournament {
   publicSlug: string;
   maxPlayers: number;
   maxTables: number;
+  /** Foto propia del torneo. */
+  imageUrl?: string;
+  /** Imagen de su evento, para cuando no tiene foto propia. */
+  eventImageUrl?: string;
   /** Registra kills y las usa como desempate. */
   tracksKills?: boolean;
   /** Permite marcar una sola primera sangre por mesa. */
@@ -87,6 +91,9 @@ export interface Tournament {
   rounds: Round[];
   createdAt: string;
 }
+/** La foto propia o, si no tiene, la imagen de su evento. */
+export const tournamentImage = (tournament: Tournament) =>
+  tournament.imageUrl ?? tournament.eventImageUrl;
 export interface Standing {
   player: Player;
   rank: number;

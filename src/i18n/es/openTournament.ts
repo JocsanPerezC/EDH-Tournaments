@@ -84,6 +84,13 @@ export const openTournament = {
       'Promedio de los puntos totales de las personas contra quienes jugaste. Es el último desempate, después de victorias, empates, derrotas, win rate y kills.',
     opponentHelpWithoutKills:
       'Promedio de los puntos totales de las personas contra quienes jugaste. Es el último desempate, después de victorias, empates, derrotas y win rate.',
+    image: 'Foto del torneo (opcional)',
+    imageEventHelp: 'Si no eliges una, se usa la imagen del evento.',
+    imageSaved: 'Foto guardada.',
+    imageRemoved: 'Foto quitada.',
+    imageFailed: 'No pudimos guardar la foto. Inténtalo de nuevo.',
+    imageAlt: 'Ver la foto de {{name}} completa',
+    imageNotIncluded: 'La foto del torneo no se pudo incluir.',
     settingsTitle: 'Configuración del torneo',
     settingsSize: 'Tamaño y rondas',
     settingsFinish: 'Cierre del torneo',

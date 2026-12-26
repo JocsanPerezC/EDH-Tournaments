@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import { TournamentSizeFields } from '@/components/tournament/TournamentSizeFields';
 import { editionName, type EventDraft } from '@/domain/events';
 import type { EventDraftErrors } from '@/features/events/eventDraftErrors';
 import type { EventFormTools } from '@/features/events/eventFormTools';
-import { EventImageField, type EventImage } from '@/features/events/components/EventImageField';
+import { MoreOptions } from '@/components/ui/MoreOptions';
+import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import { EventRepeatFields } from '@/features/events/components/EventRepeatFields';
 
 const visibility = ['public', 'unlisted', 'private'] as const;
@@ -34,8 +34,8 @@ export function EventMoreOptions({
   minTarget: number;
   canPublish: boolean;
   savedImage?: string;
-  image?: EventImage;
-  onImageChange: (image?: EventImage) => void;
+  image?: ImageChange;
+  onImageChange: (image?: ImageChange) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { draft, busy, patch, input } = form;
@@ -50,18 +50,12 @@ export function EventMoreOptions({
   ].filter(Boolean);
 
   return (
-    <details
+    <MoreOptions
       className="event-more"
+      summary={summary.join(' · ')}
       open={open}
-      onToggle={(event) => onOpenChange(event.currentTarget.open)}
+      onOpenChange={onOpenChange}
     >
-      <summary>
-        <span>
-          <strong>{t('app.eventFields.more')}</strong>
-          {!open && <small>{summary.join(' · ')}</small>}
-        </span>
-        <ChevronDown aria-hidden size={18} />
-      </summary>
       <fieldset disabled={busy}>
         <legend>{t('app.eventFields.page')}</legend>
         <label>
@@ -74,7 +68,12 @@ export function EventMoreOptions({
             onChange={(e) => patch({ information: e.target.value })}
           />
         </label>
-        <EventImageField saved={savedImage} value={image} onChange={onImageChange} />
+        <ImageField
+          label={t('app.eventFields.image')}
+          saved={savedImage}
+          value={image}
+          onChange={onImageChange}
+        />
         <label>
           {t('app.eventFields.visibility')}
           <select
@@ -155,6 +154,6 @@ export function EventMoreOptions({
           onChange={patch}
         />
       </fieldset>
-    </details>
+    </MoreOptions>
   );
 }
