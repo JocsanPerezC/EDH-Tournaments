@@ -56,6 +56,27 @@ export async function listVenues() {
   return { venues: legacy.data, canPublish: false };
 }
 
+/** Nombre de las sedes propias, por el id de la sede y por el de cada evento que la usa. */
+export async function listVenueNames(): Promise<Map<string, string>> {
+  const db = await loadSupabase();
+  if (!db)
+    return new Map([
+      ...demoVenues().map((venue): [string, string] => [venue.id, venue.name]),
+      ...demoEvents([]).map((event): [string, string] => [event.id, event.venue]),
+    ]);
+  const [venues, events] = await Promise.all([
+    db.from('venues').select('id, name'),
+    db.from('events').select('id, venue_id'),
+  ]);
+  if (venues.error) throw venues.error;
+  const names = new Map(venues.data.map((venue) => [venue.id, venue.name]));
+  for (const event of events.data ?? []) {
+    const name = names.get(event.venue_id);
+    if (name) names.set(event.id, name);
+  }
+  return names;
+}
+
 export async function saveVenue(draft: VenueDraft, id?: string): Promise<Venue> {
   const db = await loadSupabase();
   if (!db) return saveDemoVenue(draft, id);

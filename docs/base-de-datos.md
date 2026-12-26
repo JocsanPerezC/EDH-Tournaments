@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 41 migraciones de `supabase/migrations/` aplicadas (todas lo están en producción, hasta `20270107120000_imagen_de_sede`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 42 migraciones de `supabase/migrations/` aplicadas (falta aplicar en producción `20270108120000_sede_en_la_pagina_del_torneo`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 

@@ -12,6 +12,7 @@ export const venues = {
     'Anyone can see the address, map pin and contact details. Only public events and tournaments will appear here.',
   privateData:
     'Public events show the venue name, city, region and country. Only you, event participants and site administrators can see the exact address and contact details.',
+  where: 'Venue',
   profile: 'View venue',
   notFound: 'This venue isn’t publicly available.',
   profileFailed: 'We couldn’t load this venue.',

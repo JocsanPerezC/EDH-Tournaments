@@ -278,6 +278,26 @@ describe('Sedes', () => {
     ).toEqual([{ name: path }]);
   });
 
+  it('un torneo solo dice en qué sede se juega si la sede es pública', async () => {
+    const id = await save(owner, { visibility: 'public' });
+    const place = async () => {
+      const [{ event }] = await db.as<{ event: { tournaments: { venuePlace: unknown }[] } }>(
+        player,
+        'select get_event($1) as event',
+        [id],
+      );
+      return event.tournaments[0].venuePlace;
+    };
+    expect(await place()).toBeNull();
+    await db.as(owner, 'update venues set is_public = true where id = $1', [venue]);
+    expect(await place()).toEqual({
+      name: 'Casa',
+      canton: 'San Carlos',
+      province: 'Alajuela',
+      country: 'CR',
+    });
+  });
+
   it('nadie usa en su evento la sede de otra cuenta', async () => {
     await expect(save(other)).rejects.toThrow('event_venue');
   });

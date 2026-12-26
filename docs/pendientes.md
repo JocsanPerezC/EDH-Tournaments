@@ -56,4 +56,5 @@
 - [x] Compartir la clasificación de un torneo como imagen: podio con foto, puntos y comandante, y el resto de la lista (hasta 16 y «y N más»), con «Ronda 3 de 5» si sigue en juego. Botón en «Clasificación» y en la página pública; en un torneo privado, solo para el organizador y sin enlace. Comparte el dibujo y el diálogo con la imagen de puntos de los eventos (`src/lib/shareCanvas.ts`, `ShareImage`).
 - [x] Foto del torneo: opcional al crearlo y en Configuración (también si ya terminó); sale en «Mis torneos», en la página pública y en la imagen para compartir.
 - [x] Foto de la sede: opcional en su formulario; sale en «Mis sedes», en Explorar y en su página.
+- [x] Sede del torneo a la vista: nombre en «Mis torneos» y, si es pública, nombre y ciudad en la página pública.
 - [ ] Foto del torneo en la vista previa del enlace (WhatsApp y redes).

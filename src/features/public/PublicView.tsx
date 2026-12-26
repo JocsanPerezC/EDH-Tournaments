@@ -6,7 +6,9 @@ import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import { tournamentImage, type Tournament } from '@/domain/types';
-import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, SearchX, Store } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, MapPin, SearchX } from 'lucide-react';
+import { foreignCountry } from '@/domain/countries';
+import { venueArea } from '@/domain/venues';
 import { tournamentStatistics } from '@/domain/statistics';
 import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { standings } from '@/domain/scoring';
@@ -191,8 +193,20 @@ export function PublicView() {
               )}
               {tournament.venueId && (
                 <Link className="events-link" to={'/s/' + tournament.venueId}>
-                  <Store size={16} aria-hidden />
-                  {i18n.t('app.venues.profile')}
+                  <MapPin size={16} aria-hidden />
+                  {/* Sin 20270108120000 la base solo manda el enlace, sin el nombre. */}
+                  {tournament.venuePlace ? (
+                    <>
+                      <span className="sr-only">{i18n.t('app.venues.where')}: </span>
+                      {tournament.venuePlace.name} ·{' '}
+                      {venueArea(
+                        tournament.venuePlace,
+                        foreignCountry(tournament.venuePlace, i18n.language),
+                      )}
+                    </>
+                  ) : (
+                    i18n.t('app.venues.profile')
+                  )}
                 </Link>
               )}
             </div>

@@ -4,6 +4,7 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { useEventNames } from '@/features/dashboard/useEventNames';
+import { useVenueNames } from '@/features/dashboard/useVenueNames';
 import { tournamentImage, type Tournament } from '@/domain/types';
 import {
   Archive,
@@ -11,6 +12,7 @@ import {
   CalendarDays,
   CircleHelp,
   Inbox,
+  MapPin,
   Play,
   Plus,
   Table,
@@ -151,6 +153,7 @@ function TournamentCatalog({
 }) {
   const { configured } = useAuth();
   const eventNames = useEventNames(ownTournaments);
+  const venueName = useVenueNames(ownTournaments);
   const eventName = (tournament: Tournament) =>
     tournament.eventId ? eventNames?.get(tournament.eventId) : undefined;
   // Búsqueda y filtros de "Mis torneos", en la URL para que sobrevivan a recargar.
@@ -170,7 +173,7 @@ function TournamentCatalog({
       { replace: true },
     );
   const searched = ownTournaments.filter((tournament) =>
-    `${tournament.name} ${tournament.format} ${eventName(tournament) ?? ''}`
+    `${tournament.name} ${tournament.format} ${eventName(tournament) ?? ''} ${venueName(tournament) ?? ''}`
       .toLocaleLowerCase()
       .includes(search.trim().toLocaleLowerCase()),
   );
@@ -379,6 +382,13 @@ function TournamentCatalog({
                           <CalendarDays aria-hidden="true" />
                           {createdOn(tournament)}
                         </span>
+                        {venueName(tournament) && (
+                          <span className="tournament-date">
+                            <MapPin aria-hidden="true" />
+                            <span className="sr-only">{i18n.t('app.venues.where')}: </span>
+                            {venueName(tournament)}
+                          </span>
+                        )}
                         {eventName(tournament) && (
                           <span className="tournament-date tournament-ticket__event">
                             <Trophy aria-hidden="true" />

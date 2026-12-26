@@ -58,6 +58,8 @@ export interface Tournament {
   eventNumber?: number;
   /** En un torneo independiente se puede quitar la sede con null. */
   venueId?: string | null;
+  /** Dónde se juega, para la página pública. Solo llega si la sede es pública. */
+  venuePlace?: { name: string; canton: string; province: string; country?: string } | null;
   ownerId: string;
   name: string;
   format: string;
