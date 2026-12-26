@@ -8,6 +8,7 @@ export const FIELD_ORDER: AuthField[] = [
   'password',
   'confirmPassword',
   'legalConsent',
+  'ageConsent',
 ];
 
 export function readValues(form: HTMLFormElement): AuthValues {
@@ -20,6 +21,7 @@ export function readValues(form: HTMLFormElement): AuthValues {
     password: text('password'),
     confirmPassword: text('confirmPassword'),
     legalConsent: data.get('legalConsent') === 'on',
+    ageConsent: data.get('ageConsent') === 'on',
   };
 }
 

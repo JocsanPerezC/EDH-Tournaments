@@ -18,6 +18,7 @@ import { currentLegalConsent } from '@/lib/account/legal';
 import { normalizeNickname } from '@/lib/account/userProfile';
 import {
   authErrorFromServer,
+  consentErrors,
   validateAuth,
   type AuthErrors,
   type AuthField,
@@ -61,7 +62,8 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
   const [busy, setBusy] = useState(false);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalConsent, setLegalConsent] = useState(false);
+  const [ageConsent, setAgeConsent] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const recovery = screen === 'recovery';
   const reset = screen === 'reset';
@@ -233,7 +235,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
               {!recovery && !reset && (
                 <GoogleAuthButton
                   requiresConsent={register}
-                  consentAccepted={legalAccepted}
+                  consentAccepted={legalConsent && ageConsent}
                   captchaToken={captchaToken}
                   onCaptchaRequired={
                     turnstileSiteKey
@@ -246,7 +248,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                   }}
                   redirectPath={returnPath}
                   onConsentRequired={() =>
-                    showErrors({ ...errors, legalConsent: 'app.auth.legalConsentRequired' })
+                    showErrors({ ...errors, ...consentErrors({ legalConsent, ageConsent }) })
                   }
                 />
               )}
@@ -307,12 +309,23 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                 )}
                 {register && (
                   <LegalConsentField
-                    accepted={legalAccepted}
-                    error={errors.legalConsent}
-                    onChange={(accepted) => {
-                      setLegalAccepted(accepted);
-                      if (accepted)
-                        setErrors((current) => ({ ...current, legalConsent: undefined }));
+                    legal={{
+                      checked: legalConsent,
+                      error: errors.legalConsent,
+                      onChange: (checked) => {
+                        setLegalConsent(checked);
+                        if (checked)
+                          setErrors((current) => ({ ...current, legalConsent: undefined }));
+                      },
+                    }}
+                    age={{
+                      checked: ageConsent,
+                      error: errors.ageConsent,
+                      onChange: (checked) => {
+                        setAgeConsent(checked);
+                        if (checked)
+                          setErrors((current) => ({ ...current, ageConsent: undefined }));
+                      },
                     }}
                   />
                 )}

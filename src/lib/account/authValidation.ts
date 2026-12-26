@@ -2,7 +2,14 @@ import { normalizeNickname } from '@/lib/account/userProfile';
 
 export type AuthScreen = 'login' | 'register' | 'recovery' | 'reset';
 export type AuthField =
-  'name' | 'nickname' | 'email' | 'password' | 'confirmPassword' | 'legalConsent' | 'form';
+  | 'name'
+  | 'nickname'
+  | 'email'
+  | 'password'
+  | 'confirmPassword'
+  | 'legalConsent'
+  | 'ageConsent'
+  | 'form';
 /** Clave de i18n del mensaje de cada campo con error. */
 export type FieldErrors<F extends string> = Partial<Record<F, string>>;
 export type AuthErrors = FieldErrors<AuthField>;
@@ -14,6 +21,7 @@ export type AuthValues = {
   password?: string;
   confirmPassword?: string;
   legalConsent?: boolean;
+  ageConsent?: boolean;
 };
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -42,6 +50,11 @@ function confirmationError(confirmation = '', password = '') {
   if (!confirmation) return 'app.auth.errors.required';
   if (confirmation !== password) return 'app.auth.passwordsMismatch';
 }
+/** Lo que falta marcar para crear una cuenta, con correo o con Google. */
+export const consentErrors = ({ legalConsent, ageConsent }: AuthValues) => ({
+  legalConsent: legalConsent ? undefined : 'app.auth.legalConsentRequired',
+  ageConsent: ageConsent ? undefined : 'app.auth.ageConsentRequired',
+});
 /** Quita los campos sin error para que `{}` signifique «todo bien». */
 function only<F extends string>(errors: Partial<Record<F, string>>): FieldErrors<F> {
   return Object.fromEntries(
@@ -73,7 +86,7 @@ export function validateAuth(screen: AuthScreen, values: AuthValues): AuthErrors
     nickname: nicknameError(values.nickname),
     password: passwordError(password),
     confirmPassword: confirmationError(values.confirmPassword, password),
-    legalConsent: values.legalConsent ? undefined : 'app.auth.legalConsentRequired',
+    ...consentErrors(values),
   });
 }
 

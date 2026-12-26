@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 43 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 44 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
@@ -24,12 +24,12 @@ Todas tienen RLS activada.
 
 ### Cuentas
 
-| Tabla                   | Qué guarda                                                                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`              | Nombre privado, apodo público, foto, rol (`role`, `role_locked`), aceptación legal, suspensión y visibilidad del perfil público. |
-| `decks`                 | Mis mazos: enlace, nombre, comandante y colores.                                                                                 |
-| `login_accesses`        | Un registro por inicio de sesión: fecha, IP, lugar aproximado y dispositivo.                                                     |
-| `failed_login_attempts` | Intentos fallidos con el correo enmascarado y su hash; se borran a los 90 días.                                                  |
+| Tabla                   | Qué guarda                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `profiles`              | Nombre privado, apodo público, foto, rol (`role`, `role_locked`), aceptación legal, suspensión y visibilidad del perfil público.                                         |
+| `decks`                 | Mis mazos: enlace, nombre, comandante y colores.                                                                                                                         |
+| `login_accesses`        | Un registro por inicio de sesión: fecha, IP, lugar aproximado y dispositivo. `purge_login_records` (pg_cron, diaria) los borra a los 90 días; del último queda la fecha. |
+| `failed_login_attempts` | Intentos fallidos con el correo enmascarado y su hash; se borran a los 90 días.                                                                                          |
 
 ### Torneos
 

@@ -87,6 +87,9 @@ export const auth = {
     legalAgreementSuffix: '.',
     legalConsentRequired:
       'You must accept the Terms & Conditions and Privacy Policy to create an account.',
+    ageAgreement:
+      'I am 16 or older, or I have permission from my parent or guardian to use the app.',
+    ageConsentRequired: 'Confirm your age, or that you have permission, to create an account.',
     roleQuestion: 'How will you use the platform?',
     roleHelp: 'Your role defines your account experience.',
     invitationPlayerTitle: 'Your account will be a player account',
@@ -100,7 +103,6 @@ export const auth = {
   legalConsent: {
     title: 'Accept legal documents',
     description: 'Before using your new account, review and accept the following documents.',
-    required: 'You must accept the Terms & Conditions and Privacy Policy to continue.',
     saveFailed: 'We could not save your acceptance. Please try again.',
     saving: 'Saving…',
   },
@@ -157,7 +159,7 @@ export const auth = {
         {
           title: '6. Retention and security',
           paragraphs: [
-            'We retain account and tournament information while the account or related tournament remains active, and for a limited period afterward when reasonably necessary for security, fraud prevention, dispute handling, or legal obligations. Access logs are kept while the account exists and are deleted with it. Failed attempts are deleted after about 90 days. We use reasonable technical and organizational safeguards, but no online service can guarantee absolute security.',
+            'We retain account and tournament information while the account or related tournament remains active, and for a limited period afterward when reasonably necessary for security, fraud prevention, dispute handling, or legal obligations. Access logs are deleted after about 90 days; only the date of the latest one is kept while the account exists. Failed attempts are deleted after about 90 days. We use reasonable technical and organizational safeguards, but no online service can guarantee absolute security.',
           ],
         },
         {
@@ -170,7 +172,7 @@ export const auth = {
         {
           title: '8. Cookies, local storage, and children',
           paragraphs: [
-            'The application does not intentionally use non-essential advertising cookies or third-party cookies for analytics. Vercel Web Analytics measures visits with aggregated data and without third-party cookies. It uses only the local storage and session technologies described above, plus any strictly necessary provider storage for authentication. We do not knowingly offer the service to children where parental consent is required by applicable law. If you believe a child has provided personal information without appropriate authorization, contact us at jocsanperezcoto@gmail.com.',
+            'The application does not intentionally use non-essential advertising cookies or third-party cookies for analytics. Vercel Web Analytics measures visits with aggregated data and without third-party cookies. It uses only the local storage and session technologies described above, plus any strictly necessary provider storage for authentication. To create an account you must confirm that you are 16 or older, or that you have permission from your parent or guardian. We do not store your age. If you believe a child has provided personal information without appropriate authorization, contact us at jocsanperezcoto@gmail.com.',
           ],
         },
         {
@@ -196,7 +198,7 @@ export const auth = {
         {
           title: '2. Eligibility and accounts',
           paragraphs: [
-            'You must provide accurate information, keep your account credentials secure, and use an email address you control. You are responsible for activity performed through your account. Existing users may sign in through the authentication method available for their account. New account creation requires acceptance of these Terms and the Privacy Policy.',
+            'You must provide accurate information, keep your account credentials secure, and use an email address you control. You are responsible for activity performed through your account. Existing users may sign in through the authentication method available for their account. New account creation requires acceptance of these Terms and the Privacy Policy, and being 16 or older or having permission from your parent or guardian.',
           ],
         },
         {

@@ -166,8 +166,8 @@
   margin-top: 0;
   accent-color: var(--auth-green);
 }
-.auth-welcome #legalConsent-error {
-  margin: 0 14px 12px;
+.auth-consent__error p {
+  margin: 0 0 12px;
   overflow-wrap: anywhere;
 }
 .auth-welcome .auth-submit {

@@ -88,6 +88,9 @@ export const auth = {
     legalAgreementSuffix: '.',
     legalConsentRequired:
       'Debes aceptar los Términos y condiciones y la Política de privacidad para crear una cuenta.',
+    ageAgreement:
+      'Tengo 16 años o más, o permiso de mi madre, padre o tutor para usar la aplicación.',
+    ageConsentRequired: 'Confirma tu edad o que tienes permiso para crear una cuenta.',
     roleQuestion: '¿Cómo usarás la plataforma?',
     roleHelp: 'Tu rol define la experiencia de tu cuenta.',
     invitationPlayerTitle: 'Tu cuenta será de jugador',
@@ -101,8 +104,6 @@ export const auth = {
   legalConsent: {
     title: 'Acepta los documentos legales',
     description: 'Antes de usar tu nueva cuenta, revisa y acepta los siguientes documentos.',
-    required:
-      'Debes aceptar los Términos y condiciones y la Política de privacidad para continuar.',
     saveFailed: 'No se pudo guardar tu aceptación. Inténtalo de nuevo.',
     saving: 'Guardando…',
   },
@@ -160,7 +161,7 @@ export const auth = {
         {
           title: '6. Conservación y seguridad',
           paragraphs: [
-            'Conservamos la información de cuentas y torneos mientras la cuenta o torneo relacionado permanezca activo y durante un período limitado posterior cuando sea razonablemente necesario para seguridad, prevención de fraude, atención de disputas u obligaciones legales. Los registros de acceso se conservan mientras exista la cuenta y se borran con ella. Los intentos fallidos se borran después de unos 90 días. Aplicamos salvaguardas técnicas y organizativas razonables, pero ningún servicio en línea puede garantizar seguridad absoluta.',
+            'Conservamos la información de cuentas y torneos mientras la cuenta o torneo relacionado permanezca activo y durante un período limitado posterior cuando sea razonablemente necesario para seguridad, prevención de fraude, atención de disputas u obligaciones legales. Los registros de acceso se borran después de unos 90 días; del último queda solo la fecha mientras exista la cuenta. Los intentos fallidos se borran después de unos 90 días. Aplicamos salvaguardas técnicas y organizativas razonables, pero ningún servicio en línea puede garantizar seguridad absoluta.',
           ],
         },
         {
@@ -173,7 +174,7 @@ export const auth = {
         {
           title: '8. Cookies, almacenamiento local y menores de edad',
           paragraphs: [
-            'La aplicación no utiliza intencionalmente cookies no esenciales de publicidad ni cookies de terceros para la analítica. Vercel Web Analytics mide las visitas con datos agregados y sin cookies de terceros. Solo utiliza el almacenamiento local y las tecnologías de sesión descritas arriba, además del almacenamiento estrictamente necesario de proveedores para autenticación. No ofrecemos deliberadamente el servicio a menores de edad cuando la ley aplicable requiere consentimiento parental. Si crees que un menor proporcionó información personal sin autorización adecuada, contáctanos en jocsanperezcoto@gmail.com.',
+            'La aplicación no utiliza intencionalmente cookies no esenciales de publicidad ni cookies de terceros para la analítica. Vercel Web Analytics mide las visitas con datos agregados y sin cookies de terceros. Solo utiliza el almacenamiento local y las tecnologías de sesión descritas arriba, además del almacenamiento estrictamente necesario de proveedores para autenticación. Para crear una cuenta hay que confirmar que se tienen 16 años o más, o el permiso de la madre, el padre o el tutor. No guardamos la edad. Si crees que un menor proporcionó información personal sin autorización adecuada, contáctanos en jocsanperezcoto@gmail.com.',
           ],
         },
         {
@@ -200,7 +201,7 @@ export const auth = {
         {
           title: '2. Elegibilidad y cuentas',
           paragraphs: [
-            'Debes proporcionar información precisa, mantener seguras las credenciales de tu cuenta y utilizar una dirección de correo que controles. Eres responsable de la actividad realizada mediante tu cuenta. Las personas usuarias existentes pueden iniciar sesión mediante el método de autenticación disponible para su cuenta. Crear una cuenta nueva exige aceptar estos Términos y la Política de privacidad.',
+            'Debes proporcionar información precisa, mantener seguras las credenciales de tu cuenta y utilizar una dirección de correo que controles. Eres responsable de la actividad realizada mediante tu cuenta. Las personas usuarias existentes pueden iniciar sesión mediante el método de autenticación disponible para su cuenta. Crear una cuenta nueva exige aceptar estos Términos y la Política de privacidad, y tener 16 años o más o el permiso de tu madre, padre o tutor.',
           ],
         },
         {

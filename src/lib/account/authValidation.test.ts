@@ -14,6 +14,7 @@ const validRegistration = {
   password: 'Clave123',
   confirmPassword: 'Clave123',
   legalConsent: true,
+  ageConsent: true,
 };
 
 describe('validateAuth', () => {
@@ -30,6 +31,7 @@ describe('validateAuth', () => {
         password: '123',
         confirmPassword: '124',
         legalConsent: false,
+        ageConsent: false,
       }),
     ).toEqual({
       name: 'app.auth.errors.required',
@@ -38,6 +40,7 @@ describe('validateAuth', () => {
       password: 'app.auth.errors.passwordShort',
       confirmPassword: 'app.auth.passwordsMismatch',
       legalConsent: 'app.auth.legalConsentRequired',
+      ageConsent: 'app.auth.ageConsentRequired',
     });
   });
 

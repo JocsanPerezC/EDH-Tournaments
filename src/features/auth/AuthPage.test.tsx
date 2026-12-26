@@ -61,8 +61,12 @@ it('exige contraseñas coincidentes antes de enviar el registro', async () => {
   fireEvent.input(screen.getByLabelText('Correo'), { target: { value: 'ana@ejemplo.com' } });
   fireEvent.input(screen.getByLabelText('Contraseña'), { target: { value: 'clave123' } });
   fireEvent.input(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'distinta' } });
-  fireEvent.click(screen.getByRole('checkbox'));
+  const [legal, age] = screen.getAllByRole('checkbox');
+  fireEvent.click(legal);
   fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+  expect(age).toHaveAccessibleDescription(/Confirma tu edad/);
+  fireEvent.click(age);
+  expect(age).toBeValid();
   expect(screen.getByText('Las contraseñas no coinciden.')).toBeInTheDocument();
   expect(authMocks.signUp).not.toHaveBeenCalled();
   fireEvent.input(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'clave123' } });
