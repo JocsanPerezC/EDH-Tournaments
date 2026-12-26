@@ -23,6 +23,7 @@ import { venueAddress } from '@/domain/venues';
 import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
+import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import {
@@ -232,6 +233,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
               <h2>{t('app.events.about')}</h2>
               {event.information && <p className="whitespace-pre-wrap">{event.information}</p>}
               <TournamentRuleTags tournament={event} />
+              <CompanionLink url={event.companionUrl} />
               <div className="events-details">
                 <div className="events-fact">
                   <span className="venue-card__icon" aria-hidden="true">

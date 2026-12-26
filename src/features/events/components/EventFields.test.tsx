@@ -55,6 +55,30 @@ describe('EventForm', () => {
     expect(onSave.mock.calls[0][0]).not.toHaveProperty('completed');
   });
 
+  it('solo guarda enlaces de Companion que sean de Wizards', () => {
+    const onSave = vi.fn();
+    render(
+      <EventForm
+        venues={[venue]}
+        initial={sample}
+        onSave={onSave}
+        busy={false}
+        onCancel={vi.fn()}
+      />,
+    );
+    const link = screen.getByLabelText(i18n.t('app.companion.label'));
+    const submit = () => fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.change(link, { target: { value: 'https://ejemplo.com' } });
+    submit();
+    expect(screen.getByText(i18n.t('app.companion.error'))).toBeVisible();
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.change(link, { target: { value: 'magic.wizards.com/en/companion' } });
+    submit();
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      companionUrl: 'https://magic.wizards.com/en/companion',
+    });
+  });
+
   it('busca la zona horaria y guarda el idioma de los nombres', () => {
     Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     const onSave = vi.fn();

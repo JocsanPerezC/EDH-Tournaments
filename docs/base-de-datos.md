@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 42 migraciones de `supabase/migrations/` aplicadas (falta aplicar en producción `20270108120000_sede_en_la_pagina_del_torneo`). El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 43 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
@@ -50,6 +50,8 @@ Todas tienen RLS activada.
 | `events`           | Serie de torneos: calendario (`starts_on`, `frequency`, `weekdays`, `ends_on` o `target`), reglas que heredan sus jornadas, sede, imagen, idioma y visibilidad. |
 | `event_exceptions` | Fechas del calendario que no se jugaron o se cancelaron, con el motivo.                                                                                         |
 | `venues`           | Sedes de cada organizador: país, región, ciudad, dirección, contacto y coordenadas; `is_public` la muestra en el directorio.                                    |
+
+`companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
 `hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
 

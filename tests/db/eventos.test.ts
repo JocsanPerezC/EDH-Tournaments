@@ -80,6 +80,42 @@ describe('Eventos', () => {
     expect(event.tournaments).toMatchObject([{ imagePath: null, eventImagePath: path }]);
   });
 
+  it('sus torneos muestran el enlace de Companion del evento y pueden tener uno propio', async () => {
+    const link = 'https://magic.wizards.com/en/products/companion-app?shortCode=';
+    const id = await save(owner, { companionUrl: link + 'EVENTO1' });
+    const read = async () => {
+      const [{ event }] = await db.as<{
+        event: { companionUrl: string; tournaments: Record<string, unknown>[] };
+      }>(owner, 'select get_event($1) as event', [id]);
+      return event;
+    };
+    expect(await read()).toMatchObject({
+      companionUrl: link + 'EVENTO1',
+      tournaments: [{ companionUrl: '', eventCompanionUrl: link + 'EVENTO1' }],
+    });
+    const change = (url: string) =>
+      db.as(owner, 'update tournaments set companion_url = $1 where event_id = $2', [url, id]);
+    await change(link + 'TORNEO1');
+    // Una versión anterior de la app no envía el enlace: se conserva.
+    await save(owner, { id, companionUrl: undefined });
+    expect(await read()).toMatchObject({
+      companionUrl: link + 'EVENTO1',
+      tournaments: [{ companionUrl: link + 'TORNEO1' }],
+    });
+    await save(owner, { id, companionUrl: '' });
+    expect(await read()).toMatchObject({ companionUrl: '' });
+    for (const url of [
+      'https://wizards.com.ejemplo.com/',
+      'https://ejemplo.com/',
+      'javascript:1',
+    ]) {
+      await expect(change(url)).rejects.toThrow('tournaments_companion_url_check');
+      await expect(save(owner, { id, companionUrl: url })).rejects.toThrow(
+        'events_companion_url_check',
+      );
+    }
+  });
+
   it('solo quien organiza puede editarlo, cancelar fechas o eliminarlo', async () => {
     const id = await save(owner);
     for (const account of [other, player]) {

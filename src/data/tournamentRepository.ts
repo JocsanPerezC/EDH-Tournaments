@@ -48,6 +48,8 @@ const mapTournament = (db: Client, row: Row): Tournament => {
         : isBracket(Number(row.max_bracket))
           ? (Number(row.max_bracket) as Tournament['maxBracket'])
           : null,
+    // También sin definir mientras falte la migración del enlace.
+    companionUrl: row.companion_url === undefined ? undefined : String(row.companion_url),
     ruleTags: Array.isArray(row.rule_tags) ? cleanRuleTags(row.rule_tags) : undefined,
     createdAt: String(row.created_at),
     ...imageUrls(db, row.image_path, (row.event as Row | null)?.image_path),
@@ -109,6 +111,10 @@ const tournamentRuleColumns = (t: Tournament) => ({
   ...(t.maxBracket === undefined ? {} : { max_bracket: t.maxBracket }),
   ...(t.ruleTags === undefined ? {} : { rule_tags: cleanRuleTags(t.ruleTags) }),
 });
+
+/** Enlace de Companion: se envía solo si el torneo ya lo conoce (ver winMethodColumns). */
+const companionColumn = (t: Tournament) =>
+  t.companionUrl === undefined ? {} : { companion_url: t.companionUrl };
 
 async function client() {
   const db = await loadSupabase();
@@ -176,6 +182,7 @@ export async function insertTournament(t: Tournament) {
     tracks_first_blood: t.tracksFirstBlood ?? false,
     ...winMethodColumns(t),
     ...tournamentRuleColumns(t),
+    ...companionColumn(t),
   });
   if (error) throw error;
 }
@@ -198,6 +205,7 @@ export async function persistTournament(t: Tournament) {
       tracks_first_blood: t.tracksFirstBlood ?? false,
       ...winMethodColumns(t),
       ...tournamentRuleColumns(t),
+      ...companionColumn(t),
     })
     .eq('id', t.id);
   if (error) throw error;

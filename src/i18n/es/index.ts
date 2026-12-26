@@ -9,6 +9,7 @@ import { statistics } from '@/i18n/es/statistics';
 import { tournaments } from '@/i18n/es/tournaments';
 import { openTournament } from '@/i18n/es/openTournament';
 import { events } from '@/i18n/es/events';
+import { companion } from '@/i18n/es/companion';
 import { venues } from '@/i18n/es/venues';
 import { eventFields } from '@/i18n/es/eventFields';
 
@@ -16,6 +17,7 @@ export const es = {
   language,
   landing,
   app: {
+    companion,
     events,
     venues,
     eventFields,

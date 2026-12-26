@@ -16,6 +16,8 @@ import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamen
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
+import { CompanionField } from '@/components/tournament/CompanionField';
+import { companionLink } from '@/domain/companion';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import {
   TournamentSizeFields,
@@ -53,6 +55,8 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
   const [image, setImage] = useState<ImageChange>();
+  const [showMore, setShowMore] = useState(false);
+  const [companionError, setCompanionError] = useState(false);
   const [nameError, setNameError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -90,6 +94,14 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
       nameRef.current?.focus();
       return;
     }
+    const companionUrl = companionLink(String(values.get('companionUrl') ?? ''));
+    if (companionUrl === null) {
+      setCompanionError(true);
+      setShowMore(true);
+      const form = event.currentTarget;
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[name=companionUrl]')?.focus());
+      return;
+    }
     if (!setup.valid) return;
     setError('');
     setBusy(true);
@@ -108,6 +120,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         winMethods: rules.winMethods,
         maxBracket: rules.maxBracket,
         ruleTags: rules.ruleTags,
+        companionUrl,
         isPublic: true,
         players: copyPlayers ? repeat.manual : [],
       });
@@ -226,7 +239,11 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
               )}
             </section>
           )}
-          <MoreOptions summary={chosen.join(' · ') || i18n.t('app.createTournament.moreSummary')}>
+          <MoreOptions
+            summary={chosen.join(' · ') || i18n.t('app.createTournament.moreSummary')}
+            open={showMore}
+            onOpenChange={setShowMore}
+          >
             <div className="new-tournament-form__more">
               <ImageField
                 label={i18n.t('app.tournament.image')}
@@ -234,6 +251,13 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
                 busy={busy}
                 onChange={setImage}
               />
+              <div className="new-tournament-form__details">
+                <CompanionField
+                  error={companionError}
+                  disabled={busy}
+                  onInput={() => setCompanionError(false)}
+                />
+              </div>
               <section
                 className="new-tournament-form__section"
                 aria-labelledby="tournament-rules-title"

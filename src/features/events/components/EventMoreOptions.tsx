@@ -74,6 +74,11 @@ export function EventMoreOptions({
           value={image}
           onChange={onImageChange}
         />
+        {input('companionUrl', t('app.companion.label'), {
+          type: 'url',
+          maxLength: 300,
+          placeholder: 'https://magic.wizards.com/…',
+        })}
         <label>
           {t('app.eventFields.visibility')}
           <select

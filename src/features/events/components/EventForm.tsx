@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
+import { companionLink } from '@/domain/companion';
 import {
   eventDraftFields,
   localDate,
@@ -41,6 +42,7 @@ const advanced = new Set<keyof EventDraftErrors>([
   'maxTables',
   'target',
   'endsOn',
+  'companionUrl',
 ]);
 
 export function EventForm({
@@ -113,6 +115,7 @@ export function EventForm({
         format: draft.format.trim(),
         venue: draft.venue.trim(),
         price: draft.price.trim(),
+        companionUrl: companionLink(draft.companionUrl) ?? '',
         province: draft.province.trim(),
         canton: draft.canton.trim(),
         address: draft.address.trim(),

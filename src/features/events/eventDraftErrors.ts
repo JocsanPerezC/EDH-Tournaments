@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { companionLink } from '@/domain/companion';
 import type { EventDraft } from '@/domain/events';
 import { validateTournamentSetup } from '@/domain/tournamentSetup';
 
@@ -6,6 +7,7 @@ export type EventInputName =
   | 'name'
   | 'format'
   | 'price'
+  | 'companionUrl'
   | 'venue'
   | 'address'
   | 'province'
@@ -44,6 +46,7 @@ export function eventDraftErrors(
   for (const k of ['name', 'format', 'startsOn', 'startTime'] as const) {
     if (!draft[k].trim()) errors[k] = required;
   }
+  if (companionLink(draft.companionUrl) === null) errors.companionUrl = t('app.companion.error');
   if (choosesVenue) {
     if (!hasVenue) errors.venueId = t('app.venues.required');
   } else {

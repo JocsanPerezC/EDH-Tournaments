@@ -41,3 +41,18 @@ describe('Sede en la página pública del torneo', () => {
     expect(await screen.findByRole('link', { name: 'Ver sede' })).toBeVisible();
   });
 });
+
+describe('Enlace de Companion en la página pública del torneo', () => {
+  const link = 'https://magic.wizards.com/en/products/companion-app?shortCode=';
+  const button = () => screen.findByRole('link', { name: 'Abrir en Companion' });
+
+  it('usa el del evento si el torneo no tiene uno propio', async () => {
+    open({ companionUrl: '', eventCompanionUrl: link + 'EVENTO1' });
+    expect(await button()).toHaveAttribute('href', link + 'EVENTO1');
+  });
+
+  it('prefiere el propio', async () => {
+    open({ companionUrl: link + 'TORNEO1', eventCompanionUrl: link + 'EVENTO1' });
+    expect(await button()).toHaveAttribute('href', link + 'TORNEO1');
+  });
+});

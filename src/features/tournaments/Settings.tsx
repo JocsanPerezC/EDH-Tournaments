@@ -11,6 +11,8 @@ import { showToast } from '@/components/ui/toast';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
+import { CompanionField } from '@/components/tournament/CompanionField';
+import { companionLink } from '@/domain/companion';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import {
   TournamentSizeFields,
@@ -29,6 +31,7 @@ export function Settings() {
   const { updateTournament, removeTournament } = useTournaments();
   const { isAdmin } = useAuth();
   const [message, setMessage] = useState('');
+  const [companionError, setCompanionError] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const eventId = tournament.eventId;
@@ -66,6 +69,12 @@ export function Settings() {
       maxTables < 1
     )
       return setMessage(i18n.t('app.createTournament.invalidLimits'));
+    const companionUrl = companionLink(String(form.get('companionUrl') ?? ''));
+    if (companionUrl === null) {
+      setCompanionError(true);
+      event.currentTarget.querySelector<HTMLElement>('[name=companionUrl]')?.focus();
+      return;
+    }
     updateTournament(id!, {
       name: String(form.get(eventId ? 'editionName' : 'name')).trim(),
       ...(!eventId &&
@@ -87,6 +96,7 @@ export function Settings() {
       tournament.ruleTags !== undefined
         ? { maxBracket: rules.maxBracket, ruleTags: rules.ruleTags }
         : {}),
+      ...(companionUrl || tournament.companionUrl !== undefined ? { companionUrl } : {}),
       isPublic: tournament.eventId ? tournament.isPublic : true,
     });
     setMessage('');
@@ -120,6 +130,14 @@ export function Settings() {
                 {i18n.t('app.createTournament.gameOrFormat')}
                 <input required name="format" defaultValue={tournament.format} className={field} />
               </label>
+              <CompanionField
+                key={tournament.id + '-companion'}
+                initial={tournament.companionUrl}
+                inEvent={Boolean(eventId)}
+                error={companionError}
+                disabled={tournament.status === 'finalizado'}
+                onInput={() => setCompanionError(false)}
+              />
             </div>
             {/* La lista solo trae sedes propias: un superadministrador quitaría la del dueño al guardar. */}
             {!eventId && !isAdmin && (

@@ -35,6 +35,8 @@ export type EventDraft = Required<
   latitude: number | null;
   longitude: number | null;
   price: string;
+  /** Enlace de Magic Companion, para los torneos que no tengan uno propio. */
+  companionUrl?: string;
   visibility: 'public' | 'unlisted' | 'private';
   status: 'active' | 'paused' | 'ended';
   startsOn: string;
@@ -104,6 +106,7 @@ export function newEventDraft(): EventDraft {
     latitude: null,
     longitude: null,
     price: '',
+    companionUrl: '',
     visibility: 'public',
     status: 'active',
     startsOn,

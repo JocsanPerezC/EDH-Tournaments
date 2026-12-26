@@ -14,6 +14,7 @@ export type CreateInput = Pick<
   | 'winMethods'
   | 'maxBracket'
   | 'ruleTags'
+  | 'companionUrl'
 > &
   Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {
     /** Nombres de jugadores manuales que se inscriben al crearlo (p. ej. al repetir un torneo). */

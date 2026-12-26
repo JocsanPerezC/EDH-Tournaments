@@ -209,6 +209,7 @@ export type Database = {
       };
       events: {
         Row: {
+          companion_url: string;
           ends_on: string | null;
           format: string;
           frequency: string;
@@ -241,6 +242,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          companion_url?: string;
           ends_on?: string | null;
           format: string;
           frequency: string;
@@ -272,6 +274,7 @@ export type Database = {
           win_methods: string[];
         };
         Update: {
+          companion_url?: string;
           ends_on?: string | null;
           format?: string;
           frequency?: string;
@@ -761,6 +764,7 @@ export type Database = {
       };
       tournaments: {
         Row: {
+          companion_url: string;
           created_at: string;
           event_date: string | null;
           event_id: string | null;
@@ -788,6 +792,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          companion_url?: string;
           created_at?: string;
           event_date?: string | null;
           event_id?: string | null;
@@ -814,6 +819,7 @@ export type Database = {
           win_methods?: string[];
         };
         Update: {
+          companion_url?: string;
           created_at?: string;
           event_date?: string | null;
           event_id?: string | null;

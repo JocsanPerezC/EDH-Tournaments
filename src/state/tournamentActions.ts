@@ -59,6 +59,7 @@ export function tournamentActions(
         // Lo mismo con el bracket y las etiquetas: solo si se eligieron.
         ...(input.maxBracket ? { maxBracket: input.maxBracket } : {}),
         ...(input.ruleTags?.length ? { ruleTags: cleanRuleTags(input.ruleTags) } : {}),
+        ...(input.companionUrl ? { companionUrl: input.companionUrl } : {}),
         status: 'activo',
         publicSlug: uid().replaceAll('-', ''),
         players: [],

@@ -57,4 +57,5 @@
 - [x] Foto del torneo: opcional al crearlo y en Configuración (también si ya terminó); sale en «Mis torneos», en la página pública y en la imagen para compartir.
 - [x] Foto de la sede: opcional en su formulario; sale en «Mis sedes», en Explorar y en su página.
 - [x] Sede del torneo a la vista: nombre en «Mis torneos» y, si es pública, nombre y ciudad en la página pública.
+- [x] Enlace de Magic Companion: opcional en torneos y eventos; un torneo sin enlace propio muestra el de su evento.
 - [ ] Foto del torneo en la vista previa del enlace (WhatsApp y redes).

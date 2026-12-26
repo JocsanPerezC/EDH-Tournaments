@@ -5,6 +5,7 @@ import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
+import { tournamentCompanion } from '@/domain/companion';
 import { tournamentImage, type Tournament } from '@/domain/types';
 import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, MapPin, SearchX } from 'lucide-react';
 import { foreignCountry } from '@/domain/countries';
@@ -23,6 +24,7 @@ import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
+import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { ShareButton } from '@/components/ui/ShareButton';
@@ -183,7 +185,7 @@ export function PublicView() {
             </span>
           </div>
           <TournamentRuleTags tournament={tournament} />
-          {(tournament.eventId || tournament.venueId) && (
+          {(tournament.eventId || tournament.venueId || tournamentCompanion(tournament)) && (
             <div className="public-scoreboard__links">
               {tournament.eventId && (
                 <Link className="events-link" to={'/e/' + tournament.eventId}>
@@ -209,6 +211,7 @@ export function PublicView() {
                   )}
                 </Link>
               )}
+              <CompanionLink url={tournamentCompanion(tournament)} />
             </div>
           )}
         </header>

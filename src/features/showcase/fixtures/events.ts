@@ -47,6 +47,7 @@ const event: EventSeries = {
   name: 'Sábados de Commander',
   weekdays: [6],
   price: '₡3000',
+  companionUrl: 'https://magic.wizards.com/en/products/companion-app',
   maxBracket: 3,
   exceptions: [],
   completed: 2,
