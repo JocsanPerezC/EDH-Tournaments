@@ -34,10 +34,11 @@ describe('Permisos generales', () => {
     expect(open).toEqual([]);
   });
 
-  it('toda función con privilegios fija su search_path', async () => {
+  it('toda función propia fija su search_path', async () => {
     const unsafe = await db.admin(
       `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-       where n.nspname in ('public', 'event_internal') and p.prosecdef
+       where n.nspname in ('public', 'event_internal')
+         and not exists (select from pg_depend d where d.objid = p.oid and d.deptype = 'e')
          and not coalesce(array_to_string(p.proconfig, ',') like '%search_path=%', false)`,
     );
     expect(unsafe).toEqual([]);
