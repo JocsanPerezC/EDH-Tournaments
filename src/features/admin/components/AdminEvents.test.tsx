@@ -1,12 +1,24 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { removeEventImage, setEventHidden, type AdminEvent } from '@/data/adminRepository';
+import {
+  removeEventImage,
+  setEventHidden,
+  updateEventTexts,
+  type AdminEvent,
+} from '@/data/adminRepository';
+import { showcaseAdminOverview } from '@/features/showcase/fixtures/admin';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
 
-vi.mock('@/data/adminRepository', () => ({ setEventHidden: vi.fn(), removeEventImage: vi.fn() }));
+vi.mock('@/data/adminRepository', () => ({
+  setEventHidden: vi.fn(),
+  removeEventImage: vi.fn(),
+  updateEventTexts: vi.fn(),
+}));
 
 const event = (id: string, extra: Partial<AdminEvent> = {}): AdminEvent => ({
+  ...showcaseAdminOverview.events![0],
+  imageUrl: undefined,
   id,
   name: `Event ${id}`,
   format: 'Commander',
@@ -27,6 +39,7 @@ function setup(events: AdminEvent[], isSuperAdmin = true, filter = '') {
       <AdminEvents
         events={events}
         venues={[]}
+        tournaments={[]}
         profilesById={new Map()}
         isSuperAdmin={isSuperAdmin}
         search=""
@@ -80,12 +93,38 @@ describe('AdminEvents', () => {
     expect(removeEventImage).toHaveBeenCalledWith('1');
   });
 
-  it('no ofrece acciones a un administrador ni en un evento que su dueño dejó privado', () => {
-    setup([event('1')], false);
-    expect(screen.queryByRole('button', { name: /options/i })).toBeNull();
+  it('muestra un evento privado y corrige solo sus textos', async () => {
+    const onChanged = setup([event('1', { visibility: 'private' })]);
+    fireEvent.click(screen.getByRole('button', { name: 'Event 1' }));
+    const detail = within(screen.getByRole('dialog'));
+    expect(detail.getByText(event('1').information)).toBeTruthy();
+    fireEvent.click(detail.getByRole('button', { name: 'Edit event' }));
+    const name = screen.getByLabelText('Event name');
+    fireEvent.change(name, { target: { value: ' ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(updateEventTexts).not.toHaveBeenCalled();
+    fireEvent.change(name, { target: { value: 'New name' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(updateEventTexts).toHaveBeenCalledWith('1', {
+      name: 'New name',
+      information: event('1').information,
+      price: event('1').price,
+    });
+  });
+
+  it('un administrador solo consulta y nadie vuelve a mostrar lo que su dueño dejó privado', () => {
+    setup([event('1', { imageUrl: '/x.png' })], false);
+    openMenu();
+    expect(screen.getByRole('button', { name: 'View details' })).toBeTruthy();
+    for (const name of ['Edit event', 'Hide', 'Remove image'])
+      expect(screen.queryByRole('button', { name })).toBeNull();
     cleanup();
     setup([event('1', { visibility: 'private' })]);
-    expect(screen.queryByRole('button', { name: /options/i })).toBeNull();
+    openMenu();
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show again' })).toBeNull();
   });
 
   it('filtra los ocultos', () => {

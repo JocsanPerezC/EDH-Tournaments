@@ -9,6 +9,25 @@ const adminProfile = (
 ): AdminProfile => ({ id, displayName, nickname, role, createdAt, consentPending: false });
 
 /** Consola de administración: cuentas y torneos de ejemplo, del más reciente al más antiguo. */
+const eventFacts = {
+  information: 'Traé tu mazo y llegá 15 minutos antes.',
+  price: '₡2000',
+  startsOn: '2026-11-05',
+  startTime: '19:00',
+  timeZone: 'America/Costa_Rica',
+  frequency: 'weekly' as const,
+  weekdays: [4],
+  endsOn: null,
+  target: null,
+  plannedRounds: 3,
+  maxPlayers: 16,
+  tracksKills: true,
+  tracksFirstBlood: false,
+  tracksWinMethod: false,
+  maxBracket: 3 as const,
+  ruleTags: ['proxies' as const],
+};
+
 export const showcaseAdminOverview: AdminOverview = {
   profiles: [
     adminProfile('acc-1', 'Valeria Mora', 'Vale', 'organizer', '2026-11-20T10:00:00Z'),
@@ -57,6 +76,7 @@ export const showcaseAdminOverview: AdminOverview = {
       hidden: false,
       imageUrl: '/og-image.png',
       tournamentCount: 1,
+      ...eventFacts,
     },
     {
       id: 'ev-2',
@@ -69,6 +89,7 @@ export const showcaseAdminOverview: AdminOverview = {
       visibility: 'unlisted',
       hidden: false,
       tournamentCount: 1,
+      ...eventFacts,
     },
     {
       id: 'ev-3',
@@ -81,6 +102,7 @@ export const showcaseAdminOverview: AdminOverview = {
       visibility: 'private',
       hidden: true,
       tournamentCount: 0,
+      ...eventFacts,
     },
   ],
   venues: (
@@ -96,6 +118,12 @@ export const showcaseAdminOverview: AdminOverview = {
     country,
     province,
     canton,
+    district: '',
+    address: '100 m norte del parque',
+    phone: '2222 3344',
+    website: '',
+    latitude: null,
+    longitude: null,
     isPublic,
     hidden,
     eventCount: 1,

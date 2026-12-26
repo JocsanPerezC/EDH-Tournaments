@@ -1,12 +1,14 @@
-import { Link } from 'react-router-dom';
-import { ExternalLink, Eye, EyeOff, ImageOff } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink, Eye, EyeOff, ImageOff, Info, Pencil } from 'lucide-react';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
+import { showToast } from '@/components/ui/toast';
 import { FilterSelect } from '@/components/ui/FilterControls';
 import {
   removeEventImage,
   setEventHidden,
   type AdminEvent,
   type AdminProfile,
+  type AdminTournament,
   type AdminVenue,
 } from '@/data/adminRepository';
 import { countryName } from '@/domain/countries';
@@ -26,6 +28,8 @@ import {
   Visibility,
 } from '@/features/admin/components/AdminTable';
 import { AdminToolbar } from '@/features/admin/components/AdminToolbar';
+import { AdminEventDetail } from '@/features/admin/components/AdminEventDetail';
+import { AdminEventEdit } from '@/features/admin/components/AdminEventEdit';
 import { useModeration } from '@/features/admin/useModeration';
 import i18n from '@/i18n';
 
@@ -41,6 +45,7 @@ const matches = (event: AdminEvent, filter: EventFilter) =>
 export function AdminEvents({
   events,
   venues,
+  tournaments,
   profilesById,
   isSuperAdmin,
   search,
@@ -53,6 +58,7 @@ export function AdminEvents({
 }: {
   events: AdminEvent[];
   venues: AdminVenue[];
+  tournaments: AdminTournament[];
   profilesById: Map<string, AdminProfile>;
   isSuperAdmin: boolean;
   search: string;
@@ -65,6 +71,8 @@ export function AdminEvents({
   onChanged: () => Promise<void>;
 }) {
   const { busyId, run } = useModeration(onChanged);
+  const [selected, setSelected] = useState<{ id: string; editing: boolean }>();
+  const open = events.find((event) => event.id === selected?.id);
   const filter = FILTERS.find((value) => value === filterValue) ?? 'all';
   const sort = parseSort(sortValue, SORT_KEYS, DEFAULT_SORT);
   const venuesById = new Map(venues.map((venue) => [venue.id, venue]));
@@ -122,11 +130,25 @@ export function AdminEvents({
   const actionsFor = (event: AdminEvent): MenuAction[] => {
     const disabled = busyId === event.id;
     return [
-      // Un evento privado solo lo abren su organizador y sus participantes.
+      {
+        label: i18n.t('app.admin.venues.details'),
+        icon: Info,
+        onSelect: () => setSelected({ id: event.id, editing: false }),
+      },
+      // La página de un evento privado solo la abren su organizador y sus participantes.
       ...(event.visibility !== 'private'
         ? [{ label: i18n.t('app.events.backToEvent'), icon: ExternalLink, to: `/e/${event.id}` }]
         : []),
-      ...(event.hidden || event.visibility !== 'private'
+      ...(isSuperAdmin
+        ? [
+            {
+              label: i18n.t('app.admin.events.edit'),
+              icon: Pencil,
+              onSelect: () => setSelected({ id: event.id, editing: true }),
+            },
+          ]
+        : []),
+      ...(isSuperAdmin && (event.hidden || event.visibility !== 'private')
         ? [
             {
               label: i18n.t(event.hidden ? 'app.admin.show' : 'app.admin.hide'),
@@ -136,7 +158,7 @@ export function AdminEvents({
             },
           ]
         : []),
-      ...(event.imageUrl
+      ...(isSuperAdmin && event.imageUrl
         ? [
             {
               label: i18n.t('app.admin.events.removeImage'),
@@ -206,7 +228,6 @@ export function AdminEvents({
             <tbody>
               {current.rows.map((event) => {
                 const place = placeOf(event);
-                const actions = isSuperAdmin ? actionsFor(event) : [];
                 return (
                   <tr key={event.id}>
                     <td>
@@ -214,13 +235,13 @@ export function AdminEvents({
                         {event.imageUrl && <img src={event.imageUrl} alt="" loading="lazy" />}
                         <span>
                           <strong className="admin-table__primary">
-                            {event.visibility === 'private' ? (
-                              event.name
-                            ) : (
-                              <Link className="admin-link" to={`/e/${event.id}`}>
-                                {event.name}
-                              </Link>
-                            )}
+                            <button
+                              type="button"
+                              className="admin-link"
+                              onClick={() => setSelected({ id: event.id, editing: false })}
+                            >
+                              {event.name}
+                            </button>
                           </strong>
                           <span className="admin-table__secondary">{event.format}</span>
                         </span>
@@ -256,15 +277,11 @@ export function AdminEvents({
                       />
                     </td>
                     <td className="is-end">
-                      {actions.length > 0 ? (
-                        <ActionMenu
-                          label={i18n.t('app.common.optionsFor', { name: event.name })}
-                          className="app-button app-button--icon app-button--quiet"
-                          actions={actions}
-                        />
-                      ) : (
-                        <span className="admin-muted">—</span>
-                      )}
+                      <ActionMenu
+                        label={i18n.t('app.common.optionsFor', { name: event.name })}
+                        className="app-button app-button--icon app-button--quiet"
+                        actions={actionsFor(event)}
+                      />
                     </td>
                   </tr>
                 );
@@ -278,6 +295,28 @@ export function AdminEvents({
         total={visible.length}
         onPage={(next) => onChange({ pagina: next > 1 ? next : null })}
       />
+      {open && !selected?.editing && (
+        <AdminEventDetail
+          event={open}
+          owner={profilesById.get(open.ownerId)}
+          place={Object.values(placeOf(open)).filter(Boolean).join(' · ')}
+          tournaments={tournaments.filter((tournament) => tournament.eventId === open.id)}
+          canEdit={isSuperAdmin}
+          onEdit={() => setSelected({ id: open.id, editing: true })}
+          onClose={() => setSelected(undefined)}
+        />
+      )}
+      {open && selected?.editing && isSuperAdmin && (
+        <AdminEventEdit
+          event={open}
+          onClose={() => setSelected(undefined)}
+          onSaved={(name) => {
+            setSelected(undefined);
+            showToast(i18n.t('app.admin.venues.saved', { name }));
+            void onChanged();
+          }}
+        />
+      )}
     </section>
   );
 }

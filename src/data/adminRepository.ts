@@ -1,4 +1,6 @@
 import { eventStatus, type EventSeries } from '@/domain/events';
+import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
+import type { Venue } from '@/domain/venues';
 import type { ErrorKind } from '@/lib/errors/report';
 import { loadSupabase } from '@/lib/supabase/client';
 
@@ -33,7 +35,28 @@ export type AdminTournament = {
   eventId?: string;
 };
 
-export type AdminEvent = {
+/** Lo que muestra la ficha del evento, además de lo que usa la tabla. */
+type EventFacts = Pick<
+  EventSeries,
+  | 'information'
+  | 'price'
+  | 'startsOn'
+  | 'startTime'
+  | 'timeZone'
+  | 'frequency'
+  | 'weekdays'
+  | 'endsOn'
+  | 'target'
+  | 'plannedRounds'
+  | 'maxPlayers'
+  | 'tracksKills'
+  | 'tracksFirstBlood'
+  | 'tracksWinMethod'
+  | 'maxBracket'
+  | 'ruleTags'
+>;
+
+export type AdminEvent = EventFacts & {
   id: string;
   name: string;
   format: string;
@@ -50,12 +73,8 @@ export type AdminEvent = {
   tournamentCount: number;
 };
 
-export type AdminVenue = {
-  id: string;
-  name: string;
+export type AdminVenue = Venue & {
   country: string;
-  province: string;
-  canton: string;
   ownerId: string;
   isPublic: boolean;
   /** Oculta por administración: su organizador no la puede publicar. */
@@ -130,12 +149,14 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     db
       .from('events')
       .select(
-        'id, owner_id, venue_id, name, format, status, visibility, hidden_visibility, image_path, ends_on, time_zone, target',
+        'id, owner_id, venue_id, name, format, status, visibility, hidden_visibility, image_path, ends_on, time_zone, target, information, price, starts_on, start_time, frequency, weekdays, planned_rounds, max_players, tracks_kills, tracks_first_blood, tracks_win_method, max_bracket, rule_tags',
       )
       .order('name'),
     db
       .from('venues')
-      .select('id, owner_id, name, country, province, canton, is_public, hidden')
+      .select(
+        'id, owner_id, name, country, province, canton, district, address, phone, website, latitude, longitude, is_public, hidden',
+      )
       .order('name'),
     db.from('app_errors').select('*').order('last_seen_at', { ascending: false }).limit(200),
   ]);
@@ -178,6 +199,22 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
         ? db.storage.from('event-images').getPublicUrl(row.image_path).data.publicUrl
         : undefined,
       tournamentCount: editions.length,
+      information: row.information,
+      price: row.price,
+      startsOn: row.starts_on,
+      startTime: row.start_time.slice(0, 5),
+      timeZone: row.time_zone,
+      frequency: row.frequency as EventSeries['frequency'],
+      weekdays: row.weekdays,
+      endsOn: row.ends_on,
+      target: row.target,
+      plannedRounds: row.planned_rounds,
+      maxPlayers: row.max_players,
+      tracksKills: row.tracks_kills,
+      tracksFirstBlood: row.tracks_first_blood,
+      tracksWinMethod: row.tracks_win_method,
+      maxBracket: isBracket(row.max_bracket) ? row.max_bracket : null,
+      ruleTags: cleanRuleTags(row.rule_tags),
     };
   });
 
@@ -208,6 +245,12 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       country: row.country,
       province: row.province,
       canton: row.canton,
+      district: row.district,
+      address: row.address,
+      phone: row.phone,
+      website: row.website,
+      latitude: row.latitude,
+      longitude: row.longitude,
       ownerId: row.owner_id,
       isPublic: row.is_public,
       hidden: row.hidden,
@@ -243,6 +286,15 @@ export async function updateProfileRole(profileId: string, role: AssignableRole)
 /** Oculta un evento con sus torneos, o le devuelve la visibilidad que tenía. */
 export async function setEventHidden(id: string, hidden: boolean) {
   const { error } = await (await client()).rpc('admin_set_event_hidden', { event_id: id, hidden });
+  if (error) throw error;
+}
+
+/** Corrige los textos de un evento de cualquier organizador. Solo superadministración. */
+export async function updateEventTexts(
+  id: string,
+  texts: Pick<AdminEvent, 'name' | 'information' | 'price'>,
+) {
+  const { error } = await (await client()).rpc('admin_update_event', { event_id: id, ...texts });
   if (error) throw error;
 }
 

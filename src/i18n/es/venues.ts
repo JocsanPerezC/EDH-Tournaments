@@ -11,7 +11,7 @@ export const venues = {
   publicData:
     'Cualquiera podrá consultar la dirección, la ubicación marcada y el contacto. Solo se mostrarán los eventos y torneos públicos.',
   privateData:
-    'En los eventos públicos se verán el nombre, la ciudad, la región y el país. Solo tú y los participantes del evento podrán consultar la dirección exacta y el contacto.',
+    'En los eventos públicos se verán el nombre, la ciudad, la región y el país. Solo tú, los participantes del evento y la administración del sitio podrán consultar la dirección exacta y el contacto.',
   profile: 'Ver sede',
   notFound: 'Esta sede no está disponible públicamente.',
   profileFailed: 'No pudimos cargar esta sede.',

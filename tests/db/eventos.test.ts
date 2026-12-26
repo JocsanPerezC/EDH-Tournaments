@@ -142,6 +142,29 @@ describe('Eventos', () => {
 });
 
 describe('Moderación', () => {
+  it('solo un superadministrador corrige los textos de un evento ajeno', async () => {
+    const id = await save(owner);
+    const admin = await db.account('admin');
+    const edit = (account: string | null, name = ' Corregido ') =>
+      db.as(account, "select admin_update_event($1, $2, 'Info', '₡1000')", [id, name]);
+    for (const account of [owner, player, admin])
+      await expect(edit(account)).rejects.toThrow('admin_forbidden');
+    await expect(edit(null)).rejects.toThrow('permission denied');
+    await expect(edit(root, ' ')).rejects.toThrow('events_name_check');
+
+    await edit(root);
+    await edit(root); // Repetirlo no cambia nada ni se registra otra vez.
+    expect(
+      await db.admin('select name, information, price, owner_id from events where id = $1', [id]),
+    ).toEqual([{ name: 'Corregido', information: 'Info', price: '₡1000', owner_id: owner }]);
+    expect(
+      await db.admin(
+        "select actor_id from admin_audit_log where action = 'event.updated' and target_id = $1",
+        [id],
+      ),
+    ).toEqual([{ actor_id: root }]);
+  });
+
   it('solo un superadministrador oculta un evento y quien organiza no lo republica', async () => {
     const id = await save(owner);
     const admin = await db.account('admin');
@@ -181,6 +204,25 @@ describe('Sedes', () => {
     await expect(
       db.as(player, "insert into venues(name, province, canton) values ('X', '', 'Y')"),
     ).rejects.toThrow('row-level security');
+  });
+
+  it('un superadministrador corrige una sede ajena sin cambiar dueño ni ocultarla', async () => {
+    const admin = await db.account('admin');
+    const edit = "update venues set address = 'Calle 1' where id = $1 returning owner_id";
+    expect(await db.as(admin, edit, [venue])).toEqual([]);
+    expect(await db.as(root, edit, [venue])).toEqual([{ owner_id: owner }]);
+    for (const change of ['owner_id = auth.uid()', 'hidden = true'])
+      await expect(
+        db.as(root, `update venues set ${change} where id = $1`, [venue]),
+      ).rejects.toThrow('permission denied');
+    await db.as(owner, "update venues set address = 'Calle 2' where id = $1", [venue]);
+    // Solo queda registrado el cambio hecho por otra cuenta.
+    expect(
+      await db.admin(
+        "select actor_id from admin_audit_log where action = 'venue.updated' and target_id = $1",
+        [venue],
+      ),
+    ).toEqual([{ actor_id: root }]);
   });
 
   it('una sede privada no sale en el directorio ni tiene página', async () => {

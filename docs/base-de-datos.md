@@ -64,18 +64,18 @@ Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_ac
 
 ## Quién puede qué
 
-| Datos                                     | Dueño                                         | `admin` | `super_admin`                         | Sin sesión u otras cuentas                                  |
-| ----------------------------------------- | --------------------------------------------- | ------- | ------------------------------------- | ----------------------------------------------------------- |
-| `profiles`                                | Lee; cambia nombre, apodo, foto y visibilidad | Lee     | Lee; el resto por Edge Function       | Nada; solo lo que devuelve `get_public_profile`             |
-| `tournaments`                             | Todo sobre los suyos                          | Lee     | Todo                                  | Fila de los públicos; el resto por `get_public_tournament`  |
-| `players`, `rounds`, `pods`, `pod_*`      | Todo en sus torneos                           | Lee     | Todo                                  | Nada directo                                                |
-| `events`, `event_exceptions`              | Lee; cambia por RPC                           | Lee     | Lee; oculta y quita la imagen por RPC | Por `get_event` y `list_events`                             |
-| `venues`                                  | Todo sobre las suyas                          | Lee     | Lee; oculta por RPC                   | Las públicas, por `list_public_venues` y `get_public_venue` |
-| `decks`                                   | Todo sobre los suyos                          | —       | —                                     | Nada                                                        |
-| `tournament_join_links`                   | Por RPC                                       | —       | Por RPC                               | Solo con el token o el código                               |
-| `admin_audit_log`                         | —                                             | Lee     | Lee                                   | Nada                                                        |
-| `app_errors`                              | —                                             | —       | Lee y resuelve                        | Solo envía, con `report_app_error`                          |
-| `login_accesses`, `failed_login_attempts` | —                                             | —       | Por Edge Function o RPC               | Nada                                                        |
+| Datos                                     | Dueño                                         | `admin` | `super_admin`                                         | Sin sesión u otras cuentas                                  |
+| ----------------------------------------- | --------------------------------------------- | ------- | ----------------------------------------------------- | ----------------------------------------------------------- |
+| `profiles`                                | Lee; cambia nombre, apodo, foto y visibilidad | Lee     | Lee; el resto por Edge Function                       | Nada; solo lo que devuelve `get_public_profile`             |
+| `tournaments`                             | Todo sobre los suyos                          | Lee     | Todo                                                  | Fila de los públicos; el resto por `get_public_tournament`  |
+| `players`, `rounds`, `pods`, `pod_*`      | Todo en sus torneos                           | Lee     | Todo                                                  | Nada directo                                                |
+| `events`, `event_exceptions`              | Lee; cambia por RPC                           | Lee     | Lee; oculta, quita la imagen y corrige textos por RPC | Por `get_event` y `list_events`                             |
+| `venues`                                  | Todo sobre las suyas                          | Lee     | Lee y corrige; oculta por RPC                         | Las públicas, por `list_public_venues` y `get_public_venue` |
+| `decks`                                   | Todo sobre los suyos                          | —       | —                                                     | Nada                                                        |
+| `tournament_join_links`                   | Por RPC                                       | —       | Por RPC                                               | Solo con el token o el código                               |
+| `admin_audit_log`                         | —                                             | Lee     | Lee                                                   | Nada                                                        |
+| `app_errors`                              | —                                             | —       | Lee y resuelve                                        | Solo envía, con `report_app_error`                          |
+| `login_accesses`, `failed_login_attempts` | —                                             | —       | Por Edge Function o RPC                               | Nada                                                        |
 
 Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`), `is_super_admin()` e `is_tournament_owner(id)`. Un rol sin confirmar (`role_locked = false`) no puede organizar ni inscribirse.
 
@@ -91,7 +91,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | Invitaciones      | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
 | Jugador           | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
 | Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_venue_areas`                                                                                           |
-| Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`                                                                                             |
+| Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
 | Errores           | `report_app_error` (anon)                                                                                                                                                                                               |
 
 Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.

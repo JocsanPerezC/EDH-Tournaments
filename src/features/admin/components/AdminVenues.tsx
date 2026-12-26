@@ -1,6 +1,8 @@
-import { Link } from 'react-router-dom';
-import { ExternalLink, Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink, Eye, EyeOff, Info, Pencil } from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
+import { showToast } from '@/components/ui/toast';
+import { VenueDialog } from '@/components/venues/VenueDialog';
 import { FilterSelect } from '@/components/ui/FilterControls';
 import { setVenueHidden, type AdminProfile, type AdminVenue } from '@/data/adminRepository';
 import { countryName } from '@/domain/countries';
@@ -20,6 +22,7 @@ import {
   Visibility,
 } from '@/features/admin/components/AdminTable';
 import { AdminToolbar } from '@/features/admin/components/AdminToolbar';
+import { AdminVenueDetail } from '@/features/admin/components/AdminVenueDetail';
 import { useModeration } from '@/features/admin/useModeration';
 import i18n from '@/i18n';
 
@@ -57,6 +60,8 @@ export function AdminVenues({
   onChanged: () => Promise<void>;
 }) {
   const { busyId, run } = useModeration(onChanged);
+  const [selected, setSelected] = useState<{ id: string; editing: boolean }>();
+  const open = venues.find((venue) => venue.id === selected?.id);
   const filter = FILTERS.find((value) => value === filterValue) ?? 'all';
   const sort = parseSort(sortValue, SORT_KEYS, DEFAULT_SORT);
   const countryOf = (venue: AdminVenue) => countryName(venue.country, i18n.language);
@@ -149,13 +154,13 @@ export function AdminVenues({
                 <tr key={venue.id}>
                   <td>
                     <strong className="admin-table__primary">
-                      {venue.isPublic ? (
-                        <Link className="admin-link" to={`/s/${venue.id}`}>
-                          {venue.name}
-                        </Link>
-                      ) : (
-                        venue.name
-                      )}
+                      <button
+                        type="button"
+                        className="admin-link"
+                        onClick={() => setSelected({ id: venue.id, editing: false })}
+                      >
+                        {venue.name}
+                      </button>
                     </strong>
                     <span className="admin-table__secondary">{venueArea(venue)}</span>
                   </td>
@@ -172,31 +177,45 @@ export function AdminVenues({
                     />
                   </td>
                   <td className="is-end">
-                    {isSuperAdmin && (venue.isPublic || venue.hidden) ? (
-                      <ActionMenu
-                        label={i18n.t('app.common.optionsFor', { name: venue.name })}
-                        className="app-button app-button--icon app-button--quiet"
-                        actions={[
-                          ...(venue.isPublic
-                            ? [
-                                {
-                                  label: i18n.t('app.venues.profile'),
-                                  icon: ExternalLink,
-                                  to: `/s/${venue.id}`,
-                                },
-                              ]
-                            : []),
-                          {
-                            label: i18n.t(venue.hidden ? 'app.admin.show' : 'app.admin.hide'),
-                            icon: venue.hidden ? Eye : EyeOff,
-                            disabled: busyId === venue.id,
-                            onSelect: () => toggleHidden(venue),
-                          },
-                        ]}
-                      />
-                    ) : (
-                      <span className="admin-muted">—</span>
-                    )}
+                    <ActionMenu
+                      label={i18n.t('app.common.optionsFor', { name: venue.name })}
+                      className="app-button app-button--icon app-button--quiet"
+                      actions={[
+                        {
+                          label: i18n.t('app.admin.venues.details'),
+                          icon: Info,
+                          onSelect: () => setSelected({ id: venue.id, editing: false }),
+                        },
+                        ...(venue.isPublic
+                          ? [
+                              {
+                                label: i18n.t('app.admin.venues.publicPage'),
+                                icon: ExternalLink,
+                                to: `/s/${venue.id}`,
+                              },
+                            ]
+                          : []),
+                        ...(isSuperAdmin
+                          ? [
+                              {
+                                label: i18n.t('app.venues.edit'),
+                                icon: Pencil,
+                                onSelect: () => setSelected({ id: venue.id, editing: true }),
+                              },
+                            ]
+                          : []),
+                        ...(isSuperAdmin && (venue.isPublic || venue.hidden)
+                          ? [
+                              {
+                                label: i18n.t(venue.hidden ? 'app.admin.show' : 'app.admin.hide'),
+                                icon: venue.hidden ? Eye : EyeOff,
+                                disabled: busyId === venue.id,
+                                onSelect: () => toggleHidden(venue),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}
@@ -209,6 +228,29 @@ export function AdminVenues({
         total={visible.length}
         onPage={(next) => onChange({ pagina: next > 1 ? next : null })}
       />
+      {open && !selected?.editing && (
+        <AdminVenueDetail
+          venue={open}
+          owner={profilesById.get(open.ownerId)}
+          visibility={labels[visibilityOf(open)]}
+          isSuperAdmin={isSuperAdmin}
+          onEdit={() => setSelected({ id: open.id, editing: true })}
+          onClose={() => setSelected(undefined)}
+        />
+      )}
+      {/* Sin canPublish: publicar una dirección lo decide su organizador, no quien corrige datos. */}
+      {open && selected?.editing && isSuperAdmin && (
+        <VenueDialog
+          initial={open}
+          canPublish={false}
+          onClose={() => setSelected(undefined)}
+          onSaved={(venue) => {
+            setSelected(undefined);
+            showToast(i18n.t('app.admin.venues.saved', { name: venue.name }));
+            void onChanged();
+          }}
+        />
+      )}
     </section>
   );
 }

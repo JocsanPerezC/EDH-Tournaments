@@ -245,6 +245,7 @@ export function AdminSection() {
         <AdminEvents
           events={overview.events ?? []}
           venues={overview.venues ?? []}
+          tournaments={overview.tournaments}
           profilesById={profilesById}
           {...list}
         />

@@ -987,6 +987,10 @@ export type Database = {
         Args: { hidden: boolean; venue_id: string };
         Returns: undefined;
       };
+      admin_update_event: {
+        Args: { event_id: string; information: string; name: string; price: string };
+        Returns: undefined;
+      };
       audit_account_label: { Args: { account: string }; Returns: string };
       available_nickname: {
         Args: { base: string; exclude_id?: string };

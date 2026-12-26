@@ -12,6 +12,8 @@ Los eventos y las sedes públicas aparecen en Explorar, pero la consola de la [d
 - Ocultar un evento lo vuelve privado, junto con sus torneos, y guarda en `events.hidden_visibility` la visibilidad que tenía. Ocultar una sede le quita `is_public` y marca `venues.hidden`. Volver a mostrar restaura la visibilidad anterior.
 - Dos restricciones (`events_hidden_check` y `venues_hidden_check`) impiden que el organizador publique lo que está oculto. Así no hubo que cambiar las funciones que guardan o leen eventos y sedes.
 - La actividad registra creación, cierre manual y eliminación de eventos, creación y eliminación de sedes, y cada acción de moderación. Un torneo generado por un evento queda sin responsable, con `details.automatic` y el nombre del evento.
+- Un superadministrador puede corregir los datos de una sede, pero no publicarla desde la consola ni cambiar su dueño. Queda en Actividad como `venue.updated`; los cambios del propio dueño no se registran.
+- También puede corregir el nombre, la descripción y el precio de un evento (`event.updated`). Fechas, sede, reglas y cupos quedan solo en manos del organizador, porque cambiarlos puede crear o mover jornadas con gente inscrita.
 
 ## Consecuencias
 
