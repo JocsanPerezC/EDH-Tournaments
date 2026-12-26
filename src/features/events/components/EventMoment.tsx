@@ -8,7 +8,6 @@ import { StepIcon } from '@/components/tournament/StepIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
-import { ShareButton } from '@/components/ui/ShareButton';
 import { foreignCountry } from '@/domain/countries';
 import type { eventStandings } from '@/domain/eventStandings';
 import {
@@ -22,7 +21,6 @@ import {
 } from '@/domain/events';
 import { nextStep } from '@/domain/nextStep';
 import type { Tournament } from '@/domain/types';
-import { publicAppUrl } from '@/lib/publicUrl';
 import { supabaseConfigured } from '@/lib/supabase/client';
 
 const secondary = 'app-button app-button--secondary';
@@ -233,14 +231,6 @@ export function EventMoment({
           </span>
         </span>
       ) : null}
-      {managing && next && supabaseConfigured && event.visibility !== 'private' && (
-        <ShareButton
-          className={primary}
-          label={t('app.events.invite')}
-          title={event.name}
-          url={publicAppUrl('/e/' + event.id)}
-        />
-      )}
     </section>
   );
 }

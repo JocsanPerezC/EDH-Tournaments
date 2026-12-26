@@ -152,7 +152,6 @@ export function VenueList({
             <div className="venue-card__tools">
               {venue.isPublic && supabaseConfigured && (
                 <ShareButton
-                  compact
                   className="app-button app-button--quiet"
                   title={venue.name}
                   url={publicAppUrl('/s/' + venue.id)}

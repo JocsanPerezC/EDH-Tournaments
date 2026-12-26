@@ -123,7 +123,6 @@ export const events = {
   pausedHelp: 'Por ahora no hay fechas programadas.',
   opensThatDay: 'La inscripción abre ese día.',
   lastWinner: 'La última la ganó {{name}}',
-  invite: 'Compartir evento',
   path: 'El camino del evento',
   now: 'Ahora',
   nextShort: 'Próxima',

@@ -62,21 +62,14 @@
   font-size: var(--app-text-sm);
 }
 @media (max-width: 480px) {
-  /* La hora conserva su propia línea y las dos acciones quedan juntas. */
+  /* La hora a la izquierda y los dos botones a la derecha, en una sola línea. */
   .public-scoreboard__refresh {
-    display: grid;
     width: 100%;
-    margin-left: 0;
-    grid-template-columns: auto minmax(0, 1fr);
+    flex-wrap: nowrap;
     gap: 0.5rem;
   }
   .public-scoreboard__refresh > span {
-    grid-column: 1 / -1;
-  }
-  .public-scoreboard__refresh > .app-button:not(.app-button--icon) {
-    width: 100%;
-    min-width: 0;
-    padding-inline: 0.5rem;
+    margin-right: auto;
   }
 }
 .public-scoreboard__masthead::after {

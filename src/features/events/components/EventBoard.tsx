@@ -181,7 +181,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
           actions={
             <>
               {shared && supabaseConfigured && (
-                <ShareButton compact title={event.name} url={publicAppUrl(path)} />
+                <ShareButton title={event.name} url={publicAppUrl(path)} />
               )}
               {actions.length > 0 ? (
                 <ActionMenu label={t('app.events.options')} actions={actions} />

@@ -122,7 +122,6 @@ export const events = {
   pausedHelp: 'There are no scheduled dates for now.',
   opensThatDay: 'Registration opens that day.',
   lastWinner: '{{name}} won the last one',
-  invite: 'Share event',
   path: 'Event path',
   now: 'Now',
   nextShort: 'Next',

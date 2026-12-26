@@ -50,7 +50,7 @@ export function PublicLinkPanel({
         >
           <ExternalLink size={16} aria-hidden />
         </Link>
-        <ShareButton compact url={url} title={name} className={primary} />
+        <ShareButton url={url} title={name} className={primary} />
       </div>
     </section>
   );

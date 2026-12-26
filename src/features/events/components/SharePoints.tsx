@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, ImageDown, Share2 } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
@@ -21,11 +21,12 @@ export function SharePoints(props: Props) {
       <Button
         type="button"
         variant="outline"
-        className="app-button app-button--secondary"
+        className="app-button app-button--secondary app-button--icon"
+        aria-label={t('app.events.shareImage')}
+        title={t('app.events.shareImage')}
         onClick={() => setOpen(true)}
       >
-        <ImageDown size={16} aria-hidden="true" />
-        {t('app.events.shareImage')}
+        <Share2 size={18} aria-hidden="true" />
       </Button>
       {open && <SharePointsDialog {...props} onClose={() => setOpen(false)} />}
     </>
@@ -102,11 +103,12 @@ function SharePointsDialog({ event, results, onClose }: Props & { onClose: () =>
               {canShare && (
                 <Button
                   type="button"
-                  className="app-button app-button--primary"
+                  className="app-button app-button--primary app-button--icon"
+                  aria-label={t('app.common.share')}
+                  title={t('app.common.share')}
                   onClick={() => void share()}
                 >
-                  <Share2 size={16} aria-hidden="true" />
-                  {t('app.common.share')}
+                  <Share2 size={18} aria-hidden="true" />
                 </Button>
               )}
               <Button
