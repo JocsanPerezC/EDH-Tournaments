@@ -138,6 +138,10 @@ export const openTournament = {
     progress: '{{done}}/{{total}} tables',
     progressLabel: '{{done}} of {{total}} tables with results',
     roundOf: 'Round {{number}} of {{total}}',
+    finalStandings: 'Final standings',
+    shareStandingsHelp:
+      'Ready for WhatsApp or social media, with the podium and the points so far.',
+    shareStandingsAlt: 'Image with the standings of {{name}}',
     roundTime: 'Round time',
     deleteRoundNumber: 'Delete round {{number}}',
     reopenRound: 'Reopen round',

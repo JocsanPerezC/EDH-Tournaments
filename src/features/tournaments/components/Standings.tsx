@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
+import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
@@ -61,6 +62,7 @@ export function Standings() {
               <Info aria-hidden />
             </Button>
           </h2>
+          {tournament && <ShareStandings tournament={tournament} rows={rows} />}
         </header>
         {showInfo && (
           <Modal

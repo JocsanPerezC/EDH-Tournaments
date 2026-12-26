@@ -1,9 +1,15 @@
 import type { pointsGrid } from '@/domain/eventStandings';
+import {
+  loadShareFont,
+  loadShareImage,
+  SHARE_COLOR as COLOR,
+  SHARE_MARGIN as MARGIN,
+  SHARE_WIDTH as WIDTH,
+  shareCanvas,
+} from '@/lib/shareCanvas';
 
 type Grid = ReturnType<typeof pointsGrid>;
 
-const WIDTH = 1080;
-const MARGIN = 56;
 const ROW = 72;
 const TOTAL_WIDTH = 110;
 const MIN_NAME_WIDTH = 300;
@@ -12,31 +18,12 @@ const MAX_COVER = 1080;
 const MAX_DATES = 12;
 const MAX_ROWS = 40;
 
-/** Colores fijos: la imagen se ve igual sin importar el tema de quien la crea. */
-const COLOR = {
-  background: '#14130f',
-  line: '#35322a',
-  text: '#fffdf7',
-  muted: '#b9b3a3',
-  winner: '#21b876',
-  winnerText: '#111111',
-};
-
 /** Hasta 12 fechas: las primeras o, si ya se jugaron más, las 12 que acaban en la última jugada. */
 export function visibleDates({ dates, rows }: Grid): Grid {
   const lastPlayed = dates.findLastIndex((date) => date.tournament);
   const start = Math.max(0, lastPlayed + 1 - MAX_DATES);
   const cut = <T>(items: T[]) => items.slice(start, start + MAX_DATES);
   return { dates: cut(dates), rows: rows.map((row) => ({ ...row, cells: cut(row.cells) })) };
-}
-
-async function loadCover(url: string) {
-  const image = new Image();
-  image.crossOrigin = 'anonymous';
-  // La página ya guardó en caché la imagen sin permiso para leerla: el parámetro pide otra copia.
-  image.src = /^https?:/.test(url) ? `${url}${url.includes('?') ? '&' : '?'}share=1` : url;
-  await image.decode();
-  return image;
 }
 
 export type PointsImageTexts = {
@@ -61,12 +48,9 @@ export async function drawPointsImage(
   const { dates, rows } = visibleDates(grid);
   const people = rows.slice(0, MAX_ROWS);
   const hidden = rows.length - people.length;
-  const font = (size: number, weight = 500) =>
-    `${weight} ${size}px "Fredoka Variable", Fredoka, system-ui, sans-serif`;
   const [cover] = await Promise.all([
-    coverUrl ? loadCover(coverUrl).catch(() => undefined) : undefined,
-    // Sin esperarla, la primera imagen podría salir con otra letra.
-    document.fonts?.load(font(32)).catch(() => undefined),
+    coverUrl ? loadShareImage(coverUrl).catch(() => undefined) : undefined,
+    loadShareFont(),
   ]);
 
   const scale = cover ? Math.min(WIDTH / cover.naturalWidth, MAX_COVER / cover.naturalHeight) : 0;
@@ -82,56 +66,12 @@ export async function drawPointsImage(
   const firstRow = headBase + 28;
   const footerBase = firstRow + people.length * ROW + 64;
 
-  const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = footerBase + 44;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('canvas');
-
-  const text = (
-    value: string,
-    x: number,
-    y: number,
-    style: string,
-    color: string,
-    align: CanvasTextAlign = 'left',
-    maxWidth = Infinity,
-  ) => {
-    context.font = style;
-    context.fillStyle = color;
-    context.textAlign = align;
-    let shown = value;
-    if (context.measureText(shown).width > maxWidth) {
-      const letters = [...value];
-      while (letters.length && context.measureText(letters.join('') + '…').width > maxWidth)
-        letters.pop();
-      shown = letters.join('').trimEnd() + '…';
-    }
-    context.fillText(shown, x, y);
-  };
-
-  context.fillStyle = COLOR.background;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  const { context, text, title, toPng } = shareCanvas(footerBase + 44);
   if (cover) {
     const width = cover.naturalWidth * scale;
     context.drawImage(cover, (WIDTH - width) / 2, 0, width, coverHeight);
   }
-  // Un nombre largo se achica antes de cortarse.
-  context.font = font(52, 700);
-  const titleWidth = context.measureText(texts.name).width;
-  const titleSize = Math.max(
-    34,
-    Math.min(52, Math.floor((52 * (WIDTH - 2 * MARGIN)) / titleWidth)),
-  );
-  text(
-    texts.name,
-    WIDTH / 2,
-    titleBase,
-    font(titleSize, 700),
-    COLOR.text,
-    'center',
-    WIDTH - 2 * MARGIN,
-  );
+  title(texts.name, titleBase);
 
   const right = WIDTH - MARGIN;
   const column = Math.min(84, (right - MARGIN - TOTAL_WIDTH - MIN_NAME_WIDTH) / dates.length);
@@ -139,16 +79,25 @@ export async function drawPointsImage(
   const center = (index: number) => datesLeft + column * (index + 0.5);
   const headSize = Math.min(28, Math.floor(column * 0.46));
   dates.forEach(({ number }, index) =>
-    text(texts.date(number), center(index), headBase, font(headSize, 600), COLOR.muted, 'center'),
+    text(texts.date(number), center(index), headBase, {
+      size: headSize,
+      weight: 600,
+      color: COLOR.muted,
+      align: 'center',
+    }),
   );
-  text(texts.total, right, headBase, font(28, 600), COLOR.muted, 'right');
+  text(texts.total, right, headBase, { size: 28, weight: 600, color: COLOR.muted, align: 'right' });
 
   people.forEach(({ player, total, cells }, index) => {
     const top = firstRow + index * ROW;
     const base = top + ROW / 2 + 12;
     context.fillStyle = COLOR.line;
     context.fillRect(MARGIN, top, right - MARGIN, 2);
-    text(player.name, MARGIN, base, font(36), COLOR.text, 'left', datesLeft - MARGIN - 16);
+    text(player.name, MARGIN, base, {
+      size: 36,
+      color: COLOR.text,
+      maxWidth: datesLeft - MARGIN - 16,
+    });
     cells.forEach((cell, position) => {
       if (cell === undefined) return;
       const x = center(position);
@@ -159,22 +108,18 @@ export async function drawPointsImage(
         context.fill();
       }
       const color = cell === null ? COLOR.muted : cell.won ? COLOR.winnerText : COLOR.text;
-      text(
-        cell ? String(cell.value) : '–',
-        x,
-        base,
-        font(34, cell?.won ? 700 : 500),
+      text(cell ? String(cell.value) : '–', x, base, {
+        size: 34,
+        weight: cell?.won ? 700 : 500,
         color,
-        'center',
-      );
+        align: 'center',
+      });
     });
-    text(String(total), right, base, font(38, 700), COLOR.text, 'right');
+    text(String(total), right, base, { size: 38, weight: 700, color: COLOR.text, align: 'right' });
   });
 
-  text(notes.join(' · '), MARGIN, footerBase, font(24), COLOR.muted);
-  text(texts.site, right, footerBase, font(24), COLOR.muted, 'right');
+  text(notes.join(' · '), MARGIN, footerBase, { size: 24, color: COLOR.muted });
+  text(texts.site, right, footerBase, { size: 24, color: COLOR.muted, align: 'right' });
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('canvas');
-  return { blob, coverFailed: Boolean(coverUrl) && !cover };
+  return { blob: await toPng(), coverFailed: Boolean(coverUrl) && !cover };
 }

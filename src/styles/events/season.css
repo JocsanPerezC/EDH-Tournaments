@@ -112,16 +112,6 @@
 }
 
 /* Puntos por fecha: personas a la izquierda, fechas arriba. Nombre y total fijos al deslizar. */
-.share-points {
-  display: grid;
-  gap: 1rem;
-}
-.share-points img {
-  max-width: 100%;
-  max-height: 55vh;
-  margin-inline: auto;
-  border-radius: var(--app-radius-md);
-}
 .points-table {
   position: relative; /* Contiene los textos sr-only: sin esto ensanchan la página. */
   overflow: auto;

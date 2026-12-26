@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
+import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
@@ -324,7 +325,10 @@ export function PublicView() {
           (rows.length > 0 ? (
             <>
               <section className="public-podium" aria-labelledby="public-standings-title">
-                <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+                <header className="public-podium__header">
+                  <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+                  {tournament.isPublic && <ShareStandings tournament={tournament} rows={rows} />}
+                </header>
                 <StandingsPodium rows={rows} tracksKills={tracksKills} />
                 <StandingsTable
                   rows={rows}

@@ -102,6 +102,8 @@ describe('El recorrido de quien organiza', () => {
     const best = Math.max(...winners.map((name) => winners.filter((n) => n === name).length));
     expect(within(first).getByText(String(best * 3), { selector: 'strong' })).toBeInTheDocument();
 
+    expect(screen.getByRole('button', { name: t('app.common.shareImage') })).toBeInTheDocument();
+
     // Las rondas anteriores se pueden volver a ver y ya no se genera otra.
     visit(`/tournaments/${id}/rounds`);
     await click('app.common.previous');
@@ -123,5 +125,7 @@ describe('El recorrido de quien organiza', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Liga del sábado');
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(9);
+    // En un torneo público, cualquiera puede compartir la clasificación como imagen.
+    expect(screen.getByRole('button', { name: t('app.common.shareImage') })).toBeInTheDocument();
   }, 40_000);
 });
