@@ -21,13 +21,16 @@ const withImage = <T extends Venue>(db: Client, venue: T & { imagePath?: string 
 });
 
 // null indica que la base aún usa las ubicaciones dentro de cada evento.
-export async function listVenues() {
+// La administración lee las sedes de todas las cuentas: con `ownerId` recibe solo las de esa.
+export async function listVenues(ownerId?: string) {
   const db = await loadSupabase();
   if (!db)
     return { venues: demoVenues().sort((a, b) => a.name.localeCompare(b.name)), canPublish: true };
+  const owner = ownerId ? { owner_id: ownerId } : {};
   const latest = await db
     .from('venues')
     .select(`${fields},country,isPublic:is_public,imagePath:image_path`)
+    .match(owner)
     .order('name');
   if (!latest.error)
     return {
@@ -41,17 +44,19 @@ export async function listVenues() {
   const current = await db
     .from('venues')
     .select(`${fields},country,isPublic:is_public`)
+    .match(owner)
     .order('name');
   if (!current.error) return { venues: current.data, canPublish: true };
   const { data, error } = await db
     .from('venues')
     .select(`${fields},isPublic:is_public`)
+    .match(owner)
     .order('name');
   if (!error) return { venues: data, canPublish: true };
   if (error.code === 'PGRST205' || error.code === '42P01')
     return { venues: null, canPublish: false };
   if (error.code !== '42703' && error.code !== 'PGRST204') throw error;
-  const legacy = await db.from('venues').select(fields).order('name');
+  const legacy = await db.from('venues').select(fields).match(owner).order('name');
   if (legacy.error) throw legacy.error;
   return { venues: legacy.data, canPublish: false };
 }

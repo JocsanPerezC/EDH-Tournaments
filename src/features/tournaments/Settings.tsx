@@ -151,11 +151,11 @@ export function Settings() {
                 onInput={() => setCompanionError(false)}
               />
             </div>
-            {/* La lista solo trae sedes propias: un superadministrador quitaría la del dueño al guardar. */}
-            {!eventId && !isAdmin && (
+            {!eventId && (
               <TournamentVenueField
                 key={tournament.id}
                 initial={tournament.venueId}
+                ownerId={isAdmin ? tournament.ownerId : undefined}
                 disabled={tournament.status === 'finalizado'}
               />
             )}

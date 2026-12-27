@@ -12,9 +12,15 @@ type Directory = {
   remove: (id: string) => void;
 };
 
-export function VenueDirectory({ children }: { children: (directory: Directory) => ReactNode }) {
+type Props = {
+  /** De quién son las sedes, cuando la administración edita algo de otra cuenta. */
+  ownerId?: string;
+  children: (directory: Directory) => ReactNode;
+};
+
+export function VenueDirectory({ ownerId, children }: Props) {
   const { t } = useTranslation();
-  const { venues, canPublish, failed, retry, update, remove } = useVenues();
+  const { venues, canPublish, failed, retry, update, remove } = useVenues(ownerId);
   if (failed)
     return (
       <div className="events-actions">

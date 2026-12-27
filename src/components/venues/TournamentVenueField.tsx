@@ -11,17 +11,29 @@ import type { Venue } from '@/domain/venues';
 export function TournamentVenueField({
   initial,
   disabled,
+  ownerId,
 }: {
   initial?: string | null;
   disabled?: boolean;
+  /** Quien organiza, si edita la administración: elige entre sus sedes, sin crearle otras. */
+  ownerId?: string;
 }) {
+  const { t } = useTranslation();
   return (
-    <VenueDirectory>
+    <VenueDirectory ownerId={ownerId}>
       {({ venues, canPublish, update }) =>
         venues &&
-        canPublish && (
-          <VenueSelect venues={venues} initial={initial} disabled={disabled} add={update} />
-        )
+        canPublish &&
+        (ownerId && !venues.length ? (
+          <p className="venue-hint">{t('app.venues.ownerHasNone')}</p>
+        ) : (
+          <VenueSelect
+            venues={venues}
+            initial={initial}
+            disabled={disabled}
+            add={ownerId ? undefined : update}
+          />
+        ))
       }
     </VenueDirectory>
   );

@@ -24,6 +24,8 @@ export const venues = {
   more: 'Ver más torneos',
   optional: 'Sede (opcional)',
   none: 'Sin sede',
+  ownerHasNone:
+    'Quien organiza este torneo aún no tiene sedes. Puede agregarlas en Mis sedes para elegirlas aquí.',
   linkedPublic: 'Si el torneo es público, aparecerá en la página de esta sede.',
   linkedPrivate: 'Esta sede es privada. El torneo no mostrará un enlace a la sede.',
   add: 'Agregar sede',

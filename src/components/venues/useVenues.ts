@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { listVenues } from '@/data/venueRepository';
 import type { Venue } from '@/domain/venues';
 
-export function useVenues() {
+export function useVenues(ownerId?: string) {
   const [venues, setVenues] = useState<Venue[] | null>();
   const [canPublish, setCanPublish] = useState(false);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
-    void listVenues().then(
+    void listVenues(ownerId).then(
       (items) => {
         if (live) {
           setCanPublish(items.canPublish);
@@ -23,7 +23,7 @@ export function useVenues() {
     return () => {
       live = false;
     };
-  }, [version]);
+  }, [version, ownerId]);
 
   function retry() {
     setFailed(false);

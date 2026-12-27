@@ -24,6 +24,8 @@ export const venues = {
   more: 'Show more tournaments',
   optional: 'Venue (optional)',
   none: 'No venue',
+  ownerHasNone:
+    'This tournament’s organizer has no venues yet. They can add them in My venues to choose them here.',
   linkedPublic: 'If the tournament is public, it will appear on this venue’s page.',
   linkedPrivate: 'This venue is private. The tournament won’t show a link to the venue.',
   add: 'Add venue',
