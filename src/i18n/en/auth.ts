@@ -119,7 +119,7 @@ export const auth = {
         {
           title: '1. Data controller and contact',
           paragraphs: [
-            'The data controller is Jocsan Pérez Coto, located in San José, Costa Rica. For privacy requests or questions, contact jocsanperezcoto@gmail.com.',
+            'The data controller is Jocsan Pérez Coto, located in San José, Costa Rica. For privacy requests or questions, contact edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -167,14 +167,14 @@ export const auth = {
         {
           title: '7. Your rights and account deletion',
           paragraphs: [
-            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. You can download your data from Settings and delete your account from Profile; if you have tournaments, you must delete them first. You can also request deletion by emailing jocsanperezcoto@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. When a player account is deleted, the tournaments it took part in keep their results and the name used to register, no longer linked to the account. You can ask for that name to be removed. Limited information may also be retained where necessary for security, fraud prevention, or legal obligations.',
+            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. You can download your data from Settings and delete your account from Profile; if you have tournaments, you must delete them first. You can also request deletion by emailing edhtournamentscr@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. When a player account is deleted, the tournaments it took part in keep their results and the name used to register, no longer linked to the account. You can ask for that name to be removed. Limited information may also be retained where necessary for security, fraud prevention, or legal obligations.',
             'If an organizer entered your name and you do not have an account, you have the same rights: you can ask the tournament’s organizer or write to us at the same address.',
           ],
         },
         {
           title: '8. Cookies, local storage, and children',
           paragraphs: [
-            'The application does not intentionally use non-essential advertising cookies or third-party cookies for analytics. Vercel Web Analytics measures visits with aggregated data and without third-party cookies. It uses only the local storage and session technologies described above, plus any strictly necessary provider storage for authentication. To create an account you must confirm that you are 16 or older, or that you have permission from your parent or guardian. We do not store your age. If you believe a child has provided personal information without appropriate authorization, contact us at jocsanperezcoto@gmail.com.',
+            'The application does not intentionally use non-essential advertising cookies or third-party cookies for analytics. Vercel Web Analytics measures visits with aggregated data and without third-party cookies. It uses only the local storage and session technologies described above, plus any strictly necessary provider storage for authentication. To create an account you must confirm that you are 16 or older, or that you have permission from your parent or guardian. We do not store your age. If you believe a child has provided personal information without appropriate authorization, contact us at edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -194,7 +194,7 @@ export const auth = {
         {
           title: '1. Service and responsible party',
           paragraphs: [
-            'EDH Tournaments is a platform for organizers to create multiplayer TCG tournaments, manage participants, rounds, results, and standings, and optionally share a public tournament view. The service is operated by Jocsan Pérez Coto, reachable at jocsanperezcoto@gmail.com.',
+            'EDH Tournaments is a platform for organizers to create multiplayer TCG tournaments, manage participants, rounds, results, and standings, and optionally share a public tournament view. The service is operated by Jocsan Pérez Coto, reachable at edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -238,7 +238,7 @@ export const auth = {
         {
           title: '8. Suspension, cancellation, and deletion',
           paragraphs: [
-            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. You can delete your account from Profile or request it at jocsanperezcoto@gmail.com, as explained in the Privacy Policy; identity verification may be required.',
+            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. You can delete your account from Profile or request it at edhtournamentscr@gmail.com, as explained in the Privacy Policy; identity verification may be required.',
           ],
         },
         {
@@ -250,7 +250,7 @@ export const auth = {
         {
           title: '10. Changes, governing law, and contact',
           paragraphs: [
-            'We may update these Terms when the service or applicable requirements change. The effective date will be shown at the top of this page. These Terms are governed by the laws of the Republic of Costa Rica. This does not take away any rights that the law of your country of residence gives you and that cannot be waived. Questions about these Terms can be sent to jocsanperezcoto@gmail.com.',
+            'We may update these Terms when the service or applicable requirements change. The effective date will be shown at the top of this page. These Terms are governed by the laws of the Republic of Costa Rica. This does not take away any rights that the law of your country of residence gives you and that cannot be waived. Questions about these Terms can be sent to edhtournamentscr@gmail.com.',
           ],
         },
       ],

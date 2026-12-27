@@ -8,7 +8,7 @@ import { ToastViewport } from '@/components/ui/ToastViewport';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 
 /** Mismo correo de contacto que publica la Política de privacidad. */
-const CONTACT_EMAIL = 'jocsanperezcoto@gmail.com';
+const CONTACT_EMAIL = 'edhtournamentscr@gmail.com';
 const GITHUB_URL = 'https://github.com/JocsanPerezC';
 
 type Audience = { title: string; text: string };

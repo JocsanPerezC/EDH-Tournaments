@@ -121,7 +121,7 @@ export const auth = {
         {
           title: '1. Responsable del tratamiento y contacto',
           paragraphs: [
-            'El responsable del tratamiento es Jocsan Pérez Coto, ubicado en San José, Costa Rica. Para solicitudes o consultas de privacidad, escribe a jocsanperezcoto@gmail.com.',
+            'El responsable del tratamiento es Jocsan Pérez Coto, ubicado en San José, Costa Rica. Para solicitudes o consultas de privacidad, escribe a edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -169,14 +169,14 @@ export const auth = {
         {
           title: '7. Tus derechos y eliminación de cuenta',
           paragraphs: [
-            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Puedes descargar tus datos desde Configuración y eliminar tu cuenta desde Perfil; si tienes torneos, primero debes eliminarlos. También puedes solicitarlo escribiendo a jocsanperezcoto@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. Al eliminar una cuenta de jugador, los torneos en los que participó conservan sus resultados y el nombre con el que se inscribió, ya sin relación con la cuenta. Puedes pedir que ese nombre se quite. También puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
+            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Puedes descargar tus datos desde Configuración y eliminar tu cuenta desde Perfil; si tienes torneos, primero debes eliminarlos. También puedes solicitarlo escribiendo a edhtournamentscr@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. Al eliminar una cuenta de jugador, los torneos en los que participó conservan sus resultados y el nombre con el que se inscribió, ya sin relación con la cuenta. Puedes pedir que ese nombre se quite. También puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
             'Si un organizador anotó tu nombre y no tienes cuenta, tienes los mismos derechos: puedes pedírselo a quien organizó el torneo o escribirnos al mismo correo.',
           ],
         },
         {
           title: '8. Cookies, almacenamiento local y menores de edad',
           paragraphs: [
-            'La aplicación no utiliza intencionalmente cookies no esenciales de publicidad ni cookies de terceros para la analítica. Vercel Web Analytics mide las visitas con datos agregados y sin cookies de terceros. Solo utiliza el almacenamiento local y las tecnologías de sesión descritas arriba, además del almacenamiento estrictamente necesario de proveedores para autenticación. Para crear una cuenta hay que confirmar que se tienen 16 años o más, o el permiso de la madre, el padre o el tutor. No guardamos la edad. Si crees que un menor proporcionó información personal sin autorización adecuada, contáctanos en jocsanperezcoto@gmail.com.',
+            'La aplicación no utiliza intencionalmente cookies no esenciales de publicidad ni cookies de terceros para la analítica. Vercel Web Analytics mide las visitas con datos agregados y sin cookies de terceros. Solo utiliza el almacenamiento local y las tecnologías de sesión descritas arriba, además del almacenamiento estrictamente necesario de proveedores para autenticación. Para crear una cuenta hay que confirmar que se tienen 16 años o más, o el permiso de la madre, el padre o el tutor. No guardamos la edad. Si crees que un menor proporcionó información personal sin autorización adecuada, contáctanos en edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -197,7 +197,7 @@ export const auth = {
         {
           title: '1. Servicio y parte responsable',
           paragraphs: [
-            'EDH Tournaments es una plataforma para que organizadores creen torneos multijugador de TCG, administren participantes, rondas, resultados y clasificaciones, y opcionalmente compartan una vista pública del torneo. El servicio es operado por Jocsan Pérez Coto, disponible en jocsanperezcoto@gmail.com.',
+            'EDH Tournaments es una plataforma para que organizadores creen torneos multijugador de TCG, administren participantes, rondas, resultados y clasificaciones, y opcionalmente compartan una vista pública del torneo. El servicio es operado por Jocsan Pérez Coto, disponible en edhtournamentscr@gmail.com.',
           ],
         },
         {
@@ -241,7 +241,7 @@ export const auth = {
         {
           title: '8. Suspensión, cancelación y eliminación',
           paragraphs: [
-            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Puedes eliminar tu cuenta desde Perfil o solicitarlo a jocsanperezcoto@gmail.com, como explica la Política de privacidad; puede requerirse verificación de identidad.',
+            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Puedes eliminar tu cuenta desde Perfil o solicitarlo a edhtournamentscr@gmail.com, como explica la Política de privacidad; puede requerirse verificación de identidad.',
           ],
         },
         {
@@ -253,7 +253,7 @@ export const auth = {
         {
           title: '10. Cambios, ley aplicable y contacto',
           paragraphs: [
-            'Podemos actualizar estos Términos cuando cambie el servicio o los requisitos aplicables. La fecha de vigencia se mostrará al inicio de esta página. Estos Términos se rigen por las leyes de la República de Costa Rica. Esto no te quita los derechos que la ley de tu país de residencia te otorgue y que no puedan renunciarse. Las preguntas sobre estos Términos pueden enviarse a jocsanperezcoto@gmail.com.',
+            'Podemos actualizar estos Términos cuando cambie el servicio o los requisitos aplicables. La fecha de vigencia se mostrará al inicio de esta página. Estos Términos se rigen por las leyes de la República de Costa Rica. Esto no te quita los derechos que la ley de tu país de residencia te otorgue y que no puedan renunciarse. Las preguntas sobre estos Términos pueden enviarse a edhtournamentscr@gmail.com.',
           ],
         },
       ],
