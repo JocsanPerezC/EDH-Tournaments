@@ -253,7 +253,7 @@ export function PlayerDashboard() {
                 <h2 id="recent-title">{t('app.playerDashboard.recent')}</h2>
               </div>
               {recent.length > 0 && (
-                <Link to="/historial" className="dashboard-history__all">
+                <Link to="/perfil?view=history" className="dashboard-history__all">
                   {t('app.playerDashboard.viewHistory')}
                 </Link>
               )}

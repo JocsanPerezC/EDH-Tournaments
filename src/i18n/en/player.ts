@@ -30,6 +30,17 @@ export const player = {
     empty:
       "You haven't played a tournament yet. The ones you play with this account will be kept here.",
     loadFailed: 'Your history could not be loaded.',
+    total: '{{count}} in total',
+    noMatches: 'Nothing in the history matches your search.',
+    filters: {
+      kind: 'Show',
+      allKinds: 'Tournaments and events',
+      ended: 'Finished',
+      place: 'Place',
+      anyPlace: 'Any place',
+      first: 'First place',
+      podium: 'First to third',
+    },
   },
   decks: {
     pickTitle: 'Which deck are you playing?',
@@ -45,7 +56,6 @@ export const player = {
     choose: 'Choose deck',
     chosen: 'Tournament deck updated.',
     openDeck: 'View the {{name}} list',
-    title: 'My decks',
     add: 'Add deck',
     addTitle: 'Add deck',
     editTitle: 'Edit deck',
@@ -65,6 +75,14 @@ export const player = {
     deleteTitle: 'Delete deck',
     deleteConfirm: 'Delete the deck “{{name}}”? This cannot be undone.',
     open: { moxfield: 'View on Moxfield', archidekt: 'View on Archidekt' },
+    filters: {
+      search: 'Search by name or commander',
+      total_one: '{{count}} deck',
+      total_other: '{{count}} decks',
+      color: 'Color',
+      anyColor: 'All colors',
+      noMatches: 'No deck matches your search.',
+    },
     colors: {
       W: 'White',
       U: 'Blue',

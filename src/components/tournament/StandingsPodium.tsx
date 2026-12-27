@@ -1,4 +1,5 @@
 import type { Standing } from '@/domain/types';
+import { ParticipantName } from '@/components/player/PlayerLink';
 import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
@@ -27,7 +28,9 @@ export function StandingsPodium({
             src={row.player.avatarUrl}
             className="standings-podium__avatar"
           />
-          <strong>{row.player.name}</strong>
+          <strong>
+            <ParticipantName player={row.player} />
+          </strong>
           <b>
             {row.points} <small>{i18n.t('app.common.points')}</small>
           </b>

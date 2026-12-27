@@ -3,6 +3,7 @@ import { common, language } from '@/i18n/en/common';
 import { landing } from '@/i18n/en/landing';
 import { admin } from '@/i18n/en/admin';
 import { auth } from '@/i18n/en/auth';
+import { friends } from '@/i18n/en/friends';
 import { player } from '@/i18n/en/player';
 import { showcase } from '@/i18n/en/showcase';
 import { statistics } from '@/i18n/en/statistics';
@@ -19,6 +20,7 @@ export const en = {
   app: {
     companion,
     events,
+    friends,
     venues,
     eventFields,
     ...common,

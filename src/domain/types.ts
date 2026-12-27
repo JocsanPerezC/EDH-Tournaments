@@ -20,6 +20,8 @@ export interface Player {
   tieBreaker: number;
   profileId?: string;
   avatarUrl?: string;
+  /** Con sesión, en la página del torneo: es una cuenta de jugador y su nombre abre su ficha. */
+  hasAccount?: boolean;
   /** Mazo elegido por el jugador para este torneo (opcional). */
   deck?: PlayerDeck;
 }

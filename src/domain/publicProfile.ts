@@ -1,7 +1,8 @@
 import type { PlayerDeck } from '@/domain/types';
 
 /** Visibilidad del perfil de una cuenta; coincide con `profiles.profile_visibility`. */
-export type ProfileVisibility = 'private' | 'public';
+export const PROFILE_VISIBILITIES = ['private', 'friends', 'public'] as const;
+export type ProfileVisibility = (typeof PROFILE_VISIBILITIES)[number];
 
 /** Un torneo del historial del perfil público, con el mazo con el que se inscribió. */
 export type ProfileTournament = {
@@ -42,6 +43,12 @@ export function profileStatistics(history: ProfileTournament[]) {
   };
 }
 
+/** Como en la clasificación: el empate vale media victoria. Sin mesas decididas, no hay. */
+export function winRate({ wins, draws, losses }: Record<'wins' | 'draws' | 'losses', number>) {
+  const decided = wins + draws + losses;
+  return decided ? Math.round(((wins + draws * 0.5) / decided) * 100) : undefined;
+}
+
 export type ProfileCommander = {
   name: string;
   image?: string;
@@ -51,7 +58,6 @@ export type ProfileCommander = {
   draws: number;
   losses: number;
   roundsPlayed: number;
-  /** Como en la clasificación: el empate vale media victoria. Sin mesas decididas, no hay. */
   winRate?: number;
 };
 
@@ -83,12 +89,7 @@ export function profileCommanders(history: ProfileTournament[]): ProfileCommande
     current.roundsPlayed += entry.roundsPlayed;
     byName.set(key, current);
   }
-  for (const commander of byName.values()) {
-    const decided = commander.wins + commander.draws + commander.losses;
-    commander.winRate = decided
-      ? Math.round(((commander.wins + commander.draws * 0.5) / decided) * 100)
-      : undefined;
-  }
+  for (const commander of byName.values()) commander.winRate = winRate(commander);
   return [...byName.values()].sort(
     (a, b) => b.tournaments - a.tournaments || b.wins - a.wins || a.name.localeCompare(b.name),
   );

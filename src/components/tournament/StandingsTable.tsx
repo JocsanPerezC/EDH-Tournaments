@@ -1,6 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
 import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
+import { ParticipantName } from '@/components/player/PlayerLink';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatDuration } from '@/domain/timing';
 import type { Standing } from '@/domain/types';
@@ -159,7 +160,7 @@ export function StandingsTable({
                     />
                     <span className="player-name-stack">
                       <span>
-                        {row.player.name}
+                        <ParticipantName player={row.player} />
                         {isYou && <span className="you-tag">{i18n.t('app.tournament.you')}</span>}
                         {!row.player.active && <small>{i18n.t('app.common.withdrawn')}</small>}
                       </span>

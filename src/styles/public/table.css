@@ -105,6 +105,48 @@
   grid-row: 1;
   grid-column: 6;
 }
+/* En celular el apodo va completo y el resultado pasa debajo. */
+@media (max-width: 560px) {
+  .public-table section {
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto auto auto;
+    row-gap: 0.2rem;
+  }
+  .public-table .public-table__avatar {
+    grid-row: 1 / span 2;
+  }
+  .public-table section .public-outcome {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .public-table section b {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+  .public-table section em {
+    grid-row: 1 / span 2;
+    grid-column: 4;
+  }
+  .public-table section .public-table__first-blood {
+    grid-row: 1 / span 2;
+    grid-column: 5;
+  }
+}
+/* En los más angostos, los puntos también bajan: el apodo usa todo el ancho. */
+@media (max-width: 360px) {
+  .public-table section strong {
+    grid-column: 2 / 5;
+  }
+  .public-table section :is(b, em) {
+    grid-row: 2;
+  }
+  .public-table section em {
+    grid-column: 4 / -1;
+  }
+  .public-table section .public-table__first-blood {
+    grid-row: 1;
+  }
+}
 .public-outcome {
   display: inline-flex;
   justify-content: center;

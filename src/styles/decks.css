@@ -1,15 +1,8 @@
-/* Mis mazos y el mazo elegido por torneo. */
+/* Los mazos de un jugador y el mazo elegido por torneo. */
 
-/* Mis mazos: tarjetas con el arte del comandante y el enlace a Moxfield o Archidekt. */
-.decks-page__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.decks-page__header h1 {
-  margin: 0;
+/* Tarjetas con el arte del comandante y el enlace a Moxfield o Archidekt. */
+.deck-grid > li {
+  display: grid;
 }
 .deck-grid {
   display: grid;
@@ -18,6 +11,9 @@
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
+}
+.dashboard-filters + .deck-grid {
+  margin-top: 0;
 }
 .deck-card {
   display: grid;
@@ -83,7 +79,7 @@
   border-radius: 50%;
 }
 .deck-pip--W {
-  background: var(--gold-soft);
+  background: #fff6df;
 }
 .deck-pip--U {
   background: #3d7bd8;

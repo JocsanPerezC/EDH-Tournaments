@@ -20,6 +20,7 @@ import {
 import { EventsSection, VenuesSection } from '@/features/showcase/sections/EventSections';
 import { LandingSection } from '@/features/showcase/sections/LandingSection';
 import { NavigationSection } from '@/features/showcase/sections/NavigationSection';
+import { PlayerSection } from '@/features/showcase/sections/PlayerSection';
 import { HouseRulesSection } from '@/features/showcase/HouseRulesShowcase';
 
 const sections = [
@@ -37,6 +38,7 @@ const sections = [
   ['events', 'app.showcase.events'],
   ['venues', 'app.showcase.venues'],
   ['statistics', 'app.showcase.statistics'],
+  ['player', 'app.showcase.player'],
   ['counter', 'app.shell.counter'],
   ['admin', 'app.showcase.admin'],
   ['landing', 'app.showcase.landing'],
@@ -106,6 +108,7 @@ export function ComponentShowcasePage() {
             <EventsSection />
             <VenuesSection />
             <StatisticsSection />
+            <PlayerSection />
             <CounterSection />
             <AdminSection />
             <LandingSection />

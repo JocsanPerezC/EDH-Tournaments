@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { AccountMenu } from '@/components/layout/AccountMenu';
 import i18n from '@/i18n';
 import type { AdminTab } from '@/features/admin/adminCache';
 
@@ -86,6 +87,7 @@ export function AdminMobileSectionNav({ sections, active, onSelect }: Props) {
           )}
         </button>
       ))}
+      <AccountMenu placement="bar" />
     </nav>
   );
 }

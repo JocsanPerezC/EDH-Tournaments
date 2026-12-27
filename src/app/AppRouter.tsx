@@ -46,12 +46,16 @@ const JoinTournamentPage = lazyNamed(
   () => import('@/features/player/JoinTournamentPage'),
   'JoinTournamentPage',
 );
+const settings = () => import('@/features/profile/settingsPages');
 const ProfilePage = lazyNamed(() => import('@/features/profile/ProfilePage'), 'ProfilePage');
 const MyDataPage = lazyNamed(() => import('@/features/profile/MyDataPage'), 'MyDataPage');
-const AppSettingsPage = lazyNamed(
-  () => import('@/features/profile/AppSettingsPage'),
-  'AppSettingsPage',
-);
+const SettingsRoute = lazyNamed(settings, 'SettingsRoute');
+const AppSettingsPage = lazyNamed(settings, 'AppSettingsPage');
+const ProfileDataPage = lazyNamed(settings, 'ProfileDataPage');
+const PrivacySettingsPage = lazyNamed(settings, 'PrivacySettingsPage');
+const AccessPage = lazyNamed(settings, 'AccessPage');
+const PreferencesPage = lazyNamed(settings, 'PreferencesPage');
+const HelpPage = lazyNamed(settings, 'HelpPage');
 const LegalConsent = lazyNamed(() => import('@/features/auth/LegalConsent'), 'LegalConsent');
 const Auth = lazyNamed(auth, 'Auth');
 const ConfirmedAccount = lazyNamed(
@@ -63,12 +67,8 @@ const PlayerStatisticsRoute = lazyNamed(
   () => import('@/features/player/PlayerStatisticsRoute'),
   'PlayerStatisticsRoute',
 );
-const PlayerHistoryRoute = lazyNamed(
-  () => import('@/features/player/PlayerHistoryRoute'),
-  'PlayerHistoryRoute',
-);
 const CounterRoute = lazyNamed(() => import('@/features/counter/CounterRoute'), 'CounterRoute');
-const DecksRoute = lazyNamed(() => import('@/features/decks/DecksRoute'), 'DecksRoute');
+const FriendsRoute = lazyNamed(() => import('@/features/friends/FriendsRoute'), 'FriendsRoute');
 const events = () => import('@/features/events/EventsRoute');
 const EventsRoute = lazyNamed(events, 'EventsRoute');
 const VenuesRoute = lazyNamed(() => import('@/features/venues/VenuesRoute'), 'VenuesRoute');
@@ -88,9 +88,9 @@ const Rounds = lazyNamed(tournaments, 'Rounds');
 const Standings = lazyNamed(tournaments, 'Standings');
 const Settings = lazyNamed(tournaments, 'Settings');
 const PublicView = lazyNamed(() => import('@/features/public/PublicView'), 'PublicView');
-const PublicProfilePage = lazyNamed(
-  () => import('@/features/public/PublicProfilePage'),
-  'PublicProfilePage',
+const PlayerProfileRoute = lazyNamed(
+  () => import('@/features/player/PlayerProfileRoute'),
+  'PlayerProfileRoute',
 );
 const AdminRoute = lazyNamed(() => import('@/features/admin/AdminRoute'), 'AdminRoute');
 
@@ -140,9 +140,7 @@ export function AppRouter() {
             path="/perfil"
             element={
               <ConsentGuard>
-                <Layout>
-                  <ProfilePage />
-                </Layout>
+                <ProfilePage />
               </ConsentGuard>
             }
           />
@@ -158,9 +156,59 @@ export function AppRouter() {
             path="/configuracion"
             element={
               <ConsentGuard>
-                <Layout>
+                <SettingsRoute>
                   <AppSettingsPage />
-                </Layout>
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/perfil"
+            element={
+              <ConsentGuard>
+                <SettingsRoute account>
+                  <ProfileDataPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/privacidad"
+            element={
+              <ConsentGuard>
+                <SettingsRoute player>
+                  <PrivacySettingsPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/acceso"
+            element={
+              <ConsentGuard>
+                <SettingsRoute account>
+                  <AccessPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/preferencias"
+            element={
+              <ConsentGuard>
+                <SettingsRoute>
+                  <PreferencesPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/ayuda"
+            element={
+              <ConsentGuard>
+                <SettingsRoute>
+                  <HelpPage />
+                </SettingsRoute>
               </ConsentGuard>
             }
           />
@@ -203,21 +251,16 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/historial"
+            path="/amigos"
             element={
               <ConsentGuard>
-                <PlayerHistoryRoute />
+                <FriendsRoute />
               </ConsentGuard>
             }
           />
-          <Route
-            path="/mazos"
-            element={
-              <ConsentGuard>
-                <DecksRoute />
-              </ConsentGuard>
-            }
-          />
+          {/* Ahora son pestañas; los enlaces de antes siguen sirviendo. */}
+          <Route path="/historial" element={<Navigate to="/perfil?view=history" replace />} />
+          <Route path="/mazos" element={<Navigate to="/perfil?view=decks" replace />} />
           <Route
             path="/contador"
             element={
@@ -275,7 +318,7 @@ export function AppRouter() {
               </ConsentGuard>
             }
           />
-          <Route path="/u/:nickname" element={<PublicProfilePage />} />
+          <Route path="/u/:nickname" element={<PlayerProfileRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

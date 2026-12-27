@@ -1,82 +1,120 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ChevronDown,
+  BarChart3,
   ChevronsUpDown,
   CircleHelp,
   CircleUserRound,
-  Heart,
-  Layers,
   LogOut,
   MapPinned,
   Settings,
+  UsersRound,
 } from 'lucide-react';
 import { TournamentGuide } from '@/components/tournament/TournamentGuide';
 import { Avatar } from '@/components/ui/Avatar';
 import { useMenu } from '@/components/ui/useMenu';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { useAuth } from '@/state/AuthContext';
+import { useFriendRequests } from '@/state/friendRequests';
 
-/** Cuenta y su menú: al pie del sidebar en computadora, en la cabecera en celular. */
+/** Cuenta y su menú: al pie del sidebar en computadora, en la barra inferior en celular. */
 export function AccountMenu({
   placement,
   collapsed = false,
 }: {
-  placement: 'sidebar' | 'topbar';
+  placement: 'sidebar' | 'bar';
   /** Sidebar contraído: solo la foto. */
   collapsed?: boolean;
 }) {
   const { t } = useTranslation();
   const { isAdmin, isPlayer, role, signOut, user } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const profile = getUserProfile(user);
   const { open, setOpen, container, trigger, id, onBlur } = useMenu();
   const [guideOpen, setGuideOpen] = useState(false);
+  const requests = useFriendRequests();
   const roleName = t(`app.profile.roles.${role ?? 'organizer'}`);
-  const Arrow = placement === 'sidebar' ? ChevronsUpDown : ChevronDown;
+  const inBar = placement === 'bar';
+  const isOrganizer = !isPlayer && !isAdmin;
 
   const links = [
-    { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: true },
-    { to: '/mazos', label: t('app.shell.decks'), icon: Layers, show: isPlayer },
-    { to: '/contador', label: t('app.shell.counter'), icon: Heart, show: isPlayer },
-    { to: '/sedes', label: t('app.venues.title'), icon: MapPinned, show: !isPlayer && !isAdmin },
+    { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: isPlayer },
+    { to: '/amigos', label: t('app.friends.title'), icon: UsersRound, show: isPlayer },
+    { to: '/sedes', label: t('app.venues.title'), icon: MapPinned, show: isOrganizer },
+    {
+      to: '/estadisticas',
+      label: t('app.shell.statistics'),
+      icon: BarChart3,
+      // En la barra de celular no cabe; en el sidebar ya está.
+      show: isOrganizer && inBar,
+    },
     { to: '/configuracion', label: t('app.shell.settings'), icon: Settings, show: true },
   ].filter((link) => link.show);
+  const inSection = links.some((link) => pathname.startsWith(link.to));
 
   return (
     <div className={`app-account is-${placement}`} ref={container} onBlur={onBlur}>
       <button
         type="button"
         ref={trigger}
-        className={`app-account__trigger${open ? ' is-open' : ''}`}
+        className={
+          inBar
+            ? `app-sidebar__link is-compact${open || inSection ? ' is-active' : ''}`
+            : `app-account__trigger${open ? ' is-open' : ''}`
+        }
         aria-controls={open ? id : undefined}
         aria-expanded={open}
-        aria-label={collapsed ? `${profile.nickname}, ${roleName}` : undefined}
+        aria-label={
+          inBar
+            ? `${t('app.shell.account')}: ${profile.nickname}`
+            : collapsed
+              ? `${profile.nickname}, ${roleName}`
+              : undefined
+        }
+        aria-describedby={requests > 0 ? `${id}-requests` : undefined}
         title={collapsed ? profile.nickname : undefined}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar name={profile.nickname} src={profile.avatarUrl} className="app-account__avatar" />
-        {!collapsed && (
+        <span className="app-account__photo">
+          <Avatar name={profile.nickname} src={profile.avatarUrl} className="app-account__avatar" />
+          {requests > 0 && <i aria-hidden="true" />}
+        </span>
+        {inBar && <span>{t('app.shell.account')}</span>}
+        {!collapsed && !inBar && (
           <>
             <span className="app-account__text">
               <strong>{profile.nickname}</strong>
               <small>{roleName}</small>
             </span>
-            <Arrow aria-hidden="true" />
+            <ChevronsUpDown aria-hidden="true" />
           </>
         )}
       </button>
+      {requests > 0 && (
+        <span id={`${id}-requests`} hidden>
+          {t('app.friends.pending')}
+        </span>
+      )}
       {open && (
         <div id={id} className="app-menu" role="group" aria-label={t('app.shell.account')}>
-          <p>{t('app.shell.account')}</p>
+          {inBar ? (
+            <p className="app-account__text">
+              <strong>{profile.nickname}</strong>
+              <small>{roleName}</small>
+            </p>
+          ) : (
+            <p>{t('app.shell.account')}</p>
+          )}
           {links.map(({ to, label, icon: Icon }) => (
             <Link to={to} key={to} onClick={() => setOpen(false)}>
               <Icon aria-hidden="true" />
               {label}
+              {to === '/amigos' && requests > 0 && <b className="friend-count">{requests}</b>}
             </Link>
           ))}
-          {!isPlayer && !isAdmin && (
+          {isOrganizer && (
             <button
               type="button"
               onClick={() => {

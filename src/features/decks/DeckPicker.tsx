@@ -59,7 +59,7 @@ export function DeckPicker({
           </span>
         </label>
       ))}
-      <Link to="/mazos" className="deck-picker__add">
+      <Link to="/perfil?view=decks" className="deck-picker__add">
         <Plus aria-hidden="true" />
         {t('app.decks.addNew')}
       </Link>

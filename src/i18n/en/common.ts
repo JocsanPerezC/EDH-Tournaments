@@ -118,11 +118,8 @@ export const common = {
     guide: 'Guide',
     joinTournament: 'Join tournament',
     joinTournamentShort: 'Join',
-    myStatistics: 'My statistics',
-    myStatisticsShort: 'Stats',
     history: 'History',
     counter: 'Counter',
-    decks: 'My decks',
     profile: 'Profile',
     account: 'Account',
     settings: 'Settings',
@@ -145,11 +142,12 @@ export const common = {
   },
   settings: {
     title: 'Settings',
+    signedInAs: 'Signed in as',
+    viewProfile: 'View my profile',
     language: {
       title: 'Language',
     },
     appearance: {
-      title: 'Appearance',
       darkMode: 'Dark mode',
       darkModeHelp: 'Dark colors on this device. The home page and legal pages stay light.',
       reduceMotion: 'Reduce motion',
@@ -158,13 +156,31 @@ export const common = {
     },
     privacy: {
       title: 'Privacy',
-      exportTitle: 'Your data',
-      exportHelp:
-        'A page with your account, your decks and your tournaments, ready to save as PDF.',
-      export: 'View my data',
+      text: 'Choose who sees your stats, history and decks.',
+      who: 'Who sees your stats, history and decks',
+      options: { private: 'Only me', friends: 'My friends', public: 'Everyone' },
+      help: {
+        private: 'To everyone else, your profile shows as private.',
+        friends: 'To anyone who is not your friend, it shows as private.',
+        public: 'Anyone can see them.',
+      },
+      never: 'Your email and your name are never shown.',
+      saved: 'Privacy saved.',
+      failed: "Couldn't change who sees your profile. Please try again.",
     },
-    more: {
-      title: 'More',
+    profile: { title: 'Profile details', text: 'Change your photo, nickname and name.' },
+    access: {
+      title: 'Access and security',
+      text: 'Your email, your password and deleting your account.',
+    },
+    preferences: { title: 'Preferences', text: 'Language, dark mode and motion.' },
+    data: {
+      title: 'Your data',
+      text: 'Your account, decks and tournaments on one page you can save.',
+    },
+    help: {
+      title: 'Help and information',
+      text: 'Contact, about, privacy and terms.',
       about: 'About EDH Tournaments',
       privacy: 'Privacy policy',
       terms: 'Terms and conditions',

@@ -11,7 +11,7 @@
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [x] Modo oscuro: interruptor por dispositivo en Configuración; el landing, Acerca de y las páginas legales siguen en claro.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
-- [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (`/mazos`).
+- [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (en Perfil).
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
 - [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
@@ -21,9 +21,10 @@
 - [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.
 - [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
 - [x] Perfil público por apodo (`/u/:apodo`), fase 1: opcional y privado por defecto; estadísticas, historial y comandantes de torneos públicos (ver `docs/decisions/0007-perfil-publico.md`).
-- [ ] Amigos (fase 2): solicitudes por apodo, aceptar o rechazar, lista de amigos, aviso de solicitudes pendientes y visibilidad «solo amigos».
+- [x] Amigos (fase 2): solicitudes por apodo, aceptar o rechazar, lista de amigos con buscador, aviso de solicitudes pendientes, ficha del jugador desde el torneo y visibilidad «Mis amigos» (ver `docs/decisions/0019-amigos.md`).
 - [ ] Amigos (fase 3): cara a cara entre amigos, «tus amigos juegan en…» e invitar amigos a un torneo; después, bloquear o reportar.
 - [x] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
+- [ ] Seguir organizadores: para que un jugador se entere de sus torneos y eventos. Aparte de Amigos.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [x] Validación por campo en Perfil (apodo, nombre y cambio de contraseña) y Completar perfil (apodo y aceptación legal), con el mismo patrón del registro.
 - [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet.

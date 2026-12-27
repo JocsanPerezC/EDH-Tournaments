@@ -1,6 +1,6 @@
 # ADR 0007: perfil público del jugador
 
-- Estado: aceptada (fase 1)
+- Estado: aceptada (fase 1); la visibilidad «Mis amigos» y el nuevo valor por defecto están en la [decisión 0019](0019-amigos.md)
 - Fecha: 2026-11-29
 
 ## Perfil público opcional y privado por defecto

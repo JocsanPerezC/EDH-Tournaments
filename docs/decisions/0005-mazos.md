@@ -7,7 +7,7 @@
 
 ### Decisión
 
-"Mis mazos" (`/mazos`, tabla `decks` con RLS por dueño) guarda el **enlace** del mazo, su nombre y, opcionalmente, el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/decks/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
+"Mis mazos" (hoy en la pestaña Mazos de `/perfil`, tabla `decks` con RLS por dueño) guarda el **enlace** del mazo, su nombre y, opcionalmente, el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/decks/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
 
 ### Consecuencias
 

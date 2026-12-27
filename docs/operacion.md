@@ -119,6 +119,8 @@ Para mostrar «Mis eventos» en las estadísticas del jugador, ejecuta `20261231
 
 Para recibir los errores de la app en Administración → Errores, ejecuta `20270102120000_errores_de_la_app.sql`. Hasta entonces la app funciona igual, pero los fallos no se guardan. El código publicado está comprimido: para ubicar una línea del detalle técnico, usa el commit que incluye «Copiar detalle».
 
+Para Amigos, ejecuta `20270115120000_amigos.sql` antes de publicar la versión que los incluye. Los perfiles que eran privados pasan a «Mis amigos»; los públicos siguen públicos. Comprueba que `/amigos` abre y que un perfil ajeno sale como «Perfil privado» hasta que se aceptan.
+
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 
 ## Despliegue

@@ -120,11 +120,8 @@ export const common = {
     guide: 'Guía',
     joinTournament: 'Unirse a torneo',
     joinTournamentShort: 'Unirse',
-    myStatistics: 'Mis estadísticas',
-    myStatisticsShort: 'Estadísticas',
     history: 'Historial',
     counter: 'Contador',
-    decks: 'Mis mazos',
     profile: 'Perfil',
     account: 'Cuenta',
     settings: 'Configuración',
@@ -147,11 +144,12 @@ export const common = {
   },
   settings: {
     title: 'Configuración',
+    signedInAs: 'Entraste como',
+    viewProfile: 'Ver mi perfil',
     language: {
       title: 'Idioma',
     },
     appearance: {
-      title: 'Apariencia',
       darkMode: 'Modo oscuro',
       darkModeHelp:
         'Colores oscuros en este dispositivo. La portada y las páginas legales siguen en claro.',
@@ -161,12 +159,28 @@ export const common = {
     },
     privacy: {
       title: 'Privacidad',
-      exportTitle: 'Tus datos',
-      exportHelp: 'Una página con tu cuenta, tus mazos y tus torneos, lista para guardar como PDF.',
-      export: 'Ver mis datos',
+      text: 'Elige quién ve tus estadísticas, historial y mazos.',
+      who: 'Quién ve tus estadísticas, historial y mazos',
+      options: { private: 'Solo yo', friends: 'Mis amigos', public: 'Todos' },
+      help: {
+        private: 'Para los demás, tu perfil sale como privado.',
+        friends: 'Para quien no es tu amigo, sale como privado.',
+        public: 'Cualquiera puede verlos.',
+      },
+      never: 'Tu correo y tu nombre no se muestran nunca.',
+      saved: 'Privacidad guardada.',
+      failed: 'No se pudo cambiar quién ve tu perfil. Inténtalo de nuevo.',
     },
-    more: {
-      title: 'Más',
+    profile: { title: 'Datos del perfil', text: 'Cambia tu foto, tu apodo y tu nombre.' },
+    access: {
+      title: 'Acceso y seguridad',
+      text: 'Tu correo, tu contraseña y eliminar la cuenta.',
+    },
+    preferences: { title: 'Preferencias', text: 'Idioma, modo oscuro y animaciones.' },
+    data: { title: 'Tus datos', text: 'Tu cuenta, mazos y torneos en una página para guardar.' },
+    help: {
+      title: 'Ayuda e información',
+      text: 'Contacto, acerca de, privacidad y términos.',
       about: 'Acerca de EDH Tournaments',
       privacy: 'Política de privacidad',
       terms: 'Términos y condiciones',

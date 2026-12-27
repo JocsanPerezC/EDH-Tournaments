@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/app/App';
 import { showcaseTournament } from '@/features/showcase/fixtures/tournaments';
-import { click, inDialog, press, resetBrowser, t, visit, wait } from '@/test/appFlow';
+import { click, confirm, inDialog, press, resetBrowser, t, visit, wait } from '@/test/appFlow';
 import { createPlayerBackend, PLAYER } from '@/test/fakePlayerBackend';
 
 // La app completa, como la usa un jugador con cuenta, contra un Supabase de mentira.
@@ -94,7 +94,7 @@ describe('El recorrido de quien juega', () => {
     const you = await screen.findByText(t('app.tournament.you'), {}, wait);
     expect(you.closest('section')).toHaveTextContent(ME);
 
-    // Estadísticas: ganó su única ronda.
+    // Sus estadísticas están en el perfil, y el enlace de antes lleva ahí: ganó su única ronda.
     visit('/estadisticas');
     const ledger = await screen.findByRole(
       'region',
@@ -108,14 +108,21 @@ describe('El recorrido de quien juega', () => {
       ),
     ).toBeInTheDocument();
 
-    // Historial: el torneo con su puesto. El contador se abre desde la cuenta.
+    // La navegación de quien juega: cuatro destinos y la cuenta, con Unirse en el centro.
     const mobile = screen.getByRole('navigation', { name: t('app.shell.mobileNavigation') });
     expect(
       within(mobile)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['/dashboard', '/eventos', '/unirse', '/estadisticas', '/historial']);
-    await press(within(mobile).getByRole('link', { name: t('app.shell.history') }));
+    ).toEqual(['/dashboard', '/eventos', '/unirse', '/contador']);
+
+    // El historial es la otra pestaña: el torneo con su puesto. El enlace de antes lleva ahí.
+    visit('/historial');
+    expect(await screen.findByRole('tab', { name: t('app.shell.history') }, wait)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(path()).toBe('/perfil');
     const row = await screen.findByRole(
       'link',
       { name: new RegExp(showcaseTournament.name) },
@@ -123,11 +130,6 @@ describe('El recorrido de quien juega', () => {
     );
     expect(row).toHaveTextContent('#2');
     expect(row).toHaveAttribute('href', `/t/${showcaseTournament.publicSlug}`);
-    await press(screen.getAllByRole('button', { name: new RegExp(ME) })[0]);
-    expect(screen.getByRole('link', { name: t('app.shell.counter') })).toHaveAttribute(
-      'href',
-      '/contador',
-    );
   }, 40_000);
 
   it('escribe el código a mano: avisa si no sirve y ofrece elegir mazo al entrar', async () => {
@@ -154,5 +156,68 @@ describe('El recorrido de quien juega', () => {
     await waitFor(() => expect(path()).toBe('/dashboard'));
     expect(fake.state.deckId).toBe('mazo-1');
     expect(await screen.findByText('Goblins', {}, wait)).toBeInTheDocument();
+  }, 40_000);
+
+  it('acepta a un amigo, ve su página, lo quita y agrega a otro desde el torneo', async () => {
+    fake.signIn();
+    fake.state.received = ['Luna'];
+    window.history.replaceState({}, '', '/amigos');
+    render(<App />);
+
+    // Aceptar pasa la solicitud a la lista.
+    await press(
+      await screen.findByRole(
+        'button',
+        { name: t('app.friends.acceptName', { name: 'Luna' }) },
+        wait,
+      ),
+    );
+    await screen.findByRole('link', { name: /Luna/ }, wait);
+    expect(screen.queryByText(t('app.friends.received'))).toBeNull();
+
+    // El buscador avisa cuando no hay nadie.
+    const search = screen.getByLabelText(t('app.friends.search'));
+    fireEvent.change(search, { target: { value: 'xyz' } });
+    expect(screen.getByText(t('app.friends.noMatch', { query: 'xyz' }))).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'lu' } });
+    expect(screen.getByRole('link', { name: /Luna/ })).toBeInTheDocument();
+
+    // Un apodo vacío, desconocido o que ya es amigo lo dice junto al campo.
+    await click('app.friends.add');
+    const dialog = await inDialog();
+    const nickname = dialog.getByLabelText(t('app.common.nickname'));
+    for (const [value, message] of [
+      ['', t('app.auth.errors.required')],
+      ['Nadie', t('app.friends.errors.not_found')],
+    ]) {
+      fireEvent.change(nickname, { target: { value } });
+      await press(dialog.getByRole('button', { name: t('app.friends.send') }));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(message);
+      expect(nickname).toHaveAttribute('aria-invalid', 'true');
+    }
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    // Su página, y quitarlo de amigos: el perfil vuelve a salir como privado.
+    await press(screen.getByRole('link', { name: /Luna/ }));
+    expect(path()).toBe('/u/Luna');
+    await screen.findByRole('tab', { name: t('app.friends.player.decks') }, wait);
+    await press(screen.getByRole('button', { name: t('app.common.optionsFor', { name: 'Luna' }) }));
+    await press(screen.getByRole('button', { name: t('app.friends.remove') }));
+    await confirm('app.friends.removeShort');
+    expect(await screen.findByText(t('app.friends.privateProfile'))).toBeInTheDocument();
+    expect(fake.state.friends).toHaveLength(0);
+
+    // Desde el torneo, el nombre de quien tiene cuenta abre su ficha.
+    fake.state.started = true;
+    visit(`/t/${showcaseTournament.publicSlug}`);
+    const rival = showcaseTournament.players.find(
+      ({ name, hasAccount }) => hasAccount && name !== ME,
+    )!.name;
+    await press((await screen.findAllByRole('button', { name: rival }, wait))[0]);
+    const card = await inDialog();
+    expect(await card.findByText(t('app.friends.privateProfile'))).toBeInTheDocument();
+    await press(card.getByRole('button', { name: t('app.friends.add') }));
+    expect(await card.findByText(t('app.friends.requestSent'))).toBeInTheDocument();
+    expect(fake.state.sent).toEqual([rival]);
   }, 40_000);
 });

@@ -37,6 +37,7 @@ describe('mapPublicProfile', () => {
         { method: 'combo', wins: 3, averageSeconds: 1500 },
         { method: 'inventada', wins: 9 },
       ],
+      decks: [{ name: 'Goblins', url: 'https://moxfield.com/decks/a', commander: 'Krenko' }],
     });
 
     expect(profile.avatarUrl).toBeUndefined();
@@ -45,6 +46,7 @@ describe('mapPublicProfile', () => {
     expect(profile.history[1].wins).toBe(0);
     // Una ronda sin resultado no cuenta en la forma reciente.
     expect(profile.recent).toHaveLength(1);
+    expect(profile.decks[0]).toMatchObject({ name: 'Goblins', commander: 'Krenko' });
     expect(profile.winTimes).toEqual({
       timedWins: 2,
       averageSeconds: 1800,

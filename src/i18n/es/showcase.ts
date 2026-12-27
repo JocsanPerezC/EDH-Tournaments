@@ -99,6 +99,7 @@ export const showcase = {
       'El modo prueba usa su propio editor de rondas en lugar de PodCard y OutcomeButtons.',
     openQr: 'Abrir modal QR (sin cámara)',
     statistics: 'Estadísticas',
+    player: 'Jugador: amigos, perfil y configuración',
     events: 'Eventos',
     venues: 'Sedes',
     arrowNote: 'ArrowGlyph siempre antepone «+», también con valores negativos o cero.',

@@ -57,7 +57,7 @@ export function AboutPage() {
         <LanguageSelector />
       </header>
       <main className="about-page">
-        <Link to={fromSettings ? '/configuracion' : '/'} className="about-page__back">
+        <Link to={fromSettings ? '/configuracion/ayuda' : '/'} className="about-page__back">
           <ArrowLeft size={16} aria-hidden />
           {t(fromSettings ? 'landing.about.backToSettings' : 'landing.about.back')}
         </Link>

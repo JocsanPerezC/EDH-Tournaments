@@ -133,7 +133,7 @@ export const auth = {
             'Events and venues. Organizers can save events and venues with their name, address, phone number, website, and map location. All the details of a public venue are visible to anyone. The address and contact details of a private venue are only visible to its organizer, participants, and administrators.',
             'Device location. We only ask for it if you press a button that uses it, and your browser asks for your permission. In Explore it is used in your browser to sort by distance and we do not store it. If you use it to place a venue, that point is saved as part of the venue.',
             'Account access. Each time you sign in we store the date, IP address, approximate country and city, browser, operating system, and device type. For failed attempts we store the same data plus the email entered, partially hidden and as a code that cannot be read back. We use them to protect accounts, detect misuse, and learn where the app is used from.',
-            'Public profile. If you have a player account and turn on “Public profile” in Settings, anyone with the /u/your-nickname link can see your nickname, photo, the date you created your account, and your results, decks, and commanders in public tournaments. It is off by default, you can turn it off at any time, and it never shows your email or name.',
+            'Player profile and friends. If you have a player account, other people with an account can see your nickname, photo, and the date you joined. In Settings, under Privacy, you choose who also sees the decks you saved and your results and commanders in public tournaments: only you, your friends, or everyone. At first only your friends can see them, meaning people whose request you accept or who accept yours. With “Everyone”, anyone with the /u/your-nickname link can see them, even without an account. We store your friends and requests, with their dates, until they are removed or you delete your account. Your email and name are never shown.',
             'Technical storage and analytics. The application uses browser local storage for the selected language, local demo data when the hosted backend is not configured, and authentication or session data required by Supabase Auth. In production, Vercel Web Analytics records aggregated, third-party-cookie-free visits, page views, and technical navigation data to understand how the site is used.',
             'Error log. When something fails in the application, we store in our database a technical description of the failure, the page where it happened, the browser and operating system and, if you were signed in, your account. We use it only to fix the problem, we remove emails and codes from the text, and it is deleted after about 90 days without happening again.',
             'Comments. If you write to us from the home page, we store your message, your name and the email you leave (it is optional) or, if you were signed in, your account. We use them only to read and reply to you and to improve the application. They are deleted after one year or together with your account.',
@@ -168,7 +168,7 @@ export const auth = {
         {
           title: '7. Your rights and account deletion',
           paragraphs: [
-            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. You can download your data from Settings and delete your account from Profile; if you have tournaments, you must delete them first. You can also request deletion by emailing edhtournamentscr@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. When a player account is deleted, the tournaments it took part in keep their results and the name used to register, no longer linked to the account. You can ask for that name to be removed. Limited information may also be retained where necessary for security, fraud prevention, or legal obligations.',
+            'Subject to applicable law, you may request access, correction, updating, deletion, or restriction of your personal information, and may withdraw consent. You can download your data and delete your account from Settings; if you have tournaments, you must delete them first. You can also request deletion by emailing edhtournamentscr@gmail.com from the account email address with the subject “Account deletion request.” We may request identity verification before acting. When a player account is deleted, the tournaments it took part in keep their results and the name used to register, no longer linked to the account. You can ask for that name to be removed. Limited information may also be retained where necessary for security, fraud prevention, or legal obligations.',
             'If an organizer entered your name and you do not have an account, you have the same rights: you can ask the tournament’s organizer or write to us at the same address.',
           ],
         },
@@ -188,7 +188,7 @@ export const auth = {
     },
     terms: {
       title: 'Terms & Conditions',
-      updated: 'Effective date: September 22, 2026. Last updated: December 26, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 27, 2026',
       intro:
         'These Terms & Conditions govern use of EDH Tournaments. They are an operational description of the current service and are not legal advice.',
       sections: [
@@ -239,7 +239,7 @@ export const auth = {
         {
           title: '8. Suspension, cancellation, and deletion',
           paragraphs: [
-            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. You can delete your account from Profile or request it at edhtournamentscr@gmail.com, as explained in the Privacy Policy; identity verification may be required.',
+            'We may suspend or remove access where reasonably necessary to protect the service, users, or legal rights. You may stop using the service at any time. You can delete your account from Settings or request it at edhtournamentscr@gmail.com, as explained in the Privacy Policy; identity verification may be required.',
           ],
         },
         {
@@ -264,7 +264,7 @@ export const auth = {
     print: 'Save as PDF',
     failed: "Couldn't load your data. Reload the page to try again.",
     footer:
-      'This is what EDH Tournaments stores about your account. To fix something, use Profile or contact us from About.',
+      'This is what EDH Tournaments stores about your account. To fix something, use Settings or contact us from About.',
     account: {
       title: 'Account',
       nickname: 'Nickname',
@@ -275,7 +275,7 @@ export const auth = {
       createdAt: 'Account created',
       terms: 'Terms accepted',
       privacy: 'Privacy accepted',
-      publicProfile: 'Public profile',
+      publicProfile: 'Who sees your profile',
     },
     values: {
       role: {
@@ -285,7 +285,7 @@ export const auth = {
         super_admin: 'Super admin',
       },
       provider: { email: 'Email and password', google: 'Google' },
-      visibility: { public: 'On', private: 'Off' },
+      visibility: { public: 'Everyone', friends: 'My friends', private: 'Only me' },
       status: { activo: 'Active', finalizado: 'Finished' },
     },
     decks: {
@@ -295,6 +295,7 @@ export const auth = {
       link: 'Link',
       empty: 'You have no saved decks.',
     },
+    friends: { title: 'Friends', empty: 'You have no friends yet.' },
     played: {
       title: 'Tournaments played',
       tournament: 'Tournament',
@@ -344,13 +345,6 @@ export const auth = {
     googlePasswordDescription:
       'You sign in with Google. Your password is managed in your Google Account.',
     deleteTitle: 'Delete account',
-    publicProfileTitle: 'Public profile',
-    publicProfileOffHelp: 'Private: only you see your stats page.',
-    publicProfileOnHelp: 'Public: anyone with the link sees your stats page.',
-    publicProfileNote: 'It publishes your stats. Your email and password are never published.',
-    publicProfileOn: 'Your profile is now public.',
-    publicProfileOff: 'Your profile is now private.',
-    publicProfileFailed: "Couldn't change your profile visibility. Please try again.",
     deleteDescription:
       'This action cannot be undone. If you own tournaments, delete them first; transferring them is not available yet.',
     deleteAction: 'Delete account',

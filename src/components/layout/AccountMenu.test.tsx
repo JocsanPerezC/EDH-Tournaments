@@ -5,10 +5,10 @@ import { AccountMenu } from '@/components/layout/AccountMenu';
 import { ShowcaseAuthProvider } from '@/features/showcase/providers';
 import i18n from '@/i18n';
 
-const setup = (collapsed = false) =>
+const setup = (collapsed = false, player = false) =>
   render(
     <MemoryRouter>
-      <ShowcaseAuthProvider>
+      <ShowcaseAuthProvider player={player}>
         <AccountMenu placement="sidebar" collapsed={collapsed} />
         <a href="/fuera">Fuera</a>
       </ShowcaseAuthProvider>
@@ -47,6 +47,18 @@ describe('Menú de la cuenta', () => {
     closed();
     fireEvent.click(open());
     closed();
+  });
+
+  it('cada rol ve lo suyo: Perfil y Amigos son de quien juega', () => {
+    const links = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    const { unmount } = setup(false, true);
+    fireEvent.click(screen.getByRole('button'));
+    expect(links()).toEqual(['/perfil', '/amigos', '/configuracion', '/fuera']);
+    unmount();
+    setup();
+    fireEvent.click(screen.getByRole('button'));
+    expect(links()).not.toContain('/amigos');
+    expect(links()).not.toContain('/perfil');
   });
 
   it('contraído conserva un nombre accesible con el rol', () => {

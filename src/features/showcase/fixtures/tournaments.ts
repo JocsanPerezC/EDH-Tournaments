@@ -7,6 +7,7 @@ export const showcasePlayers: Player[] = [
     name: 'Ana Rojas',
     active: true,
     tieBreaker: 1,
+    hasAccount: true,
     avatarUrl: '/default-avatar.svg',
     deck: {
       name: 'Atraxa contadores',
@@ -15,7 +16,7 @@ export const showcasePlayers: Player[] = [
       colors: 'WUBG',
     },
   },
-  { id: 'p-bruno', name: 'Bruno Vega', active: true, tieBreaker: 2 },
+  { id: 'p-bruno', name: 'Bruno Vega', active: true, tieBreaker: 2, hasAccount: true },
   { id: 'p-carla', name: 'Carla Mora', active: true, tieBreaker: 3 },
   { id: 'p-diego', name: 'Diego León', active: true, tieBreaker: 4 },
   { id: 'p-elena', name: 'Elena Solís', active: true, tieBreaker: 5 },

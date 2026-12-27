@@ -1,0 +1,146 @@
+import { useId, type ReactNode } from 'react';
+import { BarChart3, ExternalLink, History, Layers } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { PublicProfile } from '@/data/publicProfileRepository';
+import { DeckCard } from '@/components/decks/DeckCard';
+import { useDeckFilters } from '@/components/decks/useDeckFilters';
+import { useMemberSince } from '@/components/player/useMemberSince';
+import { Avatar } from '@/components/ui/Avatar';
+import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
+import { TabList } from '@/components/ui/TabList';
+import { profileStatistics } from '@/domain/publicProfile';
+import { PlayerHistoryLists } from '@/features/player/components/PlayerHistory';
+import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
+import { deckSource } from '@/lib/decks/deckValidation';
+
+const VIEWS = ['statistics', 'history', 'decks'] as const;
+type View = (typeof VIEWS)[number];
+
+/** Foto, apodo y alta de un jugador, con sus acciones a la derecha. */
+export function PlayerMasthead({
+  nickname,
+  avatarUrl,
+  memberSince,
+  children,
+}: {
+  nickname: string;
+  avatarUrl?: string;
+  memberSince?: string;
+  children?: ReactNode;
+}) {
+  const since = useMemberSince();
+  return (
+    <header className="public-scoreboard__masthead public-profile__masthead">
+      <div className="public-profile__identity">
+        <Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />
+        <div>
+          <h1>{nickname}</h1>
+          {memberSince && <span>{since(memberSince)}</span>}
+        </div>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** Estadísticas, historial y mazos en pestañas; la elegida queda en la dirección (`?view=`). */
+export function PlayerTabs({
+  nickname,
+  statistics,
+  history,
+  decks,
+}: { nickname: string } & Record<View, ReactNode>) {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const id = useId();
+  const view = VIEWS.find((key) => key === params.get('view')) ?? 'statistics';
+  return (
+    <>
+      <TabList<View>
+        id={id}
+        label={t('app.friends.player.tabs', { name: nickname })}
+        value={view}
+        onChange={(key) => setParams({ view: key }, { replace: true })}
+        tabs={[
+          { key: 'statistics', label: t('app.shell.statistics'), icon: BarChart3 },
+          { key: 'history', label: t('app.friends.player.history'), icon: History },
+          { key: 'decks', label: t('app.friends.player.decks'), icon: Layers },
+        ]}
+      />
+      <div id={id} role="tabpanel" aria-labelledby={`${id}-${view}`} className="player-panel">
+        {{ statistics, history, decks }[view]}
+      </div>
+    </>
+  );
+}
+
+export function ProfileStatistics({ profile }: { profile: PublicProfile }) {
+  return (
+    <StatisticsLedger
+      voice="public"
+      statistics={profileStatistics(profile.history)}
+      history={profile.history}
+      recent={profile.recent}
+      winTimes={profile.winTimes}
+      winMethods={profile.winMethods}
+    />
+  );
+}
+
+export function ProfileHistory({ profile }: { profile: PublicProfile }) {
+  const { t } = useTranslation();
+  if (!profile.history.length)
+    return <EmptyPanel icon={<History />}>{t('app.friends.player.noHistory')}</EmptyPanel>;
+  return <PlayerHistoryLists history={profile.history} events={[]} />;
+}
+
+/** Los mazos de otra persona: solo se abren en su sitio. */
+export function ProfileDecks({ profile }: { profile: PublicProfile }) {
+  const { t } = useTranslation();
+  const list = useDeckFilters(profile.decks);
+  if (!profile.decks.length)
+    return <EmptyPanel icon={<Layers />}>{t('app.friends.player.noDecks')}</EmptyPanel>;
+  return (
+    <>
+      <ListToolbar
+        list={list}
+        searchLabel={t('app.decks.filters.search')}
+        totalLabel={t('app.decks.filters.total', { count: profile.decks.length })}
+      />
+      {!list.visible.length && (
+        <NoMatches list={list}>{t('app.decks.filters.noMatches')}</NoMatches>
+      )}
+      <ul className="deck-grid">
+        {list.visible.map(({ url, ...deck }, index) => {
+          const open = t(`app.decks.open.${deckSource(url)}`);
+          return (
+            <li key={index}>
+              <DeckCard {...deck}>
+                <a
+                  className="app-button app-button--icon app-button--quiet"
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${open}: ${deck.name}`}
+                  title={open}
+                >
+                  <ExternalLink size={18} aria-hidden />
+                </a>
+              </DeckCard>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+export function EmptyPanel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <div className="app-empty-state">
+      <span aria-hidden="true">{icon}</span>
+      <p>{children}</p>
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import type { Tournament } from '@/domain/types';
 
 /**
  * Supabase de mentira para recorrer la app como jugador: una cuenta, un torneo al que unirse con un
- * código y sus mazos. Solo responde lo que piden esas pantallas; las reglas y los permisos de verdad
+ * código, sus mazos y sus amigos. Solo responde lo que piden esas pantallas; las reglas y los permisos de verdad
  * se prueban en `tests/db/`.
  */
 type Row = Record<string, unknown>;
@@ -18,6 +18,16 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
     started: false,
     decks: [] as Row[],
     deckId: null as string | null,
+    friends: [] as string[],
+    received: [] as string[],
+    sent: [] as string[],
+  };
+  const drop = (list: string[], name: unknown) => list.filter((item) => item !== name);
+  const relation = (name: string) => {
+    if (name === nickname) return 'self';
+    if (state.friends.includes(name)) return 'friends';
+    if (state.sent.includes(name)) return 'sent';
+    return state.received.includes(name) ? 'received' : 'none';
   };
   let notify: (event: string, session: Session) => void = () => {};
   const deck = () => state.decks.find((item) => item.id === state.deckId);
@@ -81,6 +91,40 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
     get_my_recent_results: () => [
       { tournament_name: tournament.name, round_number: 1, outcome: 'win', points: 5, kills: 2 },
     ],
+    get_my_friends: () => ({
+      friends: state.friends.map((name) => ({ nickname: name, visible: true, commander: null })),
+      received: state.received.map((name) => ({ nickname: name, tournament: tournament.name })),
+      sent: state.sent.map((name) => ({ nickname: name })),
+      suggestions: [],
+    }),
+    count_friend_requests: () => state.received.length,
+    // Todos tienen su perfil en «Mis amigos».
+    get_player_card: ({ p_nickname }) => {
+      const name = String(p_nickname);
+      const card = {
+        nickname: name,
+        memberSince: '2026-10-08T00:00:00Z',
+        relation: relation(name),
+      };
+      const profile = { ...card, history: [], recent: [], winMethods: [], decks: [] };
+      return { ...card, profile: card.relation === 'friends' ? profile : null };
+    },
+    send_friend_request: ({ p_nickname }) => {
+      const name = String(p_nickname);
+      if (!tournament.players.some((player) => player.name === name)) return 'not_found';
+      if (relation(name) !== 'none') return relation(name);
+      state.sent.push(name);
+      return 'sent';
+    },
+    answer_friend_request: ({ p_nickname, p_accept }) => {
+      state.received = drop(state.received, p_nickname);
+      if (p_accept) state.friends.push(String(p_nickname));
+      return true;
+    },
+    remove_friend: ({ p_nickname }) => {
+      state.friends = drop(state.friends, p_nickname);
+      return true;
+    },
   };
 
   /** Tabla con lo justo del constructor de consultas: se encadena y se espera. */

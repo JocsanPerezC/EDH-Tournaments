@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
@@ -16,16 +16,26 @@ import {
 } from '@/data/deckRepository';
 import { deckSource } from '@/lib/decks/deckValidation';
 import { DeckForm } from '@/features/decks/DeckForm';
-import { ColorPips } from '@/components/decks/ColorPips';
+import { DeckCard } from '@/components/decks/DeckCard';
+import { useDeckFilters } from '@/components/decks/useDeckFilters';
+import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
 
-/** "Mis mazos": enlaces de Moxfield o Archidekt con su comandante. */
-export function DecksPage() {
+/** Los mazos propios, en Perfil: enlaces de Moxfield o Archidekt con su comandante. */
+export function DecksPanel() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [decks, setDecks] = useState<Deck[]>();
   const [error, setError] = useState<string>();
   const [editing, setEditing] = useState<Deck | 'new'>();
   const [deleting, setDeleting] = useState<Deck>();
+  const list = useDeckFilters(
+    (decks ?? []).map((deck) => ({
+      name: deck.name,
+      commander: deck.commanderName,
+      colors: deck.colorIdentity,
+      deck,
+    })),
+  );
 
   const refresh = () =>
     listDecks()
@@ -75,12 +85,12 @@ export function DecksPage() {
   };
 
   return (
-    <div className="dashboard-board decks-page">
-      <header className="dashboard-board__header decks-page__header">
-        <h1 className="flex items-center gap-3">
-          <Layers className="size-7 shrink-0 text-accent" aria-hidden="true" />
-          {t('app.decks.title')}
-        </h1>
+    <div>
+      <ListToolbar
+        list={list}
+        searchLabel={t('app.decks.filters.search')}
+        totalLabel={t('app.decks.filters.total', { count: list.total })}
+      >
         <Button
           type="button"
           className="app-button app-button--primary"
@@ -89,7 +99,7 @@ export function DecksPage() {
           <Plus aria-hidden="true" />
           {t('app.decks.add')}
         </Button>
-      </header>
+      </ListToolbar>
 
       {!decks && !error && (
         <div className="app-loading-note">
@@ -108,25 +118,19 @@ export function DecksPage() {
           <p>{t('app.decks.empty')}</p>
         </div>
       )}
-      {decks && decks.length > 0 && (
+      {list.total > 0 && !list.visible.length && (
+        <NoMatches list={list}>{t('app.decks.filters.noMatches')}</NoMatches>
+      )}
+      {list.visible.length > 0 && (
         <ul className="deck-grid">
-          {decks.map((deck) => (
-            <li key={deck.id} className="deck-card">
-              <div className="deck-card__art">
-                {deck.commanderImage ? (
-                  <img src={deck.commanderImage} alt="" loading="lazy" />
-                ) : (
-                  <span aria-hidden="true">🂠</span>
-                )}
-              </div>
-              <div className="deck-card__body">
-                <div className="deck-card__text">
-                  <h2>{deck.name}</h2>
-                  <p>
-                    {deck.commanderName ?? t('app.decks.noCommander')}
-                    {deck.commanderName && <ColorPips colors={deck.colorIdentity} />}
-                  </p>
-                </div>
+          {list.visible.map(({ deck }) => (
+            <li key={deck.id}>
+              <DeckCard
+                name={deck.name}
+                commander={deck.commanderName}
+                commanderImage={deck.commanderImage}
+                colors={deck.colorIdentity}
+              >
                 <ActionMenu
                   label={t('app.common.optionsFor', { name: deck.name })}
                   className="app-button app-button--icon app-button--quiet"
@@ -149,7 +153,7 @@ export function DecksPage() {
                     },
                   ]}
                 />
-              </div>
+              </DeckCard>
             </li>
           ))}
         </ul>

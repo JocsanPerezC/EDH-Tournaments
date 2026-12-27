@@ -1,5 +1,6 @@
 import { loadSupabase } from '@/lib/supabase/client';
 import { listDecks, type Deck } from '@/data/deckRepository';
+import { loadFriends } from '@/data/friendsRepository';
 import {
   loadPlayerTournamentResults,
   loadPlayerTournaments,
@@ -49,6 +50,8 @@ export type MyData = {
     profileVisibility?: string;
   };
   decks: Deck[];
+  /** Apodos de sus amigos; solo quien juega tiene. */
+  friends?: string[];
   playedTournaments?: MyPlayedTournament[];
   organizedTournaments?: MyOrganizedTournament[];
 };
@@ -97,8 +100,9 @@ export async function loadMyData(
   if (error) throw error;
   const profile = (data ?? {}) as Row;
   const optional = <T>(work: Promise<T>) => work.catch(() => undefined);
-  const [decks, joined, results, organized] = await Promise.all([
+  const [decks, friends, joined, results, organized] = await Promise.all([
     optional(listDecks()),
+    isPlayer ? optional(loadFriends()) : undefined,
     isPlayer ? optional(loadPlayerTournaments()) : undefined,
     isPlayer ? optional(loadPlayerTournamentResults()) : undefined,
     isPlayer ? undefined : optional(loadOwnerTournaments(account.id)),
@@ -117,6 +121,7 @@ export async function loadMyData(
       profileVisibility: text(profile.profile_visibility),
     },
     decks: decks ?? [],
+    friends: friends?.friends.map((friend) => friend.nickname),
     ...(isPlayer
       ? { playedTournaments: mergePlayedTournaments(joined ?? [], results ?? []) }
       : {

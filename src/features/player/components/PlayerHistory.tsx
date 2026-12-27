@@ -1,9 +1,52 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { PlayerTournamentResult } from '@/data/playerRepository';
 import type { PlayerEvent } from '@/domain/eventStandings';
+import { Button } from '@/components/ui/button';
+import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
+import { useHistoryFilters } from '@/features/player/useHistoryFilters';
+
+/** Historial de un jugador, con buscador y filtros: sus eventos y sus torneos. */
+export function PlayerHistoryLists({
+  history,
+  events,
+}: {
+  history: PlayerTournamentResult[];
+  events: PlayerEvent[];
+}) {
+  const { t } = useTranslation();
+  const shown = useHistoryFilters(history, events);
+  if (!history.length && !events.length)
+    return (
+      <div className="app-empty-state">
+        <span aria-hidden="true">
+          <History />
+        </span>
+        <p>{t('app.playerHistory.empty')}</p>
+        <Button asChild className="app-button app-button--primary">
+          <Link to="/unirse">{t('app.playerDashboard.join')}</Link>
+        </Button>
+      </div>
+    );
+  return (
+    <>
+      <ListToolbar
+        list={shown.list}
+        searchLabel={t('app.dashboard.filters.search')}
+        totalLabel={t('app.playerHistory.total', { count: history.length + events.length })}
+      />
+      {!shown.list.visible.length && (
+        <NoMatches list={shown.list}>{t('app.playerHistory.noMatches')}</NoMatches>
+      )}
+      <div className="player-history-lists">
+        <EventHistory title={t('app.playerHistory.events')} events={shown.events} />
+        <TournamentHistory title={t('app.playerHistory.tournaments')} history={shown.history} />
+      </div>
+    </>
+  );
+}
 
 /** Torneos jugados, con puesto, récord y puntos. También en el perfil público. */
 export function TournamentHistory({

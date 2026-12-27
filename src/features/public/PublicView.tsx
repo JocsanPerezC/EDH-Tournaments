@@ -18,6 +18,8 @@ import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { Badge } from '@/components/ui/Badge';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
+import { ParticipantName } from '@/components/player/PlayerLink';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Avatar } from '@/components/ui/Avatar';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
@@ -117,10 +119,7 @@ export function PublicView() {
     if (roundId) params.set('round', roundId);
     return `/t/${tournament.publicSlug}?${params.toString()}`;
   };
-  const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
-  const avatars = Object.fromEntries(
-    tournament.players.map((player) => [player.id, player.avatarUrl]),
-  );
+  const players = new Map(tournament.players.map((player) => [player.id, player]));
   const image = tournamentImage(tournament);
   const rows = standings(tournament);
   const tracksKills = tournament.tracksKills !== false;
@@ -148,7 +147,7 @@ export function PublicView() {
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
         <div className="public-scoreboard__toolbar">
           <Link
-            to={fromHistory ? '/historial' : user ? '/dashboard' : '/'}
+            to={fromHistory ? '/perfil?view=history' : user ? '/dashboard' : '/'}
             className="public-scoreboard__back"
           >
             <ArrowLeft size={16} aria-hidden />
@@ -294,16 +293,17 @@ export function PublicView() {
                     </h3>
                     <div>
                       {pod.playerIds.map((playerId) => {
+                        const player = players.get(playerId);
                         const result = pod.results?.find((item) => item.playerId === playerId);
                         return (
                           <section key={playerId}>
                             <Avatar
-                              name={names[playerId] ?? ''}
-                              src={avatars[playerId]}
+                              name={player?.name ?? ''}
+                              src={player?.avatarUrl}
                               className="public-table__avatar"
                             />
                             <strong>
-                              {names[playerId]}
+                              {player && <ParticipantName player={player} />}
                               {playerId === youId && (
                                 <span className="you-tag">{i18n.t('app.tournament.you')}</span>
                               )}
@@ -392,6 +392,7 @@ export function PublicView() {
           </section>
         )}
       </div>
+      <ToastViewport />
     </main>
   );
 }

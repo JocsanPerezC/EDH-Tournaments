@@ -90,6 +90,9 @@ export const showcasePublicProfile: PublicProfile = {
   recent: showcasePlayerStatistics.recent,
   winTimes: showcasePlayerStatistics.winTimes ?? { timedWins: 0 },
   winMethods: showcasePlayerStatistics.winMethods ?? [],
+  decks: showcaseProfileDecks
+    .slice(0, 2)
+    .map((deck) => ({ ...deck, url: 'https://moxfield.com/decks/ejemplo' })),
 };
 
 /** Mis datos (/mis-datos) de una cuenta de jugador de ejemplo. */
@@ -104,8 +107,9 @@ export const showcaseMyData: MyData = {
     createdAt: new Date(2026, 7, 2).toISOString(),
     termsAcceptedAt: new Date(2026, 7, 2).toISOString(),
     privacyAcceptedAt: new Date(2026, 7, 2).toISOString(),
-    profileVisibility: 'public',
+    profileVisibility: 'friends',
   },
+  friends: ['DragonTico', 'mari_blue'],
   decks: [
     {
       id: 'deck-1',

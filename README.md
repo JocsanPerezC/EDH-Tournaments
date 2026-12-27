@@ -61,9 +61,10 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - An account with a **private name and a public nickname**, which is what tournaments show.
 - Join with an invitation link (`/unirse/:token`), the manual code or a QR.
 - **Explore** events and venues in a list or on a map, by city, distance, date, format or bracket.
-- **My decks** (`/mazos`): save your Moxfield or Archidekt deck links with their commander, searched on Scryfall. Optionally pick the deck you play in each tournament, until the first round starts; its commander shows next to your name in the standings.
-- **My statistics** (`/estadisticas`): win rate, recent form, best result, win time, favorite way to win, per-tournament history, and your place and points in each event.
-- **Public profile** (`/u/:nickname`), off by default: when turned on, anyone with the link sees your stats, history and commanders from public tournaments. Never your email or name.
+- **Decks** (in your profile, `/perfil`): save your Moxfield or Archidekt deck links with their commander, searched on Scryfall. Optionally pick the deck you play in each tournament, until the first round starts; its commander shows next to your name in the standings.
+- **My profile** (`/perfil`): win rate, recent form, best result, win time, favorite way to win, and a history tab with your place and points in every tournament and event.
+- **Friends** (`/amigos`): send a request by nickname, or from the tables and standings of a tournament you are viewing.
+- **Profile** (`/u/:nickname`): your stats, history and decks from public tournaments. You choose who sees it: only you, your friends (the default) or everyone. Never your email or name.
 - **Life counter** (`/contador`) for 2 to 6 players, with commander damage, poison, commander tax, monarch and initiative, plus dice, coin flip and a "who goes first" roulette.
 
 ### 🌐 For everyone
@@ -74,7 +75,7 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - **Trial mode** at `/trial`, no account required.
 - **About** page (`/about`) with what the app does and how to get in touch.
 - Email and password or Google sign-in with per-field validation, password recovery, profile photo, password change and self-service account deletion.
-- **Settings**: language, dark mode, reduce motion on this device, public profile, and **My data** (`/mis-datos`), a readable page with everything the app stores about your account, ready to save as PDF.
+- **Settings**: your profile details, who sees your profile, access, language, dark mode, reduce motion on this device, and **My data** (`/mis-datos`), a readable page with everything the app stores about your account, ready to save as PDF.
 - **Spanish and English** interface.
 
 ### 🛠️ For administrators

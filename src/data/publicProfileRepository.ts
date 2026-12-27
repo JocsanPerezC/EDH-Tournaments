@@ -1,10 +1,16 @@
 import { loadSupabase } from '@/lib/supabase/client';
 import type { PlayerWinTimes, RecentResult } from '@/data/playerRepository';
-import type { ProfileTournament, ProfileVisibility } from '@/domain/publicProfile';
+import {
+  PROFILE_VISIBILITIES,
+  type ProfileTournament,
+  type ProfileVisibility,
+} from '@/domain/publicProfile';
+import type { PlayerDeck } from '@/domain/types';
 import { isWinMethod, WIN_METHODS, type WinMethodCount } from '@/domain/winMethods';
 
 type Row = Record<string, unknown>;
 
+/** Lo que alguien puede ver de un jugador: sus mazos y sus resultados en torneos públicos. */
 export type PublicProfile = {
   nickname: string;
   avatarUrl?: string;
@@ -13,6 +19,7 @@ export type PublicProfile = {
   recent: RecentResult[];
   winTimes: PlayerWinTimes;
   winMethods: WinMethodCount[];
+  decks: PlayerDeck[];
 };
 
 async function client() {
@@ -24,6 +31,14 @@ async function client() {
 const rows = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
 const optionalNumber = (value: unknown) =>
   value === null || value === undefined ? undefined : Number(value);
+
+const toDeck = (deck: Row): PlayerDeck => ({
+  name: String(deck.name),
+  url: String(deck.url ?? ''),
+  commander: deck.commander ? String(deck.commander) : undefined,
+  commanderImage: deck.commanderImage ? String(deck.commanderImage) : undefined,
+  colors: String(deck.colors ?? ''),
+});
 
 /** Arma el perfil desde el JSON de `get_public_profile`. Exportado para las pruebas. */
 export function mapPublicProfile(data: Row): PublicProfile {
@@ -49,15 +64,7 @@ export function mapPublicProfile(data: Row): PublicProfile {
         draws: Number(entry.draws ?? 0),
         points: Number(entry.points ?? 0),
         kills: Number(entry.kills ?? 0),
-        deck: deck
-          ? {
-              name: String(deck.name),
-              url: String(deck.url ?? ''),
-              commander: deck.commander ? String(deck.commander) : undefined,
-              commanderImage: deck.commanderImage ? String(deck.commanderImage) : undefined,
-              colors: String(deck.colors ?? ''),
-            }
-          : undefined,
+        deck: deck ? toDeck(deck) : undefined,
       };
     }),
     recent: rows(data.recent).flatMap((entry) =>
@@ -73,6 +80,8 @@ export function mapPublicProfile(data: Row): PublicProfile {
           ]
         : [],
     ),
+    // Sin la migración de amigos, el perfil llega sin mazos.
+    decks: rows(data.decks).map(toDeck),
     winTimes: {
       timedWins: Number(times.timedWins ?? 0),
       averageSeconds: optionalNumber(times.averageSeconds),
@@ -97,7 +106,7 @@ export function mapPublicProfile(data: Row): PublicProfile {
   };
 }
 
-/** Perfil público por apodo; `undefined` si no existe, es privado o no es de jugador. */
+/** Perfil por apodo; `undefined` si no existe, no es de jugador o no lo puedes ver. */
 export async function loadPublicProfile(nickname: string): Promise<PublicProfile | undefined> {
   const { data, error } = await (
     await client()
@@ -109,8 +118,7 @@ export async function loadPublicProfile(nickname: string): Promise<PublicProfile
 }
 
 /**
- * Visibilidad del perfil propio. `undefined` si la migración del perfil público aún no está
- * aplicada (la columna no existe): la opción no se muestra.
+ * Visibilidad del perfil propio. `undefined` si no se pudo leer.
  */
 export async function loadProfileVisibility(
   profileId: string,
@@ -123,8 +131,7 @@ export async function loadProfileVisibility(
     .eq('id', profileId)
     .maybeSingle();
   if (error) return undefined;
-  const value = (data as Row | null)?.profile_visibility;
-  return value === 'public' || value === 'private' ? value : undefined;
+  return PROFILE_VISIBILITIES.find((value) => value === (data as Row | null)?.profile_visibility);
 }
 
 export async function saveProfileVisibility(profileId: string, visibility: ProfileVisibility) {

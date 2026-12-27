@@ -24,12 +24,12 @@ describe('Navegación de quien organiza', () => {
     show();
     const bar = screen.getByRole('navigation', { name: t('app.shell.mobileNavigation') });
     const items = [...bar.querySelectorAll('a, button')];
-    expect(items.map((item) => item.textContent)).toEqual([
+    expect(items.map((item) => [...item.children].at(-1)?.textContent)).toEqual([
       t('app.shell.home'),
       t('app.shell.tournamentsShort'),
       t('app.shell.create'),
       t('app.events.short'),
-      t('app.shell.statisticsShort'),
+      t('app.shell.account'),
     ]);
     fireEvent.click(within(bar).getByRole('button', { name: t('app.shell.create') }));
     const menu = within(screen.getByRole('group', { name: t('app.shell.create') }));
@@ -37,6 +37,19 @@ describe('Navegación de quien organiza', () => {
       '/tournaments/new',
       '/eventos/nuevo',
     ]);
+  });
+
+  it('abre la cuenta desde la barra, con lo que no cabe en ella', () => {
+    show();
+    const bar = within(screen.getByRole('navigation', { name: t('app.shell.mobileNavigation') }));
+    fireEvent.click(bar.getByRole('button', { name: new RegExp(`^${t('app.shell.account')}`) }));
+    const menu = within(bar.getByRole('group', { name: t('app.shell.account') }));
+    expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/sedes',
+      '/estadisticas',
+      '/configuracion',
+    ]);
+    expect(menu.getByRole('button', { name: t('app.shell.signOut') })).toBeInTheDocument();
   });
 
   it('conserva el nombre de Crear con el sidebar contraído', () => {

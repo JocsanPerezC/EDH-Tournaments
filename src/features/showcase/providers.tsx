@@ -12,6 +12,7 @@ const noop = async () => undefined;
 const showcaseUser = {
   id: 'showcase-organizer',
   email: 'organizador@ejemplo.com',
+  app_metadata: { provider: 'email', providers: ['email'] },
   user_metadata: { display_name: 'Organizador demo' },
 } as unknown as User;
 

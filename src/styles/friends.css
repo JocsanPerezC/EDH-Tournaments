@@ -1,0 +1,395 @@
+/* Amigos, la ficha de un jugador y su página. */
+
+/* Listas de Amigos: solicitudes, amigos y enviadas. */
+.friends-page__header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+}
+.friends-page__header h1 {
+  justify-content: flex-start;
+  margin: 0;
+}
+.friends-page__header > .app-button {
+  width: auto;
+  flex: none;
+}
+.friends-section {
+  margin-top: 1.75rem;
+}
+.friends-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--app-title-md);
+}
+.friends-section h3 {
+  margin: 0 0 0.6rem;
+  font-size: var(--app-title-sm);
+}
+.friends-section ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.friends-section .app-search {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin-bottom: 0.8rem;
+}
+.friends-none {
+  margin: 0.5rem 0;
+  color: var(--ink-soft);
+}
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--foreground);
+  border-radius: 1.1rem 0.6rem 1.1rem 0.6rem;
+  background: var(--card);
+  color: var(--foreground);
+  text-decoration: none;
+}
+a.friend-row {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+a.friend-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 6px 0 rgba(17, 17, 17, 0.14);
+}
+a.friend-row:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+a.friend-row > svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+.friends-requests .friend-row {
+  background: var(--accent-soft);
+}
+.friend-row--sent {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+}
+.friend-row__avatar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--highlight);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+:is(.friend-row__avatar, .player-card__avatar) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.friend-row__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.friend-row__text strong {
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.friend-row__text small {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.friend-row__text small > span:first-child:not(:only-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.friend-row__text .deck-pips {
+  flex: none;
+}
+.friend-row__actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.friend-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  place-items: center;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground, #fff);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.app-menu .friend-count {
+  margin-left: auto;
+}
+.friend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+
+/* Agregar amigo: el apodo exacto y quienes jugaron contigo. */
+.friend-add > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.friend-add .app-field {
+  min-width: 0;
+  flex: 1;
+  margin-top: 0;
+}
+.friend-known {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.friend-known .friend-row {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+}
+
+/* Apodo que abre la ficha. */
+.player-link {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1.5px;
+  text-overflow: ellipsis;
+  text-underline-offset: 0.2em;
+  vertical-align: bottom;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.player-link:hover {
+  color: var(--accent-text);
+  text-decoration-color: currentColor;
+}
+.player-link:focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Ficha: la foto va a la izquierda del título del diálogo. */
+.player-card {
+  position: relative;
+}
+.player-card h2 {
+  padding-top: 0.15rem;
+  padding-left: 4.1rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.player-card h2 + p {
+  margin-top: 0.1rem;
+  padding-left: 4.1rem;
+}
+.player-card__avatar {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.25rem;
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.player-card__numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  text-align: center;
+}
+.player-card__numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.1rem;
+}
+.player-card__numbers div + div {
+  border-left: 1px solid var(--border-strong);
+}
+.player-card__numbers dd {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.player-card__numbers dt {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-card__deck {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0;
+  padding: 0.55rem;
+  border-radius: var(--app-radius-md);
+  background: var(--secondary);
+}
+.player-card__deck img {
+  width: 4rem;
+  height: 2.9rem;
+  flex: none;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+.player-card__deck > span:not(.deck-pips) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.player-card__deck small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-card__locked {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.player-card__locked svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.player-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* Página de un jugador: la propia (/perfil) y la de los demás. */
+.player-profile .public-profile__identity {
+  flex-wrap: nowrap;
+}
+.player-profile .public-profile__identity > :is(.app-action-menu, .profile-actions) {
+  flex: none;
+}
+.player-profile .tab-list {
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+.player-profile .app-empty-state {
+  margin-top: 1.25rem;
+}
+.player-panel {
+  margin-top: 1.25rem;
+}
+.player-panel
+  > :is(.battle-ledger, .player-history, .deck-grid, .app-empty-state, .app-inline-error) {
+  margin-top: 0;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.profile-seen {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.profile-seen a {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .player-profile .public-profile__identity:has(.profile-actions) {
+    flex-wrap: wrap;
+  }
+  .player-profile .public-profile__identity > .profile-actions {
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .friends-requests .friend-row {
+    flex-wrap: wrap;
+  }
+  .friends-requests .friend-row__actions {
+    width: 100%;
+  }
+  .friends-requests .friend-row__actions > * {
+    flex: 1;
+  }
+}
+@media (max-width: 480px) {
+  .player-profile .public-profile__identity {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .player-profile .public-profile__avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .player-profile .public-profile__identity h1 {
+    font-size: 1.6rem;
+  }
+  /* El botón de opciones va en la esquina; el apodo le deja su espacio. */
+  .player-profile .public-profile__identity:has(> .app-action-menu) h1 {
+    padding-right: 2.75rem;
+  }
+  .player-profile .public-profile__identity > .app-action-menu {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+  }
+}

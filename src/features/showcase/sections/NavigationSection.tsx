@@ -8,7 +8,7 @@ import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
 import { NewTournamentForm } from '@/features/tournaments/components/NewTournamentForm';
 import { AppSettingsPage } from '@/features/profile/AppSettingsPage';
 import { MyDataDocument } from '@/features/profile/MyDataPage';
-import { PlayerHistoryLists } from '@/features/player/PlayerHistoryPage';
+import { PlayerHistoryLists } from '@/features/player/components/PlayerHistory';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';

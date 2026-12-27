@@ -4,7 +4,7 @@ import {
   CalendarDays,
   CalendarPlus,
   Compass,
-  History,
+  Heart,
   ClipboardList,
   LayoutDashboard,
   MapPinned,
@@ -191,13 +191,7 @@ export function AuthenticatedShell({
             icon: Swords,
             accent: true,
           },
-          {
-            to: '/estadisticas',
-            label: t('app.shell.myStatistics'),
-            compactLabel: t('app.shell.myStatisticsShort'),
-            icon: BarChart3,
-          },
-          { to: '/historial', label: t('app.shell.history'), icon: History },
+          { to: '/contador', label: t('app.shell.counter'), icon: Heart },
           generalSettingsItem,
         ]
       : [
@@ -263,18 +257,18 @@ export function AuthenticatedShell({
     ? tournamentItems
     : globalItems
         .filter((item) => item.to !== generalSettingsItem.to)
-        // En celular se abre desde la cuenta o Mis eventos: la barra inferior no tiene espacio.
         .flatMap((item) =>
           item === eventsItem && !isPlayer
             ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
             : [item],
         );
+  // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
   const mobileItems = tournamentItems.length
     ? tournamentItems
-    : globalItems.filter((item) => item.to !== generalSettingsItem.to);
+    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
   // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
   const canCreate = !tournament && !isAdmin && !isPlayer;
-  const middle = canCreate ? Math.floor(mobileItems.length / 2) : -1;
+  const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;
 
   return (
     <div
@@ -336,17 +330,6 @@ export function AuthenticatedShell({
         <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
       </aside>
       <div className="authenticated-shell__column">
-        {/* Solo en celular: en computadora la marca y la cuenta están en el sidebar. */}
-        <header className="app-topbar">
-          <Link
-            to={isAdmin ? '/admin' : '/dashboard'}
-            className="app-topbar__brand"
-            aria-label="EDH Tournaments"
-          >
-            <img src="/edh-tournaments-icon.svg" alt="" />
-          </Link>
-          <AccountMenu placement="topbar" />
-        </header>
         <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>{children}</main>
       </div>
       <div className="app-mobile-account-wrap">
@@ -365,6 +348,7 @@ export function AuthenticatedShell({
                 <NavigationLink item={item} compact />
               </Fragment>
             ))}
+            {!tournament && <AccountMenu placement="bar" />}
           </nav>
         )}
       </div>

@@ -1,28 +1,7 @@
-/* Header, solo en celular: la marca y la cuenta. En computadora están en el sidebar. */
 .authenticated-shell__column {
   display: flex;
   min-width: 0;
   flex-direction: column;
-}
-.app-topbar {
-  position: sticky;
-  z-index: 30;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--border-strong);
-  background: color-mix(in srgb, var(--background) 92%, transparent);
-  backdrop-filter: blur(8px);
-}
-.app-topbar__brand {
-  display: inline-flex;
-}
-.app-topbar__brand img {
-  width: 2rem;
-  height: 2rem;
 }
 /* La cuenta: foto, apodo, rol y su menú. */
 .app-account {
@@ -78,6 +57,22 @@
   background: var(--highlight);
   font-size: var(--app-text-sm);
   font-weight: 700;
+}
+.app-account__photo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+/* Hay solicitudes de amistad por responder. */
+.app-account__photo > i {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--accent);
 }
 .app-account__avatar img {
   width: 100%;
@@ -182,19 +177,12 @@
 .app-menu > button.is-danger svg {
   color: var(--danger-text);
 }
-/* En el sidebar se abre hacia arriba; en la cabecera, hacia abajo y a la derecha. */
+/* Se abre hacia arriba, en el sidebar y en la barra de celular. */
 .app-account.is-sidebar .app-menu {
   bottom: calc(100% + 0.4rem);
   left: 0;
 }
-.app-account.is-topbar .app-menu {
-  top: calc(100% + 0.5rem);
-  right: 0;
-}
 @media (min-width: 1024px) {
-  .app-topbar {
-    display: none;
-  }
   /* Contraído, el menú sale del sidebar y queda sobre el contenido. */
   .app-sidebar {
     z-index: 30;
@@ -209,13 +197,48 @@
     left: calc(100% + 0.65rem);
   }
 }
-@media (max-width: 1023px) {
-  .authenticated-shell.is-immersive .app-topbar {
-    display: none;
-  }
+/* La última opción de la barra de celular: la foto en lugar de un ícono. */
+.app-account.is-bar {
+  display: grid;
+  min-width: 0;
 }
-@media (max-width: 480px) {
-  .app-account__text strong {
-    max-width: 7rem;
-  }
+.app-mobile-nav .is-bar .app-sidebar__link .app-account__photo {
+  display: grid;
+  overflow: visible;
+  /* Ocupa lo mismo que un ícono de 1rem, para que los textos queden a la misma altura. */
+  margin-block: -0.4rem -0.2rem;
+}
+.app-mobile-nav .is-bar .app-sidebar__link .app-account__avatar {
+  display: grid;
+  overflow: hidden; /* La foto se recorta en círculo aunque el texto pueda salirse. */
+}
+.is-bar .app-account__avatar {
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: var(--app-text-xs);
+}
+.is-bar .app-account__photo > i {
+  top: -3px;
+  right: -5px;
+}
+.is-bar .app-menu {
+  position: fixed; /* La barra de Administración recorta lo que se sale de ella. */
+  right: 0.5rem;
+  bottom: calc(5.1rem + env(safe-area-inset-bottom));
+}
+.is-bar .app-menu > .app-account__text {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.is-bar .app-menu .app-account__text strong {
+  color: var(--foreground);
+}
+/* Administración tiene más secciones que ancho: la cuenta queda siempre a la vista. */
+.is-tournament-navigation > .is-bar {
+  position: sticky;
+  z-index: 1;
+  right: -0.5rem;
+  flex: none;
+  border-left: 1px solid var(--border-strong);
+  background: var(--paper);
 }
