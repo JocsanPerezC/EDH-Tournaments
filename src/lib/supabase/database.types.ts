@@ -1048,11 +1048,16 @@ export type Database = {
         Args: { event_id: string; information: string; name: string; price: string };
         Returns: undefined;
       };
+      answer_friend_request: {
+        Args: { p_accept: boolean; p_nickname: string };
+        Returns: boolean;
+      };
       audit_account_label: { Args: { account: string }; Returns: string };
       available_nickname: {
         Args: { base: string; exclude_id?: string };
         Returns: string;
       };
+      cancel_friend_request: { Args: { p_nickname: string }; Returns: boolean };
       cancel_event_date: {
         Args: { event_date: string; event_id: string };
         Returns: undefined;
@@ -1070,6 +1075,7 @@ export type Database = {
         Args: { next_role: Database['public']['Enums']['app_role'] };
         Returns: undefined;
       };
+      count_friend_requests: { Args: Record<PropertyKey, never>; Returns: number };
       create_or_rotate_tournament_join_link: {
         Args: { p_tournament_id: string };
         Returns: string;
@@ -1173,6 +1179,8 @@ export type Database = {
           tournament_name: string;
         }[];
       };
+      get_my_friends: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_player_card: { Args: { p_nickname: string }; Returns: Json };
       get_public_profile: { Args: { p_nickname: string }; Returns: Json };
       get_public_tournament: { Args: { slug: string }; Returns: Json };
       get_public_venue: { Args: { venue_id: string }; Returns: Json };
@@ -1216,6 +1224,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      remove_friend: { Args: { p_nickname: string }; Returns: boolean };
       revoke_tournament_join_link: {
         Args: { p_tournament_id: string };
         Returns: undefined;
@@ -1230,6 +1239,7 @@ export type Database = {
         Args: { p_email?: string; p_kind: string; p_message: string; p_name?: string };
         Returns: undefined;
       };
+      send_friend_request: { Args: { p_nickname: string }; Returns: string };
       set_event_image: {
         Args: { event_id: string; path: string | null };
         Returns: string | null;
