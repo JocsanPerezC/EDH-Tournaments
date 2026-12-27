@@ -33,17 +33,17 @@ export const PAGES: Page[] = [
   {
     path: '/',
     lang: 'es',
-    title: 'Organiza torneos de Commander (EDH) gratis | EDH Tournaments',
+    title: 'Organizador de torneos de Commander (EDH) gratis | EDH Tournaments',
     description:
-      'App gratis para organizar torneos de Commander (EDH): agrega jugadores, arma mesas de 3 a 5, genera rondas y comparte la clasificación con un enlace.',
+      'Organizador de torneos de Commander (EDH) gratis: agrega jugadores, arma mesas de 3 a 5, genera rondas y comparte la clasificación con un enlace.',
     landing: es,
   },
   {
     path: '/en',
     lang: 'en',
-    title: 'Free Commander (EDH) tournament organizer | EDH Tournaments',
+    title: 'Commander tournament organizer (EDH), free | EDH Tournaments',
     description:
-      'Free web app to run Commander (EDH) tournaments: add players, build pods of 3 to 5, generate rounds and share live standings with a link.',
+      'Free Commander (EDH) tournament organizer: add players, build pods of 3 to 5, generate rounds and share live standings with a link.',
     landing: en as unknown as Landing,
   },
   {

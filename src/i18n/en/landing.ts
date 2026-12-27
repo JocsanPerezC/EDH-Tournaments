@@ -235,7 +235,7 @@ export const landing = {
       'EDH Tournaments is unofficial Fan Content permitted under the Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC.',
   },
   intro: {
-    kicker: 'Run and play Commander tournaments',
+    kicker: 'Commander tournament organizer',
     titleBefore: 'You bring the ',
     titleAccent: 'cards',
     titleAfter: '.',

@@ -238,7 +238,7 @@ export const landing = {
       'EDH Tournaments es Fan Content no oficial permitido bajo la Fan Content Policy. No está aprobado ni respaldado por Wizards. Parte del material utilizado es propiedad de Wizards of the Coast. © Wizards of the Coast LLC.',
   },
   intro: {
-    kicker: 'Crea y juega torneos de Commander',
+    kicker: 'Organizador de torneos de Commander',
     titleBefore: 'Tú pones las ',
     titleAccent: 'cartas',
     titleAfter: '.',
