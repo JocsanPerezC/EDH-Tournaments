@@ -2,7 +2,7 @@ import { readAvatar, saveAvatar } from './avatar.ts';
 import { json, text } from './http.ts';
 import { maskEmail } from './privacy.ts';
 import { loadTarget, type AdminSession } from './session.ts';
-import { removeAvatarFiles, removeEventImages } from './storage.ts';
+import { removeAvatarFiles, removeOwnedImages } from './storage.ts';
 
 type AssignableRole = 'player' | 'organizer' | 'admin';
 
@@ -175,9 +175,9 @@ export async function deleteAccount(session: AdminSession, id: string) {
   const target = await loadTarget(session, id);
   const { data: authTarget } = await adminClient.auth.admin.getUserById(id);
 
-  // La foto vive en Storage, fuera de la base: se borra antes para no dejarla huérfana.
+  // Las fotos viven en Storage, fuera de la base: se borran antes para no dejarlas huérfanas.
   await removeAvatarFiles(adminClient, id);
-  await removeEventImages(adminClient, id);
+  await removeOwnedImages(adminClient, id);
 
   const { error } = await adminClient.auth.admin.deleteUser(id);
   if (error) throw error;

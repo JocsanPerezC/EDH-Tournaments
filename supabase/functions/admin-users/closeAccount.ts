@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { json, text } from './http.ts';
-import { removeAvatarFiles } from './storage.ts';
+import { removeAvatarFiles, removeOwnedImages } from './storage.ts';
 
 /** La persona elimina su propia cuenta. */
 export async function closeOwnAccount(
@@ -22,6 +22,7 @@ export async function closeOwnAccount(
     );
 
   await removeAvatarFiles(adminClient, accountId);
+  await removeOwnedImages(adminClient, accountId);
 
   const { error: unlinkPlayersError } = await adminClient
     .from('players')

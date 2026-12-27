@@ -12,18 +12,28 @@ export async function removeAvatarFiles(adminClient: SupabaseClient, accountId: 
   if (removeError) throw removeError;
 }
 
-// Las imágenes de eventos viven en Storage: se borran antes que la cuenta para no dejarlas huérfanas.
-export async function removeEventImages(adminClient: SupabaseClient, ownerId: string) {
-  const { data, error } = await adminClient
-    .from('events')
-    .select('image_path')
-    .eq('owner_id', ownerId)
-    .not('image_path', 'is', null);
-  // 42703: la base todavía no tiene la migración de imágenes, así que no hay nada que borrar.
-  if (error?.code === '42703') return;
-  if (error) throw error;
-  const paths = (data ?? []).map((event) => event.image_path as string);
-  if (!paths.length) return;
-  const { error: removeError } = await adminClient.storage.from('event-images').remove(paths);
-  if (removeError) throw removeError;
+/** Tablas con imágenes de cada cuenta y dónde viven sus archivos. */
+const OWNED_IMAGES = [
+  { table: 'events', bucket: 'event-images' },
+  { table: 'venues', bucket: 'venue-images' },
+  { table: 'tournaments', bucket: 'tournament-images' },
+];
+
+/**
+ * Borra las imágenes de los eventos, sedes y torneos de una cuenta. Se llama antes de eliminarla:
+ * sus filas se van con ella y ya no se sabría qué archivos tenía.
+ */
+export async function removeOwnedImages(adminClient: SupabaseClient, ownerId: string) {
+  for (const { table, bucket } of OWNED_IMAGES) {
+    const { data, error } = await adminClient
+      .from(table)
+      .select('image_path')
+      .eq('owner_id', ownerId)
+      .not('image_path', 'is', null);
+    if (error) throw error;
+    const paths = (data ?? []).map((row) => row.image_path as string);
+    if (!paths.length) continue;
+    const { error: removeError } = await adminClient.storage.from(bucket).remove(paths);
+    if (removeError) throw removeError;
+  }
 }
