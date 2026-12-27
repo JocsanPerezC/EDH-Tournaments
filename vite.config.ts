@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
+import { publicPages } from './scripts/paginas-publicas.ts';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -14,6 +15,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      publicPages(),
       // App instalable (PWA): ver docs/decisions/0009-app-instalable.md.
       VitePWA({
         registerType: 'autoUpdate',
@@ -48,9 +50,15 @@ export default defineConfig(({ mode }) => {
           // datos (Supabase) no pasan por aquí: siempre vienen de la red.
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,ico}'],
           // El muestrario solo existe en localhost; el HTML de verificación de Google y la imagen de
-          // la vista previa al compartir (og-image.png) no son de la app.
-          globIgnores: ['**/ComponentShowcasePage-*', '**/google*.html', '**/og-image.png'],
-          navigateFallback: '/index.html',
+          // la vista previa al compartir (og-image.png) no son de la app. Los index.html son las
+          // páginas para buscadores (scripts/paginas-publicas.ts): la app abre con app.html.
+          globIgnores: [
+            '**/ComponentShowcasePage-*',
+            '**/google*.html',
+            '**/og-image.png',
+            '**/index.html',
+          ],
+          navigateFallback: '/app.html',
           // Archivos con extensión (sitemap, robots, verificación de Google) no son rutas de la app.
           navigateFallbackDenylist: [/\/[^/?]+\.[^/]+$/],
           cleanupOutdatedCaches: true,

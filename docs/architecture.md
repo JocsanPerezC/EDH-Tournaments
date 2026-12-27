@@ -107,7 +107,11 @@ Los fallos inesperados se avisan desde `src/lib/errors/`: `AppErrorBoundary` (un
 
 ### Vista previa al compartir
 
-`api/share.ts` (función de Vercel) responde `/t/:slug`, `/u/:apodo` y `/unirse/:token` con el `index.html` del despliegue y una vista previa Open Graph propia (nombre y estado del torneo, del jugador o de la invitación), a partir de las funciones públicas de Supabase. Las demás rutas usan la vista previa general de `index.html` y `public/og-image.png`. «Compartir» en la app es `src/components/ui/ShareButton.tsx`. Ver `docs/decisions/0010-vista-previa-al-compartir.md`.
+`api/share.ts` (función de Vercel) responde `/t/:slug`, `/u/:apodo`, `/unirse/:token`, `/e/:id` y `/s/:id` con el `app.html` del despliegue y una vista previa Open Graph propia (torneo, jugador, invitación, evento o sede), a partir de las funciones públicas de Supabase. Las demás rutas usan la vista previa general y `public/og-image.png`. «Compartir» en la app es `src/components/ui/ShareButton.tsx`. Ver `docs/decisions/0010-vista-previa-al-compartir.md`.
+
+### Buscadores
+
+Al compilar, `scripts/paginas-publicas.ts` escribe un HTML por página pública (`/`, `/en`, `/about`, `/trial`, `/privacy`, `/terms`) con su título, descripción y canónica, y `app.html` (`noindex`) para las demás rutas y el service worker. `/en` es la portada en inglés. Ver `docs/decisions/0018-paginas-para-buscadores.md`.
 
 ### Analítica
 

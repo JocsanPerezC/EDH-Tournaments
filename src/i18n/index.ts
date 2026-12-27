@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
+import { initialLanguage } from '@/i18n/initialLanguage';
 
 export const supportedLanguages = ['es', 'en'] as const;
 
@@ -10,15 +11,19 @@ const resources = {
   en: { translation: en },
 };
 
-const initialLanguage =
+const startLanguage =
   typeof window === 'undefined'
     ? 'es'
-    : (localStorage.getItem('torneos-tcg.language') ??
-      (navigator.language.startsWith('en') ? 'en' : 'es'));
+    : initialLanguage({
+        stored: localStorage.getItem('torneos-tcg.language'),
+        pathname: window.location.pathname,
+        browser: navigator.language,
+        userAgent: navigator.userAgent,
+      });
 
 void i18n.use(initReactI18next).init({
   resources,
-  lng: initialLanguage,
+  lng: startLanguage,
   fallbackLng: 'es',
   interpolation: { escapeValue: false },
 });

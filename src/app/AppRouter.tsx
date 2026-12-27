@@ -23,7 +23,8 @@ function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, name: K) {
 }
 const landing = () => import('@/features/landing/LandingPage');
 // En la portada, la descarga del landing empieza en paralelo con el arranque de React.
-if (typeof window !== 'undefined' && window.location.pathname === '/') void landing();
+if (typeof window !== 'undefined' && ['/', '/en'].includes(window.location.pathname))
+  void landing();
 const legal = () => import('@/features/legal/LegalPages');
 const auth = () => import('@/features/auth/AuthPage');
 const tournaments = () => import('@/features/tournaments/routes');
@@ -98,6 +99,7 @@ export function AppRouter() {
       <Suspense fallback={<RouteLoading />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/en" element={<LandingPage />} />
           <Route path="/trial" element={<TrialPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />

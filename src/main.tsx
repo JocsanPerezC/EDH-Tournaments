@@ -18,4 +18,10 @@ window.addEventListener('vite:preloadError', (event) => {
   if (reloadForStaleChunk()) event.preventDefault();
 });
 
-createRoot(document.getElementById('root')!).render(<App />);
+const root = document.getElementById('root')!;
+const start = () => createRoot(root).render(<App />);
+// Las portadas traen su texto en el HTML (scripts/paginas-publicas.ts): se queda a la vista hasta
+// que el landing está descargado, en lugar de dejar la pantalla en blanco.
+if (root.querySelector('.static-home'))
+  void import('@/features/landing/LandingPage').then(start, start);
+else start();

@@ -44,8 +44,36 @@
       "destination": "/api/share?kind=unirse&id=:id"
     },
     {
+      "source": "/e/:id",
+      "destination": "/api/share?kind=e&id=:id"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/share?kind=s&id=:id"
+    },
+    {
+      "source": "/en",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/trial",
+      "destination": "/trial/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

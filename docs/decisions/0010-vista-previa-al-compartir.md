@@ -13,6 +13,8 @@ Los organizadores comparten la vista pública, la invitación y los perfiles por
 - La imagen es la misma para todo el sitio; el nombre y el estado van en el título y la descripción. Una imagen por torneo necesitaría `@vercel/og` y se descartó por ahora.
 - En la app, «Compartir» (`src/components/ui/ShareButton.tsx`) abre el menú de compartir del sistema (celular y computadora; en Windows, el de Windows) y, donde el navegador no lo ofrece (Firefox de escritorio), copia el enlace. Está en el Resumen del torneo (`PublicLinkPanel`, con Copiar y Vista pública) y en la vista pública.
 
+> Desde la [decisión 0018](0018-paginas-para-buscadores.md), la función parte de `app.html` y responde también `/e/:id` y `/s/:id`.
+
 ## Consecuencias
 
 - La función lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (o sus nombres `NEXT_PUBLIC_*`) de las variables de Vercel en tiempo de ejecución: deben estar disponibles para las funciones, no solo para el build.

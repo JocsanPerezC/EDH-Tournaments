@@ -45,6 +45,32 @@ describe('previewFor', () => {
     ).toMatch(/Sin cupos libres/);
   });
 
+  it('describe un evento sin nombrar una sede privada, y solo muestra en buscadores los públicos', () => {
+    const event = {
+      name: 'Jueves de Commander',
+      format: 'Commander',
+      venue: 'El Dado',
+      venuePublic: true,
+      canton: 'Escazú',
+      province: 'San José',
+      visibility: 'public',
+    };
+    const preview = previewFor('e', event);
+    expect(preview?.title).toBe('Jueves de Commander · Commander · EDH Tournaments');
+    expect(preview?.description).toMatch(/^El Dado, Escazú, San José\./);
+    expect(preview?.indexed).toBe(true);
+    const hidden = previewFor('e', { ...event, venuePublic: false, visibility: 'unlisted' });
+    expect(hidden?.description).not.toContain('El Dado');
+    expect(hidden?.indexed).toBe(false);
+  });
+
+  it('describe una sede con su lugar', () => {
+    const preview = previewFor('s', { name: 'El Dado', canton: 'Escazú', province: 'San José' });
+    expect(preview?.title).toBe('El Dado · Torneos de Commander · EDH Tournaments');
+    expect(preview?.description).toMatch(/^Escazú, San José\./);
+    expect(preview?.indexed).toBe(true);
+  });
+
   it('no inventa vista previa sin datos', () => {
     expect(previewFor('t', null)).toBeUndefined();
     expect(previewFor('u', 'texto')).toBeUndefined();
@@ -56,6 +82,7 @@ describe('injectPreview', () => {
   const html = [
     '<html><head>',
     '<title>EDH Tournaments</title>',
+    '<meta name="robots" content="noindex" />',
     '<!-- vista-previa -->',
     '<meta property="og:title" content="General" />',
     '<!-- /vista-previa -->',
@@ -76,6 +103,18 @@ describe('injectPreview', () => {
     expect(result).toContain('content="https://example.test/og-image.png"');
     expect(result).toContain('<div id="root"></div>');
     expect(result.match(/<!-- vista-previa -->/g)).toHaveLength(1);
+  });
+
+  it('deja aparecer en buscadores solo lo que lo permite', () => {
+    const inject = (kind: 't' | 'u', data: object) =>
+      injectPreview(
+        html,
+        previewFor(kind, data)!,
+        'https://example.test/x',
+        'https://example.test',
+      );
+    expect(inject('t', { name: 'Liga', format: 'cEDH' })).toContain('content="index, follow"');
+    expect(inject('u', { nickname: 'bruno' })).toContain('content="noindex"');
   });
 
   it('escapa el HTML de los nombres', () => {

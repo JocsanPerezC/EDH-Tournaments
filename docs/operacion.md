@@ -122,7 +122,7 @@ La app sigue funcionando mientras las más nuevas están pendientes: la forma de
 
 ## Despliegue
 
-En Vercel: configurar las variables `VITE_` del proyecto y publicar `dist/`. [vercel.json](../vercel.json) redirige todas las rutas a `index.html` para el enrutamiento del navegador. Vercel Web Analytics se activa solo al desplegar.
+En Vercel: configurar las variables `VITE_` del proyecto y publicar `dist/`. [vercel.json](../vercel.json) sirve el HTML propio de cada página pública y `app.html` en las demás rutas, para el enrutamiento del navegador. Vercel Web Analytics se activa solo al desplegar.
 
 ### App instalable (PWA)
 

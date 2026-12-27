@@ -1,0 +1,54 @@
+/* Portada en HTML (scripts/paginas-publicas.ts): se ve un instante mientras se descarga el landing. */
+.static-home {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+  color: var(--foreground);
+  line-height: 1.6;
+}
+.static-home > header {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  /* Como la mesa verde del landing y de lado a lado, para que el cambio no se note. */
+  margin-inline: calc(50% - 50vw);
+  padding-inline: 1.25rem;
+  background: #1c7f57;
+  color: #fff;
+}
+.static-home > header p {
+  max-width: 40rem;
+}
+.static-home :is(h1, h2, h3) {
+  font-weight: 700;
+  line-height: 1.15;
+}
+.static-home h1 {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+}
+.static-home h2 {
+  margin-top: 2.5rem;
+  font-size: 1.6rem;
+}
+.static-home h3 {
+  margin-top: 1.25rem;
+}
+.static-home ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.static-home nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.static-home a {
+  text-decoration: underline;
+}
+.static-home > footer {
+  margin-top: 3rem;
+  font-size: var(--app-text-sm);
+}

@@ -5,7 +5,7 @@
  * la página no se vea clara un instante; si cambias la clave o las rutas, cámbialas también ahí.
  */
 const STORAGE_KEY = 'torneos-tcg.theme';
-const LIGHT_ONLY_PATHS = ['/', '/about', '/privacy', '/terms'];
+const LIGHT_ONLY_PATHS = ['/', '/en', '/about', '/privacy', '/terms'];
 const THEME_COLORS = { light: '#fcfaec', dark: '#1a1813' };
 
 export function darkModeSetting(): boolean {

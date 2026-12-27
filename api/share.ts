@@ -2,9 +2,10 @@
  * Vista previa al compartir (Open Graph y Twitter) de los enlaces públicos.
  *
  * WhatsApp, Discord y compañía no ejecutan JavaScript: leen las etiquetas del HTML. vercel.json
- * reescribe /t/:slug, /u/:apodo y /unirse/:token a esta función, que toma el index.html del
- * despliegue y cambia el bloque entre `<!-- vista-previa -->` y `<!-- /vista-previa -->` por uno
- * con el nombre del torneo, del jugador o de la invitación. La app carga igual que siempre.
+ * reescribe /t/:slug, /u/:apodo, /unirse/:token, /e/:id (evento) y /s/:id (sede) a esta función,
+ * que toma el app.html del despliegue y cambia el bloque entre `<!-- vista-previa -->` y `<!-- /vista-previa -->` por uno
+ * con el nombre de lo que se comparte. La app carga igual que siempre.
+ * Los perfiles, las invitaciones y los eventos no listados piden a los buscadores no mostrarlos.
  * Si algo falla (Supabase, enlace inexistente), deja la vista previa general del sitio.
  *
  * Solo usa la clave pública (anon) y funciones que ya están abiertas a `anon`.
@@ -14,8 +15,10 @@ const SITE = 'EDH Tournaments';
 const IMAGE = '/og-image.png';
 const PREVIEW_BLOCK = /<!-- vista-previa -->[\s\S]*?<!-- \/vista-previa -->/;
 
-type Kind = 't' | 'u' | 'unirse';
-export type Preview = { title: string; description: string };
+const ROBOTS = /<meta name="robots" content="[^"]*" \/>/;
+
+type Kind = 't' | 'u' | 'unirse' | 'e' | 's';
+export type Preview = { title: string; description: string; indexed?: boolean };
 type Row = Record<string, unknown>;
 
 const escapeHtml = (value: string) =>
@@ -26,6 +29,8 @@ const escapeHtml = (value: string) =>
 
 const plural = (count: number, one: string, other: string) =>
   `${count} ${count === 1 ? one : other}`;
+
+const placeText = (parts: unknown[]) => parts.filter(Boolean).join(', ');
 
 /** Título y descripción de cada tipo de enlace, a partir de lo que devuelve Supabase. */
 export function previewFor(kind: Kind, data: unknown): Preview | undefined {
@@ -45,6 +50,7 @@ export function previewFor(kind: Kind, data: unknown): Preview | undefined {
     return {
       title: `${String(tournament.name)} · ${SITE}`,
       description: `${String(tournament.format)} · ${plural(players, 'jugador', 'jugadores')} · ${status}.`,
+      indexed: true,
     };
   }
   if (kind === 'u') {
@@ -54,6 +60,25 @@ export function previewFor(kind: Kind, data: unknown): Preview | undefined {
     return {
       title: `${String(profile.nickname)} · Perfil de jugador · ${SITE}`,
       description: `${plural(history.length, 'torneo', 'torneos')} · ${plural(wins, 'victoria', 'victorias')}. Mira su historial, sus comandantes y sus estadísticas.`,
+    };
+  }
+  if (kind === 'e') {
+    const event = data as Row;
+    // El nombre de una sede privada no sale en la vista previa.
+    const place = [event.venuePublic ? event.venue : '', event.canton, event.province];
+    return {
+      title: `${String(event.name)} · ${String(event.format)} · ${SITE}`,
+      description: `${placeText(place)}. Mira las fechas, los torneos y la clasificación del evento.`,
+      indexed: event.visibility === 'public',
+    };
+  }
+  if (kind === 's') {
+    const venue = data as Row;
+    const place = placeText([venue.canton, venue.province]);
+    return {
+      title: `${String(venue.name)} · Torneos de Commander · ${SITE}`,
+      description: `${place}. Mira los eventos y torneos de ${String(venue.name)}, y cómo llegar.`,
+      indexed: true,
     };
   }
   const invitation = (Array.isArray(data) ? data[0] : data) as Row | undefined;
@@ -67,7 +92,7 @@ export function previewFor(kind: Kind, data: unknown): Preview | undefined {
   };
 }
 
-/** Cambia el bloque de la vista previa, el título y la dirección canónica del index.html. */
+/** Cambia la vista previa, el título, la dirección canónica y el permiso a los buscadores. */
 export function injectPreview(html: string, preview: Preview, pageUrl: string, origin: string) {
   const title = escapeHtml(preview.title);
   const description = escapeHtml(preview.description);
@@ -94,14 +119,20 @@ export function injectPreview(html: string, preview: Preview, pageUrl: string, o
     '<!-- /vista-previa -->',
   ].join('\n    ');
   return html
-    .replace(PREVIEW_BLOCK, block)
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+    .replace(
+      ROBOTS,
+      `<meta name="robots" content="${preview.indexed ? 'index, follow' : 'noindex'}" />`,
+    )
+    .replace(PREVIEW_BLOCK, () => block)
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`);
 }
 
 const RPC: Record<Kind, { name: string; body: (id: string) => Row }> = {
   t: { name: 'get_public_tournament', body: (id) => ({ slug: id }) },
   u: { name: 'get_public_profile', body: (id) => ({ p_nickname: id }) },
   unirse: { name: 'get_joinable_tournament', body: (id) => ({ p_token: id }) },
+  e: { name: 'get_event', body: (id) => ({ event_id: id }) },
+  s: { name: 'get_public_venue', body: (id) => ({ venue_id: id }) },
 };
 
 async function loadData(kind: Kind, id: string) {
@@ -126,7 +157,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const kind = url.searchParams.get('kind') as Kind | null;
   const id = url.searchParams.get('id') ?? '';
-  const page = await fetch(new URL('/index.html', url.origin));
+  const page = await fetch(new URL('/app.html', url.origin));
   let html = await page.text();
   if (kind && kind in RPC && id) {
     try {
