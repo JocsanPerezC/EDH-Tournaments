@@ -50,7 +50,7 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - **Pods of 3 to 5 players.** Pairing avoids repeat opponents first, then groups players with similar scores.
 - **House rules**: track kills, first blood and how each table was won (combat, commander damage, combo, poison…), plus informational rules for the public page: max bracket, proxies, banlist and mulligan.
 - **Round control**: draft, start, timer and a "3/6 tables" progress count. In the draft, move players between tables by dragging or by tapping a player and picking a table. The latest round can be reopened to fix a result.
-- **Fast results per table**: "Who won the table?" marks everyone else as a loss in one tap, then points, kills and the time the table finished (recorded automatically, editable). Errors show next to each field, saved tables fold into a compact summary, and each table shows whether it was really saved, with a retry if the connection fails. A round only closes once every table has valid results, and it tells you which ones are missing.
+- **Fast results per table**: "Who won?" marks everyone else as a loss in one tap (two winners in Dual Commander, one or all the others in Archenemy), then points, kills and the time the table finished (recorded automatically, editable). Errors show next to each field, saved tables fold into a compact summary, and each table shows whether it was really saved, with a retry if the connection fails. A round only closes once every table has valid results, and it tells you which ones are missing.
 - **Live standings**, ranked by points, then wins, draws, fewer losses, win rate, kills and the average points of the opponents faced. Players tied on everything share the place. An info button explains the order, and an informational "average win time" column shows how fast each player wins.
 - **Battle log** with the player of the tournament, records with clear owners (hunter, unstoppable, fastest win, best round…), tables of the night, records still up for grabs, and how the tournament was won.
 - **Organizer statistics** across all their tournaments: recent champions, regular players, most played commanders with their win rate, and how games are won. Filter them by event to see attendance, newcomers and who came back.
@@ -62,7 +62,7 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - Join with an invitation link (`/unirse/:token`), the manual code or a QR.
 - **Explore** events and venues in a list or on a map, by city, distance, date, format or bracket.
 - **Decks** (in your profile, `/perfil`): save your Moxfield or Archidekt deck links with their commander, searched on Scryfall. Optionally pick the deck you play in each tournament, until the first round starts; its commander shows next to your name in the standings.
-- **My profile** (`/perfil`): win rate, recent form, best result, win time, favorite way to win, and a history tab with your place and points in every tournament and event.
+- **My profile** (`/perfil`): win rate, recent form, best result, win time, favorite way to win, and a history tab with your place and points in every tournament and event. Search and filter both your history and your decks.
 - **Friends** (`/amigos`): send a request by nickname, or from the tables and standings of a tournament you are viewing.
 - **Profile** (`/u/:nickname`): your stats, history and decks from public tournaments. You choose who sees it: only you, your friends (the default) or everyone. Never your email or name.
 - **Life counter** (`/contador`) for 2 to 6 players, with commander damage, poison, commander tax, monarch and initiative, plus dice, coin flip and a "who goes first" roulette.
@@ -92,12 +92,18 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
     <td colspan="2" align="center"><b>Events</b>: next date, path of tournaments and venue</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/rounds.webp" alt="A round in progress: one table saved and folded, another being recorded with Who won the table?" /></td>
+    <td width="50%"><img src="docs/images/rounds.webp" alt="A round in progress: one table saved and folded, another being recorded with Who won?" /></td>
     <td width="50%"><img src="docs/images/standings.webp" alt="Live standings with the podium and full ranking table" /></td>
   </tr>
   <tr>
     <td align="center"><b>Rounds</b>: progress, saved tables and one-tap results</td>
     <td align="center"><b>Standings</b>: podium and full ranking, updated live</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/profile.webp" alt="A player profile with statistics, history and decks" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Player profile</b>: statistics, history and decks</td>
   </tr>
 </table>
 
@@ -127,7 +133,7 @@ New accounts pick `player` or `organizer` on first sign-in. Accounts that arrive
 src/
 ├── app/          Bootstrapping, routes (AppRouter.tsx) and form limits
 ├── features/     One folder per screen or area (tournaments, events, venues, player, admin, landing…)
-├── components/   Shared pieces: ui/, layout/, feedback/, tournament/, venues/ and decks/
+├── components/   Shared pieces: ui/, layout/, feedback/, tournament/, venues/, decks/ and player/
 ├── domain/       Pure logic: tables, pairing, scoring, events, statistics, timing and their tests
 ├── state/        Auth and tournament contexts, with the tournament actions split by topic
 ├── data/         Supabase repositories
