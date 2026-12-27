@@ -106,8 +106,10 @@
     order: 0;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (max-height: 720px) {
-  html:not(.reduce-motion) .intro__try-note {
-    display: none;
+/* En pantallas bajas queda solo la flecha, para que no choque con el aviso de los asientos. */
+@media (max-height: 720px) {
+  .intro__hint {
+    bottom: 3%;
+    font-size: 0;
   }
 }

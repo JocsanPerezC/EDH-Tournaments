@@ -83,6 +83,20 @@
 .venue-dialog {
   max-width: 43rem;
 }
+/* Tienda abierta desde el landing. */
+.store-dialog {
+  max-width: 34rem;
+}
+.store-dialog__body {
+  display: grid;
+  gap: 1rem;
+}
+.store-dialog__body > img {
+  width: 100%;
+  height: clamp(8rem, 28vh, 13rem);
+  border-radius: var(--app-radius-md);
+  object-fit: cover;
+}
 .venue-card {
   grid-template-rows: auto 1fr auto;
   gap: 0.6rem;

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Skull } from 'lucide-react';
 import { LandingActions } from '@/features/landing/components/LandingActions';
@@ -13,8 +14,17 @@ const START: Seat[] = [
   { name: 'Tomás', kills: 1, points: 6, seat: 'west', color: 'red' },
 ];
 
-/** Tiendas que ya usan la app (nombres propios, sin traducir). */
-const STORES = ['ARRLEYY TCG CENTER', 'Imperium hobby store'];
+/** Tiendas que ya usan la app (nombres propios, sin traducir), con el id de su sede pública. */
+const STORES = [
+  { id: '6d95222b-d5c4-4335-ae90-c95f7186c50d', name: 'ARRLEYY TCG CENTER' },
+  { id: '22fe3f94-2030-417d-af32-4c3fdab8327c', name: 'Imperium hobby store' },
+];
+
+const StoreDialog = lazy(() =>
+  import('@/features/landing/components/StoreDialog').then((module) => ({
+    default: module.StoreDialog,
+  })),
+);
 
 const MASK_FROM = 6000;
 const MASK_TO = 26;
@@ -31,8 +41,24 @@ export function IntroScene() {
   const flipState = useRef<Flip.FlipState | null>(null);
   const [seats, setSeats] = useState(START);
   const [bump, setBump] = useState({ name: '', count: 0 });
+  const [store, setStore] = useState<(typeof STORES)[number]>();
   const standings = [...seats].sort(byStanding);
   const rankOf = (name: string) => standings.findIndex((seat) => seat.name === name) + 1;
+
+  // El nombre abre un diálogo; con Ctrl o el botón central sigue llevando a la página de la sede.
+  const storeLink = (item: (typeof STORES)[number]) => (
+    <Link
+      to={'/s/' + item.id}
+      aria-haspopup="dialog"
+      onClick={(event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setStore(item);
+      }}
+    >
+      {item.name}
+    </Link>
+  );
 
   // Tocar un asiento suma una kill (y un punto); la mini clasificación se reordena sola.
   const addKill = (name: string) => {
@@ -235,8 +261,8 @@ export function IntroScene() {
                 {t('landing.intro.titleSecond')}
               </span>
             </h1>
+            <p className="intro__explanation">{t('landing.intro.explanation')}</p>
             <LandingActions className="intro__actions" />
-            <p className="intro__try-note">{t('landing.intro.tryNote')}</p>
             <p className="intro__tap-hint" aria-hidden="true">
               {t('landing.intro.tapHint')}
             </p>
@@ -256,11 +282,16 @@ export function IntroScene() {
           <p className="intro__description">{t('landing.intro.description')}</p>
           <LandingActions className="intro__actions intro__actions--final" />
           <p className="intro__trusted">
-            {t('landing.intro.trustedBy')} <strong>{STORES[0]}</strong>{' '}
-            {t('landing.intro.trustedJoin')} <strong>{STORES[1]}</strong>
+            {t('landing.intro.trustedBy')} {storeLink(STORES[0])} {t('landing.intro.trustedJoin')}{' '}
+            {storeLink(STORES[1])}
           </p>
         </div>
       </div>
+      {store && (
+        <Suspense fallback={null}>
+          <StoreDialog store={store} onClose={() => setStore(undefined)} />
+        </Suspense>
+      )}
     </section>
   );
 }

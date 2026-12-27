@@ -243,8 +243,8 @@ export const landing = {
     titleAccent: 'cartas',
     titleAfter: '.',
     titleSecond: 'Nosotros llevamos las cuentas.',
-    tryNote:
-      'Pruébalo sin cuenta. Para tus torneos creas la tuya; tus jugadores no la necesitan: los agregas con su nombre.',
+    explanation:
+      'Arma las mesas, anota los puntos y comparte la clasificación. Gratis y sin instalar nada.',
     tapHint: 'Toca un asiento para sumar una kill',
     seatsLabel: 'Mesa de ejemplo con cuatro jugadores',
     seatAction: 'Sumar una kill a {{name}}: va de {{rank}}.º con {{points}} puntos.',

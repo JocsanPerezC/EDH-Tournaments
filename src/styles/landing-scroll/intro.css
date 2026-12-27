@@ -105,9 +105,17 @@
   font-weight: 600;
   line-height: 1.5;
 }
-.intro__trusted strong {
+.intro__trusted a {
   color: var(--foreground);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+.intro__trusted a:hover {
+  color: var(--accent);
 }
 .intro__scene {
   position: absolute;

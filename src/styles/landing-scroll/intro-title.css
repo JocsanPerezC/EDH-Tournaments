@@ -58,16 +58,23 @@
   line-height: 1.1;
   text-shadow: 2px 3px 0 rgba(17, 17, 17, 0.28);
 }
-.intro__try-note,
+.intro__explanation,
 .intro__tap-hint {
   margin: 0;
   color: #fff;
-  font-size: var(--app-text-md);
-  font-weight: 600;
   text-shadow: 1px 2px 0 rgba(17, 17, 17, 0.25);
+}
+.intro__explanation {
+  max-width: 34rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
 }
 .intro__tap-hint {
   font-size: var(--app-text-sm);
+  font-weight: 600;
   transform: rotate(-1.5deg);
 }
 .intro__hint {

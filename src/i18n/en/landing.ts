@@ -240,8 +240,8 @@ export const landing = {
     titleAccent: 'cards',
     titleAfter: '.',
     titleSecond: 'We keep score.',
-    tryNote:
-      'Try it without an account. Create one for your tournaments; your players don’t need one: add them by name.',
+    explanation:
+      'Set up the tables, record the points and share the standings. Free, with nothing to install.',
     tapHint: 'Tap a seat to add a kill',
     seatsLabel: 'Example table with four players',
     seatAction: 'Add a kill to {{name}}: currently #{{rank}} with {{points}} points.',
