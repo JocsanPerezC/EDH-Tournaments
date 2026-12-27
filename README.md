@@ -164,6 +164,7 @@ The project docs are in Spanish.
 | [docs/auditoria-visual.md](docs/auditoria-visual.md) | Visual normalization: done and pending.       |
 | [docs/pendientes.md](docs/pendientes.md)             | Product backlog.                              |
 | [AGENTS.md](AGENTS.md)                               | Rules for coding agents.                      |
+| [SECURITY.md](SECURITY.md)                           | How to report a security problem.             |
 
 ## License
 
