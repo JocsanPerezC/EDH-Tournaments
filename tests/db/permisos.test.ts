@@ -69,6 +69,7 @@ describe('Permisos generales', () => {
       'record_legal_consent',
       'report_app_error', // Limitada, y solo escribe: ver errores.test.ts.
       'save_tournament_snapshot', // Respeta RLS.
+      'send_feedback', // Limitada, y solo escribe: ver comentarios.test.ts.
       'set_my_tournament_deck',
       'tournament_deck_locked',
     ]);

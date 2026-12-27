@@ -6,6 +6,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MapPinned,
+  MessageCircle,
   Trophy,
   UserCheck,
   Users,
@@ -63,6 +64,12 @@ export function adminSections(
     { id: 'activity', label: i18n.t('app.admin.tabs.activity'), icon: Activity },
     ...(isSuperAdmin
       ? [
+          {
+            id: 'feedback' as const,
+            label: i18n.t('app.admin.tabs.feedback'),
+            icon: MessageCircle,
+            count: overview?.feedback?.filter((item) => !item.resolved).length,
+          },
           { id: 'access' as const, label: i18n.t('app.admin.tabs.access'), icon: KeyRound },
           {
             id: 'errors' as const,

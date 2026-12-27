@@ -96,6 +96,7 @@ export const admin = {
       activity: 'Activity',
       access: 'Sign-ins',
       errors: 'Errors',
+      feedback: 'Comments',
     },
     tabsShort: {
       players: 'Players',
@@ -156,6 +157,33 @@ export const admin = {
       empty: 'No venues match.',
       hideConfirm:
         'Hide “{{name}}”? It will no longer appear in Explore, and its organizer will not be able to publish it until you show it again.',
+    },
+    feedback: {
+      search: 'Search comments',
+      message: 'Comment',
+      from: 'From',
+      date: 'Date',
+      anonymous: 'Anonymous',
+      none: 'There are no pending comments.',
+      empty: 'No comments match.',
+      resolve: 'Mark as handled',
+      reopen: 'Move back to pending',
+      resolvedToast: 'Comment handled.',
+      reopenedToast: 'The comment is pending again.',
+      delete: 'Delete comment',
+      deleteConfirm: 'It will be deleted permanently.',
+      deletedToast: 'Comment deleted.',
+      notReady: 'Comments could not be loaded. Check that migration 20270113120000 is applied.',
+      filters: {
+        open: 'Pending',
+        resolved: 'Handled',
+        all: 'All',
+      },
+      kinds: {
+        idea: 'Idea',
+        problem: 'Problem',
+        question: 'Question',
+      },
     },
     errors: {
       search: 'Search errors',

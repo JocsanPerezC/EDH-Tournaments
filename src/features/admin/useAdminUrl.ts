@@ -14,6 +14,7 @@ const SECTION_SLUGS: Record<AdminTab, string> = {
   activity: 'actividad',
   access: 'accesos',
   errors: 'errores',
+  feedback: 'comentarios',
 };
 
 /**

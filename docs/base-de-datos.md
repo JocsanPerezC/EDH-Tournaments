@@ -15,7 +15,7 @@ auth.users ─ profiles ─┬─ tournaments ─┬─ players ─────�
                        │                   └─ event_exceptions
                        ├─ decks
                        ├─ login_accesses · failed_login_attempts
-                       └─ admin_audit_log · app_errors (última cuenta afectada)
+                       └─ admin_audit_log · app_errors (última cuenta afectada) · feedback (quien escribió)
 ```
 
 ## Tablas
@@ -61,6 +61,7 @@ Todas tienen RLS activada.
 | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `admin_audit_log` | Actividad: cuentas, torneos, eventos, sedes y acciones administrativas. La escriben triggers y la Edge Function. |
 | `app_errors`      | Errores inesperados de la app, agrupados por huella, con cuántas veces pasaron y si están resueltos.             |
+| `feedback`        | Comentarios enviados desde la portada: tipo, mensaje, nombre y correo opcional (o la cuenta) y si ya se atendió. |
 
 Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_accesses` (último acceso por cuenta) y `published_tournament_snapshot` (sin uso en la app).
 
@@ -77,6 +78,7 @@ Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_ac
 | `tournament_join_links`                   | Por RPC                                       | —       | Por RPC                                               | Solo con el token o el código                               |
 | `admin_audit_log`                         | —                                             | Lee     | Lee                                                   | Nada                                                        |
 | `app_errors`                              | —                                             | —       | Lee y resuelve                                        | Solo envía, con `report_app_error`                          |
+| `feedback`                                | —                                             | —       | Lee, marca como atendido y borra                      | Solo envía, con `send_feedback`                             |
 | `login_accesses`, `failed_login_attempts` | —                                             | —       | Por Edge Function o RPC                               | Nada                                                        |
 
 Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`), `is_super_admin()` e `is_tournament_owner(id)`. Un rol sin confirmar (`role_locked = false`) no puede organizar ni inscribirse.
@@ -95,6 +97,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_venue_areas`                                                                                           |
 | Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
 | Errores           | `report_app_error` (anon)                                                                                                                                                                                               |
+| Comentarios       | `send_feedback` (anon)                                                                                                                                                                                                  |
 
 Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
 

@@ -10,6 +10,73 @@
 .faq-notebook header {
   align-self: start;
 }
+.faq-notebook__ask {
+  margin-top: 1.25rem;
+}
+.faq-notebook__ask button {
+  gap: 0.5rem;
+}
+/* Formulario de comentarios; se abre en un diálogo. */
+.feedback-form,
+.feedback-form__field {
+  display: grid;
+}
+.feedback-form {
+  gap: 1.1rem;
+}
+.feedback-form__field {
+  gap: 0.35rem;
+}
+.feedback-form__person {
+  display: grid;
+  align-items: start;
+  gap: 1.1rem 0.8rem;
+}
+@media (min-width: 640px) {
+  .feedback-form__person {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.feedback-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.feedback-form legend {
+  margin-bottom: 0.4rem;
+}
+.feedback-form legend,
+.feedback-form__field label {
+  font-weight: 600;
+}
+.feedback-form fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+.feedback-form fieldset span {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: 0.95rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  cursor: pointer;
+}
+.feedback-form fieldset input:checked + span {
+  border-color: var(--foreground);
+  background: var(--highlight);
+}
+.feedback-form fieldset input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.feedback-form textarea {
+  height: auto;
+  padding-block: 0.6rem;
+}
+.feedback-form small {
+  color: var(--ink-soft);
+}
 .faq-notebook__accordion {
   padding: 1rem 1rem 0.45rem;
 }

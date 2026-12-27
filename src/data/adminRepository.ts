@@ -3,6 +3,7 @@ import { eventStatus, type EventSeries } from '@/domain/events';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import type { Venue } from '@/domain/venues';
 import type { ErrorKind } from '@/lib/errors/report';
+import type { Feedback, FeedbackKind } from '@/data/feedbackRepository';
 import { loadSupabase } from '@/lib/supabase/client';
 
 export type AppRole = 'player' | 'organizer' | 'admin' | 'super_admin';
@@ -110,6 +111,8 @@ export type AdminOverview = {
   venues?: AdminVenue[];
   /** Vacío para un admin; sin valor si falta la migración 20270102120000. */
   errors?: AppError[];
+  /** Vacío para un admin; sin valor si falta la migración 20270112120000. */
+  feedback?: Feedback[];
 };
 
 export type Row = Record<string, unknown>;
@@ -133,6 +136,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     eventsResponse,
     venuesResponse,
     errorsResponse,
+    feedbackResponse,
   ] = await Promise.all([
     db
       .from('profiles')
@@ -155,6 +159,7 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       .order('name'),
     db.from('venues').select('*').order('name'),
     db.from('app_errors').select('*').order('last_seen_at', { ascending: false }).limit(200),
+    db.from('feedback').select('*').order('created_at', { ascending: false }).limit(500),
   ]);
 
   if (profilesResponse.error) throw profilesResponse.error;
@@ -263,6 +268,16 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
       lastProfileId: row.last_profile_id ?? undefined,
       firstSeenAt: row.first_seen_at,
       lastSeenAt: row.last_seen_at,
+      resolved: row.resolved_at !== null,
+    })),
+    feedback: feedbackResponse.data?.map((row): Feedback => ({
+      id: row.id,
+      kind: row.kind as FeedbackKind,
+      message: row.message,
+      name: row.name ?? undefined,
+      email: row.email ?? undefined,
+      profileId: row.profile_id ?? undefined,
+      createdAt: row.created_at,
       resolved: row.resolved_at !== null,
     })),
   };

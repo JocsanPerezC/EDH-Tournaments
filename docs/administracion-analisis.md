@@ -166,6 +166,10 @@ Solo se montan al abrir su sección: son las únicas que descargan los torneos c
 
 Registro de `admin_audit_log` (hasta 500 entradas): fecha, responsable, acción, objetivo y detalle (rol anterior → nuevo, campos cambiados, motivo de suspensión u organizador del torneo). Búsqueda, filtro por acción a la derecha, orden y paginación. Las cuentas que siguen existiendo se abren desde el registro. Visible para `admin` y `super_admin`.
 
+### Comentarios (solo `super_admin`)
+
+Ideas, problemas y preguntas enviados desde la portada, con la cuenta o el correo de quien escribió. Muestra primero los pendientes; se marcan como atendidos o se borran.
+
 ### Accesos (solo `super_admin`)
 
 Periodo de 7, 30 o 90 días a la derecha; totales de accesos, cuentas que entraron e intentos fallidos; accesos e intentos fallidos por día (UTC); rankings por país, navegador y dispositivo; cuentas inactivas (sin entrar en 30, 60 o 90 días, a partir de `list`) e intentos fallidos recientes con correo e IP enmascarados.

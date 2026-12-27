@@ -128,6 +128,26 @@ export const showcaseAdminOverview: AdminOverview = {
     hidden,
     eventCount: 1,
   })),
+  feedback: [
+    {
+      id: 3,
+      kind: 'idea',
+      message:
+        'Estaría buenísimo poder imprimir las mesas de la ronda.\nEn la tienda las pegamos en la pared.',
+      profileId: 'acc-1',
+      createdAt: '2026-11-25T19:12:00Z',
+      resolved: false,
+    },
+    {
+      id: 2,
+      kind: 'question',
+      message: '¿Puedo organizar un torneo de otro formato?',
+      name: 'Ana Vargas',
+      email: 'ana@example.com',
+      createdAt: '2026-11-25T17:40:00Z',
+      resolved: false,
+    },
+  ],
   errors: [
     {
       id: 1,

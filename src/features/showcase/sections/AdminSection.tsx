@@ -14,6 +14,7 @@ import {
   UserCheck,
   Users,
   MapPinned,
+  MessageCircle,
 } from 'lucide-react';
 import { AuthenticatedShell } from '@/components/layout/AuthenticatedShell';
 import type { AdminTab } from '@/features/admin/adminCache';
@@ -28,6 +29,7 @@ import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminT
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
+import { AdminFeedback } from '@/features/admin/components/AdminFeedback';
 import { AdminErrors } from '@/features/admin/components/AdminErrors';
 import { AdminVenues } from '@/features/admin/components/AdminVenues';
 import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
@@ -68,6 +70,7 @@ export function AdminSection() {
       icon: Database,
     },
     { id: 'activity', label: t('app.admin.tabs.activity'), icon: Activity },
+    { id: 'feedback', label: t('app.admin.tabs.feedback'), icon: MessageCircle, count: 2 },
     { id: 'access', label: t('app.admin.tabs.access'), icon: KeyRound },
     { id: 'errors', label: t('app.admin.tabs.errors'), icon: Bug, count: 2 },
   ];
@@ -252,6 +255,18 @@ export function AdminSection() {
       </Variant>
       <Variant label="AdminVenues">
         <AdminVenues venues={overview.venues ?? []} profilesById={profilesById} {...list} />
+      </Variant>
+      <Variant label="AdminFeedback">
+        <AdminFeedback
+          feedback={overview.feedback ?? []}
+          profilesById={profilesById}
+          search=""
+          filter=""
+          page={1}
+          onChange={noop}
+          onOpenAccount={noop}
+          onChanged={async () => undefined}
+        />
       </Variant>
       <Variant label="AdminErrors">
         <AdminErrors

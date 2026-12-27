@@ -29,6 +29,7 @@ import { AdminHome } from '@/features/admin/components/AdminHome';
 import { AdminActivity } from '@/features/admin/components/AdminActivity';
 import { AdminEvents } from '@/features/admin/components/AdminEvents';
 import { AdminVenues } from '@/features/admin/components/AdminVenues';
+import { AdminFeedback } from '@/features/admin/components/AdminFeedback';
 import { AdminErrors } from '@/features/admin/components/AdminErrors';
 import { AdminAccess } from '@/features/admin/components/AdminAccess';
 import { AdminAccountDetail } from '@/features/admin/components/AdminAccountDetail';
@@ -139,7 +140,7 @@ export function AdminDashboard() {
 
   // Secciones solo de superadministración: un admin que llega con el enlace ve Inicio.
   const section: AdminTab =
-    (url.section === 'access' || url.section === 'errors') && !isSuperAdmin
+    ['access', 'errors', 'feedback'].includes(url.section) && !isSuperAdmin
       ? 'overview'
       : url.section;
   const search = url.get('q');
@@ -318,6 +319,21 @@ export function AdminDashboard() {
             search={search}
             filter={url.get('estado')}
             sortValue={url.get('orden')}
+            page={page}
+            onChange={url.update}
+            onOpenAccount={openAccount}
+            onChanged={refreshAll}
+          />
+        )}
+        {overview && section === 'feedback' && !overview.feedback && (
+          <section className="app-inline-error">{i18n.t('app.admin.feedback.notReady')}</section>
+        )}
+        {overview?.feedback && section === 'feedback' && (
+          <AdminFeedback
+            feedback={overview.feedback}
+            profilesById={profilesById}
+            search={search}
+            filter={url.get('estado')}
             page={page}
             onChange={url.update}
             onOpenAccount={openAccount}

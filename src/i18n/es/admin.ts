@@ -96,6 +96,7 @@ export const admin = {
       activity: 'Actividad',
       access: 'Accesos',
       errors: 'Errores',
+      feedback: 'Comentarios',
     },
     tabsShort: {
       players: 'Jugadores',
@@ -156,6 +157,34 @@ export const admin = {
       empty: 'No hay sedes que coincidan.',
       hideConfirm:
         '¿Ocultar «{{name}}»? Dejará de aparecer en Explorar y su organizador no podrá publicarla hasta que la muestres de nuevo.',
+    },
+    feedback: {
+      search: 'Buscar comentario',
+      message: 'Comentario',
+      from: 'De',
+      date: 'Fecha',
+      anonymous: 'Anónimo',
+      none: 'No hay comentarios pendientes.',
+      empty: 'No hay comentarios que coincidan.',
+      resolve: 'Marcar como atendido',
+      reopen: 'Volver a pendientes',
+      resolvedToast: 'Comentario atendido.',
+      reopenedToast: 'El comentario volvió a pendientes.',
+      delete: 'Eliminar comentario',
+      deleteConfirm: 'Se borrará para siempre.',
+      deletedToast: 'Comentario eliminado.',
+      notReady:
+        'No se pudieron cargar los comentarios. Revisa que la migración 20270113120000 esté aplicada.',
+      filters: {
+        open: 'Pendientes',
+        resolved: 'Atendidos',
+        all: 'Todos',
+      },
+      kinds: {
+        idea: 'Idea',
+        problem: 'Problema',
+        question: 'Pregunta',
+      },
     },
     errors: {
       search: 'Buscar error',

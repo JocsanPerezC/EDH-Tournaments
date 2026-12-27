@@ -135,6 +135,48 @@ export type Database = {
           },
         ];
       };
+      feedback: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          id: number;
+          kind: string;
+          message: string;
+          name: string | null;
+          profile_id: string | null;
+          resolved_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          id?: never;
+          kind: string;
+          message: string;
+          name?: string | null;
+          profile_id?: string | null;
+          resolved_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          id?: never;
+          kind?: string;
+          message?: string;
+          name?: string | null;
+          profile_id?: string | null;
+          resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       decks: {
         Row: {
           color_identity: string;
@@ -1179,6 +1221,10 @@ export type Database = {
       set_tournament_image: {
         Args: { tournament_id: string; path: string | null };
         Returns: string | null;
+      };
+      send_feedback: {
+        Args: { p_email?: string; p_kind: string; p_message: string; p_name?: string };
+        Returns: undefined;
       };
       set_event_image: {
         Args: { event_id: string; path: string | null };

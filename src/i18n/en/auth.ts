@@ -112,7 +112,7 @@ export const auth = {
     closeTab: 'Close tab',
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective date: September 22, 2026. Last updated: December 26, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 27, 2026',
       intro:
         'This Privacy Policy explains how EDH Tournaments handles personal information when you use the platform. It is an operational description of the current application and is not legal advice.',
       sections: [
@@ -136,6 +136,7 @@ export const auth = {
             'Public profile. If you have a player account and turn on “Public profile” in Settings, anyone with the /u/your-nickname link can see your nickname, photo, the date you created your account, and your results, decks, and commanders in public tournaments. It is off by default, you can turn it off at any time, and it never shows your email or name.',
             'Technical storage and analytics. The application uses browser local storage for the selected language, local demo data when the hosted backend is not configured, and authentication or session data required by Supabase Auth. In production, Vercel Web Analytics records aggregated, third-party-cookie-free visits, page views, and technical navigation data to understand how the site is used.',
             'Error log. When something fails in the application, we store in our database a technical description of the failure, the page where it happened, the browser and operating system and, if you were signed in, your account. We use it only to fix the problem, we remove emails and codes from the text, and it is deleted after about 90 days without happening again.',
+            'Comments. If you write to us from the home page, we store your message, your name and the email you leave (it is optional) or, if you were signed in, your account. We use them only to read and reply to you and to improve the application. They are deleted after one year or together with your account.',
           ],
         },
         {
