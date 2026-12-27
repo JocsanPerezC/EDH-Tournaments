@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { newEventDraft, type EventSeries } from '@/domain/events';
+import type { PublicTournament } from '@/domain/publicTournaments';
 import { homeCountry } from '@/domain/countries';
 import { newVenueDraft, eventLocation } from '@/domain/venues';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
@@ -61,6 +62,50 @@ describe('Explorar sedes y eventos', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
   });
 
+  it('busca torneos públicos por nombre, sede y formato, con o sin sede', () => {
+    const tournament: PublicTournament = {
+      id: 't1',
+      name: 'Noche de cEDH',
+      format: 'cEDH',
+      publicSlug: 'noche',
+      createdAt: '2026-12-01T00:00:00Z',
+      plannedRounds: 3,
+      maxPlayers: 16,
+      players: 5,
+      rounds: 2,
+      place: venue,
+    };
+    const homeless = {
+      ...tournament,
+      id: 't2',
+      name: 'En casa',
+      format: 'Oathbreaker',
+      publicSlug: 'casa',
+      createdAt: '2026-12-02T00:00:00Z',
+      rounds: 0,
+      place: null,
+    };
+    render(
+      <MemoryRouter initialEntries={['/eventos?tab=tournaments']}>
+        <EventExplorer events={[event]} venues={[venue]} tournaments={[tournament, homeless]} />
+      </MemoryRouter>,
+    );
+    const found = () => screen.queryAllByRole('link').map((link) => link.getAttribute('href'));
+    const search = (value: string) =>
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(found()).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Noche de cEDH/ })).toHaveTextContent('5');
+    search('la mesa');
+    expect(found()).toEqual(['/t/noche']);
+    search('casa');
+    expect(found()).toEqual(['/t/casa']);
+    search('');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Oathbreaker' }));
+    expect(found()).toEqual(['/t/casa']);
+  });
+
   it('elige una ciudad, muestra lo más cercano primero y limita la distancia', () => {
     Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     const abroad = homeCountry() === 'JP' ? 'MX' : 'JP';
@@ -104,7 +149,7 @@ describe('Explorar sedes y eventos', () => {
     });
     try {
       render(
-        <MemoryRouter initialEntries={['/eventos?view=map']}>
+        <MemoryRouter initialEntries={['/eventos']}>
           <EventExplorer events={[{ ...event, venuePublic: false }]} venues={[]} />
         </MemoryRouter>,
       );
@@ -113,51 +158,10 @@ describe('Explorar sedes y eventos', () => {
       fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.nearby') }));
       expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
       expect(screen.queryByText(/km/)).toBeNull();
-      expect(screen.getByText(i18n.t('app.eventFields.noPin', { count: 1 }))).toBeVisible();
       fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'calle norte' } });
       expect(screen.queryByRole('link')).toBeNull();
       fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'san carlos' } });
       expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('agrupa marcadores superpuestos y conserva los resultados sin coordenadas', async () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    try {
-      render(
-        <MemoryRouter initialEntries={['/eventos?tab=venues&view=map']}>
-          <EventExplorer
-            events={[]}
-            venues={[
-              venue,
-              { ...venue, id: 'v2', name: 'El dado' },
-              { ...venue, id: 'v3', name: 'Club', latitude: null, longitude: null },
-            ]}
-          />
-        </MemoryRouter>,
-      );
-      expect(screen.getByText('Club')).toBeVisible();
-      const pin = await screen.findByRole('button', {
-        name: i18n.t('app.eventFields.cluster', { count: 2 }),
-      });
-      fireEvent.click(pin);
-      const map = screen.getByRole('region', { name: i18n.t('app.eventFields.map') });
-      expect(await within(map).findByRole('link', { name: /El dado/ })).toHaveAttribute(
-        'href',
-        '/s/v2',
-      );
-      expect(within(map).getByRole('link', { name: /La mesa/ })).toHaveAttribute('href', '/s/v1');
-      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.eventFields.list') }));
-      expect(screen.queryByRole('region')).toBeNull();
-      expect(screen.getAllByRole('link')).toHaveLength(3);
     } finally {
       vi.unstubAllGlobals();
     }

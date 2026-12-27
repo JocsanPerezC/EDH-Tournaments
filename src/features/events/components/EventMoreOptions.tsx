@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import { TournamentSizeFields } from '@/components/tournament/TournamentSizeFields';
 import { editionName, type EventDraft } from '@/domain/events';
@@ -98,10 +99,15 @@ export function EventMoreOptions({
       <EventRepeatFields form={form} minTarget={minTarget} />
       <fieldset disabled={busy}>
         <legend>{t('app.eventFields.tournament')}</legend>
-        {input('format', t('app.createTournament.gameOrFormat'), {
-          required: true,
-          maxLength: 50,
-        })}
+        <label>
+          {t('app.createTournament.format')}
+          <FormatSelect
+            className="app-field"
+            name="event-format"
+            initial={draft.format}
+            onChange={(e) => patch({ format: e.target.value })}
+          />
+        </label>
         {canPublish && (
           <label>
             {t('app.events.naming')}

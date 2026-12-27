@@ -124,7 +124,7 @@ export const landing = {
     invalidSetup: 'Enter a valid setup: at least 3 players and 1 table.',
     tournamentName: 'Tournament name',
     namePlaceholder: 'Saturday Commander',
-    format: 'Game or format',
+    format: 'Format',
     plannedRounds: 'Planned rounds',
     maxPlayers: 'Maximum players',
     maxTables: 'Maximum tables',

@@ -5,7 +5,6 @@ import { validateTournamentSetup } from '@/domain/tournamentSetup';
 
 export type EventInputName =
   | 'name'
-  | 'format'
   | 'price'
   | 'companionUrl'
   | 'venue'
@@ -43,7 +42,7 @@ export function eventDraftErrors(
 ) {
   const errors: EventDraftErrors = {};
   const required = t('app.messages.required');
-  for (const k of ['name', 'format', 'startsOn', 'startTime'] as const) {
+  for (const k of ['name', 'startsOn', 'startTime'] as const) {
     if (!draft[k].trim()) errors[k] = required;
   }
   if (companionLink(draft.companionUrl) === null) errors.companionUrl = t('app.companion.error');

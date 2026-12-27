@@ -4,7 +4,6 @@ import i18n from '@/i18n';
 const textLimits: Record<string, { max: number; messageKey: string }> = {
   name: { max: 80, messageKey: 'nameMax' },
   displayName: { max: 80, messageKey: 'nameMax' },
-  format: { max: 50, messageKey: 'formatMax' },
   email: { max: 254, messageKey: 'emailMax' },
   password: { max: 128, messageKey: 'passwordMax' },
   confirmPassword: { max: 128, messageKey: 'passwordMax' },

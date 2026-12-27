@@ -1,56 +1,44 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, List, Map, Store } from 'lucide-react';
+import { CalendarDays, Store, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TabList } from '@/components/ui/TabList';
 
+export type ExplorerTab = 'events' | 'tournaments' | 'venues';
+
+const icons = { events: CalendarDays, tournaments: Trophy, venues: Store };
+const labels = {
+  events: 'app.events.short',
+  tournaments: 'app.shell.tournamentsShort',
+  venues: 'app.venues.directory',
+};
+
+/** Qué se busca en Explorar, si hay más de una cosa. La pestaña queda en la dirección. */
 export function ExplorerViews({
   id,
-  view,
+  tabs,
+  tab,
 }: {
   id: string;
-  view: { hasDirectory: boolean; venues: boolean; map: boolean };
+  tabs: ExplorerTab[];
+  tab: ExplorerTab;
 }) {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  function toggle(key: 'tab' | 'view', value: string) {
+  if (tabs.length < 2) return null;
+  const select = (key: string) => {
     const search = new URLSearchParams(location.search);
-    if (value) search.set(key, value);
-    else search.delete(key);
+    if (key === 'events') search.delete('tab');
+    else search.set('tab', key);
     void navigate({ search: search.toString(), hash: location.hash }, { replace: true });
-  }
+  };
   return (
-    <div className="event-explorer__views">
-      {view.hasDirectory && (
-        <TabList
-          id={id}
-          label={t('app.events.explore')}
-          value={view.venues ? 'venues' : 'events'}
-          onChange={(key) => toggle('tab', key === 'venues' ? key : '')}
-          tabs={[
-            { key: 'events', label: t('app.events.short'), icon: CalendarDays },
-            { key: 'venues', label: t('app.venues.directory'), icon: Store },
-          ]}
-        />
-      )}
-      <div role="group" aria-label={t('app.eventFields.view')}>
-        {(
-          [
-            ['list', List],
-            ['map', Map],
-          ] as const
-        ).map(([key, Icon]) => (
-          <button
-            type="button"
-            key={key}
-            aria-pressed={view.map === (key === 'map')}
-            onClick={() => toggle('view', key === 'map' ? key : '')}
-          >
-            <Icon size={17} aria-hidden />
-            {t('app.eventFields.' + key)}
-          </button>
-        ))}
-      </div>
-    </div>
+    <TabList
+      id={id}
+      label={t('app.events.explore')}
+      value={tab}
+      onChange={select}
+      tabs={tabs.map((key) => ({ key, label: t(labels[key]), icon: icons[key] }))}
+    />
   );
 }

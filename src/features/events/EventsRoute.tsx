@@ -5,6 +5,8 @@ import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { listPublicVenues } from '@/data/venueRepository';
+import { listPublicTournaments } from '@/data/publicTournamentRepository';
+import type { PublicTournament } from '@/domain/publicTournaments';
 import type { Venue } from '@/domain/venues';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
@@ -82,6 +84,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
   const [version, setVersion] = useState(0);
   const [events, setEvents] = useState<EventSeries[]>();
   const [venues, setVenues] = useState<Venue[]>();
+  const [published, setPublished] = useState<PublicTournament[]>();
   const [detail, setDetail] = useState<EventDetail>();
   const [loading, setLoading] = useState(!creating);
   const [failure, setFailure] = useState('');
@@ -117,13 +120,15 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
             if (live) setDetail(event);
           }
         } else {
-          const [items, directory] = await Promise.all([
+          const [items, directory, open] = await Promise.all([
             listEvents(tournaments),
             mode === 'explore' ? listPublicVenues() : undefined,
+            mode === 'explore' ? listPublicTournaments(tournaments) : undefined,
           ]);
           if (live) {
             setEvents(items);
             setVenues(directory);
+            setPublished(open);
           }
         }
       } catch (error) {
@@ -238,29 +243,35 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
               {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
             </h1>
           )}
-          <div className="events-actions">
-            <RefreshButton
-              refreshing={loading}
-              disabled={loading || busy}
-              onClick={() => void reload()}
-            />
-            {!id && mode === 'manage' && (
-              <>
-                <Button asChild variant="outline" className="app-button app-button--secondary">
-                  <Link to="/sedes">
-                    <MapPinned aria-hidden size={16} />
-                    {t('app.venues.title')}
-                  </Link>
-                </Button>
-                <Button asChild className={primary}>
-                  <Link to="/eventos/nuevo">
-                    <Plus size={18} aria-hidden />
-                    {t('app.eventFields.create')}
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
+          {/* Todo se carga al entrar: el botón de actualizar solo sale para reintentar si algo falló. */}
+          {(failure || (!id && mode === 'manage')) && (
+            <div className={`events-actions${configured ? ' is-inline' : ''}`}>
+              {failure && (
+                <RefreshButton
+                  refreshing={loading}
+                  disabled={loading || busy}
+                  onClick={() => void reload()}
+                />
+              )}
+              {!id && mode === 'manage' && (
+                <>
+                  <Button asChild variant="outline" className="app-button app-button--secondary">
+                    <Link to="/sedes">
+                      <MapPinned aria-hidden size={16} />
+                      {t('app.venues.title')}
+                    </Link>
+                  </Button>
+                  {/* Con sesión, en celular se crea desde la barra inferior. */}
+                  <Button asChild className={configured ? `${primary} is-wide-only` : primary}>
+                    <Link to="/eventos/nuevo">
+                      <Plus size={18} aria-hidden />
+                      {t('app.eventFields.create')}
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
         </header>
       )}
       {!configured && <p className="events-note">{t('app.events.demo')}</p>}
@@ -283,7 +294,7 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
       ) : (
         events &&
         (mode === 'explore' ? (
-          <EventExplorer events={events} venues={venues} />
+          <EventExplorer events={events} venues={venues} tournaments={published} />
         ) : (
           <EventCards events={events} />
         ))

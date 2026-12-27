@@ -24,7 +24,7 @@ export const venues = {
   more: 'Ver más torneos',
   optional: 'Sede (opcional)',
   none: 'Sin sede',
-  linkedPublic: 'El torneo público aparecerá en la página de esta sede.',
+  linkedPublic: 'Si el torneo es público, aparecerá en la página de esta sede.',
   linkedPrivate: 'Esta sede es privada. El torneo no mostrará un enlace a la sede.',
   add: 'Agregar sede',
   unset: 'Quitar lugar',
@@ -49,7 +49,7 @@ export const venues = {
   website: 'Sitio web',
   point: 'Punto en el mapa (recomendado)',
   pointHint:
-    'Con el punto, la sede sale al buscar lugares cercanos y se ve en el mapa. Usa tu ubicación solo si estás en la sede.',
+    'Con el punto, la sede sale al buscar lugares cercanos. Usa tu ubicación solo si estás en la sede.',
   pick: 'Seleccionar en el mapa',
   adjust: 'Ajustar en el mapa',
   hideMap: 'Ocultar mapa',

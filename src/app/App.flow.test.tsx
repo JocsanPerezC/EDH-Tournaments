@@ -60,6 +60,9 @@ describe('El recorrido de quien organiza', () => {
     await click('app.createTournament.create');
     await waitFor(() => expect(tournament()).toBeDefined());
     const { id, publicSlug } = tournament();
+    // Sin elegir nada es privado: no se publica en Explorar.
+    expect(tournament()).toMatchObject({ format: 'Commander', isPublic: true });
+    expect(tournament().isListed).toBeFalsy();
     await waitFor(() => expect(window.location.pathname).toBe(`/tournaments/${id}`), wait);
 
     // Jugadores.
@@ -128,4 +131,31 @@ describe('El recorrido de quien organiza', () => {
     // En un torneo público, cualquiera puede compartir la clasificación como imagen.
     expect(screen.getByRole('button', { name: t('app.common.shareImage') })).toBeInTheDocument();
   }, 40_000);
+
+  it('crea un torneo público con otro formato y luego lo vuelve privado', async () => {
+    window.history.replaceState({}, '', '/tournaments/new');
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText(t('app.common.name'), {}, wait), {
+      target: { value: 'Liga del sábado' },
+    });
+    fireEvent.change(screen.getByLabelText(t('app.createTournament.format')), {
+      target: { value: 'Oathbreaker' },
+    });
+    const visibility = () => screen.getByLabelText(new RegExp(t('app.eventFields.visibility')));
+    expect(visibility()).toHaveValue('private');
+    fireEvent.change(visibility(), { target: { value: 'public' } });
+    await click('app.createTournament.create');
+    await waitFor(() => expect(tournament()).toBeDefined());
+    expect(tournament()).toMatchObject({ format: 'Oathbreaker', isListed: true });
+
+    const { id } = tournament();
+    await waitFor(() => expect(window.location.pathname).toBe(`/tournaments/${id}`), wait);
+    visit(`/tournaments/${id}/settings`);
+    await screen.findByLabelText(t('app.createTournament.format'), {}, wait);
+    expect(visibility()).toHaveValue('public');
+    fireEvent.change(visibility(), { target: { value: 'private' } });
+    fireEvent.submit(visibility().closest('form')!);
+    await waitFor(() => expect(tournament().isListed).toBe(false));
+    expect(tournament()).toMatchObject({ format: 'Oathbreaker', isPublic: true });
+  });
 });

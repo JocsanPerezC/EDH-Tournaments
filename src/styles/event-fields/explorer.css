@@ -1,20 +1,12 @@
 .event-explorer__count {
   min-height: 2rem;
 }
-.event-explorer__views,
-.event-explorer__views > div,
-.event-explorer__views button,
 .tab-list,
 .tab-list button {
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
-.event-explorer__views {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.event-explorer__views button,
 .tab-list button {
   justify-content: center;
   padding: 0.5rem 0.8rem;
@@ -32,73 +24,13 @@
   color: var(--accent-text);
   border-bottom-color: currentColor;
 }
-.event-explorer__views [role='group'] {
-  margin-left: auto;
-  padding: 0.2rem;
-  gap: 0;
-  border: 1.5px solid var(--foreground);
-  border-radius: var(--app-radius-pill);
-  background: var(--paper);
-}
-.event-explorer__views [aria-pressed] {
-  min-height: 2.35rem;
-  border-radius: var(--app-radius-pill);
-  font-size: var(--app-text-md);
-}
-.event-explorer__views [aria-pressed='true'],
-.event-explorer__views button:hover,
 .tab-list button:hover {
   color: var(--accent-text);
   background: var(--accent-soft);
 }
-.event-explorer__views [aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-.event-explorer__views button:focus-visible,
-.tab-list button:focus-visible,
-.explorer-map.leaflet-container:focus-visible,
-.explorer-map .leaflet-marker-icon:focus-visible {
+.tab-list button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-}
-.explorer-map {
-  isolation: isolate;
-  height: clamp(16rem, 48dvh, 30rem);
-  border: 1.5px solid var(--foreground);
-  border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-sm);
-}
-.explorer-map.leaflet-container,
-.explorer-map .leaflet-popup-content {
-  font-family: inherit;
-  font-size: var(--app-text-md);
-}
-.explorer-map .explorer-map__cluster {
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--foreground);
-  border-radius: 50%;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  box-shadow: var(--app-shadow-sm);
-  font-weight: 700;
-}
-.explorer-map .leaflet-popup-content-wrapper,
-.explorer-map .leaflet-popup-tip {
-  background: var(--paper);
-}
-.explorer-map .explorer-map__popup a {
-  display: grid;
-  gap: 0.2rem;
-  padding-block: 0.4rem;
-  overflow-wrap: anywhere;
-  color: var(--accent-text);
-}
-.explorer-map .explorer-map__popup a span {
-  color: var(--ink-soft);
-}
-.explorer-map .explorer-map__popup a + a {
-  border-top: 1px solid var(--border-strong);
 }
 /* La fecha va dentro del panel «Filtros», con el título de los demás grupos. */
 .event-explorer__date {
@@ -198,12 +130,10 @@
   color: var(--primary-strong);
 }
 @media (max-width: 480px) {
-  .event-explorer__views button,
   .tab-list button {
     padding-inline: 0.5rem;
     gap: 0.3rem;
   }
-  .event-explorer__views [aria-pressed] svg,
   .tab-list:has(> :nth-child(3)) svg {
     display: none;
   }

@@ -9,6 +9,7 @@ import {
   showcaseEvents,
   showcaseVenues,
   showcaseEventDetail,
+  showcasePublicTournaments,
 } from '@/features/showcase/fixtures/events';
 import { noop } from '@/features/showcase/sections/noop';
 
@@ -20,7 +21,11 @@ export function EventsSection() {
       sources={['EventExplorer, EventForm, EventBoard · src/features/events/components/']}
     >
       <Variant label="EventExplorer">
-        <EventExplorer events={showcaseEvents} venues={showcaseVenues} />
+        <EventExplorer
+          events={showcaseEvents}
+          venues={showcaseVenues}
+          tournaments={showcasePublicTournaments}
+        />
       </Variant>
       <Variant label="EventBoard">
         <div className="events-page">

@@ -62,13 +62,16 @@ function VenueProfile({ id }: { id: string }) {
             isPlayer ? 'app.events.explore' : organizer ? 'app.venues.title' : 'app.public.goHome',
           )}
         </Link>
-        <RefreshButton
-          refreshing={loading}
-          onClick={() => {
-            setLoading(true);
-            setRevision((n) => n + 1);
-          }}
-        />
+        {/* La sede se carga al entrar: el botón solo sale para reintentar si algo falló. */}
+        {failure && (
+          <RefreshButton
+            refreshing={loading}
+            onClick={() => {
+              setLoading(true);
+              setRevision((n) => n + 1);
+            }}
+          />
+        )}
       </header>
       {loading ? (
         <TicketGridSkeleton count={2} label={t('app.common.loading')} />

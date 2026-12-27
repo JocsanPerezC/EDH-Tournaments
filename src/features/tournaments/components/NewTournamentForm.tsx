@@ -16,6 +16,7 @@ import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamen
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
+import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { CompanionField } from '@/components/tournament/CompanionField';
 import { companionLink } from '@/domain/companion';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
@@ -23,6 +24,7 @@ import {
   TournamentSizeFields,
   type TournamentSize,
 } from '@/components/tournament/TournamentSizeFields';
+import { TournamentVisibilityField } from '@/features/tournaments/components/TournamentVisibilityField';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import i18n from '@/i18n';
@@ -55,6 +57,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
   const [image, setImage] = useState<ImageChange>();
+  const [listed, setListed] = useState(source?.isListed === true);
   const [showMore, setShowMore] = useState(false);
   const [companionError, setCompanionError] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -73,6 +76,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
 
   /** Lo que ya se eligió en «Más opciones», para verlo con el bloque plegado. */
   const chosen = [
+    listed && i18n.t('app.eventFields.public'),
     image && i18n.t('app.createTournament.photo'),
     tracksKills && i18n.t('app.common.kills'),
     tracksFirstBlood && i18n.t('app.common.firstBlood'),
@@ -122,6 +126,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         ruleTags: rules.ruleTags,
         companionUrl,
         isPublic: true,
+        isListed: listed,
         players: copyPlayers ? repeat.manual : [],
       });
       // El torneo ya existe: si falla la foto se avisa y se puede agregar en Configuración.
@@ -174,11 +179,11 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
               )}
             </label>
             <label htmlFor="tournament-format">
-              {i18n.t('app.createTournament.gameOrFormat')}
-              <input
+              {i18n.t('app.createTournament.format')}
+              <FormatSelect
                 id="tournament-format"
                 name="format"
-                defaultValue={source?.format ?? 'Commander'}
+                initial={source?.format}
                 className={field}
               />
             </label>
@@ -252,6 +257,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
                 onChange={setImage}
               />
               <div className="new-tournament-form__details">
+                <TournamentVisibilityField listed={listed} disabled={busy} onChange={setListed} />
                 <CompanionField
                   error={companionError}
                   disabled={busy}

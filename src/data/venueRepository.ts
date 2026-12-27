@@ -167,7 +167,9 @@ export async function getPublicVenue(
   const events = demoEvents(local).filter((e) => e.venueId === id && e.visibility === 'public');
   const eventIds = new Set(events.map((e) => e.id));
   const tournaments = local
-    .filter((t) => t.isPublic && (t.eventId ? eventIds.has(t.eventId) : t.venueId === id))
+    .filter(
+      (t) => t.isPublic && (t.eventId ? eventIds.has(t.eventId) : t.isListed && t.venueId === id),
+    )
     .map(({ id, name, format, status, publicSlug, eventDate, createdAt, players }) => ({
       id,
       name,

@@ -6,6 +6,7 @@ import {
   setTournamentImage,
 } from '@/data/tournamentRepository';
 import { removeDemoEdition } from '@/data/demoEvents';
+import { DEFAULT_FORMAT } from '@/domain/formats';
 import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
 import { cleanRuleTags } from '@/domain/tournamentRules';
 import { uid, type Tournament } from '@/domain/types';
@@ -43,10 +44,12 @@ export function tournamentActions(
         ownerId: tournamentOwnerId,
         ...(input.venueId ? { venueId: input.venueId } : {}),
         name: input.name.trim(),
-        format: input.format.trim() || 'Commander',
+        format: input.format.trim() || DEFAULT_FORMAT,
         information: '',
         plannedRounds: input.plannedRounds,
         isPublic: true,
+        // Privado es el valor de la base: solo se envía si se publicó en Explorar.
+        ...(input.isListed ? { isListed: true } : {}),
         maxPlayers: input.maxPlayers ?? 32,
         maxTables: input.maxTables ?? 8,
         tracksKills: input.tracksKills ?? true,

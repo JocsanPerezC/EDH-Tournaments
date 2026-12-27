@@ -8,6 +8,7 @@ export type CreateInput = Pick<
   | 'format'
   | 'plannedRounds'
   | 'isPublic'
+  | 'isListed'
   | 'tracksKills'
   | 'tracksFirstBlood'
   | 'tracksWinMethod'

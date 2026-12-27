@@ -11,6 +11,8 @@ import { showToast } from '@/components/ui/toast';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
+import { FormatSelect } from '@/components/tournament/FormatSelect';
+import { TournamentVisibilityField } from '@/features/tournaments/components/TournamentVisibilityField';
 import { CompanionField } from '@/components/tournament/CompanionField';
 import { companionLink } from '@/domain/companion';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
@@ -32,6 +34,7 @@ export function Settings() {
   const { isAdmin } = useAuth();
   const [message, setMessage] = useState('');
   const [companionError, setCompanionError] = useState(false);
+  const [listed, setListed] = useState(tournament.isListed === true);
   const [finishing, setFinishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const eventId = tournament.eventId;
@@ -98,6 +101,7 @@ export function Settings() {
         : {}),
       ...(companionUrl || tournament.companionUrl !== undefined ? { companionUrl } : {}),
       isPublic: tournament.eventId ? tournament.isPublic : true,
+      ...(!eventId && (listed || tournament.isListed !== undefined) ? { isListed: listed } : {}),
     });
     setMessage('');
     showToast(i18n.t('app.tournament.settingsSaved'));
@@ -127,9 +131,22 @@ export function Settings() {
                 {eventId && <span className="venue-hint">{i18n.t('app.events.renameHint')}</span>}
               </label>
               <label>
-                {i18n.t('app.createTournament.gameOrFormat')}
-                <input required name="format" defaultValue={tournament.format} className={field} />
+                {i18n.t('app.createTournament.format')}
+                <FormatSelect
+                  key={tournament.id}
+                  name="format"
+                  initial={tournament.format}
+                  className={field}
+                />
               </label>
+              {/* Una jornada se publica con su evento. */}
+              {!eventId && (
+                <TournamentVisibilityField
+                  listed={listed}
+                  disabled={tournament.status === 'finalizado'}
+                  onChange={setListed}
+                />
+              )}
               <CompanionField
                 key={tournament.id + '-companion'}
                 initial={tournament.companionUrl}

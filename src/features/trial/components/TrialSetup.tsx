@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import { field, panel, primary } from '@/components/ui/classes';
 
@@ -48,7 +49,7 @@ export function TrialSetup({
             </label>
             <label className="text-sm font-semibold">
               {t('landing.trial.format')}
-              <input name="format" defaultValue="Commander" className={field} />
+              <FormatSelect name="format" className={field} />
             </label>
             <label className="text-sm font-semibold">
               {t('landing.trial.plannedRounds')}

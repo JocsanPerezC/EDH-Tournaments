@@ -1,3 +1,4 @@
+import type { PublicTournament } from '@/domain/publicTournaments';
 import type { Tournament } from '@/domain/types';
 import { newEventDraft, type EventDetail, type EventSeries } from '@/domain/events';
 import { eventLocation, newVenueDraft, type Venue } from '@/domain/venues';
@@ -54,6 +55,36 @@ const event: EventSeries = {
   target: 8,
   activeDates: [],
 };
+
+const publicTournament: PublicTournament = {
+  id: 'showcase-publico',
+  name: 'cEDH de medianoche',
+  format: 'cEDH',
+  publicSlug: 'showcase-publico',
+  createdAt: new Date(2026, 10, 20).toISOString(),
+  plannedRounds: 3,
+  maxPlayers: 32,
+  maxBracket: 5,
+  players: 12,
+  rounds: 1,
+  place: showcaseVenues[0],
+};
+
+/** Torneos sueltos públicos, para Explorar; el segundo no dice dónde se juega. */
+export const showcasePublicTournaments: PublicTournament[] = [
+  publicTournament,
+  {
+    ...publicTournament,
+    id: 'showcase-publico-2',
+    name: 'Oathbreaker de estreno',
+    format: 'Oathbreaker',
+    publicSlug: 'showcase-publico-2',
+    maxBracket: null,
+    players: 0,
+    rounds: 0,
+    place: null,
+  },
+];
 
 export const showcaseEvents: EventSeries[] = [
   event,

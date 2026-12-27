@@ -36,7 +36,6 @@ type Props = {
 
 /** Campos que viven en «Más opciones»: si uno falla, se despliega. */
 const advanced = new Set<keyof EventDraftErrors>([
-  'format',
   'plannedRounds',
   'maxPlayers',
   'maxTables',
@@ -112,7 +111,6 @@ export function EventForm({
         language,
         name: draft.name.trim(),
         information: draft.information.trim(),
-        format: draft.format.trim(),
         venue: draft.venue.trim(),
         price: draft.price.trim(),
         companionUrl: companionLink(draft.companionUrl) ?? '',

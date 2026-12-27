@@ -127,7 +127,7 @@ export const landing = {
     invalidSetup: 'Completa una configuración válida: al menos 3 jugadores y 1 mesa.',
     tournamentName: 'Nombre del torneo',
     namePlaceholder: 'Commander de sábado',
-    format: 'Juego o formato',
+    format: 'Formato',
     plannedRounds: 'Rondas planificadas',
     maxPlayers: 'Máximo de jugadores',
     maxTables: 'Máximo de mesas',

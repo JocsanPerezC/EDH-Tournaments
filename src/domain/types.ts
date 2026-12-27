@@ -66,7 +66,10 @@ export interface Tournament {
   information: string;
   plannedRounds: number;
   status: TournamentStatus;
+  /** La página `/t/<publicSlug>` abre. No es lo que se ve como «Público»: eso es `isListed`. */
   isPublic: boolean;
+  /** Sale en Explorar; solo torneos sueltos. Sin definir: la base aún no tiene la columna. */
+  isListed?: boolean;
   publicSlug: string;
   maxPlayers: number;
   maxTables: number;

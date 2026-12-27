@@ -197,12 +197,12 @@ describe('EventForm', () => {
     const more = document.querySelector('details')!;
     expect(more.open).toBe(false);
     fireEvent.change(field('name'), { target: { value: 'Liga' } });
-    fireEvent.change(screen.getByLabelText(i18n.t('app.createTournament.gameOrFormat')), {
-      target: { value: '' },
+    fireEvent.change(screen.getByLabelText(i18n.t('app.companion.label')), {
+      target: { value: 'https://ejemplo.com' },
     });
     fireEvent.submit(document.querySelector('form')!);
     expect(more.open).toBe(true);
-    expect(screen.getByText(i18n.t('app.messages.required'))).toBeVisible();
+    expect(screen.getByText(i18n.t('app.companion.error'))).toBeVisible();
   });
   it('conserva los lugares de juego si aún no existe el directorio', () => {
     const onSave = vi.fn();

@@ -30,6 +30,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
     plannedRounds: Number(row.planned_rounds),
     status: row.status as Tournament['status'],
     isPublic: Boolean(row.is_public),
+    isListed: row.listed === undefined ? undefined : Boolean(row.listed),
     publicSlug: String(row.public_slug),
     maxPlayers: Number(row.max_players ?? 32),
     maxTables: Number(row.max_tables ?? 8),
@@ -116,6 +117,9 @@ const tournamentRuleColumns = (t: Tournament) => ({
 const companionColumn = (t: Tournament) =>
   t.companionUrl === undefined ? {} : { companion_url: t.companionUrl };
 
+/** En Explorar: se envía solo si el torneo ya lo conoce (ver winMethodColumns). */
+const listedColumn = (t: Tournament) => (t.isListed === undefined ? {} : { listed: t.isListed });
+
 async function client() {
   const db = await loadSupabase();
   if (!db) throw new Error('Supabase no está configurado.');
@@ -183,6 +187,7 @@ export async function insertTournament(t: Tournament) {
     ...winMethodColumns(t),
     ...tournamentRuleColumns(t),
     ...companionColumn(t),
+    ...listedColumn(t),
   });
   if (error) throw error;
 }
@@ -206,6 +211,7 @@ export async function persistTournament(t: Tournament) {
       ...winMethodColumns(t),
       ...tournamentRuleColumns(t),
       ...companionColumn(t),
+      ...listedColumn(t),
     })
     .eq('id', t.id);
   if (error) throw error;

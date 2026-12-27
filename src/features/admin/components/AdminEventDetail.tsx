@@ -76,7 +76,7 @@ export function AdminEventDetail({
           : i18n.t('app.eventFields.until.forever'),
     ],
     [i18n.t('app.admin.events.price'), event.price || '—'],
-    [i18n.t('app.createTournament.gameOrFormat'), event.format],
+    [i18n.t('app.createTournament.format'), event.format],
     [i18n.t('app.createTournament.rounds'), String(event.plannedRounds)],
     [i18n.t('app.createTournament.maxPlayersShort'), String(event.maxPlayers)],
     [i18n.t('app.admin.events.recorded'), recorded.join(', ')],

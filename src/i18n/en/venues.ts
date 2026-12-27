@@ -24,7 +24,7 @@ export const venues = {
   more: 'Show more tournaments',
   optional: 'Venue (optional)',
   none: 'No venue',
-  linkedPublic: 'This public tournament will appear on the venue page.',
+  linkedPublic: 'If the tournament is public, it will appear on this venue’s page.',
   linkedPrivate: 'This venue is private. The tournament won’t show a link to the venue.',
   add: 'Add venue',
   unset: 'Remove venue',
@@ -49,7 +49,7 @@ export const venues = {
   website: 'Website',
   point: 'Map pin (recommended)',
   pointHint:
-    'With a pin, people can find the venue in nearby searches and on the map. Use your location only if you’re at the venue.',
+    'With a pin, people can find the venue in nearby searches. Use your location only if you’re at the venue.',
   pick: 'Select on map',
   adjust: 'Adjust on map',
   hideMap: 'Hide map',

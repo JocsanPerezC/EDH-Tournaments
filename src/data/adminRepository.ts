@@ -147,7 +147,8 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     db
       .from('tournaments')
       .select(
-        'id, owner_id, name, format, status, is_public, created_at, event_id, players(count), rounds(count)',
+        // Con `*` sigue funcionando aunque falte la columna `listed`.
+        '*, players(count), rounds(count)',
       )
       .order('created_at', { ascending: false }),
     db.from('players').select('id', { count: 'exact', head: true }).eq('is_active', true),
@@ -172,7 +173,8 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     name: String(row.name),
     format: String(row.format),
     status: String(row.status),
-    isPublic: Boolean(row.is_public),
+    // Una jornada se ve según su evento; un torneo suelto, según si está en Explorar.
+    isPublic: Boolean(row.event_id ? row.is_public : (row.listed ?? row.is_public)),
     createdAt: String(row.created_at),
     playerCount: relatedCount(row.players),
     roundCount: relatedCount(row.rounds),
