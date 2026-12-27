@@ -15,9 +15,9 @@ export function PodEntryRows({
   tracksKills,
   tracksFirstBlood,
   detailed,
+  winnerCounts,
   missingWinner,
   onWin,
-  onClear,
   onChange,
 }: {
   pod: Pod;
@@ -27,16 +27,23 @@ export function PodEntryRows({
   killsMax: number;
   tracksKills: boolean;
   tracksFirstBlood: boolean;
-  /** Cada jugador elige su resultado, en vez de un solo ganador. */
+  /** Cada jugador elige su resultado, en vez de «¿Quién ganó?». */
   detailed: boolean;
+  /** Cuántas personas pueden ganar la mesa; con más de una se tocan varios nombres. */
+  winnerCounts: number[];
   missingWinner: boolean;
   onWin: (playerId: string) => void;
-  onClear: () => void;
   onChange: (playerId: string, patch: Partial<PodEntryDraft>) => void;
 }) {
   const [firstBlood, setFirstBlood] = useState(
     () => pod.results?.find((result) => result.firstBlood)?.playerId,
   );
+  const severalWinners = Math.max(...winnerCounts) > 1;
+  const question = !severalWinners
+    ? 'app.tournament.quickWinner'
+    : winnerCounts.length > 1
+      ? 'app.tournament.quickSide'
+      : 'app.tournament.quickPair';
   return (
     <>
       <div
@@ -48,7 +55,7 @@ export function PodEntryRows({
       >
         <div className="pod-rows__head">
           <strong id={`pod-${pod.id}-question`}>
-            {i18n.t(detailed ? 'app.common.outcome' : 'app.tournament.quickWinner')}
+            {i18n.t(detailed ? 'app.common.outcome' : question)}
           </strong>
           <span aria-hidden>{i18n.t('app.common.points')}</span>
           {tracksKills && <span aria-hidden>{i18n.t('app.common.kills')}</span>}
@@ -71,16 +78,20 @@ export function PodEntryRows({
               onChange(playerId, {}); // La mesa queda con cambios sin guardar.
             }}
             detailed={detailed}
+            severalWinners={severalWinners}
             missingWinner={missingWinner}
             onWin={() => onWin(playerId)}
-            onClear={onClear}
             onChange={(patch) => onChange(playerId, patch)}
           />
         ))}
       </div>
       {missingWinner && (
         <p id={`pod-${pod.id}-winner-error`} className="app-field-error" role="alert">
-          {i18n.t('app.tournament.entryErrors.winnerRequired')}
+          {i18n.t(
+            severalWinners
+              ? 'app.tournament.entryErrors.winnersRequired'
+              : 'app.tournament.entryErrors.winnerRequired',
+          )}
         </p>
       )}
     </>

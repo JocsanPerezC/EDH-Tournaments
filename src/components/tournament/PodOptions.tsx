@@ -6,11 +6,13 @@ import i18n from '@/i18n';
 export function PodOptions({
   number,
   detailed,
+  severalWinners,
   onToggleDetailed,
   onEditTime,
 }: {
   number: number;
   detailed: boolean;
+  severalWinners: boolean;
   onToggleDetailed: () => void;
   /** Sin hora de inicio de la ronda no hay tiempo que anotar. */
   onEditTime?: () => void;
@@ -22,7 +24,11 @@ export function PodOptions({
       actions={[
         {
           label: i18n.t(
-            detailed ? 'app.tournament.singleWinner' : 'app.tournament.outcomePerPlayer',
+            !detailed
+              ? 'app.tournament.outcomePerPlayer'
+              : severalWinners
+                ? 'app.tournament.singleSide'
+                : 'app.tournament.singleWinner',
           ),
           icon: detailed ? Crown : ListChecks,
           onSelect: onToggleDetailed,

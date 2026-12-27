@@ -109,7 +109,7 @@ describe('PodCard', () => {
     // La mesa ya guardada aparece plegada: se abre con "Corregir".
     fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.editPod') }));
     expect(
-      screen.getByText(i18n.t('app.winMethods.question', { name: 'Ana' })),
+      screen.getByText(i18n.t('app.winMethods.question', { name: 'Ana', count: 1 })),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(i18n.t('app.winMethods.combo')));
     fireEvent.submit(
@@ -138,7 +138,7 @@ describe('PodCard', () => {
     );
 
     expect(
-      screen.queryByText(i18n.t('app.winMethods.question', { name: 'Ana' })),
+      screen.queryByText(i18n.t('app.winMethods.question', { name: 'Ana', count: 1 })),
     ).not.toBeInTheDocument();
   });
 
@@ -277,5 +277,48 @@ describe('PodCard', () => {
     expect(
       screen.getByText(i18n.t('app.tournament.entryErrors.winnerRequired')),
     ).toBeInTheDocument();
+  });
+
+  it('en Dual Commander se tocan dos ganadores y los otros dos quedan con derrota', () => {
+    const savePod = vi.fn(() => undefined);
+    render(
+      <TournamentContext.Provider value={{ savePod } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c', 'd'] }}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla', d: 'Diego' }}
+          readOnly={false}
+          editable
+          winMethods={['combat', 'combo']}
+          format="Dual Commander"
+        />
+      </TournamentContext.Provider>,
+    );
+    const save = () =>
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ana' }));
+    expect(
+      screen.getByText(i18n.t('app.tournament.winnersPending', { count: 1 })),
+    ).toBeInTheDocument();
+    save();
+    expect(savePod).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(i18n.t('app.tournament.entryErrors.winnersRequired')),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Carla' }));
+    fireEvent.click(screen.getByLabelText(i18n.t('app.winMethods.combo')));
+    save();
+    const saved = (savePod.mock.calls[0] as unknown[])[3] as {
+      results: { outcome?: string; winMethod?: string }[];
+    };
+    expect(saved.results.map((result) => [result.outcome, result.winMethod])).toEqual([
+      ['win', 'combo'],
+      ['loss', undefined],
+      ['win', 'combo'],
+      ['loss', undefined],
+    ]);
   });
 });

@@ -238,9 +238,10 @@ export const tournaments = {
   winMethods: {
     title: 'Forma de victoria',
     options: 'Formas que se pueden elegir',
-    question: '¿Cómo ganó {{name}}?',
+    question_one: '¿Cómo ganó {{name}}?',
+    question_other: '¿Cómo ganaron {{name}}?',
     optional: 'Opcional',
-    oneWinnerOnly: 'La forma de victoria se anota cuando hay un solo ganador.',
+    oneWinnerOnly: 'La forma de victoria se anota cuando ganan quienes permite el formato.',
     wonWith: 'ganó con {{method}}',
     combat: 'Combate',
     commanderDamage: 'Daño de comandante',

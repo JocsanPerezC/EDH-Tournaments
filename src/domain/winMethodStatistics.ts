@@ -19,7 +19,7 @@ export interface WinMethodStatistics {
   /** Forma con menor tiempo promedio; solo si hay al menos dos formas con tiempo. */
   fastest?: { method: WinMethod; averageSeconds: number };
   /** Formas que se vieron una sola vez (con al menos 3 victorias anotadas; como mucho 2). */
-  rare: Array<{ method: WinMethod; player: Player; roundNumber: number; tableNumber: number }>;
+  rare: Array<{ method: WinMethod; players: Player[]; roundNumber: number; tableNumber: number }>;
 }
 
 const MIN_SPECIALIST_WINS = 2;
@@ -66,7 +66,13 @@ export function winMethodStatistics(tournament: Tournament): WinMethodStatistics
     );
   if (!wins.length) return empty;
 
-  const methods = countWinMethods(wins);
+  // Una pareja gana una sola vez: por mesa cuenta la forma, no cada ganador.
+  const tableWins = [
+    ...new Map(
+      wins.map((win) => [`${win.roundNumber}|${win.tableNumber}|${win.method}`, win]),
+    ).values(),
+  ];
+  const methods = countWinMethods(tableWins);
   const byPlayerMethod = new Map<string, { player: Player; method: WinMethod; wins: number }>();
   for (const win of wins) {
     const key = `${win.player.id}|${win.method}`;
@@ -85,7 +91,7 @@ export function winMethodStatistics(tournament: Tournament): WinMethodStatistics
       : undefined;
 
   return {
-    total: wins.length,
+    total: tableWins.length,
     methods,
     ...(specialistValue >= MIN_SPECIALIST_WINS && specialists.length <= MAX_RECORD_HOLDERS
       ? {
@@ -95,14 +101,15 @@ export function winMethodStatistics(tournament: Tournament): WinMethodStatistics
       : { specialists: [], specialistValue: 0 }),
     fastest: fastest && { method: fastest.method, averageSeconds: fastest.averageSeconds! },
     rare:
-      wins.length >= MIN_WINS_FOR_RARITIES && methods.length > 1
+      tableWins.length >= MIN_WINS_FOR_RARITIES && methods.length > 1
         ? methods
             .filter((count) => count.wins === 1)
             .map((count) => {
-              const win = wins.find((entry) => entry.method === count.method)!;
+              const winners = wins.filter((entry) => entry.method === count.method);
+              const [win] = winners;
               return {
                 method: win.method,
-                player: win.player,
+                players: winners.map((entry) => entry.player),
                 roundNumber: win.roundNumber,
                 tableNumber: win.tableNumber,
               };

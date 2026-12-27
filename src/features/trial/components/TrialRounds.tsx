@@ -96,6 +96,7 @@ export function TrialRounds({
                 tracksKills={tracksKills}
                 tracksFirstBlood={tournament.tracksFirstBlood === true}
                 winMethods={winMethods}
+                format={tournament.format}
                 onSave={(next) => onSavePod(currentRound.id, next)}
               />
             ))}

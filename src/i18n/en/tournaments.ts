@@ -240,9 +240,10 @@ export const tournaments = {
   winMethods: {
     title: 'Win method',
     options: 'Ways to win you can pick',
-    question: 'How did {{name}} win?',
+    question_one: 'How did {{name}} win?',
+    question_other: 'How did {{name}} win?',
     optional: 'Optional',
-    oneWinnerOnly: 'The win method is recorded when there is a single winner.',
+    oneWinnerOnly: 'The win method is recorded when the winners match the format.',
     wonWith: 'won with {{method}}',
     combat: 'Combat',
     commanderDamage: 'Commander damage',

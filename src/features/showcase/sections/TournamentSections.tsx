@@ -185,6 +185,24 @@ export function TournamentSection() {
                 roundStartedAt={roundActive.startedAt}
               />
             </div>
+            {['Dual Commander', 'Archenemy'].map((format) => (
+              <div key={format} className="grid content-start gap-2">
+                <small className="showcase-note m-0">
+                  {t('app.showcase.editable')} · {format}
+                </small>
+                <PodCard
+                  tournamentId={showcaseTournament.id}
+                  roundId={roundActive.id}
+                  pod={{ ...podEmpty, id: `pod-${format.replace(' ', '-')}` }}
+                  names={showcaseNames}
+                  readOnly={false}
+                  editable
+                  roundStartedAt={roundActive.startedAt}
+                  winMethods={['combat', 'combo']}
+                  format={format}
+                />
+              </div>
+            ))}
           </div>
         </Variant>
         <Variant label="OutcomeButtons">

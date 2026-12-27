@@ -346,7 +346,7 @@ export function BattleLedger({
                           <dd key={entry.method}>
                             {t('app.statistics.winMethods.rareValue', {
                               by: t(`app.winMethods.by.${entry.method}`),
-                              name: entry.player.name,
+                              name: list.format(entry.players.map((player) => player.name)),
                               table: t('app.statistics.tableLabel', {
                                 table: entry.tableNumber,
                                 round: entry.roundNumber,

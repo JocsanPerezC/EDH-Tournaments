@@ -20,9 +20,9 @@ export function PodPlayerEntry({
   firstBlood,
   onFirstBlood,
   detailed,
+  severalWinners,
   missingWinner,
   onWin,
-  onClear,
   onChange,
 }: {
   podId: string;
@@ -36,10 +36,12 @@ export function PodPlayerEntry({
   firstBlood: boolean;
   onFirstBlood: (on: boolean) => void;
   detailed: boolean;
+  /** Puede ganar más de una persona: los nombres son casillas, no una sola opción. */
+  severalWinners: boolean;
   /** Se intentó guardar sin decir quién ganó. */
   missingWinner: boolean;
+  /** Marca o quita al jugador como ganador. */
   onWin: () => void;
-  onClear: () => void;
   onChange: (patch: Partial<PodEntryDraft>) => void;
 }) {
   const fieldId = (part: string) => `pod-${podId}-${playerId}-${part}`;
@@ -70,13 +72,13 @@ export function PodPlayerEntry({
         <label className="pod-row__name">
           <input
             className="sr-only"
-            type="radio"
+            type={severalWinners ? 'checkbox' : 'radio'}
             name={`quick-${podId}`}
             checked={won}
             aria-invalid={missingWinner || undefined}
             aria-describedby={missingWinner ? `pod-${podId}-winner-error` : undefined}
             onChange={onWin}
-            onClick={() => won && onClear()}
+            onClick={() => won && !severalWinners && onWin()}
           />
           <Mark aria-hidden size={18} />
           <span>{name}</span>

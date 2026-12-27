@@ -2,13 +2,15 @@ import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { Check, Equal, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
-import type { Pod } from '@/domain/types';
+import type { Pod, ResultOutcome } from '@/domain/types';
+import { DEFAULT_FORMAT, winnerCounts } from '@/domain/formats';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
 import {
+  drawOutcomes,
   maxKills,
   podEntryErrors,
-  quickOutcomes,
-  quickWinner,
+  quickResult,
+  toggleWinner,
   type PodEntryDraft,
   type PodEntryErrors,
 } from '@/domain/podEntry';
@@ -35,6 +37,7 @@ export function PodCard({
   tracksKills = true,
   tracksFirstBlood = false,
   winMethods = [],
+  format = DEFAULT_FORMAT,
   onSave,
   onSaved,
   onDirtyChange,
@@ -51,6 +54,8 @@ export function PodCard({
   tracksFirstBlood?: boolean;
   /** Formas de victoria habilitadas; vacío si el torneo no registra la forma de victoria. */
   winMethods?: WinMethod[];
+  /** Formato del torneo: decide cuántas personas pueden ganar la mesa. */
+  format?: string;
   /**
    * Guarda la mesa sin pasar por el estado de torneos (p. ej. el modo prueba). Devuelve el
    * mensaje para el aviso, igual que `savePod`.
@@ -90,7 +95,7 @@ export function PodCard({
   const [editingTime, setEditingTime] = useState(false);
   const [collapsed, setCollapsed] = useState(editable && done);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
-  // Resultado por jugador, para lo que «¿Quién ganó?» no describe (p. ej. dos ganadores).
+  // Resultado por jugador, para lo que «¿Quién ganó?» no describe (p. ej. una derrota y tres empates).
   const [perPlayer, setPerPlayer] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   // Se tocó algo de la mesa desde la última vez que se guardó.
@@ -114,7 +119,13 @@ export function PodCard({
     pod.playerIds.map((playerId) => [playerId, entries[playerId]?.outcome]),
   );
   const winners = pod.playerIds.filter((playerId) => outcomes[playerId] === 'win');
-  const quick = quickWinner(pod.playerIds, outcomes);
+  const counts = winnerCounts(format, pod.playerIds.length);
+  const winnersComplete = counts.includes(winners.length);
+  const maxWinners = Math.max(...counts);
+  const quick = quickResult(pod.playerIds, outcomes, counts);
+  const winnerNames = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+    winners.map((playerId) => names[playerId]),
+  );
   const savedWinMethod = pod.results?.find((item) => item.outcome === 'win')?.winMethod;
   const killsMax = maxKills(pod.playerIds.length);
   const hasErrors = Object.keys(errors).length > 0;
@@ -160,18 +171,15 @@ export function PodCard({
       return Object.keys(next).length ? { ...rest, [playerId]: next } : rest;
     });
   };
-  const chooseQuick = (winner: string | 'draw') => {
-    const next = quickOutcomes(pod.playerIds, winner);
+  const setOutcomes = (next: Record<string, ResultOutcome | undefined>) => {
     for (const playerId of pod.playerIds) setEntry(playerId, { outcome: next[playerId] });
   };
 
-  const clearOutcomes = () => {
-    for (const playerId of pod.playerIds) setEntry(playerId, { outcome: undefined });
-  };
+  const clearOutcomes = () => setOutcomes({});
 
   const togglePerPlayer = () => {
     setPerPlayer(!detailed);
-    // De vuelta a un solo ganador: un resultado que esa forma no puede mostrar se elige de nuevo.
+    // De vuelta a «¿Quién ganó?»: un resultado que esa forma no puede mostrar se elige de nuevo.
     if (detailed && !quick) clearOutcomes();
   };
 
@@ -261,6 +269,7 @@ export function PodCard({
             <PodOptions
               number={pod.number}
               detailed={detailed}
+              severalWinners={maxWinners > 1}
               onToggleDetailed={togglePerPlayer}
               onEditTime={roundStartedAt ? () => setEditingTime(true) : undefined}
             />
@@ -312,20 +321,30 @@ export function PodCard({
             tracksKills={tracksKills}
             tracksFirstBlood={tracksFirstBlood}
             detailed={detailed}
+            winnerCounts={counts}
             missingWinner={missingWinner}
-            onWin={chooseQuick}
-            onClear={clearOutcomes}
+            onWin={(playerId) =>
+              setOutcomes(toggleWinner(pod.playerIds, outcomes, playerId, counts))
+            }
             onChange={setEntry}
           />
-          {winMethods.length > 0 && winners.length === 1 && (
+          {!detailed && winners.length > 0 && winners.length < maxWinners && (
+            <p className="pod-form__note" role="status">
+              {winnersComplete
+                ? i18n.t('app.tournament.teamHint')
+                : i18n.t('app.tournament.winnersPending', { count: maxWinners - winners.length })}
+            </p>
+          )}
+          {winMethods.length > 0 && winnersComplete && (
             <WinMethodField
-              key={winners[0]}
-              winnerName={names[winners[0]]}
+              key={winners.join()}
+              winnerName={winnerNames}
+              winners={winners.length}
               methods={winMethods}
               defaultValue={savedWinMethod}
             />
           )}
-          {winMethods.length > 0 && winners.length > 1 && (
+          {winMethods.length > 0 && winners.length > 1 && !winnersComplete && detailed && (
             <p className="pod-form__note">{i18n.t('app.winMethods.oneWinnerOnly')}</p>
           )}
           {/* Aviso, sin bloquear: ya hay puntos anotados y el ganador sigue en 0. */}
@@ -372,7 +391,7 @@ export function PodCard({
                   type="radio"
                   name={`quick-${pod.id}`}
                   checked={quick === 'draw'}
-                  onChange={() => chooseQuick('draw')}
+                  onChange={() => setOutcomes(drawOutcomes(pod.playerIds))}
                   onClick={() => quick === 'draw' && clearOutcomes()}
                 />
                 <Equal size={15} aria-hidden />

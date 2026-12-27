@@ -252,6 +252,7 @@ export function Rounds() {
                   winMethods={
                     tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
                   }
+                  format={tournament.format}
                   onSaved={() => setMessage(undefined)}
                   onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
                 />

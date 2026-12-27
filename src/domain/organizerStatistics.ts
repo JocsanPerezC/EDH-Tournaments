@@ -186,13 +186,17 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       if (round.status !== 'completada') continue;
       for (const pod of round.pods) {
         const duration = podDuration(round, pod);
+        // La pareja que gana cuenta una vez; el comandante de cada uno, por su lado.
+        const counted = new Set<WinMethod>();
         for (const result of pod.results ?? []) {
           if (result.outcome !== 'win' || !result.winMethod || !enabled.includes(result.winMethod))
             continue;
-          methodWins.push({
-            method: result.winMethod,
-            seconds: duration === undefined ? undefined : Math.round(duration / 1000),
-          });
+          if (!counted.has(result.winMethod))
+            methodWins.push({
+              method: result.winMethod,
+              seconds: duration === undefined ? undefined : Math.round(duration / 1000),
+            });
+          counted.add(result.winMethod);
           const deck = players.get(result.playerId)?.deck;
           const commander = deck?.commander?.trim();
           if (!commander) continue;

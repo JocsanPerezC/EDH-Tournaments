@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { maxKills, podEntryErrors, quickOutcomes, quickWinner } from '@/domain/podEntry';
+import {
+  drawOutcomes,
+  maxKills,
+  podEntryErrors,
+  quickResult,
+  toggleWinner,
+} from '@/domain/podEntry';
 
 const players = ['a', 'b', 'c', 'd'];
 
@@ -35,18 +41,53 @@ describe('podEntryErrors', () => {
 });
 
 describe('¿Quién ganó?', () => {
-  it('un ganador y el resto pierde', () => {
-    expect(quickOutcomes(players, 'b')).toEqual({ a: 'loss', b: 'win', c: 'loss', d: 'loss' });
-  });
-
-  it('empate de toda la mesa', () => {
-    expect(quickOutcomes(['a', 'b'], 'draw')).toEqual({ a: 'draw', b: 'draw' });
+  it('un ganador y el resto pierde; tocarlo otra vez lo quita', () => {
+    const outcomes = toggleWinner(players, {}, 'b');
+    expect(outcomes).toEqual({ a: 'loss', b: 'win', c: 'loss', d: 'loss' });
+    expect(toggleWinner(players, outcomes, 'c')).toEqual({
+      a: 'loss',
+      b: 'loss',
+      c: 'win',
+      d: 'loss',
+    });
+    expect(toggleWinner(players, outcomes, 'b')).toEqual({});
   });
 
   it('reconoce la opción que describe los resultados elegidos', () => {
-    expect(quickWinner(players, quickOutcomes(players, 'c'))).toBe('c');
-    expect(quickWinner(players, quickOutcomes(players, 'draw'))).toBe('draw');
-    expect(quickWinner(players, { a: 'win', b: 'win', c: 'loss', d: 'loss' })).toBeUndefined();
-    expect(quickWinner(players, { a: 'win', b: 'draw', c: 'loss', d: 'loss' })).toBeUndefined();
+    expect(quickResult(players, toggleWinner(players, {}, 'c'))).toEqual(['c']);
+    expect(quickResult(players, drawOutcomes(players))).toBe('draw');
+    expect(quickResult(players, {})).toBeUndefined();
+    expect(quickResult(players, { a: 'win', b: 'win', c: 'loss', d: 'loss' })).toBeUndefined();
+    expect(quickResult(players, { a: 'win', b: 'draw', c: 'loss', d: 'loss' })).toBeUndefined();
+  });
+
+  it('en parejas ganan dos: el resto pierde al elegir a la segunda persona', () => {
+    const first = toggleWinner(players, {}, 'a', [2]);
+    expect(first).toEqual({ a: 'win' });
+    expect(quickResult(players, first, [2])).toEqual(['a']);
+    const pair = toggleWinner(players, first, 'c', [2]);
+    expect(pair).toEqual({ a: 'win', b: 'loss', c: 'win', d: 'loss' });
+    expect(quickResult(players, pair, [2])).toEqual(['a', 'c']);
+    // Quitar a una deja a la otra; tocar a un perdedor empieza de nuevo.
+    expect(toggleWinner(players, pair, 'a', [2])).toEqual({ c: 'win' });
+    expect(toggleWinner(players, pair, 'b', [2])).toEqual({ b: 'win' });
+  });
+
+  it('en Archenemy gana uno o los otros tres', () => {
+    const counts = [1, 3];
+    const alone = toggleWinner(players, {}, 'a', counts);
+    expect(alone).toEqual({ a: 'win', b: 'loss', c: 'loss', d: 'loss' });
+    const two = toggleWinner(players, alone, 'b', counts);
+    expect(two).toEqual({ a: 'win', b: 'win' });
+    expect(quickResult(players, two, counts)).toEqual(['a', 'b']);
+    const team = toggleWinner(players, two, 'c', counts);
+    expect(team).toEqual({ a: 'win', b: 'win', c: 'win', d: 'loss' });
+    expect(quickResult(players, team, counts)).toEqual(['a', 'b', 'c']);
+    expect(toggleWinner(players, team, 'd', counts)).toEqual({
+      a: 'loss',
+      b: 'loss',
+      c: 'loss',
+      d: 'win',
+    });
   });
 });

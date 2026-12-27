@@ -96,7 +96,9 @@ describe('winMethodStatistics', () => {
     expect(stats.specialists).toEqual([{ player: players[0], method: 'combo' }]);
     expect(stats.specialistValue).toBe(2);
     expect(stats.fastest).toEqual({ method: 'combo', averageSeconds: 35 * 60 });
-    expect(stats.rare.map((entry) => [entry.method, entry.player.id, entry.roundNumber])).toEqual([
+    expect(
+      stats.rare.map((entry) => [entry.method, entry.players[0].id, entry.roundNumber]),
+    ).toEqual([
       ['combat', 'bruno', 3],
       ['poison', 'carla', 4],
     ]);
@@ -138,5 +140,26 @@ describe('organizerStatistics · forma de victoria', () => {
     expect(stats.commanderWinMethods).toEqual([
       expect.objectContaining({ name: 'Atraxa', method: 'poison', wins: 2, total: 2 }),
     ]);
+  });
+});
+
+describe('Victorias en pareja', () => {
+  it('cuentan una vez por mesa, con los dos nombres', () => {
+    const pair = pod('m1', 'ana', 'combo', 30);
+    pair.results = pair.results!.map((result) =>
+      result.playerId === 'bruno' ? { ...result, outcome: 'win', winMethod: 'combo' } : result,
+    );
+    const played = tournament([
+      round(1, [pair]),
+      round(2, [pod('m2', 'ana', 'combat', 30)]),
+      round(3, [pod('m3', 'carla', 'combat', 30)]),
+    ]);
+    const stats = winMethodStatistics(played);
+    expect(stats.total).toBe(3);
+    expect(stats.rare.map((entry) => entry.players.map((player) => player.id))).toEqual([
+      ['ana', 'bruno'],
+    ]);
+    const counts = organizerStatistics([played]).winMethods;
+    expect(counts.find((count) => count.method === 'combo')?.wins).toBe(1);
   });
 });

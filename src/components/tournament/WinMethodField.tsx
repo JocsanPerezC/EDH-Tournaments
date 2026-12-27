@@ -9,11 +9,14 @@ import i18n from '@/i18n';
  */
 export function WinMethodField({
   winnerName,
+  winners = 1,
   methods,
   defaultValue,
   name = 'winMethod',
 }: {
   winnerName: string;
+  /** Cuántos ganaron, para la pregunta en plural. */
+  winners?: number;
   methods: WinMethod[];
   defaultValue?: WinMethod;
   name?: string;
@@ -25,7 +28,7 @@ export function WinMethodField({
   return (
     <fieldset className="win-method-field">
       <legend>
-        {i18n.t('app.winMethods.question', { name: winnerName })}
+        {i18n.t('app.winMethods.question', { name: winnerName, count: winners })}
         <small>{i18n.t('app.winMethods.optional')}</small>
       </legend>
       <input type="hidden" name={name} value={value ?? ''} />

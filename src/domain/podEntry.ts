@@ -44,34 +44,48 @@ export function podEntryErrors(
   return errors;
 }
 
-/**
- * "¿Quién ganó?": un ganador y el resto pierde, o empate de toda la mesa. Devuelve el resultado
- * de cada jugador.
- */
-export function quickOutcomes(
-  playerIds: string[],
-  winner: string | 'draw',
-): Record<string, ResultOutcome> {
-  return Object.fromEntries(
-    playerIds.map((playerId) => [
-      playerId,
-      winner === 'draw' ? 'draw' : playerId === winner ? 'win' : 'loss',
-    ]),
-  );
-}
+/** Quien no ganó pierde cuando ya están todos los ganadores; si falta alguno, sigue sin resultado. */
+const restOutcome = (winners: number, counts: number[]) =>
+  counts.includes(winners) ? ('loss' as const) : undefined;
 
-/** Qué opción de "¿Quién ganó?" describe los resultados elegidos, si alguna lo hace. */
-export function quickWinner(
+/**
+ * "¿Quién ganó?": tocar a un jugador lo suma a los ganadores, y tocarlo otra vez lo quita. `counts`
+ * son las cantidades de ganadores posibles (`winnerCounts`): con una de ellas, el resto pierde. Si
+ * ya no cabe otro ganador, tocar a alguien más empieza de nuevo con esa persona.
+ */
+export function toggleWinner(
   playerIds: string[],
   outcomes: Record<string, ResultOutcome | undefined>,
-): string | 'draw' | undefined {
+  playerId: string,
+  counts = [1],
+): Record<string, ResultOutcome | undefined> {
+  const current = playerIds.filter((id) => outcomes[id] === 'win');
+  const winners = current.includes(playerId)
+    ? current.filter((id) => id !== playerId)
+    : [...(current.length < Math.max(...counts) ? current : []), playerId];
+  const rest = restOutcome(winners.length, counts);
+  return Object.fromEntries(playerIds.map((id) => [id, winners.includes(id) ? 'win' : rest]));
+}
+
+/** Empate de toda la mesa. */
+export const drawOutcomes = (playerIds: string[]): Record<string, ResultOutcome> =>
+  Object.fromEntries(playerIds.map((playerId) => [playerId, 'draw']));
+
+/**
+ * Qué respuesta a "¿Quién ganó?" describe los resultados elegidos, si alguna lo hace: el empate o
+ * los ganadores (si aún falta alguno, con el resto sin resultado).
+ */
+export function quickResult(
+  playerIds: string[],
+  outcomes: Record<string, ResultOutcome | undefined>,
+  counts = [1],
+): string[] | 'draw' | undefined {
   if (playerIds.length && playerIds.every((playerId) => outcomes[playerId] === 'draw'))
     return 'draw';
   const winners = playerIds.filter((playerId) => outcomes[playerId] === 'win');
-  if (
-    winners.length === 1 &&
-    playerIds.every((playerId) => playerId === winners[0] || outcomes[playerId] === 'loss')
-  )
-    return winners[0];
-  return undefined;
+  if (!winners.length || winners.length > Math.max(...counts)) return undefined;
+  const rest = restOutcome(winners.length, counts);
+  return playerIds.every((id) => winners.includes(id) || outcomes[id] === rest)
+    ? winners
+    : undefined;
 }
