@@ -20,3 +20,23 @@ Las sedes de la [decisión 0013](0013-sedes.md) solo servían para rellenar even
 - La lectura directa de `tournaments` oculta a terceros los torneos vinculados a una sede privada, para no revelar su identificador. La página pública `/t/:slug` sigue disponible mediante su RPC. Por eso, al crear un torneo no se debe pedir la fila insertada.
 - Los números no se reasignan al cancelar fechas. Una jornada retirada sin jugar no ocupa número.
 - Favoritos, seguidores y notificaciones quedan fuera de esta etapa.
+
+## Torneos en Explorar
+
+Fecha: 2026-12-27
+
+### Contexto
+
+Explorar solo mostraba eventos y sedes. Un torneo suelto no se podía encontrar, y `tournaments.is_public` ya tenía otro uso: si es `false`, su página `/t/:slug` no abre.
+
+### Decisión
+
+- `tournaments.listed` (en la app, `isListed`) es lo que el organizador ve como «Público» o «Privado». Nace en `false`, también para los torneos activos existentes. `is_public` no cambia: un torneo privado conserva su enlace, su QR y su código.
+- Solo la usan los torneos sueltos. Una jornada se encuentra por su evento.
+- La página de una sede muestra los torneos sueltos públicos. Los que ya habían terminado cuando se creó la columna quedaron públicos, para no perder ese historial.
+- El formato se elige de una lista (`src/domain/formats.ts`). La base lo sigue guardando como texto: los escritos a mano antes de la lista se conservan.
+
+### Consecuencias
+
+- Privado no es secreto: quien tenga el enlace abre la página.
+- Encontrar un torneo no inscribe: para unirse hace falta el QR o el código.

@@ -1,6 +1,6 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 45 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 48 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
 Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
@@ -51,6 +51,8 @@ Todas tienen RLS activada.
 | `event_exceptions` | Fechas del calendario que no se jugaron o se cancelaron, con el motivo.                                                                                         |
 | `venues`           | Sedes de cada organizador: país, región, ciudad, dirección, contacto y coordenadas; `is_public` la muestra en el directorio.                                    |
 
+En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la publica en Explorar y en la página de su sede; `listed` nace en `false` y las jornadas de un evento no la usan.
+
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
 `hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
@@ -94,7 +96,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | Torneos           | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`                                                                                                                |
 | Invitaciones      | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
 | Jugador           | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
-| Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_venue_areas`                                                                                           |
+| Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_public_tournaments`, `list_venue_areas`                                                                |
 | Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
 | Errores           | `report_app_error` (anon)                                                                                                                                                                                               |
 | Comentarios       | `send_feedback` (anon)                                                                                                                                                                                                  |

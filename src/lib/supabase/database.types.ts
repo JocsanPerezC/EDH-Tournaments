@@ -817,6 +817,7 @@ export type Database = {
           image_path: string | null;
           information: string;
           is_public: boolean;
+          listed: boolean;
           max_bracket: number | null;
           max_players: number;
           max_tables: number;
@@ -845,6 +846,7 @@ export type Database = {
           image_path?: string | null;
           information?: string;
           is_public?: boolean;
+          listed?: boolean;
           max_bracket?: number | null;
           max_players?: number;
           max_tables?: number;
@@ -872,6 +874,7 @@ export type Database = {
           image_path?: string | null;
           information?: string;
           is_public?: boolean;
+          listed?: boolean;
           max_bracket?: number | null;
           max_players?: number;
           max_tables?: number;
@@ -1191,6 +1194,7 @@ export type Database = {
         Returns: Json;
       };
       list_events: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_public_tournaments: { Args: Record<PropertyKey, never>; Returns: Json };
       list_public_venues: { Args: Record<PropertyKey, never>; Returns: Json };
       list_venue_areas: { Args: { country: string }; Returns: Json };
       masked_ip: { Args: { ip: string }; Returns: string };

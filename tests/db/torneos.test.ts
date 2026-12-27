@@ -99,6 +99,81 @@ describe('Torneos', () => {
   });
 });
 
+describe('Torneos en Explorar', () => {
+  // Cada cuenta organiza hasta 10 torneos: desde aquí, otra.
+  beforeAll(async () => {
+    owner = await db.account('organizer');
+  });
+
+  type Listed = { id: string; players: number; place: { name: string } | null };
+  const explore = async (account = player) =>
+    (await db.as<{ items: Listed[] }>(account, 'select list_public_tournaments() as items'))[0]
+      .items;
+  const find = async (id: string) => (await explore()).find((item) => item.id === id);
+  const list = (account: string, id: string, listed = true) =>
+    db.as(account, 'update tournaments set listed = $2 where id = $1 returning id', [id, listed]);
+
+  it('nace privado: no sale en Explorar, pero su enlace y su código funcionan', async () => {
+    const { id, public_slug } = await createTournament();
+    expect(await find(id)).toBeUndefined();
+    const [{ t }] = await db.as(null, 'select get_public_tournament($1) as t', [public_slug]);
+    expect(t).toMatchObject({ name: 'Prueba' });
+    await join(await db.account('player'), await invite(id), 'Ana');
+    expect(await find(id)).toBeUndefined();
+  });
+
+  it('solo quien organiza lo publica, y sale mientras esté activo', async () => {
+    const { id } = await createTournament();
+    for (const account of [other, player]) expect(await list(account, id)).toEqual([]);
+    expect(await find(id)).toBeUndefined();
+    await list(owner, id);
+    await db.as(owner, "insert into players(tournament_id, name) values ($1, 'Ana')", [id]);
+    expect(await find(id)).toMatchObject({ players: 1, place: null });
+    await db.admin("update tournaments set status = 'finalizado' where id = $1", [id]);
+    expect(await find(id)).toBeUndefined();
+  });
+
+  it('solo lo consultan cuentas de jugador y no salen los de una cuenta suspendida', async () => {
+    const suspended = await db.account('organizer');
+    const [{ id }] = await db.admin<{ id: string }>(
+      `insert into tournaments(owner_id, name, format, planned_rounds, status, is_public, listed)
+       values ($1, 'X', 'Commander', 3, 'activo', true, true) returning id`,
+      [suspended],
+    );
+    expect(await find(id)).toBeDefined();
+    expect(await explore(other)).toEqual([]);
+    await expect(db.as(null, 'select list_public_tournaments()')).rejects.toThrow(
+      'permission denied',
+    );
+    await db.admin('update profiles set suspended_at = now() where id = $1', [suspended]);
+    expect(await find(id)).toBeUndefined();
+  });
+
+  it('dice la sede solo si es pública, y su página solo muestra los torneos públicos', async () => {
+    const [{ id: venue }] = await db.as<{ id: string }>(
+      owner,
+      "insert into venues(name, country, province, canton) values ('Casa', 'CR', 'Alajuela', 'San Carlos') returning id",
+    );
+    const { id } = await createTournament();
+    await db.as(owner, 'update tournaments set venue_id = $2 where id = $1', [id, venue]);
+    const inVenue = async () => {
+      const [{ page }] = await db.as<{ page: { tournaments: { id: string }[] } }>(
+        null,
+        'select get_public_venue($1) as page',
+        [venue],
+      );
+      return page.tournaments.map((item) => item.id);
+    };
+    await list(owner, id);
+    expect((await find(id))?.place).toBeNull();
+    await db.as(owner, 'update venues set is_public = true where id = $1', [venue]);
+    expect((await find(id))?.place).toMatchObject({ name: 'Casa' });
+    expect(await inVenue()).toEqual([id]);
+    await list(owner, id, false);
+    expect(await inVenue()).toEqual([]);
+  });
+});
+
 describe('Inscripción con código', () => {
   it('inscribe una sola vez a la cuenta de la sesión', async () => {
     const { id } = await createTournament(false);
