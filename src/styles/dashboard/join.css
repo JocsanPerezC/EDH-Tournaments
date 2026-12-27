@@ -1,0 +1,419 @@
+/* Unirse a un torneo: una entrada con la mesa arriba, el código y un talón para el QR. */
+.join-ticket {
+  display: grid;
+  width: 100%;
+  max-width: 27rem;
+  margin-inline: auto;
+  border: 2px solid var(--foreground);
+  border-radius: 1.55rem 0.8rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.join-ticket__main {
+  min-width: 0;
+}
+.join-ticket__body {
+  padding: 1.15rem 1.15rem 1.35rem;
+}
+.join-ticket__body > h1 {
+  margin: 0;
+  font-size: var(--app-title-xl);
+  line-height: 1.1;
+}
+.join-ticket__body > p {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  line-height: 1.45;
+}
+
+/* Mesa. La silla libre queda a la izquierda, al final del camino. */
+.join-table {
+  --seat: 2.6rem;
+  --table-x: 66%;
+  --table-w: 8.6rem;
+  --free-x: calc(var(--table-x) - var(--table-w) / 2 - 1.3rem);
+  position: relative;
+  height: 10.5rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--foreground);
+  border-radius: 1.4rem 0.65rem 0 0;
+  background: var(--accent-soft);
+}
+.join-table__felt {
+  position: absolute;
+  top: 50%;
+  left: var(--table-x);
+  width: var(--table-w);
+  height: 5.4rem;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow:
+    inset 0 0 0 0.4rem color-mix(in srgb, var(--primary) 78%, #111),
+    0 6px 0 rgba(17, 17, 17, 0.18);
+  transform: translate(-50%, -50%);
+}
+/* Un comandante frente a cada silla. */
+.join-table__felt i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.95rem;
+  height: 1.3rem;
+  border: 1.5px solid #111;
+  border-radius: 0.2rem;
+  background: #fffdf7;
+  transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0)) rotate(var(--turn, 0deg));
+}
+.join-table__felt i:nth-child(1) {
+  --y: -1.2rem;
+  --turn: 4deg;
+}
+.join-table__felt i:nth-child(2) {
+  --x: 2.5rem;
+  --turn: 86deg;
+}
+.join-table__felt i:nth-child(3) {
+  --y: 1.2rem;
+  --turn: -5deg;
+}
+.join-table__felt i:nth-child(4) {
+  --x: -2.5rem;
+  --turn: 94deg;
+  opacity: 0;
+}
+.join-table.is-seated .join-table__felt i:nth-child(4) {
+  opacity: 1;
+  transition: opacity 160ms ease 420ms;
+}
+.join-table__seat {
+  position: absolute;
+  top: 50%;
+  left: var(--table-x);
+  display: grid;
+  width: var(--seat);
+  height: var(--seat);
+  overflow: hidden;
+  place-items: center;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--card);
+  color: #fff;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+.join-table__seat svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.join-table__seat.is-north {
+  top: 1.75rem;
+  background: #c1272d;
+}
+.join-table__seat.is-east {
+  left: calc(var(--table-x) + var(--table-w) / 2 + 0.9rem);
+  background: #5b1fe0;
+}
+.join-table__seat.is-south {
+  top: calc(100% - 1.75rem);
+  background: #147548;
+}
+.join-table__seat.is-free {
+  left: var(--free-x);
+  border-style: dashed;
+  background: transparent;
+}
+.join-table__player {
+  left: calc(1.9rem + (var(--free-x) - 1.9rem) * var(--join-progress));
+  background: var(--highlight);
+  color: var(--foreground);
+  transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.join-table__player img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.join-table.is-seated .join-table__player {
+  animation: join-sit 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.join-table__path {
+  position: absolute;
+  top: 50%;
+  left: 3.6rem;
+  display: flex;
+  width: calc(var(--free-x) - 5.3rem);
+  justify-content: space-between;
+  transform: translateY(-50%);
+}
+.join-table__path i {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent-text);
+  opacity: 0.4;
+}
+.join-table__path i.is-done {
+  opacity: 1;
+}
+@keyframes join-sit {
+  0% {
+    transform: translate(-50%, -50%);
+  }
+  45% {
+    transform: translate(-50%, -95%) scale(1.08);
+  }
+  80% {
+    transform: translate(-50%, -46%) scale(1.06, 0.94);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+@media (max-width: 359px) {
+  .join-table {
+    --table-w: 6.6rem;
+  }
+  .join-table__felt i:nth-child(2) {
+    --x: 1.7rem;
+  }
+  .join-table__felt i:nth-child(4) {
+    --x: -1.7rem;
+  }
+}
+
+/* Código. */
+.join-ticket__form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.join-ticket__form > label {
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.join-ticket__form > .app-button {
+  min-height: 3.1rem;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+}
+.join-ticket__form > .join-submit--success:disabled {
+  border-color: var(--primary-strong);
+  background: var(--success-soft);
+  color: var(--primary-strong);
+}
+.join-code-cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.join-code-cells > input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  /* Menos de 16 px hace que el celular acerque la página al tocarlo. */
+  font-size: 1rem;
+  caret-color: transparent;
+  cursor: text;
+  outline: none;
+}
+.join-code-cells > input::selection {
+  background: transparent;
+}
+.join-code-cells > span {
+  display: grid;
+  height: 3.35rem;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+.join-code-cells > span.is-filled {
+  border-color: var(--foreground);
+  background: var(--highlight);
+}
+.join-code-cells > input:focus-visible ~ span {
+  border-color: var(--foreground);
+}
+.join-code-cells > input:focus-visible ~ :is(span.is-current, span.is-filled:last-child) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.join-code-cells.is-invalid > span {
+  border-color: var(--danger-text);
+}
+.join-ticket__error {
+  color: var(--danger-text);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.join-ticket__error p {
+  margin: 0;
+}
+.join-ticket__error small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 500;
+}
+
+/* Talón: el corte lleva una muesca a cada lado. */
+.join-ticket__stub {
+  position: relative;
+  border-top: 2px dashed var(--foreground);
+}
+.join-ticket__stub::before,
+.join-ticket__stub::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(-0.7rem - 1px);
+  left: -2px;
+  width: 0.7rem;
+  height: 1.4rem;
+  border: 2px solid var(--foreground);
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+  background: var(--background);
+}
+.join-ticket__stub::after {
+  right: -2px;
+  left: auto;
+  border-right: 0;
+  border-left: 2px solid var(--foreground);
+  border-radius: 999px 0 0 999px;
+}
+.join-scan {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem;
+  border-radius: 0 0 1.4rem 0.65rem;
+  background: var(--highlight);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+.join-scan:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.join-scan:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -5px;
+}
+/* Cuatro esquinas de visor alrededor del QR. */
+.join-scan__finder {
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  flex: none;
+  place-items: center;
+  background:
+    linear-gradient(var(--foreground) 0 0) 0 0 / 1rem 3px,
+    linear-gradient(var(--foreground) 0 0) 0 0 / 3px 1rem,
+    linear-gradient(var(--foreground) 0 0) 100% 0 / 1rem 3px,
+    linear-gradient(var(--foreground) 0 0) 100% 0 / 3px 1rem,
+    linear-gradient(var(--foreground) 0 0) 0 100% / 1rem 3px,
+    linear-gradient(var(--foreground) 0 0) 0 100% / 3px 1rem,
+    linear-gradient(var(--foreground) 0 0) 100% 100% / 1rem 3px,
+    linear-gradient(var(--foreground) 0 0) 100% 100% / 3px 1rem;
+  background-repeat: no-repeat;
+  transition: transform 180ms ease;
+}
+.join-scan__finder svg {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.join-scan:hover:not(:disabled) .join-scan__finder {
+  transform: scale(1.08);
+}
+.join-scan__text strong {
+  display: block;
+  font-size: var(--app-title-md);
+  line-height: 1.2;
+}
+.join-scan__text small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.4;
+}
+
+/* En computadora el talón va al costado. */
+@media (min-width: 860px) {
+  .join-ticket.has-stub {
+    max-width: 46rem;
+    grid-template-columns: minmax(0, 1fr) 14.5rem;
+  }
+  .join-ticket__body {
+    padding: 1.5rem 1.6rem 1.75rem;
+  }
+  .has-stub .join-table {
+    border-top-right-radius: 0;
+  }
+  .join-ticket__stub {
+    border-top: 0;
+    border-left: 2px dashed var(--foreground);
+  }
+  .join-ticket__stub::before,
+  .join-ticket__stub::after {
+    top: -2px;
+    right: auto;
+    left: calc(-0.7rem - 1px);
+    width: 1.4rem;
+    height: 0.7rem;
+    border: 2px solid var(--foreground);
+    border-top: 0;
+    border-radius: 0 0 999px 999px;
+  }
+  .join-ticket__stub::after {
+    top: auto;
+    bottom: -2px;
+    border-top: 2px solid var(--foreground);
+    border-bottom: 0;
+    border-radius: 999px 999px 0 0;
+  }
+  .join-scan {
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 0 0.65rem 1.4rem 0;
+    text-align: center;
+  }
+  .join-scan__finder {
+    width: 6rem;
+    height: 6rem;
+  }
+  .join-scan__finder svg {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join-table__player,
+  .join-table__felt i,
+  .join-scan__finder {
+    transition: none !important;
+  }
+  .join-table.is-seated .join-table__player {
+    animation: none;
+  }
+}

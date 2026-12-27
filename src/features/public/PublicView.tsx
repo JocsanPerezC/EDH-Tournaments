@@ -126,6 +126,7 @@ export function PublicView() {
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
   const youId = youName ? findParticipant(tournament, youName)?.id : undefined;
+  const fromHistory = Boolean(youId) && tournament.status === 'finalizado';
   const winners = tournamentWinners(tournament);
   const status =
     tournament.status === 'finalizado'
@@ -146,9 +147,18 @@ export function PublicView() {
       <div className="public-scoreboard__wrap">
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
         <div className="public-scoreboard__toolbar">
-          <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
+          <Link
+            to={fromHistory ? '/historial' : user ? '/dashboard' : '/'}
+            className="public-scoreboard__back"
+          >
             <ArrowLeft size={16} aria-hidden />
-            {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
+            {i18n.t(
+              fromHistory
+                ? 'app.public.backToHistory'
+                : user
+                  ? 'app.public.back'
+                  : 'app.public.goHome',
+            )}
           </Link>
           <div className="public-scoreboard__refresh">
             {loadedAt && (

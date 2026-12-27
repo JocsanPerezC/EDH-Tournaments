@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
+import { primary } from '@/components/ui/classes';
 import { eventStatus, eventTime, upcomingDates, type EventSeries } from '@/domain/events';
 import { useEventDate, useProgress } from '@/features/events/eventProgress';
+import { supabaseConfigured } from '@/lib/supabase/client';
 
 export function EventState({ state }: { state: string }) {
   const { t } = useTranslation();
@@ -22,6 +24,11 @@ export function EventCards({ events }: { events: EventSeries[] }) {
         <CalendarDays aria-hidden size={42} />
         <h2>{t('app.events.noEvents')}</h2>
         <p>{t('app.events.intro')}</p>
+        {supabaseConfigured && (
+          <Link className={`${primary} is-narrow-only`} to="/eventos/nuevo">
+            {t('app.eventFields.create')}
+          </Link>
+        )}
       </section>
     );
   const cards = events

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ScanLine } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { joinTournament } from '@/data/playerRepository';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { clearInvitationReturnPath } from '@/lib/account/invitationReturnPath';
@@ -9,13 +9,14 @@ import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { listDecks, type Deck } from '@/data/deckRepository';
+import { JoinCodeForm } from '@/features/player/components/JoinCodeForm';
+import { JoinScanStub } from '@/features/player/components/JoinScanStub';
+import { JoinTicket } from '@/features/player/components/JoinTicket';
+import { CODE_LENGTH, invitationFrom } from '@/features/player/joinCode';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 
-function tokenFromInput(value: string) {
-  const match = value.trim().match(/\/unirse\/([a-z0-9]+)/i);
-  const invitation = match?.[1] ?? value.trim();
-  return invitation.length === 6 ? invitation.toUpperCase() : invitation.toLowerCase();
-}
+/** Lo que se ve sentarse a la mesa antes de pasar al inicio. */
+const SEATED_MS = 1100;
 
 export function JoinTournamentPage() {
   const { t } = useTranslation();
@@ -24,8 +25,8 @@ export function JoinTournamentPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [manualInvitation, setManualInvitation] = useState('');
-  const [manualError, setManualError] = useState<string>();
+  const [code, setCode] = useState('');
+  const [invalid, setInvalid] = useState<string>();
   const [scannerOpen, setScannerOpen] = useState(false);
   const [joined, setJoined] = useState(false);
   // Tras inscribirse, si la cuenta tiene mazos, se ofrece elegir uno (opcional).
@@ -55,7 +56,10 @@ export function JoinTournamentPage() {
           setDeckStep({ tournamentId, decks });
           return;
         }
-        joinTimer.current = window.setTimeout(() => navigate('/dashboard', { replace: true }), 360);
+        joinTimer.current = window.setTimeout(
+          () => navigate('/dashboard', { replace: true }),
+          SEATED_MS,
+        );
       } catch (reason) {
         clearInvitationReturnPath();
         setError(reason instanceof Error ? reason.message : t('app.join.error'));
@@ -68,7 +72,7 @@ export function JoinTournamentPage() {
 
   const completeScannedJoin = useCallback(
     (value: string) => {
-      const invitation = tokenFromInput(value);
+      const invitation = invitationFrom(value);
       if (!invitation) return;
       setScannerOpen(false);
       void completeJoin(invitation);
@@ -87,119 +91,75 @@ export function JoinTournamentPage() {
   }, [isPlayer, loading, token, user]);
 
   if (!configured) return <Navigate to="/" replace />;
+  const player = user ? getUserProfile(user) : undefined;
   if (deckStep)
     return (
-      <section className="mx-auto max-w-lg">
-        <div className="app-panel">
-          <p className="m-0 flex items-center gap-2 text-sm font-semibold text-primary-strong">
-            <Check size={16} aria-hidden />
-            {t('app.join.success')}
-          </p>
-          <h1 className="mb-0 mt-2 text-3xl">{t('app.decks.pickTitle')}</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">{t('app.decks.pickHelp')}</p>
-          <div className="mt-5">
-            <TournamentDeckChooser
-              tournamentId={deckStep.tournamentId}
-              decks={deckStep.decks}
-              dismissLabel={t('app.decks.notNow')}
-              onDone={() => navigate('/dashboard', { replace: true })}
-            />
-          </div>
+      <JoinTicket
+        title={t('app.decks.pickTitle')}
+        description={t('app.decks.pickHelp')}
+        player={player}
+        seated
+      >
+        <p className="join-confirmation" role="status">
+          <Check size={18} aria-hidden />
+          {t('app.join.success')}
+        </p>
+        <div className="mt-5">
+          <TournamentDeckChooser
+            tournamentId={deckStep.tournamentId}
+            decks={deckStep.decks}
+            dismissLabel={t('app.decks.notNow')}
+            onDone={() => navigate('/dashboard', { replace: true })}
+          />
         </div>
-      </section>
+      </JoinTicket>
     );
   if (!token) {
-    const submitToken = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      const nextToken = tokenFromInput(manualInvitation);
-      if (!nextToken) {
-        setManualError(t('app.messages.required'));
-        return;
-      }
-      if (user && isPlayer) {
-        void completeJoin(nextToken);
-        return;
-      }
-      navigate(`/unirse/${nextToken}`);
+    const canJoin = Boolean(user && isPlayer);
+    // Sin sesión, la ruta de la invitación lleva a entrar y luego termina la inscripción.
+    const join = (value: string) => {
+      const invitation = invitationFrom(value);
+      if (canJoin) void completeJoin(invitation);
+      else navigate(`/unirse/${invitation}`);
+    };
+    const submitCode = () => {
+      if (code.length === CODE_LENGTH) return join(code);
+      setError(undefined);
+      setInvalid(t(code ? 'app.join.codeLength' : 'app.messages.required'));
     };
     return (
-      <section className="mx-auto max-w-md">
-        <div className="app-panel">
-          <h1 className="m-0 text-3xl">{t('app.join.title')}</h1>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {t('app.join.manualDescription')}
-          </p>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            {t('app.join.validationHelp')}
-          </p>
-          <form className="join-tournament-form mt-5" noValidate onSubmit={submitToken}>
-            <label className="text-sm font-semibold">
-              {t('app.join.code')}
-              <input
-                name="token"
-                className="app-field"
-                placeholder={t('app.join.codePlaceholder')}
-                value={manualInvitation}
-                autoCapitalize="characters"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-invalid={Boolean(manualError)}
-                aria-describedby={manualError ? 'manual-invitation-error' : undefined}
-                onChange={(event) => {
-                  setManualInvitation(event.target.value);
-                  setManualError(undefined);
-                }}
-              />
-            </label>
-            {manualError && (
-              <p id="manual-invitation-error" role="alert" className="text-sm text-danger-text">
-                {manualError}
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="text-sm text-danger-text">
-                {error}
-              </p>
-            )}
-            <Button
-              disabled={busy || joined}
-              type="submit"
-              className={`app-button app-button--primary w-full ${joined ? 'join-submit--success' : ''}`}
-            >
-              {joined ? (
-                <>
-                  <Check size={16} aria-hidden />
-                  {t('app.join.success')}
-                </>
-              ) : busy ? (
-                t('app.join.joining')
-              ) : (
-                t('app.join.open')
-              )}
-            </Button>
-            {user && isPlayer && (
-              <>
-                <span className="text-center text-sm text-muted-foreground">
-                  {t('app.join.orAlso')}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="app-button app-button--secondary w-full"
-                  disabled={busy}
-                  onClick={() => setScannerOpen(true)}
-                >
-                  <ScanLine size={18} aria-hidden />
-                  {t('app.join.scanQr')}
-                </Button>
-              </>
-            )}
-          </form>
-          {scannerOpen && (
-            <QrScannerModal onClose={() => setScannerOpen(false)} onScan={completeScannedJoin} />
-          )}
-        </div>
-      </section>
+      <>
+        <JoinTicket
+          title={t('app.join.title')}
+          description={t('app.join.manualDescription')}
+          player={player}
+          steps={code.length}
+          seated={joined}
+          stub={
+            canJoin && (
+              <JoinScanStub disabled={busy || joined} onScan={() => setScannerOpen(true)} />
+            )
+          }
+        >
+          <JoinCodeForm
+            code={code}
+            onCode={(next) => {
+              setCode(next);
+              setInvalid(undefined);
+              setError(undefined);
+            }}
+            invalid={invalid}
+            failure={error}
+            busy={busy}
+            joined={joined}
+            onSubmit={submitCode}
+            onLink={join}
+          />
+        </JoinTicket>
+        {scannerOpen && (
+          <QrScannerModal onClose={() => setScannerOpen(false)} onScan={completeScannedJoin} />
+        )}
+      </>
     );
   }
   if (!user && !loading) return <Navigate to={`/login?next=/unirse/${token}`} replace />;
@@ -226,33 +186,33 @@ export function JoinTournamentPage() {
     );
 
   return (
-    <section className="mx-auto max-w-md">
-      <div className="app-panel">
-        <h1 className="m-0 text-3xl">{t('app.join.title')}</h1>
-        {error ? (
-          <>
-            <p role="alert" className="mt-3 text-sm leading-6 text-danger-text">
-              {error}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t('app.join.validationHelp')}
-            </p>
-            <Button asChild className="app-button app-button--secondary mt-5">
-              <Link to="/unirse">{t('app.join.tryAnother')}</Link>
-            </Button>
-          </>
-        ) : joined ? (
-          <div className="join-confirmation" role="status">
-            <Check size={20} aria-hidden />
-            <span>{t('app.join.success')}</span>
+    <JoinTicket
+      title={t('app.join.title')}
+      player={player}
+      steps={error ? 0 : CODE_LENGTH}
+      seated={joined}
+    >
+      {error ? (
+        <>
+          <div role="alert" className="join-ticket__error mt-3">
+            <p>{error}</p>
+            <small>{t('app.join.validationHelp')}</small>
           </div>
-        ) : (
-          <div className="app-loading-note mt-5">
-            <i />
-            <span>{t('app.join.joining')}</span>
-          </div>
-        )}
-      </div>
-    </section>
+          <Button asChild className="app-button app-button--secondary mt-5">
+            <Link to="/unirse">{t('app.join.tryAnother')}</Link>
+          </Button>
+        </>
+      ) : joined ? (
+        <p className="join-confirmation" role="status">
+          <Check size={18} aria-hidden />
+          {t('app.join.success')}
+        </p>
+      ) : (
+        <div className="app-loading-note mt-4">
+          <i />
+          <span>{t('app.join.joining')}</span>
+        </div>
+      )}
+    </JoinTicket>
   );
 }

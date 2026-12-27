@@ -247,6 +247,17 @@
   gap: 0.65rem;
   margin-bottom: 0.75rem;
 }
+.dashboard-history__all {
+  margin-left: auto;
+  padding: 0.4rem 0;
+  color: var(--accent-text);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.dashboard-history__all:hover {
+  text-decoration: underline;
+}
 .dashboard-history__list {
   display: grid;
   border: 1.5px solid var(--border-strong);
@@ -313,6 +324,7 @@
 }
 .tournament-ticket__link:focus-visible,
 .dashboard-history__item:focus-visible,
+.dashboard-history__all:focus-visible,
 .app-sidebar__link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

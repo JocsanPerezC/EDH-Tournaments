@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Archive, ArrowRight, Play, Swords, Table, Trophy } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, Play, Swords, Table, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,6 +19,10 @@ import { ColorPips } from '@/components/decks/ColorPips';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 
+/** Torneos terminados que muestra el Inicio; el resto está en Historial. */
+const RECENT_TOURNAMENTS = 3;
+
+/** Inicio del jugador: lo que juega ahora y sus últimos torneos. */
 export function PlayerDashboard() {
   const { t, i18n } = useTranslation();
   const [tournaments, setTournaments] = useState<PlayerTournament[]>();
@@ -63,7 +67,9 @@ export function PlayerDashboard() {
   useEffect(() => load(), [load]);
 
   const activeTournaments = tournaments?.filter((tournament) => tournament.status === 'activo');
-  const history = tournaments?.filter((tournament) => tournament.status === 'finalizado') ?? [];
+  const recent = (
+    tournaments?.filter((tournament) => tournament.status === 'finalizado') ?? []
+  ).slice(0, RECENT_TOURNAMENTS);
   const place = (rank: number) => t('app.playerDashboard.place', { rank });
   const names = (items: string[]) =>
     new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(items);
@@ -73,8 +79,8 @@ export function PlayerDashboard() {
       <header className="dashboard-board__header">
         <div>
           <h1 className="flex items-center gap-3">
-            <Trophy className="size-7 shrink-0 text-accent" aria-hidden="true" />
-            {t('app.playerDashboard.title')}
+            <LayoutDashboard className="size-7 shrink-0 text-accent" aria-hidden="true" />
+            {t('app.shell.home')}
           </h1>
         </div>
       </header>
@@ -238,18 +244,23 @@ export function PlayerDashboard() {
             </section>
           )}
 
-          <section className="dashboard-history" aria-labelledby="history-title">
+          <section className="dashboard-history" aria-labelledby="recent-title">
             <header>
               <span>
-                <Archive aria-hidden="true" />
+                <Trophy aria-hidden="true" />
               </span>
               <div>
-                <h2 id="history-title">{t('app.playerDashboard.history')}</h2>
+                <h2 id="recent-title">{t('app.playerDashboard.recent')}</h2>
               </div>
+              {recent.length > 0 && (
+                <Link to="/historial" className="dashboard-history__all">
+                  {t('app.playerDashboard.viewHistory')}
+                </Link>
+              )}
             </header>
-            {history.length ? (
+            {recent.length ? (
               <div className="dashboard-history__list">
-                {history.map((tournament) => {
+                {recent.map((tournament) => {
                   const result = results[tournament.id];
                   return (
                     <Link

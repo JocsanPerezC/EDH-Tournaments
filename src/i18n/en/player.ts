@@ -1,12 +1,12 @@
 // Jugador: su panel, sus mazos y el contador de vidas. Textos en inglés: mantén las mismas claves en src/i18n/es/player.ts.
 export const player = {
   playerDashboard: {
-    title: 'My tournaments',
     join: 'Join a tournament',
     openTournament: 'Open tournament',
     joinPrompt: 'Have an invitation?',
     joinPromptDescription: 'Paste the link or code shared by the organizer to join the table.',
-    history: 'History',
+    recent: 'Latest tournaments',
+    viewHistory: 'View history',
     statusActive: 'In progress',
     statusAwaitingClose: 'Awaiting close',
     progress: 'Round {{current}} of {{total}}',
@@ -21,6 +21,15 @@ export const player = {
     retry: 'Try again',
     emptyHistory: 'Finished tournaments will appear here.',
     loadFailed: 'Your tournaments could not be loaded.',
+  },
+  playerHistory: {
+    events: 'Events',
+    tournaments: 'Tournaments',
+    eventDates_one: 'You played {{attended}} of {{count}} matchday',
+    eventDates_other: 'You played {{attended}} of {{count}} matchdays',
+    empty:
+      "You haven't played a tournament yet. The ones you play with this account will be kept here.",
+    loadFailed: 'Your history could not be loaded.',
   },
   decks: {
     pickTitle: 'Which deck are you playing?',

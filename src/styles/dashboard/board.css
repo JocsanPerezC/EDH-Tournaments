@@ -38,26 +38,6 @@
 .dashboard-board__header > .app-button {
   margin-bottom: 0.2rem;
 }
-.tournament-guide-button {
-  position: fixed;
-  z-index: 30;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  border-color: var(--accent);
-  background: var(--paper);
-  color: var(--accent-text);
-  box-shadow: 3px 4px 0 rgba(61, 90, 251, 0.16);
-}
-.tournament-guide-button:hover:not(:disabled) {
-  background: var(--accent-soft);
-  box-shadow: 3px 4px 0 rgba(61, 90, 251, 0.22);
-}
-@media (max-width: 1023px) {
-  .tournament-guide-button {
-    z-index: 31;
-    bottom: calc(4rem + env(safe-area-inset-bottom));
-  }
-}
 .tournament-guide-dialog {
   max-width: 38rem;
 }

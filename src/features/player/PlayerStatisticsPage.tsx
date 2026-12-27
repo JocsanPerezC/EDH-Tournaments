@@ -5,7 +5,6 @@ import { useAuth } from '@/state/AuthContext';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { PublicProfileShare } from '@/features/player/components/PublicProfileShare';
 import {
-  loadPlayerEvents,
   loadPlayerStatistics,
   loadPlayerTournamentResults,
   loadRecentResults,
@@ -33,10 +32,9 @@ export function PlayerStatisticsPage() {
       loadRecentResults().catch(() => []),
       loadPlayerWinTimes().catch(() => undefined),
       loadPlayerWinMethods().catch(() => undefined),
-      loadPlayerEvents().catch(() => undefined),
     ])
-      .then(([statistics, history, recent, winTimes, winMethods, events]) => {
-        if (active) setLoaded({ statistics, history, recent, winTimes, winMethods, events });
+      .then(([statistics, history, recent, winTimes, winMethods]) => {
+        if (active) setLoaded({ statistics, history, recent, winTimes, winMethods });
       })
       .catch((reason) => {
         if (active)

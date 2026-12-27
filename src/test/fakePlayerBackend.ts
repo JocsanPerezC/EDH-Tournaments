@@ -63,6 +63,21 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
     get_my_player_statistics: () => [
       { tournaments_played: 1, rounds_played: 1, wins: 1, points: 5, kills: 2 },
     ],
+    get_my_player_tournament_results: () => [
+      {
+        tournament_id: tournament.id,
+        name: tournament.name,
+        format: tournament.format,
+        public_slug: tournament.publicSlug,
+        created_at: tournament.createdAt,
+        player_count: 8,
+        position: 2,
+        is_final: false,
+        rounds_played: 1,
+        wins: 1,
+        points: 5,
+      },
+    ],
     get_my_recent_results: () => [
       { tournament_name: tournament.name, round_number: 1, outcome: 'win', points: 5, kills: 2 },
     ],

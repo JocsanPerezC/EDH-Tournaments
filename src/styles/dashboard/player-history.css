@@ -1,9 +1,16 @@
 .player-history {
   margin-top: 2rem;
 }
+/* En Historial, la primera lista va pegada al título de la página. */
+.player-history-lists > .player-history:first-child {
+  margin-top: 0;
+}
 .player-history h2 {
   margin: 0 0 0.85rem;
   font-size: var(--app-title-xl);
+}
+.player-history-lists .player-history h2 {
+  font-size: var(--app-title-md);
 }
 .player-history ol {
   display: grid;

@@ -63,6 +63,10 @@ const PlayerStatisticsRoute = lazyNamed(
   () => import('@/features/player/PlayerStatisticsRoute'),
   'PlayerStatisticsRoute',
 );
+const PlayerHistoryRoute = lazyNamed(
+  () => import('@/features/player/PlayerHistoryRoute'),
+  'PlayerHistoryRoute',
+);
 const CounterRoute = lazyNamed(() => import('@/features/counter/CounterRoute'), 'CounterRoute');
 const DecksRoute = lazyNamed(() => import('@/features/decks/DecksRoute'), 'DecksRoute');
 const events = () => import('@/features/events/EventsRoute');
@@ -195,6 +199,14 @@ export function AppRouter() {
             element={
               <ConsentGuard>
                 <PlayerStatisticsRoute />
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/historial"
+            element={
+              <ConsentGuard>
+                <PlayerHistoryRoute />
               </ConsentGuard>
             }
           />

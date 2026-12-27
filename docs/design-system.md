@@ -91,6 +91,8 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
 - Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.
 - Con sesión, en computadora no hay cabecera: la marca, la navegación y la cuenta (`AccountMenu`, al pie) están en el sidebar. En celular la cabecera lleva la marca y la cuenta, y la navegación va en la barra inferior.
+- Cada rol tiene una acción destacada (`accent`) en la navegación: «Unirse» para quien juega y «Crear» (menú con Torneo y Evento) para quien organiza. En la barra de celular sale en el centro como una ficha redonda verde; en el sidebar es un botón verde. No la repitas en los encabezados en celular (`is-wide-only`); en una pantalla vacía sí (`is-narrow-only`). La guía del organizador se abre desde el menú de la cuenta.
+- Unirse a un torneo (`JoinTicket`) es una entrada: arriba la mesa con una silla libre, a la que el jugador se acerca con cada letra del código; en medio, el código en casillas (`JoinCodeForm`, un solo campo); y tras el corte, el talón para escanear el QR.
 - La página de un evento abre con la portada (`EventHero`: el cartel, o una generada con el formato), una tarjeta con lo que importa ahora (`EventMoment`: jornada abierta, próxima fecha, pausa o ganador) y el camino de fechas (`SeasonPath`). Las acciones que no compiten con la principal van en `ActionMenu` («⋯»). En filas, tarjetas y tablas (sedes, jugadores, administración) ese botón lleva `app-button--quiet`; el menú se dibuja en un portal, así no lo recorta el scroll de la lista, y en `.admin-table` la columna de acciones (`.is-end`) queda fija a la derecha.
 - El Inicio del organizador (`OrganizerHome`) sigue el mismo orden: arriba lo que toca ahora (torneos activos o la próxima fecha), debajo la semana de sus eventos y el último resultado. Sin gráficos ni totales: eso va en Estadísticas.
 - Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
@@ -107,7 +109,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - En pantallas pequeñas, apila controles sin ocultar acciones esenciales ni forzar desplazamiento horizontal innecesario.
 - Conserva foco visible, navegación por teclado, objetivos táctiles cómodos, etiquetas accesibles y contraste suficiente.
 - Los iconos decorativos son `aria-hidden`; los iconos interactivos requieren nombre accesible.
-- Compartir (`ShareButton`) va solo con su icono y nombre accesible, sin texto. Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
+- Compartir (`ShareButton`) va solo con su icono y nombre accesible, sin texto. Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Las pantallas que cargan al entrar (Explorar, Mis eventos, una sede) solo lo muestran si la carga falló. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
 
 ## Contenido e idiomas
 

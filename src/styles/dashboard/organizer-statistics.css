@@ -75,7 +75,12 @@
 /* Asistencia: una barra por torneo, proporcional al que reunió más gente. */
 .organizer-statistics .dashboard-board__header {
   flex-wrap: wrap;
-  align-items: center;
+}
+/* En celular el encabezado es una columna: el título queda a la izquierda (responsive.css). */
+@media (min-width: 761px) {
+  .organizer-statistics .dashboard-board__header {
+    align-items: center;
+  }
 }
 .player-history .organizer-attendance {
   gap: 0;

@@ -233,6 +233,10 @@
   .events-row > .events-actions {
     width: 100%;
   }
+  /* Con sesión solo queda «Mis sedes»: cabe junto al título. */
+  .events-heading > .events-actions.is-inline {
+    width: auto;
+  }
   /* La acción principal va primero y ocupa lo que sobre de la fila. */
   .events-heading .events-actions .app-button--primary:not(:only-child) {
     order: -1;

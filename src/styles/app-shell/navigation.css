@@ -115,11 +115,33 @@
 .app-sidebar__link.is-active svg {
   color: var(--accent);
 }
-.app-sidebar__link.is-accent {
-  color: var(--primary-strong);
+.app-sidebar__link.is-apart:not(.is-compact) {
+  margin-top: 0.9rem;
 }
-.app-sidebar__link.is-accent svg {
-  color: var(--primary-strong);
+/* «Crear» es un botón con menú: se ve igual que un enlace de la navegación. */
+:is(.app-sidebar__nav, .app-mobile-nav) .app-action-menu {
+  display: grid;
+  min-width: 0;
+}
+button.app-sidebar__link {
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: inherit;
+}
+/* La acción destacada (Unirse o Crear) es un botón verde; al estar en ella se marca como las demás. */
+.app-sidebar__link.is-accent:not(.is-active, .is-compact) {
+  margin-block: 0.25rem;
+  border: 1.5px solid var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.16);
+}
+.app-sidebar__link.is-accent:not(.is-active, .is-compact) svg {
+  color: var(--primary-foreground);
 }
 .app-mobile-nav {
   display: none;
@@ -172,6 +194,57 @@
   .app-mobile-nav .app-sidebar__link svg {
     width: 1rem;
     height: 1rem;
+  }
+  /* Cinco opciones en un celular angosto: el texto usa todo el ancho de su columna. */
+  @media (max-width: 430px) {
+    .app-mobile-nav:not(.is-tournament-navigation) {
+      gap: 0.125rem;
+      grid-auto-columns: minmax(min-content, 1fr);
+      padding-inline: 0.35rem;
+    }
+    .app-mobile-nav:not(.is-tournament-navigation) .app-sidebar__link {
+      padding-inline: 0;
+    }
+    .app-mobile-nav:not(.is-tournament-navigation) .app-sidebar__link span {
+      overflow: visible;
+    }
+  }
+  /* La acción destacada (Unirse o Crear) sale de la barra como una ficha redonda. */
+  .app-mobile-nav .app-sidebar__link.is-accent {
+    justify-content: flex-end;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+  }
+  .app-mobile-nav .app-sidebar__link.is-accent svg {
+    width: 3.1rem;
+    height: 3.1rem;
+    flex: none;
+    margin-top: -1.9rem;
+    border: 2px solid var(--foreground);
+    border-radius: 50%;
+    padding: 0.75rem;
+    background: var(--primary);
+    box-shadow:
+      0 0 0 4px var(--paper),
+      2px 4px 0 3px rgba(17, 17, 17, 0.14);
+    color: var(--primary-foreground);
+    transition: transform 150ms ease;
+  }
+  .app-mobile-nav .app-sidebar__link.is-accent:active svg {
+    transform: translateY(2px);
+  }
+  .app-mobile-nav .app-sidebar__link.is-accent:is(.is-active, [aria-expanded='true']) svg {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  /* En un formulario con sus botones pegados a la barra no sobresale, para no taparlos. */
+  body:has(.new-tournament-form__actions) .app-mobile-nav .app-sidebar__link.is-accent svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: 0;
+    padding: 0.3rem;
+    box-shadow: none;
   }
 }
 @media (max-width: 1023px) {

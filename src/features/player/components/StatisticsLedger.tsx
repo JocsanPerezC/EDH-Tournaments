@@ -1,9 +1,5 @@
 import { formatDuration } from '@/domain/timing';
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { PlayerEvent } from '@/domain/eventStandings';
 import type {
   PlayerStatistics,
   PlayerTournamentResult,
@@ -22,8 +18,6 @@ export type PlayerStatisticsData = {
   winTimes?: PlayerWinTimes;
   /** Victorias por forma; puede faltar si la migración aún no está aplicada. */
   winMethods?: WinMethodCount[];
-  /** Solo en las estadísticas propias; puede faltar si la migración aún no está aplicada. */
-  events?: PlayerEvent[];
 };
 
 /** "own": "Mis estadísticas" (tú); "public": el perfil público de otra persona (tercera persona). */
@@ -36,7 +30,6 @@ export function StatisticsLedger({
   recent,
   winTimes,
   winMethods = [],
-  events = [],
   voice = 'own',
 }: PlayerStatisticsData & { voice?: LedgerVoice }) {
   const { t, i18n } = useTranslation();
@@ -47,13 +40,7 @@ export function StatisticsLedger({
       options,
     );
   const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
-  const date = new Intl.DateTimeFormat(i18n.language, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
   const formatDecimal = (value: number) => decimal.format(value);
-  const formatDate = (value: string) => date.format(new Date(value));
 
   if (statistics.tournamentsPlayed === 0) return <LedgerEmpty message={said('empty')} />;
 
@@ -234,121 +221,7 @@ export function StatisticsLedger({
           </article>
         )}
       </div>
-
-      {events.length > 0 && (
-        <section className="player-history" aria-labelledby="player-events-title">
-          <h2 id="player-events-title">{t('app.playerStatistics.events')}</h2>
-          <ol>
-            {events.map(({ standing, ...event }) => (
-              <li key={event.id}>
-                <HistoryRow
-                  to={`/e/${event.id}?tab=standings`}
-                  name={event.name}
-                  position={standing.rank}
-                  playerCount={event.playerCount}
-                  podium={event.ended}
-                  live={!event.ended && t('app.events.active')}
-                  result={standing}
-                >
-                  {t('app.playerStatistics.eventDates', {
-                    attended: event.attended.length,
-                    count: event.dates,
-                  })}
-                  {/* Con asistencia completa, la lista no agrega nada. */}
-                  {event.attended.length < event.dates &&
-                    ` · ${event.attended.map((number) => t('app.events.dateShort', { number })).join(', ')}`}
-                </HistoryRow>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {history.length > 0 && (
-        <section className="player-history" aria-labelledby="player-history-title">
-          <h2 id="player-history-title">{t('app.playerStatistics.history')}</h2>
-          <ol>
-            {history.map((entry) => (
-              <li key={entry.id}>
-                <HistoryRow
-                  to={`/t/${entry.publicSlug}`}
-                  name={entry.name}
-                  position={entry.roundsPlayed ? entry.position : undefined}
-                  playerCount={entry.playerCount}
-                  podium={entry.isFinal}
-                  live={!entry.isFinal && t('app.playerStatistics.provisional')}
-                  result={entry}
-                >
-                  {entry.format} · {formatDate(entry.createdAt)}
-                </HistoryRow>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
     </section>
-  );
-}
-
-/** Fila de un torneo o de un evento: puesto, nombre, récord y puntos. */
-function HistoryRow({
-  to,
-  name,
-  position,
-  playerCount,
-  podium,
-  live,
-  result,
-  children,
-}: {
-  to: string;
-  name: string;
-  /** Sin valor si todavía no jugó. */
-  position?: number;
-  playerCount: number;
-  /** El puesto es definitivo: del primero al tercero se destaca. */
-  podium: boolean;
-  /** Etiqueta mientras sigue en juego. */
-  live: string | false;
-  result: { wins: number; draws: number; losses: number; points: number };
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Link to={to} className="player-history__row">
-      <span
-        className={`player-history__position${podium && position && position <= 3 ? ` is-podium-${position}` : ''}`}
-      >
-        <strong>{position ? `#${position}` : '—'}</strong>
-        <small>{t('app.playerStatistics.positionOf', { count: playerCount })}</small>
-      </span>
-      <span className="player-history__name">
-        <strong>{name}</strong>
-        <small>
-          {children}
-          {live && <em className="player-history__live">{live}</em>}
-        </small>
-      </span>
-      <span className="player-history__record" aria-label={t('app.common.outcome')}>
-        <span className="is-win">
-          {result.wins}
-          {t('app.playerStatistics.outcome.win')}
-        </span>
-        <span className="is-draw">
-          {result.draws}
-          {t('app.playerStatistics.outcome.draw')}
-        </span>
-        <span className="is-loss">
-          {result.losses}
-          {t('app.playerStatistics.outcome.loss')}
-        </span>
-      </span>
-      <span className="player-history__points">
-        <strong>{result.points}</strong>
-        <small>{t('app.common.points')}</small>
-      </span>
-      <ChevronRight aria-hidden="true" className="player-history__arrow" />
-    </Link>
   );
 }
 

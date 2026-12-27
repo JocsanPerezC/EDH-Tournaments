@@ -107,6 +107,27 @@ describe('El recorrido de quien juega', () => {
         t('app.playerStatistics.lastResult', { tournament: showcaseTournament.name, round: 1 }),
       ),
     ).toBeInTheDocument();
+
+    // Historial: el torneo con su puesto. El contador se abre desde la cuenta.
+    const mobile = screen.getByRole('navigation', { name: t('app.shell.mobileNavigation') });
+    expect(
+      within(mobile)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/dashboard', '/eventos', '/unirse', '/estadisticas', '/historial']);
+    await press(within(mobile).getByRole('link', { name: t('app.shell.history') }));
+    const row = await screen.findByRole(
+      'link',
+      { name: new RegExp(showcaseTournament.name) },
+      wait,
+    );
+    expect(row).toHaveTextContent('#2');
+    expect(row).toHaveAttribute('href', `/t/${showcaseTournament.publicSlug}`);
+    await press(screen.getAllByRole('button', { name: new RegExp(ME) })[0]);
+    expect(screen.getByRole('link', { name: t('app.shell.counter') })).toHaveAttribute(
+      'href',
+      '/contador',
+    );
   }, 40_000);
 
   it('escribe el código a mano: avisa si no sirve y ofrece elegir mazo al entrar', async () => {

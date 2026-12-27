@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Link2 } from 'lucide-react';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
 import { profileCommanders, profileStatistics } from '@/domain/publicProfile';
+import { TournamentHistory } from '@/features/player/components/PlayerHistory';
 import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import { ColorPips } from '@/components/decks/ColorPips';
@@ -116,6 +117,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
         winTimes={profile.winTimes}
         winMethods={profile.winMethods}
       />
+      <TournamentHistory title={t('app.playerStatistics.history')} history={profile.history} />
 
       {commanders.length > 0 && (
         <section className="player-history" aria-labelledby="public-profile-commanders">

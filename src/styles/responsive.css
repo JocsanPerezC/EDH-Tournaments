@@ -159,18 +159,6 @@
     animation: none;
   }
 }
-@media (max-width: 460px) {
-  .tournament-guide-button {
-    right: 0.5rem;
-    width: 2.75rem;
-    min-width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-  }
-  .tournament-guide-button span {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   .dashboard-focus,
   .dashboard-join-prompt {

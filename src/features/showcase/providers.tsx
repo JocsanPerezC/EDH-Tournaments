@@ -19,18 +19,21 @@ export function ShowcaseAuthProvider({
   children,
   signedIn = true,
   superAdmin = false,
+  player = false,
 }: {
   children: ReactNode;
   signedIn?: boolean;
   /** Muestra las acciones de superadministración (consola de administración). */
   superAdmin?: boolean;
+  /** Una cuenta de jugador, con su navegación. */
+  player?: boolean;
 }) {
   const value: AuthStore = {
     user: signedIn ? showcaseUser : null,
-    role: signedIn ? (superAdmin ? 'super_admin' : 'organizer') : null,
+    role: signedIn ? (superAdmin ? 'super_admin' : player ? 'player' : 'organizer') : null,
     isAdmin: superAdmin,
     isSuperAdmin: superAdmin,
-    isPlayer: false,
+    isPlayer: player,
     requiresRoleSelection: false,
     requiresLegalConsent: false,
     loading: false,

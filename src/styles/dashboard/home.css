@@ -1,7 +1,6 @@
 /* Inicio del organizador: lo que toca ahora arriba; la semana y el último resultado debajo. */
 .home {
   display: grid;
-  padding-bottom: 3.5rem; /* Sitio para «Cómo funciona». */
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }

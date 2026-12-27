@@ -24,6 +24,7 @@ import {
   LastResult,
   FirstSteps,
 } from '@/features/dashboard/components/OrganizerHomeCards';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import { Week } from '@/features/dashboard/components/OrganizerWeek';
 
 /**
@@ -86,25 +87,28 @@ export function OrganizerHome({
           <LayoutDashboard className="size-7 shrink-0 text-accent" aria-hidden="true" />
           {t('app.shell.home')}
         </h1>
-        <ActionMenu
-          label={t('app.organizerDashboard.create')}
-          className={active.length ? secondary : primary}
-          trigger={
-            <>
-              <Plus size={18} aria-hidden="true" />
-              {t('app.organizerDashboard.create')}
-              <ChevronDown size={16} aria-hidden="true" />
-            </>
-          }
-          actions={[
-            {
-              label: t('app.organizerDashboard.createTournament'),
-              icon: Trophy,
-              to: '/tournaments/new',
-            },
-            { label: t('app.eventFields.create'), icon: CalendarPlus, to: '/eventos/nuevo' },
-          ]}
-        />
+        {/* Con sesión, Crear está en el menú; sin ella (modo demo) no hay menú. */}
+        {!supabaseConfigured && (
+          <ActionMenu
+            label={t('app.organizerDashboard.create')}
+            className={active.length ? secondary : primary}
+            trigger={
+              <>
+                <Plus size={18} aria-hidden="true" />
+                {t('app.organizerDashboard.create')}
+                <ChevronDown size={16} aria-hidden="true" />
+              </>
+            }
+            actions={[
+              {
+                label: t('app.organizerDashboard.createTournament'),
+                icon: Trophy,
+                to: '/tournaments/new',
+              },
+              { label: t('app.eventFields.create'), icon: CalendarPlus, to: '/eventos/nuevo' },
+            ]}
+          />
+        )}
       </header>
       {remoteError && <Notice error>{remoteError}</Notice>}
       {!ready || (!active.length && loading) ? (

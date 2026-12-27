@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScanLine, Table, Users } from 'lucide-react';
+import { Check, ScanLine, Table, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { OrganizerStatisticsLedger } from '@/features/dashboard/components/OrganizerStatisticsLedger';
 import { Metric } from '@/components/ui/Metric';
@@ -11,6 +11,8 @@ import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { PodCard } from '@/components/tournament/PodCard';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
 import { Standings } from '@/features/tournaments/components/Standings';
+import { JoinPreview } from '@/features/showcase/sections/JoinPreview';
+import { JoinTicket } from '@/features/player/components/JoinTicket';
 import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
 import { OverviewBoard } from '@/features/tournaments/Overview';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
@@ -217,6 +219,17 @@ export function TournamentSection() {
         </Variant>
         <Variant label="OverviewBoard · finalizado">
           <OverviewBoard tournament={{ ...showcaseTournament, status: 'finalizado' }} />
+        </Variant>
+        <Variant label="JoinTicket · JoinCodeForm">
+          <JoinPreview />
+        </Variant>
+        <Variant label={`JoinTicket · ${t('app.join.success')}`}>
+          <JoinTicket title={t('app.join.title')} player={{ nickname: 'Ana' }} seated>
+            <p className="join-confirmation">
+              <Check size={18} aria-hidden />
+              {t('app.join.success')}
+            </p>
+          </JoinTicket>
         </Variant>
         <Variant label="QrScannerModal">
           <Button

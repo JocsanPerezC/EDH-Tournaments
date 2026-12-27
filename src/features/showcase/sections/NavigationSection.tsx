@@ -8,10 +8,15 @@ import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
 import { NewTournamentForm } from '@/features/tournaments/components/NewTournamentForm';
 import { AppSettingsPage } from '@/features/profile/AppSettingsPage';
 import { MyDataDocument } from '@/features/profile/MyDataPage';
+import { PlayerHistoryLists } from '@/features/player/PlayerHistoryPage';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
-import { showcaseMyData } from '@/features/showcase/fixtures/players';
+import {
+  showcaseMyData,
+  showcasePlayerEvents,
+  showcasePlayerStatistics,
+} from '@/features/showcase/fixtures/players';
 import { showcaseEvents, showcaseVenues } from '@/features/showcase/fixtures/events';
 import {
   showcasePlayers,
@@ -60,6 +65,21 @@ export function NavigationSection() {
             </AuthenticatedShell>
           </ShowcaseAuthProvider>
         </ScaledFrame>
+      </Variant>
+      <Variant label={`AuthenticatedShell · ${t('app.shell.history')}`}>
+        <ScaledFrame height={900} scale={0.55}>
+          <ShowcaseAuthProvider player>
+            <AuthenticatedShell>
+              <PlayerHistoryLists
+                history={showcasePlayerStatistics.history}
+                events={showcasePlayerEvents}
+              />
+            </AuthenticatedShell>
+          </ShowcaseAuthProvider>
+        </ScaledFrame>
+      </Variant>
+      <Variant label={`PlayerHistoryLists · ${t('app.showcase.noResults')}`}>
+        <PlayerHistoryLists history={[]} events={[]} />
       </Variant>
       <div className="grid gap-5">
         {(

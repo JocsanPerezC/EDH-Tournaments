@@ -1,14 +1,18 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   ChevronsUpDown,
+  CircleHelp,
   CircleUserRound,
+  Heart,
   Layers,
   LogOut,
   MapPinned,
   Settings,
 } from 'lucide-react';
+import { TournamentGuide } from '@/components/tournament/TournamentGuide';
 import { Avatar } from '@/components/ui/Avatar';
 import { useMenu } from '@/components/ui/useMenu';
 import { getUserProfile } from '@/lib/account/userProfile';
@@ -28,12 +32,14 @@ export function AccountMenu({
   const navigate = useNavigate();
   const profile = getUserProfile(user);
   const { open, setOpen, container, trigger, id, onBlur } = useMenu();
+  const [guideOpen, setGuideOpen] = useState(false);
   const roleName = t(`app.profile.roles.${role ?? 'organizer'}`);
   const Arrow = placement === 'sidebar' ? ChevronsUpDown : ChevronDown;
 
   const links = [
     { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: true },
     { to: '/mazos', label: t('app.shell.decks'), icon: Layers, show: isPlayer },
+    { to: '/contador', label: t('app.shell.counter'), icon: Heart, show: isPlayer },
     { to: '/sedes', label: t('app.venues.title'), icon: MapPinned, show: !isPlayer && !isAdmin },
     { to: '/configuracion', label: t('app.shell.settings'), icon: Settings, show: true },
   ].filter((link) => link.show);
@@ -70,6 +76,19 @@ export function AccountMenu({
               {label}
             </Link>
           ))}
+          {!isPlayer && !isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                trigger.current?.focus(); // Al cerrar la guía, el foco vuelve aquí.
+                setGuideOpen(true);
+              }}
+            >
+              <CircleHelp aria-hidden="true" />
+              {t('app.shell.guide')}
+            </button>
+          )}
           <div aria-hidden="true" />
           <button
             type="button"
@@ -85,6 +104,7 @@ export function AccountMenu({
           </button>
         </div>
       )}
+      {guideOpen && <TournamentGuide onClose={() => setGuideOpen(false)} />}
     </div>
   );
 }

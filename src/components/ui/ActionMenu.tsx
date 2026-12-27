@@ -11,7 +11,7 @@ export type MenuAction = {
   icon: LucideIcon;
   danger?: boolean;
   disabled?: boolean;
-  /** Por qué no se puede usar, debajo de la etiqueta. */
+  /** Texto corto debajo de la etiqueta; si está deshabilitada, por qué. */
   help?: string;
 } & (
   | { to: string }
@@ -30,15 +30,18 @@ export function ActionMenu({
   actions,
   trigger: content,
   className = 'app-button app-button--secondary app-button--icon',
+  centered,
 }: {
   label: string;
   actions: MenuAction[];
   /** Contenido visible del botón; sin él, «⋯» con `label` como nombre accesible. */
   trigger?: ReactNode;
   className?: string;
+  /** El menú sale centrado sobre el botón. */
+  centered?: boolean;
 }) {
   const { open, setOpen, container, trigger, layer, id, onBlur } = useMenu();
-  const { style, place } = useAnchoredLayer(trigger, open);
+  const { style, place } = useAnchoredLayer(trigger, open, centered);
   const items = () => [
     ...(layer.current?.querySelectorAll<HTMLElement>('a, button:not(:disabled)') ?? []),
   ];
@@ -106,7 +109,10 @@ export function ActionMenu({
               'to' in action ? (
                 <Link key={text} to={action.to} onClick={() => setOpen(false)}>
                   <Icon aria-hidden="true" />
-                  {text}
+                  <span>
+                    {text}
+                    {help && <small>{help}</small>}
+                  </span>
                 </Link>
               ) : 'href' in action ? (
                 <a

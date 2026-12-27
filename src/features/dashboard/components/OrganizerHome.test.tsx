@@ -1,11 +1,17 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { localDate, newEventDraft, type EventSeries } from '@/domain/events';
 import type { Tournament } from '@/domain/types';
 import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
 import { showcaseTournament } from '@/features/showcase/fixtures/tournaments';
 import i18n from '@/i18n';
+
+// Sin Supabase (modo demo) no hay menú con «Crear»: lo ofrece el encabezado.
+vi.mock('@/lib/supabase/client', () => ({
+  supabaseConfigured: false,
+  loadSupabase: async () => null,
+}));
 
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = Date.parse(localDate(zone));
@@ -60,7 +66,7 @@ describe('Inicio del organizador', () => {
     expect(list[0]).toHaveTextContent('Lejano');
   });
 
-  it('guía a una cuenta nueva y ofrece crear torneo o evento', () => {
+  it('guía a una cuenta nueva y, sin menú, ofrece crear torneo o evento', () => {
     home([], []);
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'Crear' }));

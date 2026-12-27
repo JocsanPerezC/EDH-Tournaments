@@ -1,25 +1,12 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { useEventNames } from '@/features/dashboard/useEventNames';
 import { useVenueNames } from '@/features/dashboard/useVenueNames';
 import { tournamentImage, type Tournament } from '@/domain/types';
-import {
-  Archive,
-  BadgeCheck,
-  CalendarDays,
-  CircleHelp,
-  Inbox,
-  MapPin,
-  Play,
-  Plus,
-  Table,
-  Trophy,
-  Users,
-} from 'lucide-react';
-import { Modal } from '@/components/ui/modal';
+import { Archive, CalendarDays, Inbox, MapPin, Play, Plus, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
@@ -63,7 +50,6 @@ const createdOn = (tournament: Tournament) =>
 function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   const { tournaments, ready, remoteError } = useTournaments();
   const { user, configured } = useAuth();
-  const [showTournamentGuide, setShowTournamentGuide] = useState(false);
   const ownerId = configured ? user?.id : 'local-organizer';
   const own = useMemo(
     () => tournaments.filter((tournament) => tournament.ownerId === ownerId),
@@ -75,68 +61,6 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
         <OrganizerHome tournaments={own} ready={ready} remoteError={remoteError} />
       ) : (
         <TournamentCatalog tournaments={own} ready={ready} remoteError={remoteError} />
-      )}
-      <Button
-        type="button"
-        variant="outline"
-        className="tournament-guide-button"
-        aria-label={i18n.t('app.tournamentGuide.open')}
-        onClick={() => setShowTournamentGuide(true)}
-      >
-        <CircleHelp size={20} aria-hidden />
-        <span>{i18n.t('app.tournamentGuide.open')}</span>
-      </Button>
-      {showTournamentGuide && (
-        <Modal
-          title={i18n.t('app.tournamentGuide.title')}
-          description={i18n.t('app.tournamentGuide.description')}
-          dialogClassName="tournament-guide-dialog"
-          onClose={() => setShowTournamentGuide(false)}
-        >
-          <ul className="tournament-guide__list">
-            <li className="tournament-guide__item">
-              <span className="tournament-guide__icon">
-                <Users size={18} aria-hidden />
-              </span>
-              <div>
-                <h3>{i18n.t('app.tournamentGuide.manualPlayers.title')}</h3>
-                <p>{i18n.t('app.tournamentGuide.manualPlayers.description')}</p>
-              </div>
-            </li>
-            <li className="tournament-guide__item">
-              <span className="tournament-guide__icon">
-                <BadgeCheck size={18} aria-hidden />
-              </span>
-              <div>
-                <h3>{i18n.t('app.tournamentGuide.accountPlayers.title')}</h3>
-                <p>{i18n.t('app.tournamentGuide.accountPlayers.description')}</p>
-              </div>
-            </li>
-            <li className="tournament-guide__item">
-              <span className="tournament-guide__icon">
-                <Table size={18} aria-hidden />
-              </span>
-              <div>
-                <h3>{i18n.t('app.tournamentGuide.rounds.title')}</h3>
-                <p>{i18n.t('app.tournamentGuide.rounds.description')}</p>
-              </div>
-            </li>
-            <li className="tournament-guide__item">
-              <span className="tournament-guide__icon">
-                <Trophy size={18} aria-hidden />
-              </span>
-              <div>
-                <h3>{i18n.t('app.tournamentGuide.standings.title')}</h3>
-                <p>{i18n.t('app.tournamentGuide.standings.description')}</p>
-              </div>
-            </li>
-          </ul>
-          <div className="mt-5 flex justify-end">
-            <Button type="button" className={primary} onClick={() => setShowTournamentGuide(false)}>
-              {i18n.t('app.tournamentGuide.close')}
-            </Button>
-          </div>
-        </Modal>
       )}
     </div>
   );
@@ -208,7 +132,8 @@ function TournamentCatalog({
             {i18n.t('app.events.mine')}
           </Link>
         )}
-        <Button asChild className={primary}>
+        {/* Con sesión, en celular se crea desde la barra inferior. */}
+        <Button asChild className={configured ? `${primary} is-wide-only` : primary}>
           <Link to="/tournaments/new">
             <Plus aria-hidden />
             {i18n.t('app.dashboard.newTournament')}
@@ -323,6 +248,14 @@ function TournamentCatalog({
               <Inbox aria-hidden />
             </span>
             <p>{i18n.t('app.dashboard.noTournaments')}</p>
+            {configured && (
+              <Button asChild className={`${primary} is-narrow-only`}>
+                <Link to="/tournaments/new">
+                  <Plus aria-hidden />
+                  {i18n.t('app.dashboard.newTournament')}
+                </Link>
+              </Button>
+            )}
           </div>
         ) : filtering && visibleTournaments.length === 0 ? (
           <div className="app-empty-state">

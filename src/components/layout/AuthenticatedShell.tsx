@@ -2,13 +2,15 @@ import {
   ArrowLeft,
   BarChart3,
   CalendarDays,
+  CalendarPlus,
   Compass,
-  Heart,
+  History,
   ClipboardList,
   LayoutDashboard,
   MapPinned,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings,
   ShieldCheck,
   Swords,
@@ -16,21 +18,30 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
 import { AccountMenu } from '@/components/layout/AccountMenu';
+import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 
 export type NavigationItem = {
   to: string;
   label: string;
   compactLabel?: string;
   icon: LucideIcon;
+  /** La acción destacada del rol: una por menú. */
   accent?: boolean;
+  /** Deja un espacio antes en el sidebar. */
+  apart?: boolean;
   /** Otras rutas que también marcan esta opción como activa. */
   also?: string[];
   end?: boolean;
+};
+
+/** Opción que abre un menú en vez de llevar a una pantalla. */
+export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> & {
+  actions: MenuAction[];
 };
 
 export type TournamentNavigation = {
@@ -67,7 +78,7 @@ export function NavigationLink({
       aria-label={collapsed || compact ? item.label : undefined}
       title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`
+        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${item.apart ? ' is-apart' : ''}${compact ? ' is-compact' : ''}`
       }
     >
       <item.icon aria-hidden="true" />
@@ -75,6 +86,36 @@ export function NavigationLink({
         {compact ? (item.compactLabel ?? item.label) : item.label}
       </span>
     </NavLink>
+  );
+}
+
+function NavigationMenuButton({
+  item,
+  compact = false,
+  collapsed = false,
+}: {
+  item: NavigationMenu;
+  compact?: boolean;
+  collapsed?: boolean;
+}) {
+  return (
+    <ActionMenu
+      label={item.label}
+      actions={item.actions}
+      centered={compact}
+      className={`app-sidebar__link${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`}
+      trigger={
+        // Contraído, el texto no se ve y el nombre lo da el ícono.
+        collapsed ? (
+          <item.icon role="img" aria-label={item.label} />
+        ) : (
+          <>
+            <item.icon aria-hidden="true" />
+            <span>{item.label}</span>
+          </>
+        )
+      }
+    />
   );
 }
 
@@ -111,6 +152,25 @@ export function AuthenticatedShell({
     // Los eventos y sedes públicos se abren desde Explorar.
     also: isPlayer ? ['/e/', '/s/'] : undefined,
   };
+  const create: NavigationMenu = {
+    label: t('app.shell.create'),
+    icon: Plus,
+    accent: true,
+    actions: [
+      {
+        label: t('app.shell.createTournament'),
+        help: t('app.shell.createTournamentHelp'),
+        icon: Trophy,
+        to: '/tournaments/new',
+      },
+      {
+        label: t('app.shell.createEvent'),
+        help: t('app.shell.createEventHelp'),
+        icon: CalendarPlus,
+        to: '/eventos/nuevo',
+      },
+    ],
+  };
   const globalItems: NavigationItem[] = isAdmin
     ? [
         {
@@ -122,12 +182,7 @@ export function AuthenticatedShell({
       ]
     : isPlayer
       ? [
-          {
-            to: '/dashboard',
-            label: t('app.shell.myTournaments'),
-            compactLabel: t('app.shell.tournamentsShort'),
-            icon: Trophy,
-          },
+          { to: '/dashboard', label: t('app.shell.home'), icon: LayoutDashboard, end: true },
           eventsItem,
           {
             to: '/unirse',
@@ -142,11 +197,7 @@ export function AuthenticatedShell({
             compactLabel: t('app.shell.myStatisticsShort'),
             icon: BarChart3,
           },
-          {
-            to: '/contador',
-            label: t('app.shell.counter'),
-            icon: Heart,
-          },
+          { to: '/historial', label: t('app.shell.history'), icon: History },
           generalSettingsItem,
         ]
       : [
@@ -156,6 +207,7 @@ export function AuthenticatedShell({
             label: t('app.shell.myTournaments'),
             compactLabel: t('app.shell.tournamentsShort'),
             icon: Trophy,
+            also: ['/tournaments/new'],
           },
           eventsItem,
           {
@@ -163,6 +215,7 @@ export function AuthenticatedShell({
             label: t('app.shell.statistics'),
             compactLabel: t('app.shell.statisticsShort'),
             icon: BarChart3,
+            apart: true,
           },
           generalSettingsItem,
         ];
@@ -219,7 +272,9 @@ export function AuthenticatedShell({
   const mobileItems = tournamentItems.length
     ? tournamentItems
     : globalItems.filter((item) => item.to !== generalSettingsItem.to);
-  const visibleMobileItems = mobileItems.filter((item): item is NavigationItem => Boolean(item));
+  // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
+  const canCreate = !tournament && !isAdmin && !isPlayer;
+  const middle = canCreate ? Math.floor(mobileItems.length / 2) : -1;
 
   return (
     <div
@@ -271,6 +326,7 @@ export function AuthenticatedShell({
               }
               className="app-sidebar__nav"
             >
+              {canCreate && <NavigationMenuButton item={create} collapsed={sidebarCollapsed} />}
               {sidebarItems.map((item) => (
                 <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
               ))}
@@ -303,8 +359,11 @@ export function AuthenticatedShell({
             )}
             className={`app-mobile-nav${tournament ? ' is-tournament-navigation' : ''}`}
           >
-            {visibleMobileItems.map((item) => (
-              <NavigationLink item={item} compact key={item.to} />
+            {mobileItems.map((item, index) => (
+              <Fragment key={item.to}>
+                {index === middle && <NavigationMenuButton item={create} compact />}
+                <NavigationLink item={item} compact />
+              </Fragment>
             ))}
           </nav>
         )}

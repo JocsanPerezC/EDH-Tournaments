@@ -110,6 +110,17 @@
 .app-button--danger:hover:not(:disabled) {
   background: var(--danger-soft-strong);
 }
+/* Con sidebar (computadora) o con barra inferior (celular): lo que la otra ya ofrece se oculta. */
+@media (max-width: 1023px) {
+  .app-button.is-wide-only {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .app-button.is-narrow-only {
+    display: none;
+  }
+}
 /* Botón redondo solo con ícono. Necesita aria-label. */
 .app-button--icon {
   width: 2.75rem;

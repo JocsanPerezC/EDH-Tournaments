@@ -183,10 +183,6 @@
   position: absolute;
   inset: -0.25rem;
 }
-.join-tournament-form {
-  display: grid;
-  gap: 0.75rem;
-}
 @keyframes join-confirmation-in {
   from {
     opacity: 0;
@@ -208,9 +204,8 @@
 .join-confirmation {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.45rem;
-  margin-top: 1.25rem;
+  margin: 1rem 0 0;
   color: var(--primary-strong);
   font-size: 1rem;
   font-weight: 700;
