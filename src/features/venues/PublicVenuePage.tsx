@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Store, Trophy } from 'lucide-react';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { Button } from '@/components/ui/button';
 import { VenueLinks } from '@/components/venues/VenueLinks';
@@ -50,9 +51,9 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
           </p>
         </div>
         {supabaseConfigured && (
-          <Link className="events-link" to={'/t/' + item.publicSlug}>
+          <PublicTournamentLink className="events-link" to={'/t/' + item.publicSlug}>
             {t(item.status === 'finalizado' ? 'app.events.details' : 'app.tournament.publicView')}
-          </Link>
+          </PublicTournamentLink>
         )}
       </li>
     );

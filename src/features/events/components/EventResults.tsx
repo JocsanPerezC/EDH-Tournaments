@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
@@ -63,7 +63,7 @@ export function EventResults({
                   ) : null}
                 </div>
                 {tournament && (managing || (supabaseConfigured && tournament.isPublic)) && (
-                  <Link
+                  <PublicTournamentLink
                     className="events-link"
                     to={
                       managing
@@ -72,7 +72,7 @@ export function EventResults({
                     }
                   >
                     {t('app.events.details')}
-                  </Link>
+                  </PublicTournamentLink>
                 )}
               </li>
             );

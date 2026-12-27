@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, LayoutDashboard, Play, Swords, Table, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import {
   loadPlayerTournamentResults,
   loadPlayerTournaments,
@@ -221,10 +222,10 @@ export function PlayerDashboard() {
                     </span>
                   </div>
                   <Button asChild className="app-button app-button--primary">
-                    <Link to={`/t/${tournament.publicSlug}`}>
+                    <PublicTournamentLink to={`/t/${tournament.publicSlug}`}>
                       {t('app.playerDashboard.openTournament')}
                       <ArrowRight aria-hidden="true" />
-                    </Link>
+                    </PublicTournamentLink>
                   </Button>
                 </section>
               );
@@ -263,7 +264,7 @@ export function PlayerDashboard() {
                 {recent.map((tournament) => {
                   const result = results[tournament.id];
                   return (
-                    <Link
+                    <PublicTournamentLink
                       key={tournament.id}
                       to={`/t/${tournament.publicSlug}`}
                       className="dashboard-history__item"
@@ -283,7 +284,7 @@ export function PlayerDashboard() {
                           : ''}
                       </small>
                       <ArrowRight aria-hidden="true" />
-                    </Link>
+                    </PublicTournamentLink>
                   );
                 })}
               </div>

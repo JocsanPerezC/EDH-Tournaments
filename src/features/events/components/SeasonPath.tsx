@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Play, X } from 'lucide-react';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { Avatar } from '@/components/ui/Avatar';
 import type { eventStandings } from '@/domain/eventStandings';
 import { seasonPath, type EventDetail, type SeasonDate } from '@/domain/events';
@@ -107,7 +107,11 @@ export function SeasonPath({
               className={'season__stop is-' + state}
               aria-current={state === 'active' || state === 'next' ? 'date' : undefined}
             >
-              {to ? <Link to={to}>{content}</Link> : <div>{content}</div>}
+              {to ? (
+                <PublicTournamentLink to={to}>{content}</PublicTournamentLink>
+              ) : (
+                <div>{content}</div>
+              )}
             </li>
           );
         })}

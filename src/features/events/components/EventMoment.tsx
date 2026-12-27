@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
@@ -97,10 +98,13 @@ function OpenEdition({
                 </Link>
               )}
               {edition.isPublic && (
-                <Link className={started ? primary : secondary} to={'/t/' + edition.publicSlug}>
+                <PublicTournamentLink
+                  className={started ? primary : secondary}
+                  to={'/t/' + edition.publicSlug}
+                >
                   <Eye size={16} aria-hidden="true" />
                   {t('app.tournament.publicView')}
-                </Link>
+                </PublicTournamentLink>
               )}
             </>
           )

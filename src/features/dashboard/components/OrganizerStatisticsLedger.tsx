@@ -3,6 +3,7 @@ import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import type { Tournament } from '@/domain/types';
 import { attendance } from '@/domain/attendance';
 import { finishedAt } from '@/domain/tournamentDates';
@@ -109,7 +110,10 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
               const winner = winners[0];
               return (
                 <li key={tournament.id}>
-                  <Link to={`/t/${tournament.publicSlug}`} className="player-history__row">
+                  <PublicTournamentLink
+                    to={`/t/${tournament.publicSlug}`}
+                    className="player-history__row"
+                  >
                     <span className="player-history__position is-podium-1">
                       <strong>#1</strong>
                       <small>
@@ -134,7 +138,7 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
                       <small>{t('app.common.points')}</small>
                     </span>
                     <ChevronRight aria-hidden="true" className="player-history__arrow" />
-                  </Link>
+                  </PublicTournamentLink>
                 </li>
               );
             })}

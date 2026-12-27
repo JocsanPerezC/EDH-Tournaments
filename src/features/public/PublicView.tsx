@@ -1,4 +1,4 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
@@ -33,11 +33,13 @@ import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
+import { backLink } from '@/features/public/backLink';
 import { PublicViewSkeleton } from '@/features/public/components/PublicViewSkeleton';
 
 export function PublicView() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { user, isPlayer } = useAuth();
   const [tournament, setTournament] = useState<Tournament>();
   const [loading, setLoading] = useState(true);
@@ -125,7 +127,10 @@ export function PublicView() {
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
   const youId = youName ? findParticipant(tournament, youName)?.id : undefined;
-  const fromHistory = Boolean(youId) && tournament.status === 'finalizado';
+  const back = backLink(location.state, {
+    signedIn: Boolean(user),
+    playedAndFinished: Boolean(youId) && tournament.status === 'finalizado',
+  });
   const winners = tournamentWinners(tournament);
   const status =
     tournament.status === 'finalizado'
@@ -146,18 +151,9 @@ export function PublicView() {
       <div className="public-scoreboard__wrap">
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
         <div className="public-scoreboard__toolbar">
-          <Link
-            to={fromHistory ? '/perfil?view=history' : user ? '/dashboard' : '/'}
-            className="public-scoreboard__back"
-          >
+          <Link to={back.to} className="public-scoreboard__back">
             <ArrowLeft size={16} aria-hidden />
-            {i18n.t(
-              fromHistory
-                ? 'app.public.backToHistory'
-                : user
-                  ? 'app.public.back'
-                  : 'app.public.goHome',
-            )}
+            {i18n.t(back.label)}
           </Link>
           <div className="public-scoreboard__refresh">
             {loadedAt && (
@@ -244,6 +240,7 @@ export function PublicView() {
             <Link
               key={targetView}
               to={publicPath(targetView)}
+              state={location.state}
               className={view === targetView ? 'is-current' : undefined}
               aria-current={view === targetView ? 'page' : undefined}
             >
@@ -257,6 +254,7 @@ export function PublicView() {
               <Link
                 key={item.id}
                 to={publicPath('round', item.id)}
+                state={location.state}
                 className={item.id === round?.id ? 'is-current' : undefined}
                 aria-current={item.id === round?.id ? 'page' : undefined}
               >

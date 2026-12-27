@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, MapPin, Store, Trophy } from 'lucide-react';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { foreignCountry } from '@/domain/countries';
 import { eventTime, type EventSeries } from '@/domain/events';
 import type { PublicTournament } from '@/domain/publicTournaments';
@@ -37,7 +37,7 @@ function Result({
   const shown = tags.filter(Boolean);
   return (
     <li>
-      <Link className="event-result" to={to}>
+      <PublicTournamentLink className="event-result" to={to}>
         {image && <img className="event-cover" src={image} alt="" loading="lazy" />}
         {stamp}
         <div className="event-result__details">
@@ -61,7 +61,7 @@ function Result({
           )}
         </div>
         <ArrowUpRight aria-hidden size={20} />
-      </Link>
+      </PublicTournamentLink>
     </li>
   );
 }

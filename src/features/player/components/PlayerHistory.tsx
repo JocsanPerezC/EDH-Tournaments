@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import type { PlayerTournamentResult } from '@/data/playerRepository';
 import type { PlayerEvent } from '@/domain/eventStandings';
 import { Button } from '@/components/ui/button';
@@ -149,7 +150,7 @@ function HistoryRow({
 }) {
   const { t } = useTranslation();
   return (
-    <Link to={to} className="player-history__row">
+    <PublicTournamentLink to={to} className="player-history__row">
       <span
         className={`player-history__position${podium && position && position <= 3 ? ` is-podium-${position}` : ''}`}
       >
@@ -182,6 +183,6 @@ function HistoryRow({
         <small>{t('app.common.points')}</small>
       </span>
       <ChevronRight aria-hidden="true" className="player-history__arrow" />
-    </Link>
+    </PublicTournamentLink>
   );
 }
