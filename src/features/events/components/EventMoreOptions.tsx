@@ -2,14 +2,16 @@ import { useTranslation } from 'react-i18next';
 import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import { TournamentSizeFields } from '@/components/tournament/TournamentSizeFields';
-import { editionName, type EventDraft } from '@/domain/events';
+import { editionName } from '@/domain/events';
 import type { EventDraftErrors } from '@/features/events/eventDraftErrors';
 import type { EventFormTools } from '@/features/events/eventFormTools';
 import { MoreOptions } from '@/components/ui/MoreOptions';
+import { Select } from '@/components/ui/Select';
+import { VisibilityChoice } from '@/components/ui/VisibilityChoice';
 import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import { EventRepeatFields } from '@/features/events/components/EventRepeatFields';
 
-const visibility = ['public', 'unlisted', 'private'] as const;
+const visibility = ['private', 'unlisted', 'public'] as const;
 
 /**
  * Lo que ya trae un valor razonable: página, repetición y reglas de cada torneo. Plegado, el
@@ -80,21 +82,13 @@ export function EventMoreOptions({
           maxLength: 300,
           placeholder: 'https://magic.wizards.com/…',
         })}
-        <label>
-          {t('app.eventFields.visibility')}
-          <select
-            value={draft.visibility}
-            className="app-field"
-            onChange={(e) => patch({ visibility: e.target.value as EventDraft['visibility'] })}
-          >
-            {visibility.map((v) => (
-              <option value={v} key={v}>
-                {t(`app.eventFields.${v}`)}
-              </option>
-            ))}
-          </select>
-          <span className="venue-hint">{t(`app.eventFields.${draft.visibility}Hint`)}</span>
-        </label>
+        <VisibilityChoice
+          legend={t('app.eventFields.visibility')}
+          options={visibility.map((value) => ({ value, label: t(`app.eventFields.${value}`) }))}
+          value={draft.visibility}
+          hint={t(`app.eventFields.${draft.visibility}Hint`)}
+          onChange={(value) => patch({ visibility: value })}
+        />
       </fieldset>
       <EventRepeatFields form={form} minTarget={minTarget} />
       <fieldset disabled={busy}>
@@ -102,27 +96,24 @@ export function EventMoreOptions({
         <label>
           {t('app.createTournament.format')}
           <FormatSelect
-            className="app-field"
             name="event-format"
             initial={draft.format}
-            onChange={(e) => patch({ format: e.target.value })}
+            onChange={(format) => patch({ format })}
           />
         </label>
         {canPublish && (
           <label>
             {t('app.events.naming')}
-            <select
-              className="app-field"
+            <Select
               name="event-naming"
+              label={t('app.events.naming')}
+              options={(['date', 'number', 'name'] as const).map((value) => ({
+                value,
+                label: t('app.events.names.' + value),
+              }))}
               value={draft.naming ?? 'date'}
-              onChange={(e) => patch({ naming: e.target.value as EventDraft['naming'] })}
-            >
-              {(['date', 'number', 'name'] as const).map((value) => (
-                <option value={value} key={value}>
-                  {t('app.events.names.' + value)}
-                </option>
-              ))}
-            </select>
+              onChange={(naming) => patch({ naming })}
+            />
             <span className="venue-hint">
               {t('app.events.example', {
                 name: editionName(

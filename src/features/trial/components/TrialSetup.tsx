@@ -49,7 +49,7 @@ export function TrialSetup({
             </label>
             <label className="text-sm font-semibold">
               {t('landing.trial.format')}
-              <FormatSelect name="format" className={field} />
+              <FormatSelect name="format" />
             </label>
             <label className="text-sm font-semibold">
               {t('landing.trial.plannedRounds')}

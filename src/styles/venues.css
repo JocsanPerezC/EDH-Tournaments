@@ -30,10 +30,18 @@
 .new-tournament-form .tournament-venue {
   margin-block: 0;
 }
-.tournament-venue select {
-  flex: 1 1 14rem;
-  min-width: 0;
-  max-width: 100%;
+/* Un campo con su botón de ícono a la derecha: agregar o quitar. */
+.field-with-action {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.event-form__label + .field-with-action {
+  margin-top: 0;
+}
+.field-with-action .app-field {
+  margin-top: 0;
 }
 .events-row h3 {
   font-size: var(--app-title-md);

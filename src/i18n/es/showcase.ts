@@ -14,7 +14,6 @@ export const showcase = {
     fields: 'Campos de formulario',
     namePlaceholder: 'Nombre del torneo',
     format: 'Formato',
-    selectOption: 'Selecciona una opción',
     commander: 'Commander',
     formSaved: 'Formulario de muestra enviado.',
     card: 'Tarjeta',

@@ -138,12 +138,13 @@ describe('El recorrido de quien organiza', () => {
     fireEvent.change(await screen.findByLabelText(t('app.common.name'), {}, wait), {
       target: { value: 'Liga del sábado' },
     });
-    fireEvent.change(screen.getByLabelText(t('app.createTournament.format')), {
-      target: { value: 'Oathbreaker' },
-    });
-    const visibility = () => screen.getByLabelText(new RegExp(t('app.eventFields.visibility')));
-    expect(visibility()).toHaveValue('private');
-    fireEvent.change(visibility(), { target: { value: 'public' } });
+    const format = new RegExp(`^${t('app.createTournament.format')}:`);
+    fireEvent.click(screen.getByRole('button', { name: format }));
+    fireEvent.click(screen.getByRole('option', { name: 'Oathbreaker' }));
+    const visibility = (value: string) =>
+      screen.getByRole('radio', { name: t(`app.eventFields.${value}`) });
+    expect(visibility('private')).toBeChecked();
+    fireEvent.click(visibility('public'));
     await click('app.createTournament.create');
     await waitFor(() => expect(tournament()).toBeDefined());
     expect(tournament()).toMatchObject({ format: 'Oathbreaker', isListed: true });
@@ -151,10 +152,12 @@ describe('El recorrido de quien organiza', () => {
     const { id } = tournament();
     await waitFor(() => expect(window.location.pathname).toBe(`/tournaments/${id}`), wait);
     visit(`/tournaments/${id}/settings`);
-    await screen.findByLabelText(t('app.createTournament.format'), {}, wait);
-    expect(visibility()).toHaveValue('public');
-    fireEvent.change(visibility(), { target: { value: 'private' } });
-    fireEvent.submit(visibility().closest('form')!);
+    expect(await screen.findByRole('button', { name: format }, wait)).toHaveTextContent(
+      'Oathbreaker',
+    );
+    expect(visibility('public')).toBeChecked();
+    fireEvent.click(visibility('private'));
+    fireEvent.submit(visibility('private').closest('form')!);
     await waitFor(() => expect(tournament().isListed).toBe(false));
     expect(tournament()).toMatchObject({ format: 'Oathbreaker', isPublic: true });
   });

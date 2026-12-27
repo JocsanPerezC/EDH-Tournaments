@@ -180,12 +180,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             </label>
             <label htmlFor="tournament-format">
               {i18n.t('app.createTournament.format')}
-              <FormatSelect
-                id="tournament-format"
-                name="format"
-                initial={source?.format}
-                className={field}
-              />
+              <FormatSelect id="tournament-format" name="format" initial={source?.format} />
             </label>
           </div>
 

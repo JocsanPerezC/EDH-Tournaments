@@ -100,6 +100,9 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - Las estadísticas (del torneo y del jugador) reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
 
 - Muestra primero lo que casi todos necesitan. Lo que ya trae un valor razonable va plegado en «Más opciones», con un resumen de esos valores (`EventMoreOptions`); los casos raros van en el menú «⋯». Si un campo plegado tiene un error, se despliega.
+- No uses `<select>`: la lista del navegador no se puede diseñar. En un formulario va `Select` (`src/components/ui/Select.tsx`), en un filtro `FilterSelect` y, si la lista es larga, `SearchSelect`.
+- Con dos o tres opciones, muéstralas en vez de esconderlas en una lista: la visibilidad usa `VisibilityChoice`.
+- Agregar algo desde un campo (una sede) es un botón de ícono a su derecha (`.field-with-action`), con `aria-label` y `title`.
 - Un grupo de opciones de sí o no se elige con etiquetas (`RuleChip` en `HouseRulesFields`), no con una columna de interruptores. La encendida lleva una marca, no solo color.
 - No escribas una explicación que repita lo que ya se ve. Una ayuda ocupa una línea; el estado normal (por ejemplo, «Activo») no lleva etiqueta, solo la excepción.
 

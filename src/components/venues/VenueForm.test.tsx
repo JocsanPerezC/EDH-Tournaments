@@ -58,7 +58,6 @@ describe('Formulario de sede', () => {
     expect(save).not.toHaveBeenCalled();
   });
   it('conserva el país escrito al pasar al campo siguiente con Tab', () => {
-    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     render(<VenueForm initial={initial} onSave={vi.fn()} onCancel={vi.fn()} busy={false} />);
     const country = screen.getByLabelText(i18n.t('app.venues.form.country'));
     fireEvent.click(country);
@@ -73,7 +72,6 @@ describe('Formulario de sede', () => {
     expect(country).toHaveValue(countryName('SG', i18n.language));
   });
   it('guarda una sede de otro país sin exigir región y Escape no cierra el diálogo', () => {
-    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     const save = vi.fn();
     const escaped = vi.fn();
     document.addEventListener('keydown', escaped);

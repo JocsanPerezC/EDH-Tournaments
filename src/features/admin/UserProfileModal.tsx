@@ -9,6 +9,7 @@ import {
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/Avatar';
+import { Select } from '@/components/ui/Select';
 import { isValidEmail, PASSWORD_MIN_LENGTH } from '@/lib/account/authValidation';
 import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 import i18n from '@/i18n';
@@ -57,6 +58,9 @@ export function UserProfileModal({
 }) {
   const [error, setError] = useState<string>();
   const [errors, setErrors] = useState<Errors>({});
+  const [role, setRole] = useState<AssignableRole>(
+    user.role === 'admin' || user.role === 'player' ? user.role : 'organizer',
+  );
   const [busy, setBusy] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File>();
   const [avatarPreview, setAvatarPreview] = useState(user.avatarUrl ?? undefined);
@@ -142,7 +146,7 @@ export function UserProfileModal({
         nickname: normalizeNickname(String(form.get('nickname')))!,
         email: String(form.get('email')).trim(),
         password: String(form.get('password')) || undefined,
-        role: String(form.get('role')) as AssignableRole,
+        role: role,
         ...(avatarFile
           ? { avatar: { data: await readAsBase64(avatarFile), type: avatarFile.type } }
           : {}),
@@ -248,17 +252,15 @@ export function UserProfileModal({
           {textField('password', i18n.t('app.admin.profile.newPassword'), '', 'password')}
           <label className="block text-sm font-medium">
             {i18n.t('app.admin.accounts.role')}
-            <select
-              name="role"
-              defaultValue={
-                user.role === 'admin' ? 'admin' : user.role === 'player' ? 'player' : 'organizer'
-              }
-              className={field}
-            >
-              <option value="player">{i18n.t('app.admin.roles.player')}</option>
-              <option value="organizer">{i18n.t('app.admin.roles.organizer')}</option>
-              <option value="admin">{i18n.t('app.admin.roles.admin')}</option>
-            </select>
+            <Select
+              label={i18n.t('app.admin.accounts.role')}
+              options={(['player', 'organizer', 'admin'] as const).map((value) => ({
+                value,
+                label: i18n.t(`app.admin.roles.${value}`),
+              }))}
+              value={role}
+              onChange={setRole}
+            />
           </label>
         </div>
         <section className="border-t border-border pt-4">

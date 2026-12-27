@@ -82,6 +82,37 @@
   line-height: 1.2;
   text-align: center;
 }
+/* La misma lista como campo de formulario (Select). */
+.app-filter-select--field {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+.app-filter-select--field .app-field {
+  display: flex;
+  min-height: 2.7rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+}
+.app-filter-select--field .app-field > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-filter-select--field .app-field[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(61, 90, 251, 0.14);
+}
+.app-field[aria-expanded='true'] .app-filter-select__chevron {
+  transform: rotate(180deg);
+}
+.app-filter-select--field .app-field:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 /* Campo con lista que se filtra al escribir (SearchSelect). */
 .app-search-select {
   position: relative;
@@ -212,8 +243,9 @@
   }
 }
 .app-filter-select__label {
+  min-width: 0;
   flex: 1;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .app-filter-select__check {
   width: 0.95rem;

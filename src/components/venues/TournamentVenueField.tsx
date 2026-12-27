@@ -2,8 +2,10 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/Select';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
+import { venueOption } from '@/components/venues/venueOption';
 import type { Venue } from '@/domain/venues';
 
 export function TournamentVenueField({
@@ -44,34 +46,28 @@ export function VenueSelect({
   return (
     <div className="venue-field tournament-venue">
       <label htmlFor={id}>{t('app.venues.optional')}</label>
-      <div className="events-actions">
-        <select
-          className="app-field"
+      <div className="field-with-action">
+        <Select
           id={id}
           name="venueId"
+          label={t('app.venues.optional')}
+          options={[{ value: '', label: t('app.venues.none') }, ...venues.map(venueOption)]}
+          value={selected ? selectedId : ''}
+          onChange={setSelectedId}
           disabled={disabled}
-          value={selectedId}
-          onChange={(e) => setSelectedId(e.target.value)}
           aria-describedby={selected ? id + '-hint' : undefined}
-        >
-          <option value="">{t('app.venues.none')}</option>
-          {venues.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.name} · {v.district || v.canton}
-              {v.address ? ' · ' + v.address : ''}
-            </option>
-          ))}
-        </select>
+        />
         {add && (
           <Button
             type="button"
             variant="outline"
             disabled={disabled}
-            className="app-button app-button--secondary"
+            className="app-button app-button--secondary app-button--icon"
+            aria-label={t('app.venues.add')}
+            title={t('app.venues.add')}
             onClick={() => setCreating(true)}
           >
-            <Plus size={16} aria-hidden />
-            {t('app.venues.add')}
+            <Plus size={18} aria-hidden />
           </Button>
         )}
       </div>

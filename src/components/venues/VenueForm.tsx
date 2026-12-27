@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { field, primary } from '@/components/ui/classes';
 import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import { SearchSelect } from '@/components/ui/SearchSelect';
+import { VisibilityChoice } from '@/components/ui/VisibilityChoice';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
 import { VenueLocation } from '@/components/venues/VenueLocation';
@@ -152,23 +153,17 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
     <form className="venue-form" onSubmit={submit} noValidate autoComplete="off">
       {input('name', 120)}
       {canPublish && (
-        <div className="venue-field">
-          <label htmlFor={id + '-visibility'}>{t('app.venues.visibility')}</label>
-          <select
-            id={id + '-visibility'}
-            className={field}
-            value={draft.isPublic ? 'public' : 'private'}
-            disabled={busy}
-            aria-describedby={id + '-visibility-help'}
-            onChange={(e) => patch({ isPublic: e.target.value === 'public' })}
-          >
-            <option value="private">{t('app.venues.private')}</option>
-            <option value="public">{t('app.venues.public')}</option>
-          </select>
-          <p className="venue-hint" id={id + '-visibility-help'}>
-            {t(draft.isPublic ? 'app.venues.publicHint' : 'app.venues.privateHint')}
-          </p>
-        </div>
+        <VisibilityChoice
+          legend={t('app.venues.visibility')}
+          options={(['private', 'public'] as const).map((value) => ({
+            value,
+            label: t('app.venues.' + value),
+          }))}
+          value={draft.isPublic ? 'public' : 'private'}
+          hint={t(draft.isPublic ? 'app.venues.publicHint' : 'app.venues.privateHint')}
+          disabled={busy}
+          onChange={(value) => patch({ isPublic: value === 'public' })}
+        />
       )}
       <div className="venue-form__row venue-form__row--place">
         <div className="venue-field">

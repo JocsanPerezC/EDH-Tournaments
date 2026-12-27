@@ -1,8 +1,11 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/Select';
 import type { useEventLocation } from '@/components/venues/useEventLocation';
 import { VenueLocation } from '@/components/venues/VenueLocation';
+import { venueOption } from '@/components/venues/venueOption';
 import { countryName, countryOf, foreignCountry, otherZones } from '@/domain/countries';
 import { eventLocation, venueAddress, type Venue } from '@/domain/venues';
 import type { EventFormTools } from '@/features/events/eventFormTools';
@@ -25,8 +28,10 @@ export function EventVenueFields({
   onAddVenue?: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const id = useId();
   const { draft, busy, patch, input, error, described } = form;
   // Al organizar en otro país, la hora del dispositivo no es la de la sede.
+  const action = t(selected ? 'app.venues.unset' : 'app.venues.add');
   const venueZones = selected ? otherZones(countryOf(selected), draft.timeZone) : [];
 
   return (
@@ -38,31 +43,40 @@ export function EventVenueFields({
       {venues ? (
         <>
           {venues.length > 0 && (
-            <label>
-              {t('app.eventFields.venue')}
-              <select
-                className="app-field"
-                required
-                name="event-venueId"
-                value={selected?.id ?? ''}
-                {...described('venueId')}
-                onChange={(e) => {
-                  const venue = venues.find((v) => v.id === e.target.value);
-                  if (venue) patch(eventLocation(venue));
-                }}
-              >
-                <option disabled value="">
-                  {t('app.venues.choose')}
-                </option>
-                {venues.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} · {v.district || v.canton}
-                    {v.address ? ' · ' + v.address : ''}
-                  </option>
-                ))}
-              </select>
+            <div>
+              <label className="event-form__label" htmlFor={id}>
+                {t('app.eventFields.venue')}
+              </label>
+              <div className="field-with-action">
+                <Select
+                  id={id}
+                  name="event-venueId"
+                  label={t('app.eventFields.venue')}
+                  options={venues.map(venueOption)}
+                  value={selected?.id ?? ''}
+                  placeholder={t('app.venues.choose')}
+                  {...described('venueId')}
+                  onChange={(venueId) => {
+                    const venue = venues.find((v) => v.id === venueId);
+                    if (venue) patch(eventLocation(venue));
+                  }}
+                />
+                {/* Un evento tiene un solo lugar: se quita el elegido antes de agregar otro. */}
+                {(selected || onAddVenue) && (
+                  <Button
+                    type="button"
+                    className={`app-button app-button--${selected ? 'danger' : 'secondary'} app-button--icon`}
+                    variant="outline"
+                    aria-label={action}
+                    title={action}
+                    onClick={() => (selected ? patch({ venueId: undefined }) : onAddVenue?.())}
+                  >
+                    {selected ? <X aria-hidden size={18} /> : <Plus aria-hidden size={18} />}
+                  </Button>
+                )}
+              </div>
               {error('venueId')}
-            </label>
+            </div>
           )}
           {selected && venueZones.length > 0 && (
             <div className="events-note event-form__zone" role="status">
@@ -99,18 +113,17 @@ export function EventVenueFields({
           )}
           {canPublish && selected && !selected.isPublic && <p>{t('app.venues.privateData')}</p>}
           {!venues.length && <p>{t('app.venues.intro')}</p>}
-          {/* Un evento tiene un solo lugar: se quita el elegido antes de agregar otro. */}
-          {(selected || onAddVenue) && (
+          {!venues.length && onAddVenue && (
             <div className="events-actions">
               <Button
                 type="button"
-                className={'app-button app-button--' + (selected ? 'danger' : 'secondary')}
+                className="app-button app-button--secondary"
                 variant="outline"
-                {...(!venues.length && described('venueId'))}
-                onClick={() => (selected ? patch({ venueId: undefined }) : onAddVenue?.())}
+                {...described('venueId')}
+                onClick={onAddVenue}
               >
-                {selected ? <X aria-hidden size={16} /> : <Plus aria-hidden size={16} />}
-                {t(selected ? 'app.venues.unset' : 'app.venues.add')}
+                <Plus aria-hidden size={16} />
+                {t('app.venues.add')}
               </Button>
             </div>
           )}

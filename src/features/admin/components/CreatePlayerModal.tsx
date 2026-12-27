@@ -3,6 +3,7 @@ import { insertPlayers } from '@/data/tournamentRepository';
 import { type Tournament, uid } from '@/domain/types';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Select } from '@/components/ui/Select';
 import { showToast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { field, primary } from '@/components/ui/classes';
@@ -26,7 +27,6 @@ export function CreatePlayerModal({
   const [name, setName] = useState('');
   const [errors, setErrors] = useState<{ tournament?: string; name?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const tournamentRef = useRef<HTMLSelectElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const ids = { tournament: useId(), name: useId(), tournamentError: useId(), nameError: useId() };
 
@@ -39,7 +39,7 @@ export function CreatePlayerModal({
       name: trimmed ? undefined : i18n.t('app.admin.players.nameRequired'),
     };
     setErrors(next);
-    if (next.tournament) return tournamentRef.current?.focus();
+    if (next.tournament) return document.getElementById(ids.tournament)?.focus();
     if (next.name || !tournament) return nameRef.current?.focus();
     setBusy(true);
     try {
@@ -67,22 +67,16 @@ export function CreatePlayerModal({
           <label htmlFor={ids.tournament} className="text-sm font-semibold">
             {i18n.t('app.admin.tournaments.tournament')}
           </label>
-          <select
-            ref={tournamentRef}
+          <Select
             id={ids.tournament}
-            className={field}
+            label={i18n.t('app.admin.tournaments.tournament')}
+            options={tournaments.map(({ id, name }) => ({ value: id, label: name }))}
             value={tournamentId}
+            placeholder={i18n.t('app.admin.players.selectTournament')}
             aria-invalid={Boolean(errors.tournament)}
             aria-describedby={errors.tournament ? ids.tournamentError : undefined}
-            onChange={(event) => setTournamentId(event.target.value)}
-          >
-            <option value="">{i18n.t('app.admin.players.selectTournament')}</option>
-            {tournaments.map((tournament) => (
-              <option key={tournament.id} value={tournament.id}>
-                {tournament.name}
-              </option>
-            ))}
-          </select>
+            onChange={setTournamentId}
+          />
           {errors.tournament && (
             <p id={ids.tournamentError} className="app-field-error">
               {errors.tournament}

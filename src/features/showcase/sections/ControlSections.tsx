@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/Badge';
+import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 
@@ -117,12 +118,7 @@ export function FieldsSection() {
         </label>
         <label className="text-sm font-semibold">
           {t('app.showcase.format')}
-          <select className="app-field" name="format" defaultValue="">
-            <option value="" disabled>
-              {t('app.showcase.selectOption')}
-            </option>
-            <option>{t('app.showcase.commander')}</option>
-          </select>
+          <FormatSelect name="format" />
         </label>
         <label className="text-sm font-semibold">
           {t('app.showcase.textarea')}

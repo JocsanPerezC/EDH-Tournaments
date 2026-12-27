@@ -29,6 +29,74 @@
   font-weight: 600;
   line-height: 1.35;
 }
+/* Quién ve algo (VisibilityChoice): las opciones en una sola fila. */
+.visibility-choice {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.visibility-choice legend {
+  padding: 0;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.visibility-choice__options {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.7rem 0.4rem 0.7rem 0.4rem;
+  padding: 0.2rem;
+  background: var(--paper);
+}
+.visibility-choice__options label {
+  display: flex;
+  min-height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.55rem 0.3rem 0.55rem 0.3rem;
+  padding-inline: 0.3rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.visibility-choice__options label:hover {
+  background: var(--secondary);
+}
+.visibility-choice__options label.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.visibility-choice__options svg {
+  flex: none;
+}
+/* Tres opciones en un celular angosto: sin íconos, para que ninguna palabra se parta. */
+@media (max-width: 360px) {
+  .visibility-choice__options label:first-child:nth-last-child(3),
+  .visibility-choice__options label:first-child:nth-last-child(3) ~ label {
+    padding-inline: 0;
+    text-align: center;
+  }
+  .visibility-choice__options label:first-child:nth-last-child(3) svg,
+  .visibility-choice__options label:first-child:nth-last-child(3) ~ label svg {
+    display: none;
+  }
+}
+.visibility-choice__options label:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 1px;
+}
+.visibility-choice:disabled label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 .authenticated-shell__main:has(> .new-tournament-page) {
   /* Keep horizontal clipping without creating a scroll container for the sticky actions. */
   overflow-x: clip;

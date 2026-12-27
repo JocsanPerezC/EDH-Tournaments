@@ -107,7 +107,6 @@ describe('Explorar sedes y eventos', () => {
   });
 
   it('elige una ciudad, muestra lo más cercano primero y limita la distancia', () => {
-    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     const abroad = homeCountry() === 'JP' ? 'MX' : 'JP';
     const away = { province: 'Norte', canton: 'Lejana', latitude: 35, longitude: 139 };
     const nearby = { province: 'Alajuela', canton: 'Grecia', latitude: 10.07, longitude: -84.31 };
@@ -153,7 +152,6 @@ describe('Explorar sedes y eventos', () => {
           <EventExplorer events={[{ ...event, venuePublic: false }]} venues={[]} />
         </MemoryRouter>,
       );
-      Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
       fireEvent.click(screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') }));
       fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.nearby') }));
       expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');

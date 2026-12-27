@@ -132,12 +132,7 @@ export function Settings() {
               </label>
               <label>
                 {i18n.t('app.createTournament.format')}
-                <FormatSelect
-                  key={tournament.id}
-                  name="format"
-                  initial={tournament.format}
-                  className={field}
-                />
+                <FormatSelect key={tournament.id} name="format" initial={tournament.format} />
               </label>
               {/* Una jornada se publica con su evento. */}
               {!eventId && (

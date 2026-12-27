@@ -40,7 +40,8 @@ describe('EventForm', () => {
       />,
     );
     fireEvent.change(field('target'), { target: { value: '8' } });
-    fireEvent.change(field('frequency'), { target: { value: 'monthly' } });
+    fireEvent.click(field('frequency'));
+    fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.monthly') }));
     fireEvent.click(screen.getByText(i18n.t('app.common.save')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -80,7 +81,6 @@ describe('EventForm', () => {
   });
 
   it('busca la zona horaria y guarda el idioma de los nombres', () => {
-    Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
     const onSave = vi.fn();
     render(
       <EventForm
@@ -136,7 +136,8 @@ describe('EventForm', () => {
     render(
       <EventForm venues={[]} initial={sample} onSave={onSave} busy={false} onCancel={vi.fn()} />,
     );
-    fireEvent.change(field('duration'), { target: { value: 'date' } });
+    fireEvent.click(field('duration'));
+    fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.until.date') }));
     fireEvent.change(field('endsOn'), { target: { value: '2000-01-01' } });
     fireEvent.click(screen.getByText(i18n.t('app.common.save')));
     expect(screen.getByText(i18n.t('app.eventFields.endError'))).toBeVisible();
@@ -184,8 +185,9 @@ describe('EventForm', () => {
         onCancel={vi.fn()}
       />,
     );
-    expect(field('venue')).toHaveValue(venue.id);
-    fireEvent.change(field('venue'), { target: { value: other.id } });
+    expect(field('venue')).toHaveTextContent(venue.name);
+    fireEvent.click(field('venue'));
+    fireEvent.click(screen.getByRole('option', { name: /La mesa/ }));
     fireEvent.click(screen.getByText(i18n.t('app.common.save')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ ...eventLocation(other), name: sample.name }),
@@ -242,7 +244,6 @@ describe('EventExplorer', () => {
         </MemoryRouter>,
       );
       const order = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-      Element.prototype.scrollIntoView ??= () => {}; // jsdom no lo implementa.
       const choose = (name: string) => {
         fireEvent.click(screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') }));
         fireEvent.click(screen.getByRole('option', { name: i18n.t(name) }));

@@ -76,12 +76,18 @@
   font-weight: 600;
 }
 .event-form__days button {
+  white-space: nowrap;
   min-height: 2.7rem;
   border-radius: var(--app-radius-sm);
   background: var(--secondary);
   font-weight: 600;
   cursor: pointer;
   text-transform: capitalize;
+}
+@media (max-width: 360px) {
+  .event-form__days button {
+    font-size: var(--app-text-sm);
+  }
 }
 .event-form__zone {
   display: grid;
