@@ -51,6 +51,12 @@ describe('Enlace de Companion en la página pública del torneo', () => {
     expect(await button()).toHaveAttribute('href', link + 'EVENTO1');
   });
 
+  it('sin evento la base manda null y la página abre igual', async () => {
+    open({ venueId: 'v1', companionUrl: '', eventCompanionUrl: null });
+    expect(await screen.findByRole('link', { name: 'Ver sede' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Abrir en Companion' })).toBeNull();
+  });
+
   it('prefiere el propio', async () => {
     open({ companionUrl: link + 'TORNEO1', eventCompanionUrl: link + 'EVENTO1' });
     expect(await button()).toHaveAttribute('href', link + 'TORNEO1');

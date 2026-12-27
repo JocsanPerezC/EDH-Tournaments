@@ -76,8 +76,8 @@ export interface Tournament {
   eventImageUrl?: string;
   /** Enlace propio de Magic Companion. Sin definir: la base aún no tiene la columna. */
   companionUrl?: string;
-  /** El de su evento, para cuando no tiene uno propio. Solo llega en las páginas públicas. */
-  eventCompanionUrl?: string;
+  /** El de su evento, para cuando no tiene uno propio (`null` sin evento). Solo en las páginas públicas. */
+  eventCompanionUrl?: string | null;
   /** Registra kills y las usa como desempate. */
   tracksKills?: boolean;
   /** Permite marcar una sola primera sangre por mesa. */

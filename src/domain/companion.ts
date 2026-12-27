@@ -5,8 +5,8 @@ import { normalizedWebsite } from '@/domain/venues';
  * Enlace de Magic Companion listo para guardar o abrir; `null` si no es de Wizards. Así el
  * botón «Abrir en Companion» nunca lleva a otro sitio. La base exige lo mismo.
  */
-export function companionLink(input = '') {
-  const website = normalizedWebsite(input);
+export function companionLink(input?: string | null) {
+  const website = normalizedWebsite(input ?? '');
   if (!website) return website;
   const url = new URL(website);
   url.protocol = 'https:';
