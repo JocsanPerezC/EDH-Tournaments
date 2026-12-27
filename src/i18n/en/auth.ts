@@ -12,6 +12,7 @@ export const auth = {
       tooManyAttempts: 'Too many attempts in a row. Wait a moment and try again.',
       registrationUnavailable:
         'We could not complete registration. If you already have an account, sign in or reset your password.',
+      emailNotSent: 'We could not send you the email. Please try again later.',
       captchaRequired: 'Complete the security check to continue.',
       captchaFailed: 'We could not validate the security check. Please try again.',
       emailNotConfirmed: 'Confirm your email with the link we sent you before signing in.',
@@ -55,7 +56,8 @@ export const auth = {
     showPassword: 'Show password',
     localMode: 'Configure Supabase to enable real access; demo mode does not require an account.',
     passwordsMismatch: 'Passwords do not match.',
-    recoverySent: 'Check your email to continue with recovery.',
+    recoverySent:
+      'If there is an account with that email, you will get a link. Check your spam folder too.',
     recoveryLinkOpened: 'The link is already open',
     recoveryLinkOpenedDescription:
       'Continue in the tab that opened from the email. This one can no longer be used to change the password.',

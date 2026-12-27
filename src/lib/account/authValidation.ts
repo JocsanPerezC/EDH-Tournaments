@@ -148,10 +148,14 @@ export function authErrorFromServer(
       ? { form: 'app.auth.errors.registrationUnavailable' }
       : { email: 'app.auth.errors.emailTaken' };
   if (code === 'weak_password') return { password: 'app.auth.errors.passwordShort' };
+  if (code === 'same_password') return { password: 'app.profile.samePassword' };
   if (code === 'captcha_failed') return { form: 'app.auth.errors.captchaFailed' };
   if (code === 'email_address_invalid') return { email: 'app.auth.errors.emailInvalid' };
   if (code.startsWith('over_') || /rate limit|for security purposes/i.test(message))
     return { form: 'app.auth.errors.tooManyAttempts' };
+  // Sin servicio de correo propio, Supabase puede negarse a escribir a correos de fuera del equipo.
+  if (code === 'email_address_not_authorized' || /error sending .*email/i.test(message))
+    return { form: 'app.auth.errors.emailNotSent' };
   if (code === 'email_not_confirmed') return { form: 'app.auth.errors.emailNotConfirmed' };
   return {};
 }

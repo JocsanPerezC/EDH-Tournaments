@@ -86,6 +86,15 @@ describe('authErrorFromServer', () => {
     expect(authErrorFromServer({ code: 'captcha_failed' })).toEqual({
       form: 'app.auth.errors.captchaFailed',
     });
+    expect(authErrorFromServer({ code: 'same_password' })).toEqual({
+      password: 'app.profile.samePassword',
+    });
+    expect(authErrorFromServer({ code: 'email_address_not_authorized' })).toEqual({
+      form: 'app.auth.errors.emailNotSent',
+    });
+    expect(authErrorFromServer(new Error('Error sending recovery email'))).toEqual({
+      form: 'app.auth.errors.emailNotSent',
+    });
     expect(authErrorFromServer(new Error('algo raro'))).toEqual({});
   });
 });

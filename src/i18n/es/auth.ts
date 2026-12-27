@@ -12,6 +12,7 @@ export const auth = {
       tooManyAttempts: 'Demasiados intentos seguidos. Espera un momento y vuelve a probar.',
       registrationUnavailable:
         'No se pudo completar el registro. Si ya tienes una cuenta, inicia sesión o recupera tu contraseña.',
+      emailNotSent: 'No pudimos enviarte el correo. Inténtalo más tarde.',
       captchaRequired: 'Completa la verificación de seguridad para continuar.',
       captchaFailed: 'No se pudo validar la verificación de seguridad. Inténtalo de nuevo.',
       emailNotConfirmed:
@@ -56,7 +57,8 @@ export const auth = {
     showPassword: 'Mostrar contraseña',
     localMode: 'Configura Supabase para activar el acceso real; el modo demo no requiere cuenta.',
     passwordsMismatch: 'Las contraseñas no coinciden.',
-    recoverySent: 'Revisa tu correo para continuar con la recuperación.',
+    recoverySent:
+      'Si hay una cuenta con ese correo, te llegará un enlace. Revisa también la carpeta de spam.',
     recoveryLinkOpened: 'El enlace ya se abrió',
     recoveryLinkOpenedDescription:
       'Continúa en la pestaña que se abrió desde el correo. Esta ya no se puede usar para cambiar la contraseña.',

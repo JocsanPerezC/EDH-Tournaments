@@ -64,6 +64,7 @@ Con `VITE_GOOGLE_CLIENT_ID`, «Continuar con Google» usa el botón oficial de G
 2. En **Authentication > Password security**, exigir al menos 8 caracteres y activar la protección contra contraseñas filtradas si el plan lo permite.
 3. Crear un widget de Cloudflare Turnstile por dominio, poner su clave pública en `VITE_TURNSTILE_SITE_KEY` y, en **Authentication > Bot and Abuse Protection**, activar Turnstile para registro, inicio de sesión y recuperación de contraseña, guardando la clave secreta.
 4. En **Authentication > Rate Limits**, ajustar los límites al tráfico esperado; activar MFA para administradores.
+5. En **Authentication > Emails > SMTP Settings**, conectar un servicio de correo propio (con Gmail: `smtp.gmail.com`, puerto 465 y una contraseña de aplicación). Sin él, el límite es de 2 correos por hora para todo el proyecto. La documentación de Supabase dice además que solo escribe a miembros del equipo; en este proyecto la recuperación sí llegó a un correo de fuera, pero no conviene depender de eso.
 
 La migración `20261117130000_endurecer_registro.sql` también quita la búsqueda pública de cuentas por correo y limita las RPC de cuenta a solicitudes autenticadas.
 
