@@ -1,4 +1,4 @@
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { json, text } from './http.ts';
 import { removeAvatarFiles, removeOwnedImages } from './storage.ts';
 

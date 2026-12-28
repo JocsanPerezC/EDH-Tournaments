@@ -1,4 +1,4 @@
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { approximateLocation, clientIp, userAgentDetails } from './device.ts';
 import { json, text } from './http.ts';
 import { maskEmail, sha256 } from './privacy.ts';

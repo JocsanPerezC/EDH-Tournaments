@@ -147,6 +147,7 @@ Los textos viven en `src/i18n/es/` y `src/i18n/en/`, partidos por área con el m
 - Estilo estático: `npm run lint` (falla también con avisos, igual que en CI) y `npm run format:check`.
 - Lógica de dominio: `npm test`. Las pruebas `.test.ts` corren en Node y las `.test.tsx` (componentes y estado) con jsdom (`vite.config.ts`, `test.projects`); un `.test.ts` que necesite el navegador lo pide con `// @vitest-environment jsdom`. Las pruebas de `api/` van en `tests/`: todo archivo dentro de `api/` se despliega como función de Vercel. `src/app/App.flow.test.tsx` (organizador) y `src/app/App.player.test.tsx` (jugador) recorren la app completa; lo común está en `src/test/appFlow.ts` y el Supabase simulado del jugador en `src/test/fakePlayerBackend.ts`.
 - Base de datos: `tests/db/` aplica todas las migraciones en un Postgres en memoria (PGlite, sin instalar nada ni tocar la base real) y revisa permisos, RLS y reglas de cuentas, torneos, eventos y sedes. Corre con `npm test`, también en CI; sola, con `npx vitest run --project base`. `pg_cron`, Auth y Storage son sustitutos mínimos (`tests/db/database.ts`): no reemplaza probar con una cuenta real.
-- Integración del cliente: `npm run build` (también revisa los tipos de `api/` y `tests/`).
+- Edge Function: `tests/admin-users.test.ts` prueba quién puede hacer cada acción de `admin-users` con un Supabase simulado; sus tipos los revisa `npm run build`. Las dos corren en CI y no necesitan Deno.
+- Integración del cliente: `npm run build` (también revisa los tipos de `api/`, `tests/` y `supabase/functions/`).
 
 Ejecuta solo la validación proporcional al cambio; compila cuando se modifiquen rutas, estado, dependencias de interfaz o integración.

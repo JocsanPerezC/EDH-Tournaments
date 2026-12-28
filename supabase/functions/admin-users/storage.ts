@@ -1,4 +1,4 @@
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Borra la carpeta de la foto de perfil: vive en Storage, fuera de la base. */
 export async function removeAvatarFiles(adminClient: SupabaseClient, accountId: string) {

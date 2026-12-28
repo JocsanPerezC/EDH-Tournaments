@@ -109,7 +109,7 @@ Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `e
 
 ### Edge Function `admin-users`
 
-`supabase/functions/admin-users/`: `index.ts` identifica a quien llama y reparte. Sin sesión, solo `log-login-failure`; con sesión, `log-login` y `delete-self`, siempre sobre la propia cuenta; el resto (`list`, `history`, `create`, `update`, `suspend`, `unsuspend`, `delete`) pasa antes por `requireSuperAdmin` (`session.ts`).
+`supabase/functions/admin-users/`: `handler.ts` identifica a quien llama y reparte (`index.ts` solo la arranca). Sin sesión, solo `log-login-failure`; con sesión, `log-login` y `delete-self`, siempre sobre la propia cuenta; el resto (`list`, `history`, `create`, `update`, `suspend`, `unsuspend`, `delete`) pasa antes por `requireSuperAdmin` (`session.ts`). La versión de `supabase-js` está fijada en `deno.json`: al subirla, hay que volver a desplegar.
 
 ## Reglas que cuida la base
 
