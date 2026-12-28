@@ -6,12 +6,29 @@
   place-content: center;
   justify-items: center;
   gap: 0.9rem;
-  padding: 4.5rem 1.25rem 3rem;
+  /* El marco punteado del tapete está al 6 %: el texto queda dentro. */
+  padding: 4.5rem calc(6% + 0.75rem) 3rem;
   pointer-events: none;
 }
 .intro__overlay .landing-actions {
   margin-top: 0.5rem;
   pointer-events: auto;
+}
+/* Sobre el tapete verde, el botón verde se pierde: la acción principal va en amarillo. */
+.intro__overlay .landing-actions .bg-primary {
+  background: var(--highlight);
+  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.35);
+}
+.intro__overlay .landing-actions .bg-primary:hover {
+  background: #fff;
+}
+.intro__overlay .landing-actions .bg-card {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: transparent;
+  color: #fff;
+}
+.intro__overlay .landing-actions .bg-card:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 .intro__kicker {
   margin: 0;

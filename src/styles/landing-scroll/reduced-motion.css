@@ -74,7 +74,7 @@ html.reduce-motion .intro__final .landing-actions {
   }
   .intro__overlay {
     gap: 0.7rem;
-    padding-inline: 1rem;
+    padding-inline: calc(6% + 0.5rem);
   }
   .intro-seat {
     gap: 0.35rem;
