@@ -94,3 +94,36 @@ export function profileCommanders(history: ProfileTournament[]): ProfileCommande
     (a, b) => b.tournaments - a.tournaments || b.wins - a.wins || a.name.localeCompare(b.name),
   );
 }
+
+/**
+ * Últimas rondas (de la más reciente a la más antigua) agrupadas por torneo, con su fecha y el
+ * mazo. Las rondas solo traen el nombre: si varios torneos se llaman igual no se adivina cuál es,
+ * así que queda sin fecha, y con mazo solo si en todos se usó el mismo comandante.
+ */
+export function recentByTournament<Round extends { tournamentName: string; roundNumber: number }>(
+  recent: Round[],
+  history: ProfileTournament[],
+) {
+  const groups: { name: string; createdAt?: string; deck?: PlayerDeck; rounds: Round[] }[] = [];
+  for (const round of recent) {
+    const last = groups.at(-1);
+    // Si el número de ronda no baja, es otro torneo con el mismo nombre.
+    if (
+      last?.name === round.tournamentName &&
+      last.rounds.at(-1)!.roundNumber > round.roundNumber
+    ) {
+      last.rounds.push(round);
+      continue;
+    }
+    const played = history.filter((entry) => entry.name === round.tournamentName);
+    const [first] = played;
+    const sameDeck = played.every((entry) => entry.deck?.commander === first.deck?.commander);
+    groups.push({
+      name: round.tournamentName,
+      createdAt: played.length === 1 ? first.createdAt : undefined,
+      deck: sameDeck ? first?.deck : undefined,
+      rounds: [round],
+    });
+  }
+  return groups;
+}

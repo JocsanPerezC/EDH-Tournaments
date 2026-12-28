@@ -9,6 +9,7 @@ import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import {
   FocusCardSkeleton,
   ListSkeleton,
+  PlayerRecordSkeleton,
   StatisticsSkeleton,
   TicketGridSkeleton,
 } from '@/components/feedback/Skeleton';
@@ -139,6 +140,9 @@ export function FeedbackSection() {
       </div>
       <Variant label="StatisticsSkeleton">
         <StatisticsSkeleton label={t('app.common.loading')} count={4} />
+      </Variant>
+      <Variant label="PlayerRecordSkeleton">
+        <PlayerRecordSkeleton label={t('app.common.loading')} />
       </Variant>
       <Variant label="AccountLock" source="src/features/trial/components/AccountLock.tsx">
         <AccountLock

@@ -108,6 +108,8 @@ export type PlayerTournamentResult = {
   draws: number;
   points: number;
   kills: number;
+  /** Mazo con el que se inscribió. */
+  deck?: PlayerDeck;
 };
 
 export type RecentResult = {

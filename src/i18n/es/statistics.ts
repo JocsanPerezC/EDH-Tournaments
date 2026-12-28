@@ -161,8 +161,6 @@ export const statistics = {
   },
   playerStatistics: {
     winMethods: 'Tu forma de ganar',
-    winMethodsFavorite_one: 'Tu favorita: {{method}}, {{wins}} de {{count}} victoria anotada.',
-    winMethodsFavorite_other: 'Tu favorita: {{method}}, {{wins}} de {{count}} victorias anotadas.',
     title: 'Mis estadísticas',
     tournamentsPlayed: 'Torneos jugados',
     roundsPlayed: 'Rondas jugadas',
@@ -172,18 +170,13 @@ export const statistics = {
     points: 'Puntos',
     kills: 'Kills',
     podiums: 'Podios',
-    podiumsHelp:
-      'Los podios se cuentan al finalizar el torneo o completar todas sus rondas planificadas.',
     empty: 'Únete a un torneo con esta cuenta para comenzar tu historial.',
-    recentForm: 'Forma reciente',
+    recentForm: 'Últimas rondas',
     outcome: { win: 'V', draw: 'E', loss: 'D' },
-    lastResult: 'Última: {{tournament}} · Ronda {{round}}',
     noRecent: 'Tus últimas rondas aparecerán aquí.',
     perRound: '{{value}} por ronda',
-    roundsPlayedValue: 'Rondas jugadas: {{count}}',
     bestResult: 'Mejor resultado',
     bestResultCopy: 'Torneos ganados: {{wins}} · Podios: {{podiums}}',
-    noBestResult: 'Tu mejor posición aparecerá al terminar tu primer torneo.',
     noRounds:
       'Todavía no hay resultados en tus torneos. Tus estadísticas aparecerán después de tu primera mesa.',
     history: 'Historial por torneo',
@@ -198,12 +191,20 @@ export const statistics = {
     tableTime: 'Tu tiempo por partida',
     tableOut: 'Así sueles quedar fuera',
     tableOuts: { life: 'Sin vida', commander: 'Daño de comandante', poison: 'Veneno' },
-    winTime: 'Tiempo de victoria',
-    winTimeCopy_one: 'Promedio de tu victoria con tiempo. La más rápida: {{fastest}}.',
-    winTimeCopy_other:
-      'Promedio de tus {{count}} victorias con tiempo. La más rápida: {{fastest}}.',
-    noWinTime: 'Tus victorias con tiempo registrado aparecerán aquí.',
+    winTimeCopy: 'Ganas en {{average}} de promedio. Tu victoria más rápida: {{fastest}}.',
     loadFailed: 'No se pudieron cargar tus estadísticas.',
+    noCommanders: 'Elige un mazo con comandante al unirte a un torneo: su arte ilustrará tu carta.',
+    card: {
+      type: 'Jugador legendario: {{format}}',
+      method_one: '{{wins}} de {{count}} victoria anotada.',
+      method_other: '{{wins}} de {{count}} victorias anotadas.',
+      hunter: 'Cazador',
+      kills_one: '{{count}} kill, {{rate}}.',
+      kills_other: '{{count}} kills, {{rate}}.',
+      champion: 'Campeón',
+      position: 'Puesto #{{position}} · Podios: {{podiums}}',
+      artist: 'Arte: {{artist}}',
+    },
   },
   publicProfile: {
     missing: 'Este perfil no existe o es privado.',
@@ -217,17 +218,10 @@ export const statistics = {
     ledger: {
       title: 'Estadísticas',
       winMethods: 'Su forma de ganar',
-      winMethodsFavorite_one: 'Su favorita: {{method}}, {{wins}} de {{count}} victoria anotada.',
-      winMethodsFavorite_other:
-        'Su favorita: {{method}}, {{wins}} de {{count}} victorias anotadas.',
       empty: 'Todavía no juega torneos públicos.',
       noRecent: 'Sus últimas rondas aparecerán aquí.',
-      noBestResult: 'Su mejor posición aparecerá al terminar su primer torneo.',
       noRounds: 'Todavía no hay resultados en sus torneos públicos.',
-      winTimeCopy_one: 'Promedio de su victoria con tiempo. La más rápida: {{fastest}}.',
-      winTimeCopy_other:
-        'Promedio de sus {{count}} victorias con tiempo. La más rápida: {{fastest}}.',
-      noWinTime: 'Sus victorias con tiempo registrado aparecerán aquí.',
+      winTimeCopy: 'Gana en {{average}} de promedio. Su victoria más rápida: {{fastest}}.',
     },
   },
 };

@@ -24,6 +24,7 @@ El comandante se busca con la API pública de Scryfall directamente desde el nav
 
 - El arte se sirve desde los servidores de Scryfall; si cambian la URL, la tarjeta muestra el reverso genérico.
 - Si Scryfall no responde, el mazo se puede guardar igual, sin comandante.
+- El artista no se guarda: donde el arte es protagonista (estadísticas del jugador) se consulta con el id que lleva la URL de la imagen, todas las cartas en una petición (`loadArtists`).
 
 ## "Foto" del mazo en cada inscripción
 

@@ -79,6 +79,7 @@ export function ProfileStatistics({ profile }: { profile: PublicProfile }) {
   return (
     <StatisticsLedger
       voice="public"
+      name={profile.nickname}
       statistics={profileStatistics(profile.history)}
       history={profile.history}
       recent={profile.recent}

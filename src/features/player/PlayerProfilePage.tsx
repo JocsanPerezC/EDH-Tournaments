@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { PlayerCardData } from '@/data/friendsRepository';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
-import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
+import { PlayerRecordSkeleton } from '@/components/feedback/Skeleton';
 import { FriendActions } from '@/components/player/FriendActions';
 import { useFriendship } from '@/components/player/useFriendship';
 import { usePlayerCard } from '@/components/player/usePlayerCard';
@@ -35,7 +35,7 @@ export function PlayerProfilePage({ nickname }: { nickname: string }) {
           {t(failed ? 'app.friends.player.loadFailed' : 'app.friends.player.missing')}
         </EmptyPanel>
       ) : (
-        <StatisticsSkeleton label={t('app.common.loading')} count={7} />
+        <PlayerRecordSkeleton label={t('app.common.loading')} />
       )}
     </div>
   );

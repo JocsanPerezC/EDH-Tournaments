@@ -3,6 +3,7 @@ import {
   loadPlayerEvents,
   loadPlayerStatistics,
   loadPlayerTournamentResults,
+  loadPlayerTournaments,
   loadRecentResults,
   loadPlayerWinMethods,
   loadPlayerWinTimes,
@@ -11,15 +12,22 @@ import {
 
 /** Lo que falla queda sin valor: cada pestaña muestra lo que sí llegó. */
 async function loadAll() {
-  const [statistics, history, recent, winTimes, winMethods, events, table] = await Promise.all([
-    loadPlayerStatistics().catch(() => undefined),
-    loadPlayerTournamentResults().catch(() => undefined),
-    loadRecentResults().catch(() => []),
-    loadPlayerWinTimes().catch(() => undefined),
-    loadPlayerWinMethods().catch(() => undefined),
-    loadPlayerEvents().catch(() => []),
-    loadPlayerTableStatistics().catch(() => undefined),
-  ]);
+  const [statistics, results, recent, winTimes, winMethods, events, table, played] =
+    await Promise.all([
+      loadPlayerStatistics().catch(() => undefined),
+      loadPlayerTournamentResults().catch(() => undefined),
+      loadRecentResults().catch(() => []),
+      loadPlayerWinTimes().catch(() => undefined),
+      loadPlayerWinMethods().catch(() => undefined),
+      loadPlayerEvents().catch(() => []),
+      loadPlayerTableStatistics().catch(() => undefined),
+      loadPlayerTournaments().catch(() => []),
+    ]);
+  // El mazo de cada torneo viene con las inscripciones, no con los resultados.
+  const history = results?.map((entry) => ({
+    ...entry,
+    deck: played.find(({ id }) => id === entry.id)?.deck,
+  }));
   return { statistics, history, recent, winTimes, winMethods, events, table };
 }
 

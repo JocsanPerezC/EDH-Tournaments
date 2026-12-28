@@ -83,6 +83,15 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - **Dentro de una hoja no hay otra caja con borde.** Cada elemento de un grupo (interruptor de reglas, cifra del resumen, récord) es una **ficha**: fondo suave (`--secondary` o el tono pastel que ya tenga) y esquinas redondeadas, sin borde.
 - Excepciones: las mesas de juego son objetos y conservan su marco dentro de la ronda; la lista de jugadores son filas blancas con borde fino. Al cargar una mesa, los jugadores van en una sola tabla: una fila por persona con nombre, puntos y kills, y el ganador con corona y fondo verde.
 
+### Cartas
+
+Las estadísticas del jugador (`.player-record`) usan arte y símbolos de Magic.
+
+- `StatCard` es el jugador como carta: el comandante con más torneos pone el arte y los colores del marco; los logros son las habilidades, y la esquina, victorias/derrotas. Sus colores son fijos en claro y oscuro. Es un marco propio: no copies el de las cartas oficiales.
+- Un resultado es una carta: de pie si ganó, a medias si empató y girada si perdió (`RecentHand`). Detrás lleva el color tenue de su resultado y debajo, siempre, el texto.
+- Muestra el arte con `CardArt`, que pone un reverso propio si no hay imagen, y **siempre con el nombre del artista** cerca (`useArtists`): lo piden las reglas de Scryfall. No lo tiñas ni le escribas encima.
+- Los símbolos de maná salen de `mana-font`, importando solo el SVG que se usa (`ColorPips symbols`), no la fuente completa.
+
 ## Componentes y estados
 
 - Reutiliza `Button`, `Modal`, `LanguageSelector` y las clases compartidas, como `.app-button`, antes de crear equivalentes.
@@ -97,7 +106,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - El Inicio del organizador (`OrganizerHome`) sigue el mismo orden: arriba lo que toca ahora (torneos activos o la próxima fecha), debajo la semana de sus eventos y el último resultado. Sin gráficos ni totales: eso va en Estadísticas.
 - Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
 - Los formularios usan `noValidate` y muestran el motivo de cada error debajo de su campo con `.app-field-error`, `aria-invalid` y `aria-describedby`; el foco va al primer campo con error. No dependas de los globos nativos del navegador.
-- Las estadísticas (del torneo y del jugador) reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
+- Las estadísticas del torneo y del organizador reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
 
 - Muestra primero lo que casi todos necesitan. Lo que ya trae un valor razonable va plegado en «Más opciones», con un resumen de esos valores (`EventMoreOptions`); los casos raros van en el menú «⋯». Si un campo plegado tiene un error, se despliega.
 - No uses `<select>`: la lista del navegador no se puede diseñar. En un formulario va `Select` (`src/components/ui/Select.tsx`), en un filtro `FilterSelect` y, si la lista es larga, `SearchSelect`.

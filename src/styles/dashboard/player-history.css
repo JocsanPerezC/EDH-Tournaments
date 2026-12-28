@@ -148,10 +148,6 @@
     grid-column: span 2;
     min-height: 0;
   }
-  .player-ledger .player-note--points,
-  .player-ledger .player-note--kills {
-    grid-column: span 1;
-  }
   .player-history__row {
     grid-template-columns: 4rem minmax(0, 1fr) auto;
     grid-template-areas:

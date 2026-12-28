@@ -332,8 +332,7 @@ a.friend-row > svg {
 .player-panel {
   margin-top: 1.25rem;
 }
-.player-panel
-  > :is(.battle-ledger, .player-history, .deck-grid, .app-empty-state, .app-inline-error) {
+.player-panel > :is(.player-history, .deck-grid, .app-empty-state, .app-inline-error) {
   margin-top: 0;
 }
 .profile-actions {

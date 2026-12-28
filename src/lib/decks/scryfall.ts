@@ -42,3 +42,34 @@ export async function getCommander(name: string): Promise<ScryfallCommander> {
       .join(''),
   };
 }
+
+/** Artistas ya consultados, por URL de imagen. */
+const artists = new Map<string, string>();
+
+/**
+ * Artista de cada recorte de arte. La URL de la imagen lleva el id de la carta, así que se
+ * piden todas juntas (hasta 75). Lo que falle queda fuera del resultado.
+ */
+export async function loadArtists(images: string[]): Promise<Record<string, string>> {
+  const cardId = (image: string) => image.match(/\/([0-9a-f-]{36})\./)?.[1];
+  const pending = images.filter((image) => !artists.has(image) && cardId(image)).slice(0, 75);
+  if (pending.length) {
+    try {
+      const response = await fetch(`${API}/cards/collection`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifiers: pending.map((image) => ({ id: cardId(image) })) }),
+      });
+      const body = (await response.json()) as { data?: { id: string; artist?: string }[] };
+      for (const image of pending) {
+        const artist = body.data?.find((card) => card.id === cardId(image))?.artist;
+        if (artist) artists.set(image, artist);
+      }
+    } catch {
+      // Sin conexión, el arte se atribuye a Scryfall.
+    }
+  }
+  return Object.fromEntries(
+    images.flatMap((image) => (artists.has(image) ? [[image, artists.get(image)!]] : [])),
+  );
+}

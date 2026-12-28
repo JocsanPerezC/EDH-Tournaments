@@ -3,11 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Link2 } from 'lucide-react';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
-import { profileCommanders, profileStatistics } from '@/domain/publicProfile';
+import { profileStatistics } from '@/domain/publicProfile';
 import { TournamentHistory } from '@/features/player/components/PlayerHistory';
 import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
-import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
-import { ColorPips } from '@/components/decks/ColorPips';
+import { PlayerRecordSkeleton } from '@/components/feedback/Skeleton';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { copyLinkWithToast } from '@/components/ui/clipboard';
@@ -57,7 +56,7 @@ export function PublicProfilePage() {
         {profile ? (
           <PublicProfileView profile={profile} />
         ) : (
-          <StatisticsSkeleton label={t('app.common.loading')} count={7} />
+          <PlayerRecordSkeleton label={t('app.common.loading')} />
         )}
       </div>
       <ToastViewport />
@@ -72,7 +71,6 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   const since = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(
     new Date(profile.memberSince),
   );
-  const commanders = profileCommanders(profile.history);
   const copyLink = () =>
     copyLinkWithToast(
       publicAppUrl(`/u/${encodeURIComponent(profile.nickname)}`),
@@ -111,6 +109,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
 
       <StatisticsLedger
         voice="public"
+        name={profile.nickname}
         statistics={profileStatistics(profile.history)}
         history={profile.history}
         recent={profile.recent}
@@ -118,55 +117,6 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
         winMethods={profile.winMethods}
       />
       <TournamentHistory title={t('app.playerStatistics.history')} history={profile.history} />
-
-      {commanders.length > 0 && (
-        <section className="player-history" aria-labelledby="public-profile-commanders">
-          <h2 id="public-profile-commanders">{t('app.publicProfile.commanders')}</h2>
-          <ol>
-            {commanders.map((commander) => (
-              <li key={commander.name}>
-                <div className="player-history__row">
-                  <span className="player-history__position organizer-statistics__art">
-                    {commander.image ? (
-                      <img src={commander.image} alt="" loading="lazy" />
-                    ) : (
-                      <ColorPips colors={commander.colors} />
-                    )}
-                  </span>
-                  <span className="player-history__name">
-                    <strong>{commander.name}</strong>
-                    <small>
-                      {commander.image && <ColorPips colors={commander.colors} />}
-                      {t('app.publicProfile.tournamentsUnit', { count: commander.tournaments })}
-                    </small>
-                  </span>
-                  <span className="player-history__record" aria-label={t('app.common.outcome')}>
-                    <span className="is-win">
-                      {commander.wins}
-                      {t('app.playerStatistics.outcome.win')}
-                    </span>
-                    <span className="is-draw">
-                      {commander.draws}
-                      {t('app.playerStatistics.outcome.draw')}
-                    </span>
-                    <span className="is-loss">
-                      {commander.losses}
-                      {t('app.playerStatistics.outcome.loss')}
-                    </span>
-                  </span>
-                  <span className="player-history__points">
-                    <strong>
-                      {commander.winRate === undefined ? '—' : `${commander.winRate}%`}
-                    </strong>
-                    <small>{t('app.common.winRate')}</small>
-                  </span>
-                  <span aria-hidden="true" />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
     </div>
   );
 }

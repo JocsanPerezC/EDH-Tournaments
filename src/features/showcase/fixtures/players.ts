@@ -4,6 +4,34 @@ import type { PublicProfile } from '@/data/publicProfileRepository';
 import type { MyData } from '@/data/accountExportRepository';
 import { showcaseEventDetail, showcaseLeague } from '@/features/showcase/fixtures/events';
 
+/** El mazo de cada inscripción del historial de ejemplo. */
+const showcaseProfileDecks = [
+  {
+    name: 'Superfriends',
+    url: '',
+    commander: "Atraxa, Praetors' Voice",
+    commanderImage:
+      'https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1783930136',
+    colors: 'WUBG',
+  },
+  {
+    name: 'Goblins',
+    url: '',
+    commander: 'Krenko, Mob Boss',
+    commanderImage:
+      'https://cards.scryfall.io/art_crop/front/8/2/824b2d73-2151-4e5e-9f05-8f63e2bdcaa9.jpg?1783909065',
+    colors: 'R',
+  },
+  {
+    name: 'Superfriends',
+    url: '',
+    commander: "Atraxa, Praetors' Voice",
+    commanderImage:
+      'https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1783930136',
+    colors: 'WUBG',
+  },
+];
+
 export const showcasePlayerStatistics: PlayerStatisticsData = {
   winTimes: { timedWins: 5, averageSeconds: 2320, fastestSeconds: 1880 },
   winMethods: [
@@ -33,8 +61,8 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
     podiums: 2,
   },
   recent: (['win', 'win', 'loss', 'draw', 'win'] as const).map((outcome, index) => ({
-    tournamentName: 'Commander Night',
-    roundNumber: 5 - index,
+    tournamentName: index < 3 ? 'Commander Night' : 'Liga de octubre',
+    roundNumber: [3, 2, 1, 4, 3][index],
     outcome,
     points: outcome === 'win' ? 4 : outcome === 'draw' ? 2 : 0,
     kills: 1,
@@ -59,6 +87,7 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
       draws: Number(draws),
       points: Number(points),
       kills: 3,
+      deck: showcaseProfileDecks[index],
     }),
   ),
 };
@@ -84,20 +113,11 @@ export const showcasePlayerEvents = playerEvents([
   },
 ]);
 
-/** Perfil público (/u/:apodo) con el mismo historial y el mazo de cada inscripción. */
-const showcaseProfileDecks = [
-  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
-  { name: 'Goblins', url: '', commander: 'Krenko, Mob Boss', colors: 'R' },
-  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
-];
-
+/** Perfil público (/u/:apodo) con el mismo historial. */
 export const showcasePublicProfile: PublicProfile = {
   nickname: 'ana-commander',
   memberSince: new Date(2026, 7, 2).toISOString(),
-  history: showcasePlayerStatistics.history.map((entry, index) => ({
-    ...entry,
-    deck: showcaseProfileDecks[index],
-  })),
+  history: showcasePlayerStatistics.history,
   recent: showcasePlayerStatistics.recent,
   winTimes: showcasePlayerStatistics.winTimes ?? { timedWins: 0 },
   winMethods: showcasePlayerStatistics.winMethods ?? [],

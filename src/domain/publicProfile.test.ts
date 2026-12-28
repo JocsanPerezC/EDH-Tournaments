@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   profileCommanders,
   profileStatistics,
+  recentByTournament,
   type ProfileTournament,
 } from '@/domain/publicProfile';
 
@@ -71,5 +72,34 @@ describe('profileCommanders', () => {
     expect(commanders[0].colors).toBe('WUBG');
     // Atraxa: 3 victorias y 4 derrotas en dos torneos → 43 %.
     expect(commanders[0].winRate).toBe(43);
+  });
+});
+
+describe('recentByTournament', () => {
+  const deck = (commander: string) => ({ name: commander, url: '', commander, colors: '' });
+  const round = (tournamentName: string, roundNumber: number) => ({ tournamentName, roundNumber });
+
+  it('junta las rondas de cada torneo con su fecha y su mazo', () => {
+    const groups = recentByTournament(
+      [round('Liga', 2), round('Liga', 1), round('Copa', 3)],
+      [entry({ name: 'Liga', createdAt: '2026-11-08', deck: deck('Krenko') })],
+    );
+    expect(groups.map(({ name, createdAt, rounds }) => [name, createdAt, rounds.length])).toEqual([
+      ['Liga', '2026-11-08', 2],
+      ['Copa', undefined, 1],
+    ]);
+    expect(groups[0].deck?.commander).toBe('Krenko');
+  });
+
+  it('separa torneos con el mismo nombre y no adivina su fecha ni su mazo', () => {
+    const groups = recentByTournament(
+      [round('Noche', 1), round('Noche', 3), round('Noche', 2)],
+      [
+        entry({ name: 'Noche', deck: deck('Krenko') }),
+        entry({ name: 'Noche', deck: deck('Atraxa') }),
+      ],
+    );
+    expect(groups.map(({ rounds }) => rounds.length)).toEqual([1, 2]);
+    expect(groups.some(({ createdAt, deck: used }) => createdAt || used)).toBe(false);
   });
 });

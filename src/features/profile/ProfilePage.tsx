@@ -35,8 +35,10 @@ function OwnProfile() {
       avatarUrl={avatarUrl}
       memberSince={user?.created_at}
       visibility={visibility}
-      statistics={<OwnRecord view="statistics" record={record} onRetry={retry} />}
-      history={<OwnRecord view="history" record={record} onRetry={retry} />}
+      statistics={
+        <OwnRecord view="statistics" nickname={nickname} record={record} onRetry={retry} />
+      }
+      history={<OwnRecord view="history" nickname={nickname} record={record} onRetry={retry} />}
       decks={<DecksPanel />}
     />
   );
@@ -65,10 +67,17 @@ export function OwnProfileView({
     <div className="player-statistics public-profile player-profile">
       <PlayerMasthead nickname={nickname} avatarUrl={avatarUrl} memberSince={memberSince}>
         <div className="profile-actions">
-          <Button asChild variant="outline" className="app-button app-button--secondary">
-            <Link to="/configuracion/perfil">
-              <Pencil aria-hidden="true" />
-              {t('app.friends.player.edit')}
+          <Button
+            asChild
+            variant="outline"
+            className="app-button app-button--secondary app-button--icon"
+          >
+            <Link
+              to="/configuracion/perfil"
+              aria-label={t('app.friends.player.edit')}
+              title={t('app.friends.player.edit')}
+            >
+              <Pencil size={18} aria-hidden="true" />
             </Link>
           </Button>
           {/* Con «Solo yo», el enlace no le mostraría nada a nadie. */}

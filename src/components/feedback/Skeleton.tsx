@@ -98,3 +98,24 @@ export function StatisticsSkeleton({ label, count = 6 }: { label: string; count?
     </SkeletonRegion>
   );
 }
+
+/** Estadísticas de quien juega: su carta y las cifras al lado. */
+export function PlayerRecordSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonRegion label={label} className="player-record">
+      <div className="app-skeleton-card app-skeleton-card--stats">
+        <Skeleton variant="number" width="55%" />
+        <Skeleton width="90%" />
+        <Skeleton width="60%" />
+      </div>
+      <div className="figures" aria-hidden="true">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index}>
+            <Skeleton variant="number" width="45%" />
+            <Skeleton width="70%" />
+          </div>
+        ))}
+      </div>
+    </SkeletonRegion>
+  );
+}

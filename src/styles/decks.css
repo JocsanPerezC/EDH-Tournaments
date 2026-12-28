@@ -96,6 +96,35 @@
 .deck-pip--C {
   background: #c9c4bb;
 }
+/* Con el símbolo de cada color, como en las cartas: los tonos son los de los símbolos. */
+.deck-pips--symbols .deck-pip {
+  display: grid;
+  width: 1.2rem;
+  height: 1.2rem;
+  place-items: center;
+  border: 0;
+}
+.deck-pips--symbols .deck-pip > i {
+  width: 72%;
+  height: 72%;
+  background: #14110f;
+  mask: center / contain no-repeat;
+}
+.deck-pips--symbols .deck-pip--W {
+  background: #f8f2c4;
+}
+.deck-pips--symbols .deck-pip--U {
+  background: #a9d3ee;
+}
+.deck-pips--symbols .deck-pip--B {
+  background: #b9b0a8;
+}
+.deck-pips--symbols .deck-pip--R {
+  background: #f0a184;
+}
+.deck-pips--symbols .deck-pip--G {
+  background: #95c9a4;
+}
 .deck-commander-search {
   position: relative;
 }

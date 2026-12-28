@@ -101,11 +101,11 @@ describe('El recorrido de quien juega', () => {
       { name: t('app.playerStatistics.title') },
       wait,
     );
-    expect(ledger).toHaveTextContent(t('app.playerStatistics.roundsPlayedValue', { count: 1 }));
+    // Su carta lleva el arte del mazo con el que se inscribió y su récord.
+    expect(within(ledger).getAllByText('Krenko, Mob Boss')).not.toHaveLength(0);
+    expect(within(ledger).getByText('1/0')).toBeInTheDocument();
     expect(
-      within(ledger).getByText(
-        t('app.playerStatistics.lastResult', { tournament: showcaseTournament.name, round: 1 }),
-      ),
+      within(ledger).getByRole('heading', { name: showcaseTournament.name }),
     ).toBeInTheDocument();
 
     // La navegación de quien juega: cuatro destinos y la cuenta, con Unirse en el centro.

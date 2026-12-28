@@ -360,7 +360,32 @@ export function StatisticsSection() {
         </div>
       </Variant>
       <Variant label="StatisticsLedger">
-        <StatisticsLedger {...showcasePlayerStatistics} />
+        <StatisticsLedger name="Ana Rojas" {...showcasePlayerStatistics} />
+      </Variant>
+      <Variant label="StatisticsLedger · +24">
+        <StatisticsLedger
+          name="Ana Rojas"
+          {...showcasePlayerStatistics}
+          statistics={{
+            ...showcasePlayerStatistics.statistics,
+            roundsPlayed: 96,
+            wins: 51,
+            draws: 7,
+            losses: 38,
+          }}
+          history={[]}
+          recent={[]}
+          winTimes={undefined}
+          winMethods={[]}
+          table={{
+            games: 3,
+            averageMulligans: 0,
+            firstGames: 0,
+            firstWins: 0,
+            averageSeconds: 14,
+            outs: [{ reason: 'life', count: 2 }],
+          }}
+        />
       </Variant>
       <Variant label="PublicProfileView">
         <PublicProfileView profile={showcasePublicProfile} />
