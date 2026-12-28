@@ -14,7 +14,7 @@ import {
 function tournamentFigure(
   statistics: TournamentStatistics,
   ranks: Record<string, number>,
-): TournamentStatistics['figure'] {
+): { player: Player; titles: RecordKey[] } | undefined {
   const titles = new Map<string, { player: Player; titles: RecordKey[] }>();
   for (const key of POSITIVE_RECORDS) {
     if (recordStatus(statistics, key) !== 'notable') continue;
@@ -94,6 +94,7 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
                       player: playersById[result.playerId],
                       points: result.points,
                       kills: tracksKills ? result.kills : 0,
+                      outcome: result.outcome,
                     },
                   ]
                 : [],
@@ -257,6 +258,10 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
       tables: fastestTables.map((win) => ({ roundNumber: win.round, tableNumber: win.table })),
     },
   };
-  statistics.figure = tournamentFigure(statistics, currentRanks);
+  const figure = tournamentFigure(statistics, currentRanks);
+  if (figure) {
+    const { id } = figure.player;
+    statistics.figure = { ...figure, wins: wins[id], draws: draws[id], losses: losses[id] };
+  }
   return statistics;
 }

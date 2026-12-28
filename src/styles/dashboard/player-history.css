@@ -161,7 +161,7 @@
   .player-history__name {
     grid-area: name;
   }
-  .player-history__record {
+  .player-history__row > .player-history__record {
     grid-area: record;
   }
   .player-history__points {

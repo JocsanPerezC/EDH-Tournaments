@@ -137,8 +137,11 @@ describe('organizerStatistics · forma de victoria', () => {
       }),
     ]);
     expect(stats.winMethods.map((count) => [count.method, count.wins])).toEqual([['poison', 2]]);
-    expect(stats.commanderWinMethods).toEqual([
-      expect.objectContaining({ name: 'Atraxa', method: 'poison', wins: 2, total: 2 }),
+    expect(stats.commanders).toEqual([
+      expect.objectContaining({
+        name: 'Atraxa',
+        winMethod: { method: 'poison', wins: 2, total: 2 },
+      }),
     ]);
   });
 });

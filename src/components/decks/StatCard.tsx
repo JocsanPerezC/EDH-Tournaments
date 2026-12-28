@@ -1,9 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CardArt } from '@/components/decks/CardArt';
 import { ColorPips } from '@/components/decks/ColorPips';
-import type { ProfileCommander } from '@/domain/publicProfile';
+import { Crown } from '@/components/tournament/BattleGlyphs';
+import type { Commander } from '@/domain/commanders';
 
 export type CardAbility = { icon: LucideIcon; name: string; text: string };
 
@@ -23,43 +24,46 @@ function frame(colors: string) {
 }
 
 /**
- * El jugador como carta: su comandante más jugado pone el arte y los colores del marco, sus
- * logros son las habilidades y la esquina, sus victorias y derrotas.
+ * Una persona como carta: su comandante pone el arte y los colores del marco, sus logros son las
+ * habilidades y la esquina, el número que la resume. Con `crown` es quien ganó: lleva corona.
  */
 export function StatCard({
   name,
-  format,
+  heading: Heading = 'h2',
+  type,
   commander,
   artist,
   abilities,
   flavor,
-  wins,
-  losses,
-  draws,
+  corner,
+  note,
+  crown,
 }: {
   name: string;
-  format: string;
-  commander?: ProfileCommander;
+  heading?: 'h2' | 'h3';
+  type: ReactNode;
+  commander?: Commander;
   artist?: string;
   abilities: CardAbility[];
   flavor?: string;
-  wins: number;
-  losses: number;
-  draws: number;
+  corner: ReactNode;
+  note: string;
+  crown?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <article className="stat-card">
+    <article className={`stat-card${crown ? ' stat-card--crowned' : ''}`}>
+      {crown && <Crown className="stat-card__crown" />}
       <div
         className="stat-card__frame"
         style={{ '--frame': frame(commander?.colors ?? '') } as CSSProperties}
       >
         <header className="stat-card__bar">
-          <h2>{name}</h2>
+          <Heading>{name}</Heading>
           {commander && <ColorPips colors={commander.colors} symbols />}
         </header>
         <CardArt image={commander?.image} alt={commander?.name} eager />
-        <p className="stat-card__bar">{t('app.playerStatistics.card.type', { format })}</p>
+        <p className="stat-card__bar">{type}</p>
         <div className="stat-card__rules">
           <ul>
             {abilities.map(({ icon: Icon, name: ability, text }) => (
@@ -72,14 +76,7 @@ export function StatCard({
             ))}
           </ul>
           {flavor && <p>{flavor}</p>}
-          <strong className="stat-card__record">
-            <span aria-hidden="true">
-              {wins}/{losses}
-            </span>
-            <span className="sr-only">
-              {t('app.common.wins')}: {wins}. {t('app.common.losses')}: {losses}.
-            </span>
-          </strong>
+          <strong className="stat-card__record">{corner}</strong>
         </div>
       </div>
       <footer>
@@ -89,10 +86,23 @@ export function StatCard({
             <small>{t('app.playerStatistics.card.artist', { artist: artist ?? 'Scryfall' })}</small>
           )}
         </span>
-        <span>
-          {t('app.common.draws')}: {draws}
-        </span>
+        <span>{note}</span>
       </footer>
     </article>
+  );
+}
+
+/** Victorias/derrotas, donde una criatura lleva fuerza y resistencia. */
+export function WinLoss({ wins, losses }: { wins: number; losses: number }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span aria-hidden="true">
+        {wins}/{losses}
+      </span>
+      <span className="sr-only">
+        {t('app.common.wins')}: {wins}. {t('app.common.losses')}: {losses}.
+      </span>
+    </>
   );
 }

@@ -82,6 +82,7 @@ export const player = {
       anyColor: 'Todos los colores',
       noMatches: 'Ningún mazo coincide con la búsqueda.',
     },
+    artCredits: 'Arte de las cartas: {{cards}}.',
     colors: {
       W: 'Blanco',
       U: 'Azul',

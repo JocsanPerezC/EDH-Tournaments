@@ -124,6 +124,38 @@ describe('organizerStatistics', () => {
     ]);
   });
 
+  it('la carta de un jugador frecuente es el comandante que más usó', () => {
+    const night = (id: string, month: string, deck: Player['deck'], result: Result) =>
+      tournament(id, [player('a', { name: 'Ana', deck }), player('b')], [result, loss('b')], {
+        createdAt: `2026-${month}-01T10:00:00Z`,
+      });
+    const yuriko = { name: 'Mazo Y', url: '', commander: 'Yuriko', colors: 'UB' };
+    const cardOf = (tournaments: Tournament[]) => {
+      const { commander, otherCommanders } = organizerStatistics(tournaments).regulars.find(
+        (regular) => regular.player.name === 'Ana',
+      )!;
+      return [commander?.name, otherCommanders];
+    };
+    const one = night('1', '01', atraxa, loss('a'));
+    const two = night('2', '02', krenko, win('a'));
+    const three = night('3', '03', yuriko, loss('a'));
+    // El más usado, aunque otro haya ganado más.
+    expect(cardOf([one, two, night('4', '04', atraxa, loss('a'))])).toEqual(['Atraxa', 1]);
+    // Empatados en uso, el que más ganó; empatados en todo, el más reciente.
+    expect(cardOf([three, one, two])).toEqual(['Krenko', 2]);
+    expect(cardOf([three, one])).toEqual(['Yuriko', 1]);
+    expect(cardOf([night('5', '05', undefined, win('a'))])).toEqual([undefined, 0]);
+  });
+
+  it('cada título recuerda el comandante con el que se ganó', () => {
+    expect(
+      stats.champions.map(({ winners, titles }) => [winners[0].player.deck?.commander, titles]),
+    ).toEqual([
+      ['Krenko', 1],
+      ['Atraxa', 1],
+    ]);
+  });
+
   it('sin mesas decididas no inventa un porcentaje', () => {
     const unplayed = tournament('Nuevo', [player('d', { deck: krenko })], [], {
       status: 'activo',

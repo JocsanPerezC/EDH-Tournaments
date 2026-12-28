@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { recordStatus } from '@/domain/statisticsRecords';
+import { recordLayout, recordStatus } from '@/domain/statisticsRecords';
 import { tournamentStatistics } from '@/domain/statistics';
-import type { Tournament } from '@/domain/types';
+import type { RecordKey, TournamentStatistics } from '@/domain/statisticsRecords';
+import type { Player, Tournament } from '@/domain/types';
 
 describe('tournamentStatistics', () => {
   it('calcula los hitos solo con rondas completadas', () => {
@@ -121,6 +122,9 @@ describe('tournamentStatistics', () => {
     // Figura: "a" es Cazador, Primera sangre, Cabeza de mesa e Imparable.
     expect(statistics.figure?.player.id).toBe('a');
     expect(statistics.figure?.titles).toEqual(['hunter', 'firstBlood', 'tableHead', 'unstoppable']);
+    expect(statistics.figure).toMatchObject({ wins: 2, draws: 0, losses: 0 });
+    // La mesa guarda cómo terminó cada quien, no solo sus puntos.
+    expect(statistics.closestTable.tables[0].seats[0].outcome).toBe('win');
 
     const [a, b, c] = statistics.perfectAttendance.players;
     expect(recordStatus(statistics, 'hunter')).toBe('notable');
@@ -137,6 +141,46 @@ describe('tournamentStatistics', () => {
     expect(recordStatus(statistics, 'perfectAttendance')).toBe('notable');
     // Sin tiempos registrados no hay victoria más rápida.
     expect(recordStatus(statistics, 'fastestWin')).toBe('empty');
+  });
+
+  it('reparte los récords entre la carta de la figura, los grandes y los pequeños', () => {
+    const player = (id: string, commander?: string): Player => ({
+      id,
+      name: id,
+      active: true,
+      tieBreaker: 0,
+      deck: commander
+        ? { name: '', url: '', commander, commanderImage: `${commander}.jpg`, colors: '' }
+        : undefined,
+    });
+    const [a, b, c, d] = [player('a', 'Atraxa'), player('b', 'Krenko'), player('c'), player('d')];
+    const statistics = {
+      hunter: { value: 5, players: [a] },
+      unstoppable: { value: 2, players: [a, b] },
+      fastestWin: { value: 900, players: [c], tables: [] },
+      drawRoyalty: { value: 2, players: [d] },
+      bestRound: { value: 9, players: [b], rounds: [1] },
+      punchingBag: { value: 3, players: [b] },
+      figure: { player: a, titles: ['hunter', 'unstoppable'], wins: 2, draws: 0, losses: 0 },
+    } as unknown as TournamentStatistics;
+    const keys: RecordKey[] = [
+      'hunter',
+      'unstoppable',
+      'bestRound',
+      'fastestWin',
+      'drawRoyalty',
+      'punchingBag',
+    ];
+    // El Cazador solo es de la figura; Imparable lo comparte, así que no se esconde en su carta.
+    // Krenko entra por su arte y los otros dos lugares van por interés.
+    expect(recordLayout(statistics, keys)).toEqual({
+      featured: ['fastestWin', 'unstoppable', 'drawRoyalty'],
+      others: ['bestRound', 'punchingBag'],
+    });
+    expect(recordLayout({ ...statistics, figure: undefined }, keys)).toEqual({
+      featured: [],
+      others: keys,
+    });
   });
 
   it('elige como victoria más rápida la mesa que terminó antes', () => {

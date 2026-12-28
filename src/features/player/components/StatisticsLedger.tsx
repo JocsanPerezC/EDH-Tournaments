@@ -12,12 +12,12 @@ import type { WinMethodCount } from '@/domain/winMethods';
 import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import { CountUp } from '@/components/tournament/BattleGlyphs';
 import { winMethodIcons } from '@/components/tournament/winMethodIcons';
+import { StatCard, WinLoss, type CardAbility } from '@/components/decks/StatCard';
 import { useArtists } from '@/components/decks/useArtists';
 import { profileCommanders, winRate } from '@/domain/publicProfile';
 import { CommanderGallery } from '@/features/player/components/CommanderGallery';
 import { TableFacts } from '@/features/player/components/TableFacts';
 import { RecentHand } from '@/features/player/components/RecentHand';
-import { StatCard, type CardAbility } from '@/features/player/components/StatCard';
 import { Figure } from '@/features/player/components/Figure';
 
 export type PlayerStatisticsData = {
@@ -75,7 +75,7 @@ export function StatisticsLedger({
     <section className="player-record" aria-label={said('title')}>
       <StatCard
         name={name}
-        format={history[0]?.format || 'Commander'}
+        type={t('app.playerStatistics.card.type', { format: history[0]?.format || 'Commander' })}
         commander={favorite}
         artist={favorite?.image && artists[favorite.image]}
         abilities={abilities()}
@@ -87,9 +87,8 @@ export function StatisticsLedger({
               })
             : undefined
         }
-        wins={statistics.wins}
-        losses={statistics.losses}
-        draws={statistics.draws}
+        corner={<WinLoss wins={statistics.wins} losses={statistics.losses} />}
+        note={`${t('app.common.draws')}: ${statistics.draws}`}
       />
 
       <div className="player-record__side">

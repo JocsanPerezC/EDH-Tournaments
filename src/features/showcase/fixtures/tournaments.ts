@@ -14,6 +14,8 @@ export const showcasePlayers: Player[] = [
       name: 'Atraxa contadores',
       url: 'https://moxfield.com/decks/showcase',
       commander: "Atraxa, Praetors' Voice",
+      commanderImage:
+        'https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1783930136',
       colors: 'WUBG',
     },
   },

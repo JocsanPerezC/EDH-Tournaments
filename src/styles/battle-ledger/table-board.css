@@ -1,0 +1,118 @@
+/* Una mesa vista desde arriba: cada asiento, en su punto de la elipse (--x y --y, de -1 a 1). */
+.table-board {
+  --seat: 7.5rem;
+  position: relative;
+  display: grid;
+  height: 26rem;
+  margin-top: 0.75rem;
+  place-items: center;
+}
+/* El fieltro es el mismo en claro y en oscuro, como las cartas. */
+.table-board::before {
+  content: '';
+  position: absolute;
+  inset: 3.9rem calc(var(--seat) / 2.4) 4.6rem;
+  border: 3px solid #111;
+  border-radius: 50%;
+  background: #1f7a57;
+  box-shadow:
+    inset 0 0 0 7px #17603f,
+    3px 5px 0 rgba(17, 17, 17, 0.15);
+}
+.table-board ol {
+  position: absolute;
+  inset: 0;
+}
+.table-board li {
+  position: absolute;
+  top: calc(50% - var(--y) * (50% - 4.6rem));
+  left: calc(50% + var(--x) * (50% - var(--seat) / 2));
+  display: grid;
+  width: var(--seat);
+  justify-items: center;
+  gap: 0.3rem;
+  transform: translate(-50%, -50%);
+}
+.table-board__card {
+  display: grid;
+  height: 5rem;
+  place-items: center;
+}
+.table-board .card-art {
+  width: 4.3rem;
+  aspect-ratio: 5 / 7;
+  border: 3px solid #111;
+  border-radius: 0.45rem;
+}
+.table-board .is-loss .card-art {
+  transform: rotate(90deg);
+}
+.table-board .is-draw .card-art {
+  transform: translateY(-0.3rem) rotate(45deg) scale(0.8);
+}
+/* La inicial del reverso se lee derecha aunque la carta esté girada. */
+.table-board .is-loss .card-art b {
+  transform: rotate(-90deg);
+}
+.table-board .is-draw .card-art b {
+  transform: rotate(-45deg);
+}
+.table-board .is-win .table-board__card {
+  height: 7.6rem;
+}
+.table-board .is-win .card-art {
+  width: 5.2rem;
+  outline: 4px solid #f5c84c;
+}
+.table-board__name {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+  padding: 0.15rem 0.65rem 0.2rem;
+  border: 1.5px solid #111;
+  border-radius: 0.75rem;
+  background: #fffdf7;
+  color: #111;
+  font-size: var(--app-text-md);
+  line-height: 1.25;
+  text-align: center;
+}
+.table-board .is-win .table-board__name {
+  background: #ffe08a;
+}
+.table-board__name > span:first-child {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-board__center {
+  position: relative;
+  max-width: calc(100% - 2 * var(--seat));
+  text-align: center;
+}
+.table-board__center .battle-record__value :is(strong, span) {
+  color: #fff9e6;
+}
+@media (max-width: 760px) {
+  .table-board {
+    --seat: 6.2rem;
+    height: 24rem;
+  }
+  .table-board::before {
+    inset-inline: 1.5rem;
+  }
+  .table-board__name {
+    padding-inline: 0.45rem;
+    font-size: var(--app-text-sm);
+  }
+  .table-board .card-art {
+    width: 3.6rem;
+  }
+  .table-board .is-win .card-art {
+    width: 4.6rem;
+  }
+  .table-board .is-win .table-board__card {
+    height: 6.7rem;
+  }
+}

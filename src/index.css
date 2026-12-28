@@ -2,6 +2,7 @@
 
 @import './styles/base.css';
 @import './styles/global.css';
+@import './styles/cards.css';
 @import './styles/battle-ledger.css';
 @import './styles/landing.css';
 @import './styles/landing-scroll.css';

@@ -52,19 +52,10 @@
   font-size: var(--app-text-md);
 }
 .organizer-statistics__methods {
-  margin-bottom: 1.25rem;
   padding: 1rem;
   border: 1.5px solid var(--gold-border);
   border-radius: var(--app-radius-md);
   background: var(--paper);
-}
-.organizer-statistics__subtitle {
-  margin: 0 0 0.65rem;
-  font-size: var(--app-title-sm);
-}
-.player-history__row .win-method-tag {
-  justify-self: start;
-  margin-left: 0;
 }
 .organizer-statistics__help,
 .organizer-statistics__empty {
@@ -137,29 +128,6 @@
     grid-column: 1 / -1;
   }
 }
-/* Las filas sin enlace (frecuentes y comandantes) no se levantan al pasar el mouse. */
-.organizer-statistics div.player-history__row:hover {
-  transform: none;
-  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.1);
-}
-.organizer-statistics__art {
-  overflow: hidden;
-  padding: 0;
-  border-style: solid;
-  aspect-ratio: 4 / 3;
-  align-content: center;
-}
-/* Sin imagen, los pips de color se acomodan dentro del recuadro (hasta cinco colores). */
-.organizer-statistics__art .deck-pips {
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 0.3rem;
-}
-.organizer-statistics__art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 @media (max-width: 760px) {
   /* Más específico que `.player-ledger .battle-note`, que va después y ocupa las dos columnas. */
   .player-ledger .battle-note.organizer-note--tournaments,
@@ -167,5 +135,248 @@
   .player-ledger .battle-note.organizer-note--rounds,
   .player-ledger .battle-note.organizer-note--tables {
     grid-column: span 1;
+  }
+}
+
+/* Al lado del último campeón: los anteriores, la asistencia y cómo se gana. */
+.organizer-statistics__side {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+}
+.organizer-statistics__side > .player-history {
+  margin-top: 0;
+}
+.organizer-statistics__side .player-history h2 {
+  font-size: var(--app-title-lg);
+}
+@media (min-width: 561px) {
+  .organizer-statistics__side .win-method-bars li {
+    grid-template-columns: minmax(6.5rem, 9.5rem) minmax(0, 1fr) 1.5rem 5.5rem;
+  }
+}
+.champion-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.champion-link:focus-visible,
+.champion-note:focus-visible {
+  border-radius: var(--app-radius-sm);
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.player-history .champion-notes {
+  gap: 1.6rem;
+  padding-top: 0.6rem;
+}
+.champion-note {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 0.8rem 2rem 0.8rem 2rem;
+  background: var(--gold-soft);
+  box-shadow: var(--app-shadow-md);
+  transform: rotate(0.4deg);
+}
+.champion-notes li:nth-child(even) .champion-note {
+  border-radius: 2rem 0.8rem 2rem 0.8rem;
+  transform: rotate(-0.4deg);
+}
+.champion-note > .card-art {
+  margin-top: -1.4rem;
+  aspect-ratio: 5 / 7;
+  border: 3px solid #111;
+  border-radius: 0.5rem;
+  transform: rotate(-5deg);
+}
+.champion-note > span:not(.card-art) {
+  display: grid;
+  font-size: var(--app-text-md);
+}
+.champion-note strong {
+  font-size: var(--app-title-sm);
+  line-height: 1.25;
+}
+.champion-note :is(strong, span) {
+  overflow-wrap: anywhere;
+}
+.champion-note small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.champion-note > svg {
+  width: 1.25rem;
+  color: var(--ink-soft);
+}
+
+/* Frecuentes: una fila de cartas numeradas. Los otros comandantes asoman detrás. */
+.player-history .regular-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+}
+.regular-cards li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+.regular-cards__pile {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 8.6rem;
+  transform: rotate(-1.6deg);
+}
+.regular-cards li:nth-child(even) .regular-cards__pile {
+  transform: rotate(1.4deg);
+}
+.regular-cards__pile .card-art,
+.regular-cards__pile.is-1::before,
+.regular-cards__pile.is-2::before,
+.regular-cards__pile.is-2::after {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 5 / 7;
+  border: 4px solid #111;
+  border-radius: 0.75rem;
+}
+.regular-cards__pile.is-1::before,
+.regular-cards__pile.is-2::before,
+.regular-cards__pile.is-2::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(circle, #21694c, #14402f);
+  transform: translate(0.55rem, -0.2rem) rotate(6deg);
+}
+.regular-cards__pile.is-2::after {
+  transform: translate(-0.5rem, -0.2rem) rotate(-6deg);
+}
+.regular-cards .card-art--back b {
+  font-size: 2.6rem;
+}
+.regular-cards__rank {
+  position: relative;
+  z-index: 1;
+  margin-top: -1.4rem;
+  padding: 0.05rem 0.7rem;
+  border: 2px solid #111;
+  border-radius: 0.6rem;
+  background: #fffdf7;
+  color: #111;
+  font-size: 1.15rem;
+}
+.regular-cards li:first-child .regular-cards__rank {
+  background: #ffe08a;
+}
+.regular-cards h3 {
+  font-size: var(--app-title-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.regular-cards p {
+  display: grid;
+  font-size: var(--app-text-md);
+}
+.regular-cards small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.35;
+}
+
+/* Comandantes: el más jugado en grande, dos al lado y los demás debajo. */
+.player-history .commander-ranking {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.2rem;
+}
+.commander-ranking > li {
+  --rank-color: var(--red);
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  overflow: hidden;
+  border: 2px solid var(--rank-color);
+  border-radius: 0.7rem 1.8rem 0.7rem 1.8rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.commander-ranking > li:nth-child(3n) {
+  --rank-color: var(--violet);
+}
+.commander-ranking:not(.commander-ranking--rest) > li:first-child {
+  --rank-color: var(--accent);
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 1.8rem 0.7rem 1.8rem 0.7rem;
+}
+/* Con uno solo, el arte va al lado para que no ocupe toda la pantalla. */
+.commander-ranking:not(.commander-ranking--rest) > li:only-child {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.commander-ranking .card-art {
+  height: 100%;
+  min-height: 9rem;
+  aspect-ratio: auto;
+  border-right: 2px solid var(--rank-color);
+}
+.commander-ranking:not(.commander-ranking--rest) > li:first-child:not(:only-child) .card-art {
+  height: auto;
+  aspect-ratio: 626 / 420;
+  border-right: 0;
+  border-bottom: 2px solid var(--rank-color);
+}
+.commander-ranking li > div {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.35rem;
+  padding: 0.8rem 1.1rem 1rem;
+}
+.commander-ranking__rate {
+  color: var(--rank-color);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+.commander-ranking:not(.commander-ranking--rest) > li:first-child .commander-ranking__rate {
+  font-size: 3.8rem;
+}
+.commander-ranking h3 {
+  font-size: var(--app-title-sm);
+  line-height: 1.2;
+}
+.commander-ranking p {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  line-height: 1.35;
+}
+.player-history .commander-ranking--rest {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1.2rem;
+}
+.commander-ranking--rest > li:nth-child(n) {
+  --rank-color: var(--primary-strong);
+  flex: 1 1 19rem;
+}
+@media (max-width: 760px) {
+  .player-history .regular-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .regular-cards li {
+    flex: 0 1 calc(50% - 0.5rem);
+  }
+  .player-history .commander-ranking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commander-ranking:not(.commander-ranking--rest) > li:only-child {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

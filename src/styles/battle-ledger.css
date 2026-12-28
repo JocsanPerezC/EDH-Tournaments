@@ -1,6 +1,6 @@
 /* El orden de los imports define la cascada: no lo cambies. */
 @import './battle-ledger/notes.css';
 @import './battle-ledger/glyphs.css';
-@import './battle-ledger/figure.css';
 @import './battle-ledger/win-methods.css';
 @import './battle-ledger/records.css';
+@import './battle-ledger/table-board.css';

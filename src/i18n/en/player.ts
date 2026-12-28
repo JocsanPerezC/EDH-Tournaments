@@ -83,6 +83,7 @@ export const player = {
       anyColor: 'All colors',
       noMatches: 'No deck matches your search.',
     },
+    artCredits: 'Card art: {{cards}}.',
     colors: {
       W: 'White',
       U: 'Blue',

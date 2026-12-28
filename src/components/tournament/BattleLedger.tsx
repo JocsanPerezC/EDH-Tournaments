@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
 import {
   RECORD_ORDER,
   recordHolders,
+  recordLayout,
+  recordPlayers,
   recordStatus,
   TABLE_RECORDS,
   type RecordKey,
@@ -14,16 +16,14 @@ import type { WinMethodStatistics } from '@/domain/winMethodStatistics';
 import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import type { Player } from '@/domain/types';
 import { formatDuration } from '@/domain/timing';
-import {
-  ArrowGlyph,
-  BalanceGlyph,
-  CountUp,
-  FlameTrail,
-  KillTally,
-  RoundPips,
-  Sparkline,
-  SwordLink,
-} from '@/components/tournament/BattleGlyphs';
+import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
+import { RECORD_ICONS, recordGlyph } from '@/components/tournament/recordVisuals';
+import { TableBoard } from '@/components/tournament/TableBoard';
+import { ArtCredits } from '@/components/decks/ArtCredits';
+import { CardArt } from '@/components/decks/CardArt';
+import { StatCard, WinLoss } from '@/components/decks/StatCard';
+import { useArtists } from '@/components/decks/useArtists';
+import { commanderKey, playerCommander, type Commander } from '@/domain/commanders';
 
 interface BattleLedgerProps {
   statistics: TournamentStatistics;
@@ -40,69 +40,6 @@ function recordSpans(count: number) {
   if (count % 3 === 2) spans.splice(-2, 2, 3, 3);
   if (count % 3 === 1) spans.splice(-4, 4, 3, 3, 3, 3);
   return spans;
-}
-
-function Crown({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 72 42" aria-hidden="true">
-      <path d="M8 8 22 22 36 5l14 17L64 8l-5 27H13L8 8Z" />
-      <path d="M14 39h44" />
-    </svg>
-  );
-}
-
-function recordGlyph(key: RecordKey, statistics: TournamentStatistics): ReactNode {
-  const value = statistics[key].value;
-  switch (key) {
-    case 'hunter':
-    case 'bloodiestTable':
-      return <KillTally count={value} />;
-    case 'unstoppable':
-      return <FlameTrail count={value} />;
-    case 'perfectAttendance':
-      return <RoundPips count={value} />;
-    case 'rivals':
-      return <SwordLink />;
-    case 'closestTable':
-      return <BalanceGlyph difference={value} />;
-    case 'comeback':
-      return <ArrowGlyph value={value} />;
-    case 'drawRoyalty':
-      return (
-        <div className="battle-draw-mark" aria-hidden="true">
-          <span /> <span /> <span />
-        </div>
-      );
-    case 'constant':
-      return <Sparkline scores={statistics.constant.scores} />;
-    case 'fastestWin':
-      return (
-        <svg className="battle-stopwatch" viewBox="0 0 48 52" aria-hidden="true">
-          <circle cx="24" cy="29" r="19" />
-          <path d="M24 29V17M19 4h10M24 4v6M39 12l3-3" />
-        </svg>
-      );
-    case 'tableHead':
-      return <Crown className="battle-crown" />;
-    case 'punchingBag':
-      return (
-        <svg className="battle-target" viewBox="0 0 56 56" aria-hidden="true">
-          <circle cx="28" cy="28" r="21" />
-          <circle cx="28" cy="28" r="12" />
-          <circle cx="28" cy="28" r="3" />
-        </svg>
-      );
-    case 'losingStreak':
-      return (
-        <div className="battle-rain" aria-hidden="true">
-          {Array.from({ length: Math.min(value, 6) }, (_, index) => (
-            <i key={index} />
-          ))}
-        </div>
-      );
-    default:
-      return null;
-  }
 }
 
 export function BattleLedger({
@@ -127,8 +64,37 @@ export function BattleLedger({
   const playerRecords = notable.filter((key) => !TABLE_RECORDS.includes(key));
   const tableRecords = notable.filter((key) => TABLE_RECORDS.includes(key));
   const unsettled = statuses.filter(([, status]) => status !== 'notable');
-  const spans = recordSpans(playerRecords.length);
-  const stamp = (index: number) => String(index + 1).padStart(2, '0');
+  const { figure } = statistics;
+  const { featured, others } = recordLayout(statistics, playerRecords);
+  // Sin récords para poner en grande, las notas pequeñas ocupan el lado de la carta.
+  const side = featured.length ? featured : figure ? others : [];
+  const notes = side === others ? [] : others;
+  const spans = recordSpans(notes.length);
+  // Los sellos siguen el orden en que se leen: la portada, las mesas y lo demás.
+  const order = [...side, ...tableRecords, ...notes];
+  const stamp = (key: RecordKey) => String(order.indexOf(key) + 1).padStart(2, '0');
+
+  const figureCommander = playerCommander(figure?.player);
+  const shown = [
+    ...featured.flatMap(artOf),
+    ...tableRecords.flatMap((key) =>
+      (statistics[key] as TableHighlight).tables[0].seats.map((seat) =>
+        playerCommander(seat.player),
+      ),
+    ),
+  ];
+  const artists = useArtists([figureCommander, ...shown].map((commander) => commander?.image));
+
+  /** Hasta dos comandantes con arte entre quienes tienen el récord; el de la figura ya se ve. */
+  function artOf(key: RecordKey) {
+    const commanders = recordPlayers(statistics, key).flatMap((player) => {
+      const commander = playerCommander(player);
+      return commander?.image && player.id !== figure?.player.id ? [commander] : [];
+    });
+    return [
+      ...new Map(commanders.map((commander) => [commanderKey(commander), commander])).values(),
+    ].slice(0, 2);
+  }
 
   const holders = (players: Player[]) => (
     <div className="battle-holders">
@@ -146,21 +112,28 @@ export function BattleLedger({
     </div>
   );
 
+  const fastestTables = () =>
+    statistics.fastestWin.tables
+      .map((table) =>
+        t('app.statistics.tableLabel', { table: table.tableNumber, round: table.roundNumber }),
+      )
+      .join(' / ');
+
+  /** Un título de la figura como habilidad de su carta: "7 kills.". */
+  const abilityText = (key: RecordKey) =>
+    key === 'fastestWin'
+      ? `${formatDuration(statistics.fastestWin.value * 1000)} (${fastestTables()}).`
+      : `${new Intl.NumberFormat(i18n.language).format(statistics[key].value)} ${t(
+          `app.statistics.units.${key}`,
+          { count: statistics[key].value },
+        )}.`;
+
   const value = (key: RecordKey) =>
     key === 'fastestWin' ? (
       // El tiempo se lee como reloj ("31:20") y debajo va la mesa donde ocurrió.
       <div className="battle-record__value">
         <strong>{formatDuration(statistics.fastestWin.value * 1000)}</strong>
-        <span>
-          {statistics.fastestWin.tables
-            .map((table) =>
-              t('app.statistics.tableLabel', {
-                table: table.tableNumber,
-                round: table.roundNumber,
-              }),
-            )
-            .join(' / ')}
-        </span>
+        <span>{fastestTables()}</span>
       </div>
     ) : (
       <div className="battle-record__value">
@@ -170,6 +143,37 @@ export function BattleLedger({
         <span>{t(`app.statistics.units.${key}`, { count: statistics[key].value })}</span>
       </div>
     );
+
+  const recordNote = (key: RecordKey, art: Commander[] = [], span?: number) => (
+    <article
+      key={key}
+      className={`battle-note battle-record battle-note--${key}${art.length ? ' has-art' : ''}`}
+      style={span ? { gridColumn: `span ${span}` } : undefined}
+    >
+      <div className="battle-record__body">
+        <div className="battle-note__stamp">
+          {stamp(key)} / {t(`app.statistics.${key}`)}
+        </div>
+        {key === 'rivals'
+          ? statistics.rivals.pairs.map((pair) => (
+              <div key={pair.map((player) => player.id).join()}>{holders(pair)}</div>
+            ))
+          : holders(statistics[key as 'hunter'].players)}
+        <div className="battle-record__score">
+          {value(key)}
+          {recordGlyph(key, statistics)}
+        </div>
+        <p className="battle-record__tagline">{t(`app.statistics.taglines.${key}`)}</p>
+      </div>
+      {art.length > 0 && (
+        <div className="battle-record__art">
+          {art.map((commander) => (
+            <CardArt key={commander.name} image={commander.image} alt={commander.name} />
+          ))}
+        </div>
+      )}
+    </article>
+  );
 
   return (
     <section className="battle-ledger" aria-label={t('app.statistics.title')}>
@@ -197,69 +201,43 @@ export function BattleLedger({
         </div>
       ) : (
         <>
-          {statistics.figure && (
-            <article className="battle-figure">
-              <Avatar
-                name={statistics.figure.player.name}
-                src={statistics.figure.player.avatarUrl}
-                className="battle-figure__avatar"
+          {figure && (
+            <div className={`card-hero${side.length ? '' : ' card-hero--alone'}`}>
+              <StatCard
+                crown
+                heading="h3"
+                name={figure.player.name}
+                type={t('app.statistics.figureTitles', { count: figure.titles.length })}
+                commander={figureCommander}
+                artist={figureCommander?.image && artists[figureCommander.image]}
+                abilities={figure.titles.map((key) => ({
+                  icon: RECORD_ICONS[key] ?? Star,
+                  name: t(`app.statistics.${key}`),
+                  text: abilityText(key),
+                }))}
+                flavor={t(`app.statistics.taglines.${figure.titles[0]}`)}
+                corner={<WinLoss wins={figure.wins} losses={figure.losses} />}
+                note={`${t('app.common.draws')}: ${figure.draws}`}
               />
-              <div className="battle-figure__body">
-                <p className="battle-note__stamp">{t('app.statistics.figure')}</p>
-                <h3>{statistics.figure.player.name}</h3>
-                <p>
-                  {t('app.statistics.figureTitles', { count: statistics.figure.titles.length })}
-                </p>
-                <ul>
-                  {statistics.figure.titles.map((key) => (
-                    <li key={key}>{t(`app.statistics.${key}`)}</li>
-                  ))}
-                </ul>
-              </div>
-              <Crown className="battle-figure__crown" />
-            </article>
-          )}
-
-          {playerRecords.length > 0 && (
-            <section className="battle-section" aria-labelledby="battle-records-title">
-              <h3 id="battle-records-title">{t('app.statistics.recordsTitle')}</h3>
-              <div className="battle-records">
-                {playerRecords.map((key, index) => (
-                  <article
-                    key={key}
-                    className={`battle-note battle-record battle-note--${key}`}
-                    style={{ gridColumn: `span ${spans[index]}` }}
-                  >
-                    <div className="battle-note__stamp">
-                      {stamp(index)} / {t(`app.statistics.${key}`)}
-                    </div>
-                    {key === 'rivals'
-                      ? statistics.rivals.pairs.map((pair) => (
-                          <div key={pair.map((player) => player.id).join()}>{holders(pair)}</div>
-                        ))
-                      : holders(statistics[key as 'hunter'].players)}
-                    <div className="battle-record__score">
-                      {value(key)}
-                      {recordGlyph(key, statistics)}
-                    </div>
-                    <p className="battle-record__tagline">{t(`app.statistics.taglines.${key}`)}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
+              {side.length > 0 && (
+                <div className="battle-features">
+                  {side.map((key) => recordNote(key, featured.length ? artOf(key) : []))}
+                </div>
+              )}
+            </div>
           )}
 
           {tableRecords.length > 0 && (
             <section className="battle-section" aria-labelledby="battle-tables-title">
               <h3 id="battle-tables-title">{t('app.statistics.tablesTitle')}</h3>
               <div className="battle-tables">
-                {tableRecords.map((key, index) => {
+                {tableRecords.map((key) => {
                   const record = statistics[key] as TableHighlight;
                   const [table] = record.tables;
                   return (
                     <article key={key} className={`battle-note battle-table battle-note--${key}`}>
                       <div className="battle-note__stamp">
-                        {stamp(playerRecords.length + index)} / {t(`app.statistics.${key}`)}
+                        {stamp(key)} / {t(`app.statistics.${key}`)}
                       </div>
                       <p className="battle-table__label">
                         {record.tables
@@ -271,33 +249,33 @@ export function BattleLedger({
                           )
                           .join(' / ')}
                       </p>
-                      <ol className="battle-table__seats">
-                        {table.seats.map((seat) => (
-                          <li key={seat.player.id}>
-                            <Avatar
-                              name={seat.player.name}
-                              src={seat.player.avatarUrl}
-                              className="battle-holder"
-                            />
-                            <span>{seat.player.name}</span>
-                            <strong>
-                              {key === 'bloodiestTable'
-                                ? `☠ ${seat.kills}`
-                                : t('app.common.pointsShort', { count: seat.points })}
-                            </strong>
-                          </li>
-                        ))}
-                      </ol>
-                      <div className="battle-record__score">
+                      <TableBoard
+                        seats={table.seats}
+                        detail={(seat) =>
+                          key === 'bloodiestTable'
+                            ? `${seat.kills} ${t('app.statistics.units.hunter', { count: seat.kills })}`
+                            : t('app.common.pointsShort', { count: seat.points })
+                        }
+                      >
                         {value(key)}
-                        {recordGlyph(key, statistics)}
-                      </div>
+                      </TableBoard>
                       <p className="battle-record__tagline">
                         {t(`app.statistics.taglines.${key}`)}
                       </p>
                     </article>
                   );
                 })}
+              </div>
+            </section>
+          )}
+
+          {notes.length > 0 && (
+            <section className="battle-section" aria-labelledby="battle-records-title">
+              <h3 id="battle-records-title">
+                {t(figure ? 'app.statistics.moreRecords' : 'app.statistics.recordsTitle')}
+              </h3>
+              <div className="battle-records">
+                {notes.map((key, index) => recordNote(key, [], spans[index]))}
               </div>
             </section>
           )}
@@ -384,6 +362,8 @@ export function BattleLedger({
               </ul>
             </section>
           )}
+
+          <ArtCredits commanders={shown} artists={artists} />
         </>
       )}
     </section>

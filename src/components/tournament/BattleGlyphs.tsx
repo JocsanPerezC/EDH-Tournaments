@@ -143,3 +143,12 @@ export function Sparkline({ scores }: { scores: number[] }) {
 export function EmptyMark({ message }: { message: string }) {
   return <p className="battle-empty">{message}</p>;
 }
+
+export function Crown({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 72 42" aria-hidden="true">
+      <path d="M8 8 22 22 36 5l14 17L64 8l-5 27H13L8 8Z" />
+      <path d="M14 39h44" />
+    </svg>
+  );
+}

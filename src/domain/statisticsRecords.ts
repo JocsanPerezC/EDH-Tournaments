@@ -1,4 +1,5 @@
-import type { Player } from '@/domain/types';
+import { playerCommander } from '@/domain/commanders';
+import type { Player, ResultOutcome } from '@/domain/types';
 
 export interface PlayerHighlight {
   players: Player[];
@@ -9,6 +10,8 @@ export interface TableSeat {
   player: Player;
   points: number;
   kills: number;
+  /** Falta en mesas antiguas que solo guardaron puntos. */
+  outcome?: ResultOutcome;
 }
 
 export interface TableStatistic {
@@ -62,7 +65,7 @@ export interface TournamentStatistics {
   tableHead: PlayerHighlight;
   fastestWin: FastestWinHighlight;
   /** Quien más récords destacados acumula; desempata la clasificación. */
-  figure?: { player: Player; titles: RecordKey[] };
+  figure?: { player: Player; titles: RecordKey[]; wins: number; draws: number; losses: number };
 }
 
 export type RecordKey =
@@ -144,4 +147,50 @@ export function recordStatus(statistics: TournamentStatistics, key: RecordKey): 
   // La asistencia perfecta es un récord grupal: no importa cuántos la compartan.
   if (key !== 'perfectAttendance' && holders > MAX_RECORD_HOLDERS) return 'crowded';
   return 'notable';
+}
+
+/** Récords que pueden ir en grande, por interés; nunca los de mala suerte. */
+const FEATURED_RECORDS: RecordKey[] = [
+  'fastestWin',
+  'comeback',
+  'hunter',
+  'firstBlood',
+  'tableHead',
+  'unstoppable',
+  'drawRoyalty',
+  'bestRound',
+  'constant',
+];
+const MAX_FEATURED = 3;
+
+/** Quienes tienen un récord de jugador; en rivales, todas las parejas. */
+export function recordPlayers(statistics: TournamentStatistics, key: RecordKey): Player[] {
+  const record = statistics[key];
+  if ('pairs' in record) return record.pairs.flat();
+  return 'players' in record ? record.players : [];
+}
+
+/**
+ * Reparte los récords de jugador ya destacables (`keys`, en orden de lectura). Los que son solo
+ * de la figura van en su carta; hasta tres van en grande, primero los que tienen arte que aún no
+ * salió, y el resto queda en notas pequeñas. Sin figura, todos son notas.
+ */
+export function recordLayout(statistics: TournamentStatistics, keys: RecordKey[]) {
+  const { figure } = statistics;
+  if (!figure) return { featured: [], others: keys };
+  const loose = keys.filter(
+    (key) => !figure.titles.includes(key) || recordPlayers(statistics, key).length > 1,
+  );
+  const candidates = FEATURED_RECORDS.filter((key) => loose.includes(key));
+  const seen = new Set([playerCommander(figure.player)?.image]);
+  const fresh = candidates.filter((key) => {
+    const image = recordPlayers(statistics, key)
+      .map((player) => playerCommander(player)?.image)
+      .find((art) => art && !seen.has(art));
+    if (image) seen.add(image);
+    return Boolean(image);
+  });
+  const chosen = new Set([...new Set([...fresh, ...candidates])].slice(0, MAX_FEATURED));
+  const featured = candidates.filter((key) => chosen.has(key));
+  return { featured, others: loose.filter((key) => !chosen.has(key)) };
 }

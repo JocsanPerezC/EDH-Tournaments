@@ -1,3 +1,4 @@
+import { commanderKey, playerCommander, rankCommanders, type Commander } from '@/domain/commanders';
 import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
 import type { Player, Standing, Tournament } from '@/domain/types';
@@ -13,6 +14,8 @@ import {
 export interface Champion {
   tournament: Tournament;
   winners: Standing[];
+  /** Torneos finalizados que ganó en total el primero de los ganadores. */
+  titles: number;
   /** Fin de la última ronda; si no hay tiempos registrados, la creación del torneo. */
   finishedAt: string;
 }
@@ -28,12 +31,13 @@ export interface RegularPlayer {
   wins: number;
   draws: number;
   losses: number;
+  /** El que más usó en estos torneos (ver `rankCommanders`). */
+  commander?: Commander;
+  /** Cuántos comandantes distintos usó además del principal. */
+  otherCommanders: number;
 }
 
-export interface CommanderStatistic {
-  name: string;
-  image?: string;
-  colors: string;
+export interface CommanderStatistic extends Commander {
   /** Inscripciones que eligieron este comandante. */
   registrations: number;
   /** Mesas jugadas con resultado. */
@@ -43,13 +47,12 @@ export interface CommanderStatistic {
   losses: number;
   /** Porcentaje (0-100) con empates a medias; sin mesas decididas no hay porcentaje. */
   winRate?: number;
+  /** Con pocas victorias anotadas no dice nada, así que falta. */
+  winMethod?: CommanderWinMethod;
 }
 
 /** Forma con la que más gana un comandante, en los torneos que registran la forma de victoria. */
 export interface CommanderWinMethod {
-  name: string;
-  image?: string;
-  colors: string;
   method: WinMethod;
   /** Victorias con esa forma. */
   wins: number;
@@ -70,13 +73,11 @@ export interface OrganizerStatistics {
   commanders: CommanderStatistic[];
   /** Victorias por forma en todos los torneos que la registran. */
   winMethods: WinMethodCount[];
-  commanderWinMethods: CommanderWinMethod[];
 }
 
 const CHAMPIONS = 3;
 const REGULARS = 5;
 const COMMANDERS = 8;
-const COMMANDER_WIN_METHODS = 6;
 /** Con menos victorias anotadas, la forma favorita de un comandante no dice nada. */
 const MIN_COMMANDER_METHOD_WINS = 2;
 
@@ -121,10 +122,16 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       const key = playerIdentity(winner.player);
       titleKeys.set(key, (titleKeys.get(key) ?? 0) + 1);
     }
+  const titlesOf = (player: Player) => titleKeys.get(playerIdentity(player)) ?? 0;
 
   // Del más antiguo al más reciente: la última inscripción deja el nombre y la foto actuales.
   const chronological = [...tournaments].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const regulars = new Map<string, RegularPlayer>();
+  const regulars = new Map<
+    string,
+    Omit<RegularPlayer, 'commander' | 'otherCommanders'> & {
+      decks: { commander: Commander; wins: number }[];
+    }
+  >();
   const commanders = new Map<string, CommanderStatistic>();
   for (const tournament of chronological) {
     const rows = rowsByTournament.get(tournament.id)!;
@@ -136,10 +143,11 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
         key,
         player,
         tournaments: 0,
-        titles: titleKeys.get(key) ?? 0,
+        titles: titlesOf(player),
         wins: 0,
         draws: 0,
         losses: 0,
+        decks: [],
       };
       regular.player = player;
       // Dos inscripciones con el mismo nombre en un torneo cuentan como un solo torneo.
@@ -150,13 +158,11 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       regular.losses += row?.losses ?? 0;
       regulars.set(key, regular);
 
-      const commander = player.deck?.commander?.trim();
+      const commander = playerCommander(player);
       if (!commander) continue;
-      const commanderKey = commander.toLocaleLowerCase();
-      const entry = commanders.get(commanderKey) ?? {
-        name: commander,
-        image: player.deck?.commanderImage,
-        colors: player.deck?.colors ?? '',
+      regular.decks.push({ commander, wins: row?.wins ?? 0 });
+      const entry = commanders.get(commanderKey(commander)) ?? {
+        ...commander,
         registrations: 0,
         tables: 0,
         wins: 0,
@@ -168,16 +174,13 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       entry.wins += row?.wins ?? 0;
       entry.draws += row?.draws ?? 0;
       entry.losses += row?.losses ?? 0;
-      commanders.set(commanderKey, entry);
+      commanders.set(commanderKey(commander), entry);
     }
   }
 
   // Forma de victoria: solo torneos que la registran y rondas terminadas.
   const methodWins: Array<{ method: WinMethod; seconds?: number }> = [];
-  const commanderMethods = new Map<
-    string,
-    { name: string; image?: string; colors: string; methods: WinMethod[] }
-  >();
+  const commanderMethods = new Map<string, WinMethod[]>();
   for (const tournament of tournaments) {
     if (!tournament.tracksWinMethod) continue;
     const enabled = enabledWinMethods(tournament.winMethods);
@@ -197,41 +200,32 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
               seconds: duration === undefined ? undefined : Math.round(duration / 1000),
             });
           counted.add(result.winMethod);
-          const deck = players.get(result.playerId)?.deck;
-          const commander = deck?.commander?.trim();
+          const commander = playerCommander(players.get(result.playerId));
           if (!commander) continue;
-          const key = commander.toLocaleLowerCase();
-          const entry = commanderMethods.get(key) ?? {
-            name: commander,
-            image: deck?.commanderImage,
-            colors: deck?.colors ?? '',
-            methods: [],
-          };
-          entry.methods.push(result.winMethod);
-          commanderMethods.set(key, entry);
+          const key = commanderKey(commander);
+          commanderMethods.set(key, [...(commanderMethods.get(key) ?? []), result.winMethod]);
         }
       }
     }
   }
-  const commanderWinMethods = [...commanderMethods.values()]
-    .filter((entry) => entry.methods.length >= MIN_COMMANDER_METHOD_WINS)
-    .map(({ methods, ...commander }) => {
-      const [top] = countWinMethods(methods.map((method) => ({ method })));
-      return { ...commander, method: top.method, wins: top.wins, total: methods.length };
-    })
-    .sort((a, b) => b.total - a.total || b.wins - a.wins || a.name.localeCompare(b.name))
-    .slice(0, COMMANDER_WIN_METHODS);
+  const favoriteMethod = (commander: Commander): CommanderWinMethod | undefined => {
+    const methods = commanderMethods.get(commanderKey(commander)) ?? [];
+    if (methods.length < MIN_COMMANDER_METHOD_WINS) return undefined;
+    const [top] = countWinMethods(methods.map((method) => ({ method })));
+    return { method: top.method, wins: top.wins, total: methods.length };
+  };
 
   return {
     winMethods: countWinMethods(methodWins),
-    commanderWinMethods,
     tournaments: tournaments.length,
     active: tournaments.filter((tournament) => tournament.status === 'activo').length,
     finished: tournaments.filter((tournament) => tournament.status === 'finalizado').length,
     players: regulars.size,
     rounds: completedRounds.length,
     tables: completedRounds.reduce((total, round) => total + round.pods.length, 0),
-    champions: champions.slice(0, CHAMPIONS),
+    champions: champions
+      .slice(0, CHAMPIONS)
+      .map((champion) => ({ ...champion, titles: titlesOf(champion.winners[0].player) })),
     regulars: [...regulars.values()]
       .sort(
         (a, b) =>
@@ -240,13 +234,18 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
           b.wins - a.wins ||
           a.player.name.localeCompare(b.player.name),
       )
-      .slice(0, REGULARS),
+      .slice(0, REGULARS)
+      .map(({ decks, ...regular }) => {
+        const [commander, ...others] = rankCommanders(decks);
+        return { ...regular, commander, otherCommanders: others.length };
+      }),
     commanders: [...commanders.values()]
       .map((entry) => ({ ...entry, winRate: winRate(entry.wins, entry.draws, entry.losses) }))
       .sort(
         (a, b) =>
           b.registrations - a.registrations || b.tables - a.tables || a.name.localeCompare(b.name),
       )
-      .slice(0, COMMANDERS),
+      .slice(0, COMMANDERS)
+      .map((entry) => ({ ...entry, winMethod: favoriteMethod(entry) })),
   };
 }

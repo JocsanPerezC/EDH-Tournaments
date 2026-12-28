@@ -1,27 +1,32 @@
-import { Link } from 'react-router-dom';
-import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
-import { WinMethodTag } from '@/components/tournament/WinMethodField';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
-import type { Tournament } from '@/domain/types';
-import { attendance } from '@/domain/attendance';
-import { finishedAt } from '@/domain/tournamentDates';
-import { organizerStatistics } from '@/domain/organizerStatistics';
+import { ArtCredits } from '@/components/decks/ArtCredits';
+import { useArtists } from '@/components/decks/useArtists';
 import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
-import { ColorPips } from '@/components/decks/ColorPips';
-
-const RECENT_DATES = 12;
+import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
+import { playerCommander } from '@/domain/commanders';
+import { organizerStatistics } from '@/domain/organizerStatistics';
+import type { Tournament } from '@/domain/types';
+import { OrganizerAttendance } from '@/features/dashboard/components/OrganizerAttendance';
+import {
+  ChampionCard,
+  PreviousChampions,
+} from '@/features/dashboard/components/OrganizerChampions';
+import { OrganizerCommanders } from '@/features/dashboard/components/OrganizerCommanders';
+import { OrganizerRegulars } from '@/features/dashboard/components/OrganizerRegulars';
 
 /** Resumen visual de los torneos de un organizador; exportado también para el muestrario. */
 export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tournament[] }) {
   const { t, i18n } = useTranslation();
   const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
-  const date = new Intl.DateTimeFormat(i18n.language, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const stats = organizerStatistics(tournaments);
+  const [champion, ...previous] = stats.champions;
+  const championCommander = playerCommander(champion?.winners[0].player);
+  const shown = [
+    ...previous.map(({ winners }) => playerCommander(winners[0].player)),
+    ...stats.regulars.map((regular) => regular.commander),
+    ...stats.commanders,
+  ];
+  const artists = useArtists([championCommander, ...shown].map((commander) => commander?.image));
 
   if (tournaments.length === 0)
     return (
@@ -32,24 +37,6 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
         <p>{t('app.organizerStatistics.empty')}</p>
       </div>
     );
-
-  const stats = organizerStatistics(tournaments);
-  const record = (wins: number, draws: number, losses: number) => (
-    <span className="player-history__record" aria-label={t('app.common.outcome')}>
-      <span className="is-win">
-        {wins}
-        {t('app.playerStatistics.outcome.win')}
-      </span>
-      <span className="is-draw">
-        {draws}
-        {t('app.playerStatistics.outcome.draw')}
-      </span>
-      <span className="is-loss">
-        {losses}
-        {t('app.playerStatistics.outcome.loss')}
-      </span>
-    </span>
-  );
 
   return (
     <section
@@ -96,246 +83,40 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
         </article>
       </div>
 
-      <AttendanceSection tournaments={tournaments} />
-
-      <section className="player-history" aria-labelledby="organizer-champions-title">
-        <h2 id="organizer-champions-title">{t('app.organizerStatistics.champions')}</h2>
-        {stats.champions.length === 0 ? (
-          <p className="organizer-statistics__empty">
-            {t('app.organizerStatistics.championsEmpty')}
-          </p>
-        ) : (
-          <ol>
-            {stats.champions.map(({ tournament, winners, finishedAt }) => {
-              const winner = winners[0];
-              return (
-                <li key={tournament.id}>
-                  <PublicTournamentLink
-                    to={`/t/${tournament.publicSlug}`}
-                    className="player-history__row"
-                  >
-                    <span className="player-history__position is-podium-1">
-                      <strong>#1</strong>
-                      <small>
-                        {t('app.playerStatistics.positionOf', {
-                          count: tournament.players.length,
-                        })}
-                      </small>
-                    </span>
-                    <span className="player-history__name">
-                      <strong>
-                        {new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
-                          winners.map((row) => row.player.name),
-                        )}
-                      </strong>
-                      <small>
-                        {tournament.name} · {date.format(new Date(finishedAt))}
-                      </small>
-                    </span>
-                    {record(winner.wins, winner.draws, winner.losses)}
-                    <span className="player-history__points">
-                      <strong>{winner.points}</strong>
-                      <small>{t('app.common.points')}</small>
-                    </span>
-                    <ChevronRight aria-hidden="true" className="player-history__arrow" />
-                  </PublicTournamentLink>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-
-      <section className="player-history" aria-labelledby="organizer-regulars-title">
-        <h2 id="organizer-regulars-title">{t('app.organizerStatistics.regulars')}</h2>
-        <ol>
-          {stats.regulars.map((regular, index) => (
-            <li key={regular.key}>
-              <div className="player-history__row">
-                <span className="player-history__position">
-                  <strong>#{index + 1}</strong>
-                </span>
-                <span className="player-history__name">
-                  <strong>{regular.player.name}</strong>
-                  <small>
-                    {regular.titles
-                      ? t('app.organizerStatistics.titles', { count: regular.titles })
-                      : t('app.organizerStatistics.noTitles')}
-                  </small>
-                </span>
-                {record(regular.wins, regular.draws, regular.losses)}
-                <span className="player-history__points">
-                  <strong>{regular.tournaments}</strong>
-                  <small>
-                    {t('app.organizerStatistics.tournamentsUnit', { count: regular.tournaments })}
-                  </small>
-                </span>
-                <span aria-hidden="true" />
+      <div className={`card-hero${champion ? '' : ' card-hero--plain'}`}>
+        {champion && <ChampionCard champion={champion} artists={artists} />}
+        <div className="organizer-statistics__side">
+          {previous.length > 0 && <PreviousChampions champions={previous} />}
+          {!champion && (
+            <section className="player-history" aria-labelledby="organizer-champions-title">
+              <h2 id="organizer-champions-title">{t('app.organizerStatistics.champions')}</h2>
+              <p className="organizer-statistics__empty">
+                {t('app.organizerStatistics.championsEmpty')}
+              </p>
+            </section>
+          )}
+          <OrganizerAttendance tournaments={tournaments} />
+          <section className="player-history" aria-labelledby="organizer-win-methods-title">
+            <h2 id="organizer-win-methods-title">{t('app.organizerStatistics.winMethods')}</h2>
+            <p className="organizer-statistics__help">
+              {t('app.organizerStatistics.winMethodsHelp')}
+            </p>
+            {stats.winMethods.length === 0 ? (
+              <p className="organizer-statistics__empty">
+                {t('app.organizerStatistics.winMethodsEmpty')}
+              </p>
+            ) : (
+              <div className="organizer-statistics__methods">
+                <WinMethodBreakdown methods={stats.winMethods} />
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+            )}
+          </section>
+        </div>
+      </div>
 
-      <section className="player-history" aria-labelledby="organizer-commanders-title">
-        <h2 id="organizer-commanders-title">{t('app.organizerStatistics.commanders')}</h2>
-        <p className="organizer-statistics__help">{t('app.organizerStatistics.commandersHelp')}</p>
-        {stats.commanders.length === 0 ? (
-          <p className="organizer-statistics__empty">
-            {t('app.organizerStatistics.commandersEmpty')}
-          </p>
-        ) : (
-          <ol>
-            {stats.commanders.map((commander) => (
-              <li key={commander.name}>
-                <div className="player-history__row">
-                  <span className="player-history__position organizer-statistics__art">
-                    {commander.image ? (
-                      <img src={commander.image} alt="" loading="lazy" />
-                    ) : (
-                      <ColorPips colors={commander.colors} />
-                    )}
-                  </span>
-                  <span className="player-history__name">
-                    <strong>{commander.name}</strong>
-                    <small>
-                      {commander.image && <ColorPips colors={commander.colors} />}
-                      {t('app.organizerStatistics.registrations', {
-                        count: commander.registrations,
-                      })}{' '}
-                      · {t('app.organizerStatistics.tablesUnit', { count: commander.tables })}
-                    </small>
-                  </span>
-                  {record(commander.wins, commander.draws, commander.losses)}
-                  <span className="player-history__points">
-                    <strong>
-                      {commander.winRate === undefined ? '—' : `${commander.winRate}%`}
-                    </strong>
-                    <small>{t('app.common.winRate')}</small>
-                  </span>
-                  <span aria-hidden="true" />
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <section className="player-history" aria-labelledby="organizer-win-methods-title">
-        <h2 id="organizer-win-methods-title">{t('app.organizerStatistics.winMethods')}</h2>
-        <p className="organizer-statistics__help">{t('app.organizerStatistics.winMethodsHelp')}</p>
-        {stats.winMethods.length === 0 ? (
-          <p className="organizer-statistics__empty">
-            {t('app.organizerStatistics.winMethodsEmpty')}
-          </p>
-        ) : (
-          <div className="organizer-statistics__methods">
-            <WinMethodBreakdown methods={stats.winMethods} />
-          </div>
-        )}
-        {stats.commanderWinMethods.length > 0 && (
-          <>
-            <h3 className="organizer-statistics__subtitle">
-              {t('app.organizerStatistics.commanderMethods')}
-            </h3>
-            <ol>
-              {stats.commanderWinMethods.map((commander) => (
-                <li key={commander.name}>
-                  <div className="player-history__row">
-                    <span className="player-history__position organizer-statistics__art">
-                      {commander.image ? (
-                        <img src={commander.image} alt="" loading="lazy" />
-                      ) : (
-                        <ColorPips colors={commander.colors} />
-                      )}
-                    </span>
-                    <span className="player-history__name">
-                      <strong>{commander.name}</strong>
-                      <small>
-                        {t('app.organizerStatistics.commanderMethodValue', {
-                          wins: commander.wins,
-                          count: commander.total,
-                          by: t(`app.winMethods.by.${commander.method}`),
-                        })}
-                      </small>
-                    </span>
-                    <WinMethodTag method={commander.method} />
-                    <span className="player-history__points">
-                      <strong>
-                        {commander.wins}/{commander.total}
-                      </strong>
-                      <small>{t('app.winMethods.winsUnit', { count: commander.total })}</small>
-                    </span>
-                    <span aria-hidden="true" />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-      </section>
-    </section>
-  );
-}
-
-/** Cuántas personas jugaron cada torneo finalizado, del más reciente al más antiguo. */
-function AttendanceSection({ tournaments }: { tournaments: Tournament[] }) {
-  const { t, i18n } = useTranslation();
-  const { dates, average, players, returning } = attendance(tournaments);
-  const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
-  const largest = Math.max(1, ...dates.map((date) => date.players));
-  const dayOf = (tournament: Tournament) =>
-    new Intl.DateTimeFormat(i18n.language, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      // La fecha de una jornada no tiene hora: en otra zona se vería el día anterior.
-      timeZone: tournament.eventDate ? 'UTC' : undefined,
-    }).format(new Date(tournament.eventDate ?? finishedAt(tournament)));
-  return (
-    <section className="player-history" aria-labelledby="organizer-attendance-title">
-      <h2 id="organizer-attendance-title">{t('app.organizerStatistics.attendance')}</h2>
-      {dates.length === 0 ? (
-        <p className="organizer-statistics__empty">
-          {t('app.organizerStatistics.attendanceEmpty')}
-        </p>
-      ) : (
-        <>
-          <p className="organizer-statistics__help">
-            {t('app.organizerStatistics.attendanceAverage', { value: decimal.format(average) })}{' '}
-            {dates.length > 1 &&
-              t('app.organizerStatistics.returning', { count: returning, total: players })}
-            {dates.length > RECENT_DATES &&
-              ` ${t('app.organizerStatistics.recentDates', { count: RECENT_DATES })}`}
-          </p>
-          <ol className="organizer-attendance">
-            {dates
-              .slice(-RECENT_DATES)
-              .reverse()
-              .map(({ tournament, players: count, newcomers }) => (
-                <li key={tournament.id}>
-                  <Link to={`/tournaments/${tournament.id}`}>
-                    <span className="organizer-attendance__name">
-                      <strong>{tournament.name}</strong>
-                      <small>{dayOf(tournament)}</small>
-                    </span>
-                    <span className="organizer-attendance__track" aria-hidden="true">
-                      <span style={{ width: `${(count / largest) * 100}%` }} />
-                    </span>
-                    <span className="organizer-attendance__value">
-                      <strong>{t('app.organizerStatistics.playersUnit', { count })}</strong>
-                      <small>
-                        {newcomers === undefined
-                          ? t('app.organizerStatistics.firstDate')
-                          : t('app.organizerStatistics.newcomers', { count: newcomers })}
-                      </small>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ol>
-        </>
-      )}
+      <OrganizerRegulars regulars={stats.regulars} />
+      <OrganizerCommanders commanders={stats.commanders} />
+      <ArtCredits commanders={shown} artists={artists} />
     </section>
   );
 }
