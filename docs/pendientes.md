@@ -1,7 +1,7 @@
 # Pendientes
 
 - [x] Perfil de jugador: `/estadisticas` con win rate, forma reciente, mejor resultado e historial por torneo.
-- [ ] Página pública del torneo mejorada: enlace para compartir, cartel del torneo, formato, fecha, lugar, cupos, participantes y clasificación en vivo.
+- [x] Página pública del torneo mejorada: enlace para compartir, cartel del torneo, formato, fecha, lugar, cupos, participantes y clasificación en vivo.
 - [x] Inscripción pública: que los jugadores se registren con un enlace y el organizador los acepte.
 - [x] Código QR: para abrir rápidamente la página pública o registrarse desde el local.
 - [x] Estadísticas por torneo: bitácora de batalla con hitos de juego, asistencia y mesas.
@@ -52,7 +52,6 @@
 - [x] Sedes de cualquier país, con directorio público y página propia ([decisión 0015](decisions/0015-sedes-de-cualquier-pais.md)).
 - [x] Eventos del jugador en sus estadísticas: «Mis eventos» con su puesto, su récord, sus puntos y las fechas que jugó.
 - [ ] Seguridad: revisar la verificación en dos pasos de las cuentas de los servicios del proyecto (Google, GitHub, Supabase y Vercel). No requiere cambios en la app.
-- [ ] Seguridad: pedir verificación en dos pasos para entrar a Administración.
 - [ ] Seguridad: rechazar contraseñas filtradas al crear la cuenta o cambiarla (opción de Supabase Auth; confirmar si el plan la incluye).
 - [x] Compartir la clasificación de un torneo como imagen: podio con foto, puntos y comandante, y el resto de la lista (hasta 16 y «y N más»), con «Ronda 3 de 5» si sigue en juego. Botón en «Clasificación» y en la página pública; en un torneo privado, solo para el organizador y sin enlace. Comparte el dibujo y el diálogo con la imagen de puntos de los eventos (`src/lib/shareCanvas.ts`, `ShareImage`).
 - [x] Foto del torneo: opcional al crearlo y en Configuración (también si ya terminó); sale en «Mis torneos», en la página pública y en la imagen para compartir.
@@ -60,3 +59,5 @@
 - [x] Sede del torneo a la vista: nombre en «Mis torneos» y, si es pública, nombre y ciudad en la página pública.
 - [x] Enlace de Magic Companion: opcional en torneos y eventos; un torneo sin enlace propio muestra el de su evento.
 - [ ] Foto del torneo en la vista previa del enlace (WhatsApp y redes).
+- [x] Foto de los ganadores: opcional al terminar el torneo, en «Clasificación»; sale sobre el podio, en la página pública y en la imagen para compartir.
+- [ ] Seguir sedes: ver en Inicio las próximas fechas y torneos de las sedes que sigue el jugador.
