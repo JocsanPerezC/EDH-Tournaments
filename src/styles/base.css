@@ -183,11 +183,20 @@ body {
   background-repeat: no-repeat, repeat;
   background-attachment: fixed, fixed;
 }
-button,
-input,
-select,
-textarea {
-  font: inherit;
+/* En la capa base, para que manden las utilidades (text-xs, font-bold…) y las clases de cada área. */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  /* El reset de Tailwind deja los títulos con el peso del texto. */
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+  }
 }
 button {
   cursor: pointer;
