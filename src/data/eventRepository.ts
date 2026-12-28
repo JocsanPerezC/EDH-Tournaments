@@ -5,7 +5,13 @@ import {
   saveDemoEvent,
   setDemoEventImage,
 } from '@/data/demoEvents';
-import { dataUrl, discardImages, imageUrl, replaceImage } from '@/data/imageStorage';
+import {
+  dataUrl,
+  discardImages,
+  imageUrl,
+  replaceImage,
+  tournamentImagePaths,
+} from '@/data/imageStorage';
 import {
   eventDraftFields,
   type EventDetail,
@@ -109,15 +115,11 @@ export async function deleteEvent(id: string, local: Tournament[], imagePath?: s
   const db = await loadSupabase();
   if (!db) return deleteDemoEvent(id, local);
   // Se borra con sus torneos: después ya no se podría saber qué fotos tenían.
-  const { data: editions } = await db
-    .from('tournaments')
-    .select('image_path')
-    .eq('event_id', id)
-    .not('image_path', 'is', null);
+  const { data: editions } = await db.from('tournaments').select('*').eq('event_id', id);
   const { error } = await db.rpc('delete_event', { event_id: id });
   if (error) throw error;
   await discardImages(db, 'event-images', [imagePath]);
-  await discardImages(db, 'tournament-images', editions?.map((item) => item.image_path) ?? []);
+  await discardImages(db, 'tournament-images', (editions ?? []).flatMap(tournamentImagePaths));
 }
 
 export async function cancelEventDate(id: string, date: string, local: Tournament[]) {

@@ -85,7 +85,7 @@ Los organizadores generan un enlace revocable y su QR asociado. El enlace conser
 
 Las fotos de perfil se guardan en el bucket público `profile-avatars` de Supabase Storage, con una carpeta por cuenta protegida por RLS. El nombre y la URL se conservan en `profiles` y se replican en cada inscripción vinculada para los listados y la vista pública; los nombres vinculados solo se administran desde el perfil. Los participantes manuales y quienes no tengan foto mantienen el monograma de iniciales.
 
-La foto de un torneo es opcional y se guarda aparte de sus datos (`set_tournament_image`), también cuando ya terminó. Sin una propia, el torneo de un evento muestra la del evento (`tournamentImage` en `src/domain/types.ts`). La de una sede se guarda en `venues.image_path` y sale en «Mis sedes», en Explorar y en su página. Las imágenes de eventos, torneos y sedes comparten el campo `ImageField` y la subida de `src/data/imageStorage.ts`.
+La foto de un torneo es opcional y se guarda aparte de sus datos (`set_tournament_image`), también cuando ya terminó. Sin una propia, el torneo de un evento muestra la del evento (`tournamentImage` en `src/domain/types.ts`). La foto de los ganadores (`set_tournament_winners_image`) es otra, en el mismo bucket: se agrega en Clasificación al terminar el torneo y sale sobre el podio, en la página pública y en la imagen para compartir (`winnersImage`). La de una sede se guarda en `venues.image_path` y sale en «Mis sedes», en Explorar y en su página. Las imágenes de eventos, torneos y sedes comparten el campo `ImageField` y la subida de `src/data/imageStorage.ts`.
 
 ### Eventos y jornadas
 

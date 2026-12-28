@@ -1,5 +1,11 @@
 import { loadSupabase } from '@/lib/supabase/client';
-import { dataUrl, discardImages, imageUrl, replaceImage } from '@/data/imageStorage';
+import {
+  dataUrl,
+  discardImages,
+  imageUrl,
+  replaceImage,
+  tournamentImagePaths,
+} from '@/data/imageStorage';
 import type { Json } from '@/lib/supabase/database.types';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
@@ -11,8 +17,9 @@ const asArray = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : [
 const asOutcome = (value: unknown): ResultOutcome | undefined =>
   value === 'win' || value === 'loss' || value === 'draw' ? value : undefined;
 /** Fotos listas para mostrar. Sin la migración de la foto, solo puede llegar la del evento. */
-const imageUrls = (db: Client, own: unknown, event: unknown) => ({
+const imageUrls = (db: Client, own: unknown, event: unknown, winners: unknown) => ({
   imageUrl: imageUrl(db, 'tournament-images', own),
+  winnersImageUrl: imageUrl(db, 'tournament-images', winners),
   eventImageUrl: imageUrl(db, 'event-images', event),
 });
 const mapTournament = (db: Client, row: Row): Tournament => {
@@ -53,7 +60,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
     companionUrl: row.companion_url === undefined ? undefined : String(row.companion_url),
     ruleTags: Array.isArray(row.rule_tags) ? cleanRuleTags(row.rule_tags) : undefined,
     createdAt: String(row.created_at),
-    ...imageUrls(db, row.image_path, (row.event as Row | null)?.image_path),
+    ...imageUrls(db, row.image_path, (row.event as Row | null)?.image_path, row.winners_image_path),
     players: asArray(row.players).map((p) => ({
       id: String(p.id),
       name: String(p.name),
@@ -152,8 +159,11 @@ export async function loadPublicTournament(slug: string): Promise<Tournament | u
   const { data, error } = await db.rpc('get_public_tournament', { slug });
   if (error) throw error;
   if (!data) return undefined;
-  const { imagePath, eventImagePath, ...tournament } = data as Row;
-  return { ...(tournament as unknown as Tournament), ...imageUrls(db, imagePath, eventImagePath) };
+  const { imagePath, eventImagePath, winnersImagePath, ...tournament } = data as Row;
+  return {
+    ...(tournament as unknown as Tournament),
+    ...imageUrls(db, imagePath, eventImagePath, winnersImagePath),
+  };
 }
 
 /** Cambia la foto, o la quita con `null`. Devuelve la dirección para mostrarla. */
@@ -166,6 +176,29 @@ export async function setTournamentImage(id: string, image: Blob | null) {
     return data;
   });
   return imageUrl(db, 'tournament-images', path);
+}
+
+/** Igual que `setTournamentImage`, para la foto de los ganadores. */
+export async function setWinnersImage(id: string, image: Blob | null) {
+  const db = await loadSupabase();
+  if (!db) return image ? dataUrl(image) : undefined;
+  const path = await replaceImage(db, 'tournament-images', id, image, async (next) => {
+    const { data, error } = await db.rpc('set_tournament_winners_image', {
+      tournament_id: id,
+      path: next,
+    });
+    if (error) throw error;
+    return data;
+  });
+  return imageUrl(db, 'tournament-images', path);
+}
+
+/** Dice si la base ya tiene la columna de la foto de los ganadores, para ofrecerla o no. */
+export async function winnersImageReady() {
+  const db = await loadSupabase();
+  if (!db) return true;
+  const { error } = await db.from('tournaments').select('winners_image_path').limit(1);
+  return !error;
 }
 
 export async function insertTournament(t: Tournament) {
@@ -333,13 +366,9 @@ export async function deleteRemoteRound(id: string) {
 }
 export async function deleteRemoteTournament(id: string) {
   const db = await client();
-  // Antes de borrar: después ya no se podría saber qué foto tenía.
-  const { data: saved } = await db
-    .from('tournaments')
-    .select('image_path')
-    .eq('id', id)
-    .maybeSingle();
+  // Antes de borrar: después ya no se podría saber qué fotos tenía.
+  const { data: saved } = await db.from('tournaments').select('*').eq('id', id).maybeSingle();
   const { error } = await db.rpc('delete_tournament', { tournament_id: id });
   if (error) throw error;
-  await discardImages(db, 'tournament-images', [saved?.image_path]);
+  await discardImages(db, 'tournament-images', tournamentImagePaths(saved));
 }

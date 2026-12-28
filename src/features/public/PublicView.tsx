@@ -23,6 +23,7 @@ import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Avatar } from '@/components/ui/Avatar';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
+import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
@@ -360,6 +361,7 @@ export function PublicView() {
                   <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
                   {tournament.isPublic && <ShareStandings tournament={tournament} rows={rows} />}
                 </header>
+                <WinnersPhoto tournament={tournament} />
                 <StandingsPodium rows={rows} tracksKills={tracksKills} />
                 <StandingsTable
                   rows={rows}

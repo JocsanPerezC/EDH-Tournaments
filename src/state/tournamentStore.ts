@@ -31,6 +31,8 @@ export type TournamentStore = {
   updateTournament(id: string, patch: Partial<Tournament>): void;
   /** Cambia la foto, o la quita con `null`. Falla si no se pudo guardar. */
   setTournamentImage(id: string, image: Blob | null): Promise<void>;
+  /** Igual, para la foto de los ganadores. */
+  setWinnersImage(id: string, image: Blob | null): Promise<void>;
   /** Resuelve `true` solo si el torneo se borró (en Supabase, cuando la base lo confirma). */
   removeTournament(id: string): Promise<boolean>;
   addPlayers(

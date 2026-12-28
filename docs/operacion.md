@@ -105,6 +105,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20270101120000_cerrar_tarea_de_torneos`         | Cierra una tarea interna a la API.      |
 | `20270102120000_errores_de_la_app`               | Errores de la app en Administración.    |
 | `20270116120000_resultados_de_mesa`              | Resultados enviados desde Life Counter. |
+| `20270117120000_foto_de_los_ganadores`           | Foto de los ganadores.                  |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -123,6 +124,8 @@ Para recibir los errores de la app en Administración → Errores, ejecuta `2027
 Para Amigos, ejecuta `20270115120000_amigos.sql` antes de publicar la versión que los incluye. Los perfiles que eran privados pasan a «Mis amigos»; los públicos siguen públicos. Comprueba que `/amigos` abre y que un perfil ajeno sale como «Perfil privado» hasta que se aceptan.
 
 Para recibir los resultados que envían las mesas desde Life Counter, ejecuta `20270116120000_resultados_de_mesa.sql`. Hasta entonces Rondas funciona igual, sin el aviso «Por confirmar» ([decisión 0020](decisions/0020-resultados-enviados-por-la-mesa.md)).
+
+Para la foto de los ganadores, ejecuta `20270117120000_foto_de_los_ganadores.sql` y vuelve a desplegar `admin-users`, que la borra con la cuenta. Hasta entonces, Clasificación no ofrece agregarla.
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

@@ -174,6 +174,59 @@ describe('Torneos en Explorar', () => {
   });
 });
 
+describe('Foto de los ganadores', () => {
+  beforeAll(async () => {
+    owner = await db.account('organizer');
+  });
+  const save = async (account: string | null, id: string, path: string | null) =>
+    (
+      await db.as<{ previous: string | null }>(
+        account,
+        'select set_tournament_winners_image($1, $2) as previous',
+        [id, path],
+      )
+    )[0].previous;
+
+  it('la cambia y la quita quien organiza, sin tocar la foto del torneo', async () => {
+    const { id, public_slug } = await createTournament();
+    const [cover, first, second] = [0, 1, 2].map(() => `${id}/${randomUUID()}`);
+    await db.as(owner, 'select set_tournament_image($1, $2)', [id, cover]);
+    expect(await save(owner, id, first)).toBeNull();
+    expect(await save(owner, id, second)).toBe(first);
+    const open = async () =>
+      (await db.as<{ t: unknown }>(null, 'select get_public_tournament($1) as t', [public_slug]))[0]
+        .t;
+    expect(await open()).toMatchObject({ imagePath: cover, winnersImagePath: second });
+    expect(await save(owner, id, null)).toBe(second);
+    expect(await open()).toMatchObject({ imagePath: cover, winnersImagePath: null });
+  });
+
+  it('nadie más puede, ni usar un archivo de otra carpeta', async () => {
+    const { id } = await createTournament();
+    const path = `${id}/${randomUUID()}`;
+    for (const account of [other, player])
+      await expect(save(account, id, path)).rejects.toThrow('tournament_forbidden');
+    await expect(save(null, id, path)).rejects.toThrow('permission denied');
+    await expect(save(owner, id, `${randomUUID()}/${randomUUID()}`)).rejects.toThrow(
+      'winners_image_path_check',
+    );
+  });
+
+  it('queda registrado si la quita la superadministración', async () => {
+    const { id } = await createTournament();
+    const path = `${id}/${randomUUID()}`;
+    await save(owner, id, path);
+    const admin = await db.account('super_admin');
+    expect(await save(admin, id, null)).toBe(path);
+    expect(
+      await db.admin(
+        "select actor_id from admin_audit_log where action = 'tournament.image_changed' and target_id = $1",
+        [id],
+      ),
+    ).toEqual([{ actor_id: admin }]);
+  });
+});
+
 describe('Inscripción con código', () => {
   it('inscribe una sola vez a la cuenta de la sesión', async () => {
     const { id } = await createTournament(false);

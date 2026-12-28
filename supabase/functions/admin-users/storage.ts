@@ -25,13 +25,12 @@ const OWNED_IMAGES = [
  */
 export async function removeOwnedImages(adminClient: SupabaseClient, ownerId: string) {
   for (const { table, bucket } of OWNED_IMAGES) {
-    const { data, error } = await adminClient
-      .from(table)
-      .select('image_path')
-      .eq('owner_id', ownerId)
-      .not('image_path', 'is', null);
+    const { data, error } = await adminClient.from(table).select('*').eq('owner_id', ownerId);
     if (error) throw error;
-    const paths = (data ?? []).map((row) => row.image_path as string);
+    // `*` y no las columnas: solo los torneos tienen foto de ganadores, y la base puede no tenerla aún.
+    const paths = (data ?? [])
+      .flatMap((row) => [row.image_path, row.winners_image_path])
+      .filter((path): path is string => typeof path === 'string');
     if (!paths.length) continue;
     const { error: removeError } = await adminClient.storage.from(bucket).remove(paths);
     if (removeError) throw removeError;

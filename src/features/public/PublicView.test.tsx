@@ -62,3 +62,18 @@ describe('Enlace de Companion en la página pública del torneo', () => {
     expect(await button()).toHaveAttribute('href', link + 'TORNEO1');
   });
 });
+
+describe('Foto de los ganadores en la página pública del torneo', () => {
+  const photo = { name: /foto de los ganadores/ };
+
+  it('sale sobre el podio cuando el torneo terminó', async () => {
+    open({ status: 'finalizado', winnersImageUrl: '/ganadores.jpg' });
+    expect(await screen.findByRole('link', photo)).toHaveAttribute('href', '/ganadores.jpg');
+  });
+
+  it('no sale si no hay foto', async () => {
+    open({ status: 'finalizado' });
+    await screen.findByRole('heading', { name: 'Clasificación' });
+    expect(screen.queryByRole('link', photo)).toBeNull();
+  });
+});

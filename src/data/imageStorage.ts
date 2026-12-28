@@ -9,6 +9,14 @@ export const imageUrl = (db: Client, bucket: ImageBucket, path: unknown) =>
     ? db.storage.from(bucket).getPublicUrl(path).data.publicUrl
     : undefined;
 
+/**
+ * Fotos de un torneo que hay que borrar con él. La fila se pide con `*`: nombrar una columna que
+ * la base aún no tiene haría fallar la consulta.
+ */
+export const tournamentImagePaths = (
+  row: { image_path?: string | null; winners_image_path?: string | null } | null | undefined,
+) => [row?.image_path, row?.winners_image_path].filter((path) => typeof path === 'string');
+
 /** Un archivo que no se pudo borrar queda sin uso y no afecta a nadie. */
 export async function discardImages(
   db: Client,

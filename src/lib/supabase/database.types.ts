@@ -881,6 +881,7 @@ export type Database = {
           tracks_win_method: boolean;
           venue_id: string | null;
           win_methods: string[];
+          winners_image_path: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -910,6 +911,7 @@ export type Database = {
           tracks_win_method?: boolean;
           venue_id?: string | null;
           win_methods?: string[];
+          winners_image_path?: string | null;
         };
         Update: {
           companion_url?: string;
@@ -938,6 +940,7 @@ export type Database = {
           tracks_win_method?: boolean;
           venue_id?: string | null;
           win_methods?: string[];
+          winners_image_path?: string | null;
         };
         Relationships: [
           {
@@ -1288,6 +1291,10 @@ export type Database = {
       save_event: { Args: { payload: Json }; Returns: string };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
       set_tournament_image: {
+        Args: { tournament_id: string; path: string | null };
+        Returns: string | null;
+      };
+      set_tournament_winners_image: {
         Args: { tournament_id: string; path: string | null };
         Returns: string | null;
       };

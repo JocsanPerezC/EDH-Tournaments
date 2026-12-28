@@ -59,6 +59,7 @@ const tournamentStore: TournamentStore = {
   createTournament: async () => showcaseTournament,
   updateTournament: () => undefined,
   setTournamentImage: async () => undefined,
+  setWinnersImage: async () => undefined,
   removeTournament: async () => true,
   addPlayers: () => ({ added: 0, addedIds: [] }),
   renamePlayer: () => undefined,

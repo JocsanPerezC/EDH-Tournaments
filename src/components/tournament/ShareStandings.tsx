@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { drawStandingsImage } from '@/components/tournament/standingsImage';
 import { ShareImage } from '@/components/ui/ShareImage';
-import { tournamentImage, type Standing, type Tournament } from '@/domain/types';
+import { tournamentImage, winnersImage, type Standing, type Tournament } from '@/domain/types';
 import { publicAppUrl } from '@/lib/publicUrl';
 
 /**
@@ -13,7 +13,7 @@ export function ShareStandings({ tournament, rows }: { tournament: Tournament; r
   const { t } = useTranslation();
   const { name, isPublic, publicSlug, plannedRounds, status, rounds } = tournament;
   const round = rounds.length;
-  const cover = tournamentImage(tournament);
+  const cover = winnersImage(tournament) ?? tournamentImage(tournament);
   const draw = useCallback(async () => {
     const { blob, coverFailed } = await drawStandingsImage(
       rows,

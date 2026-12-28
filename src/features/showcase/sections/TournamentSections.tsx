@@ -6,6 +6,7 @@ import { OrganizerStatisticsLedger } from '@/features/dashboard/components/Organ
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
+import { WinnersPhotoField } from '@/features/tournaments/components/WinnersPhotoField';
 import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { PodCard } from '@/components/tournament/PodCard';
@@ -247,6 +248,16 @@ export function TournamentSection() {
           <TournamentImageSettings
             tournament={{ ...showcaseTournament, imageUrl: '/og-image.png' }}
           />
+        </Variant>
+        <Variant label="WinnersPhotoField">
+          <div className="grid gap-4">
+            {[undefined, '/og-image.png'].map((winnersImageUrl) => (
+              <WinnersPhotoField
+                key={winnersImageUrl ?? 'none'}
+                tournament={{ ...showcaseTournament, status: 'finalizado', winnersImageUrl }}
+              />
+            ))}
+          </div>
         </Variant>
         <Variant label="TournamentJoinLink">
           <TournamentJoinLink tournamentId={showcaseTournament.id} preview={showcaseJoinPreview} />

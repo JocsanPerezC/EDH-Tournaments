@@ -1,12 +1,9 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImagePlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { resizeImage } from '@/lib/resizeImage';
+import { IMAGE_TYPES, useImageChoice } from '@/lib/useImageChoice';
 import { useObjectUrl } from '@/lib/useObjectUrl';
-
-const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_BYTES = 15 * 1024 * 1024;
 
 /** `undefined` conserva la imagen guardada y `null` la quita. */
 export type ImageChange = Blob | null | undefined;
@@ -30,27 +27,10 @@ export function ImageField({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [state, setState] = useState<'idle' | 'reading' | 'invalid'>('idle');
+  const { reading, invalid, choose, reset } = useImageChoice(onChange);
   const chosen = useObjectUrl(value ?? undefined);
-  const waiting = busy || state === 'reading';
+  const waiting = busy || reading;
   const preview = value === undefined ? saved : chosen;
-
-  async function choose(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    setState('reading');
-    try {
-      if (!TYPES.includes(file.type) || file.size > MAX_BYTES) throw new Error('invalid');
-      onChange(await resizeImage(file));
-      setState('idle');
-    } catch {
-      setState('invalid');
-    } finally {
-      // Permite volver a elegir el mismo archivo.
-      input.value = '';
-    }
-  }
 
   return (
     <div className="image-field" role="group" aria-labelledby={id + '-label'}>
@@ -70,11 +50,11 @@ export function ImageField({
           )}
           <input
             type="file"
-            accept={TYPES.join(',')}
+            accept={IMAGE_TYPES}
             disabled={waiting}
-            aria-invalid={state === 'invalid'}
+            aria-invalid={invalid}
             aria-describedby={id + '-help'}
-            onChange={(event) => void choose(event)}
+            onChange={choose}
           />
         </label>
         {preview && (
@@ -84,7 +64,7 @@ export function ImageField({
             disabled={waiting}
             className="app-button app-button--danger"
             onClick={() => {
-              setState('idle');
+              reset();
               onChange(saved ? null : undefined);
             }}
           >
@@ -93,7 +73,7 @@ export function ImageField({
           </Button>
         )}
       </div>
-      {state === 'invalid' ? (
+      {invalid ? (
         <span id={id + '-help'} role="alert" className="app-field-error">
           {t('app.common.imageInvalid')}
         </span>

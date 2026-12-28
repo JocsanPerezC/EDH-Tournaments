@@ -4,6 +4,7 @@ import {
   insertTournament,
   persistTournament,
   setTournamentImage,
+  setWinnersImage,
 } from '@/data/tournamentRepository';
 import { removeDemoEdition } from '@/data/demoEvents';
 import { DEFAULT_FORMAT } from '@/domain/formats';
@@ -29,7 +30,11 @@ export function tournamentActions(
   ownerId?: string,
 ): Pick<
   TournamentStore,
-  'createTournament' | 'updateTournament' | 'setTournamentImage' | 'removeTournament'
+  | 'createTournament'
+  | 'updateTournament'
+  | 'setTournamentImage'
+  | 'setWinnersImage'
+  | 'removeTournament'
 > {
   return {
     async createTournament(input) {
@@ -102,6 +107,10 @@ export function tournamentActions(
     async setTournamentImage(id, image) {
       const imageUrl = await setTournamentImage(id, image);
       setTournaments((items) => items.map((t) => (t.id === id ? { ...t, imageUrl } : t)));
+    },
+    async setWinnersImage(id, image) {
+      const winnersImageUrl = await setWinnersImage(id, image);
+      setTournaments((items) => items.map((t) => (t.id === id ? { ...t, winnersImageUrl } : t)));
     },
     removeTournament(id) {
       if (!supabaseConfigured) {
