@@ -572,6 +572,55 @@ export type Database = {
           },
         ];
       };
+      pod_reports: {
+        Row: {
+          corrected: boolean;
+          finished_at: string;
+          pod_id: string;
+          reported_at: string;
+          reporter_id: string | null;
+          results: NonNullable<Json>;
+          status: string;
+          summary: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          corrected?: boolean;
+          finished_at: string;
+          pod_id: string;
+          reported_at?: string;
+          reporter_id?: string | null;
+          results: NonNullable<Json>;
+          status?: string;
+          summary?: Json | null;
+        };
+        Update: {
+          corrected?: boolean;
+          finished_at?: string;
+          pod_id?: string;
+          reported_at?: string;
+          reporter_id?: string | null;
+          results?: NonNullable<Json>;
+          status?: string;
+          summary?: Json | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pod_reports_pod_id_fkey';
+            columns: ['pod_id'];
+            isOneToOne: true;
+            referencedRelation: 'pods';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'pod_reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'players';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       pod_results: {
         Row: {
           first_blood: boolean;
@@ -1153,6 +1202,13 @@ export type Database = {
         }[];
       };
       get_my_events: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_table_statistics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_tournament_table: { Args: { p_tournament_id: string }; Returns: Json };
+      get_table_reports: { Args: { p_tournament_id: string }; Returns: Json };
+      review_table_report: {
+        Args: { p_pod_id: string; p_reported_at: string; p_status: string };
+        Returns: boolean;
+      };
       get_my_player_win_methods: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1234,6 +1290,15 @@ export type Database = {
       set_tournament_image: {
         Args: { tournament_id: string; path: string | null };
         Returns: string | null;
+      };
+      send_table_report: {
+        Args: {
+          p_finished_at?: string;
+          p_pod_id: string;
+          p_results: Json;
+          p_summary?: Json;
+        };
+        Returns: string;
       };
       send_feedback: {
         Args: { p_email?: string; p_kind: string; p_message: string; p_name?: string };

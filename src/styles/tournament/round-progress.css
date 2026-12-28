@@ -55,6 +55,16 @@
 .round-progress.is-complete svg {
   color: var(--primary-strong);
 }
+.round-progress--reports {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.round-progress--reports svg {
+  color: var(--accent);
+}
+.round-sheet__title > [role='status']:empty {
+  display: none;
+}
 .round-sheet__help {
   display: grid;
   gap: 0.25rem;
@@ -114,6 +124,60 @@
 }
 .pod-status--done svg {
   color: var(--primary-strong);
+}
+/* Mesa con un resultado enviado desde Life Counter, por confirmar. */
+.game-table--reported {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.game-table--reported::before {
+  border-color: var(--accent-border);
+}
+.game-table--reported h4 {
+  color: var(--accent-text);
+}
+.pod-status--reported {
+  border-color: var(--accent);
+  color: var(--foreground);
+}
+.pod-status--reported svg {
+  color: var(--accent);
+}
+.pod-report__by {
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.pod-report__by strong {
+  color: var(--foreground);
+}
+.pod-report__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.pod-report__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+}
+.pod-report__note > span {
+  flex: 1;
+  min-width: 9rem;
+}
+.pod-report__note > svg {
+  flex: none;
+  color: var(--accent);
 }
 /* Resultados de una mesa en una fila por jugador: guardada, plegada o de una ronda terminada. */
 .pod-summary {

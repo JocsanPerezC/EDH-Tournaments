@@ -96,6 +96,33 @@
 .player-note--methods p {
   margin-bottom: 0.85rem;
 }
+/* En la mesa: lo que contó Life Counter; ocupa toda la fila. */
+.player-note--table {
+  --tilt: -0.2deg;
+  grid-column: 1 / -1;
+  border-color: var(--accent);
+  border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
+  background: var(--paper);
+}
+.player-note--table .battle-note__stamp {
+  color: var(--accent-text);
+}
+.player-table-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0.6rem 0 0.85rem;
+}
+.player-table-facts dt {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.player-table-facts dd {
+  margin: 0.15rem 0 0;
+  color: var(--foreground);
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
 .player-best {
   display: flex;
   flex-wrap: wrap;

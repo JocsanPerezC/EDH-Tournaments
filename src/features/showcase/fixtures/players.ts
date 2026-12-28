@@ -11,6 +11,17 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
     { method: 'combat', wins: 2, averageSeconds: 2680 },
     { method: 'noncombat', wins: 1 },
   ],
+  table: {
+    games: 6,
+    averageMulligans: 0.8,
+    firstGames: 2,
+    firstWins: 1,
+    averageSeconds: 1130,
+    outs: [
+      { reason: 'commander', count: 2 },
+      { reason: 'life', count: 1 },
+    ],
+  },
   statistics: {
     tournamentsPlayed: 4,
     roundsPlayed: 12,

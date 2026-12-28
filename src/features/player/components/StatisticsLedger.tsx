@@ -2,6 +2,7 @@ import { formatDuration } from '@/domain/timing';
 import { useTranslation } from 'react-i18next';
 import type {
   PlayerStatistics,
+  PlayerTableStatistics,
   PlayerTournamentResult,
   PlayerWinTimes,
   RecentResult,
@@ -18,6 +19,8 @@ export type PlayerStatisticsData = {
   winTimes?: PlayerWinTimes;
   /** Victorias por forma; puede faltar si la migración aún no está aplicada. */
   winMethods?: WinMethodCount[];
+  /** Solo en las propias: lo que contó Life Counter en partidas de torneo. */
+  table?: PlayerTableStatistics;
 };
 
 /** "own": "Mis estadísticas" (tú); "public": el perfil público de otra persona (tercera persona). */
@@ -30,6 +33,7 @@ export function StatisticsLedger({
   recent,
   winTimes,
   winMethods = [],
+  table,
   voice = 'own',
 }: PlayerStatisticsData & { voice?: LedgerVoice }) {
   const { t, i18n } = useTranslation();
@@ -220,8 +224,62 @@ export function StatisticsLedger({
             <WinMethodBreakdown methods={winMethods} />
           </article>
         )}
+
+        {/* Solo si alguna de sus mesas se jugó con Life Counter. */}
+        {table !== undefined && table.games > 0 && (
+          <TableNote table={table} number={winMethods.length > 0 ? 9 : 8} decimal={formatDecimal} />
+        )}
       </div>
     </section>
+  );
+}
+
+function TableNote({
+  table,
+  number,
+  decimal,
+}: {
+  table: PlayerTableStatistics;
+  number: number;
+  decimal: (value: number) => string;
+}) {
+  const { t } = useTranslation();
+  const facts = [
+    table.averageMulligans !== undefined && {
+      label: t('app.playerStatistics.tableMulligans'),
+      value: decimal(table.averageMulligans),
+    },
+    table.firstGames > 0 && {
+      label: t('app.playerStatistics.tableFirst'),
+      value: t('app.playerStatistics.tableFirstValue', {
+        wins: table.firstWins,
+        games: table.firstGames,
+      }),
+    },
+    table.averageSeconds !== undefined && {
+      label: t('app.playerStatistics.tableTime'),
+      value: formatDuration(table.averageSeconds * 1000),
+    },
+    table.outs.length > 0 && {
+      label: t('app.playerStatistics.tableOut'),
+      value: t(`app.playerStatistics.tableOuts.${table.outs[0].reason}`),
+    },
+  ].filter((fact) => fact !== false);
+  return (
+    <article className="battle-note player-note--table">
+      <div className="battle-note__stamp">
+        0{number} / {t('app.playerStatistics.table')}
+      </div>
+      <dl className="player-table-facts">
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{t('app.playerStatistics.tableHelp', { count: table.games })}</p>
+    </article>
   );
 }
 

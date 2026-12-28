@@ -114,7 +114,7 @@ export const auth = {
     privacy: {
       title: 'Política de privacidad',
       updated:
-        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 27 de diciembre de 2026',
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 28 de diciembre de 2026',
       intro:
         'Esta Política de privacidad explica cómo EDH Tournaments maneja la información personal cuando utilizas la plataforma. Es una descripción operativa de la aplicación actual y no constituye asesoría legal.',
       sections: [
@@ -131,6 +131,7 @@ export const auth = {
             'Información de inicio de sesión con Google. Si eliges iniciar sesión con Google, Supabase Auth proporciona la autenticación mediante la información básica de identidad de OpenID Connect de Google. Puede incluir el nombre, el correo y la foto de perfil facilitados por Google. EDH Tournaments utiliza esta información para crear o identificar tu cuenta y mostrar tu nombre y tu foto. No solicitamos acceso a Gmail, Google Drive, contactos, calendarios ni otros datos de Google.',
             'Contenido de torneos. Los organizadores pueden proporcionar nombres de torneos, formatos, nombres de jugadores, rondas, asignaciones de mesa, puntuaciones, eliminaciones, clasificaciones e información opcional. Los torneos públicos pueden mostrar el contenido relevante mediante su enlace público. Un organizador puede inscribir por su nombre a personas que no tienen cuenta.',
             'Mazos. Los jugadores pueden guardar el nombre, el enlace y el comandante de sus mazos y elegir con cuál participan en un torneo. El mazo elegido puede verse en la página del torneo.',
+            'Partidas de torneo con Life Counter. Si tu mesa envía su resultado desde la app Life Counter EDH Tournaments, guardamos quién lo envió, el resultado y un resumen de la partida: duración, turnos, vidas, mulligans, tiempo de cada jugador y cómo quedó fuera. Quien organiza ve el resultado; tú ves tus promedios en tus estadísticas. Se borran con el torneo.',
             'Fotos. Puedes subir una foto de perfil y, si organizas, imágenes de tus torneos, eventos y sedes. Son opcionales. Cualquier persona que tenga la dirección de una imagen puede verla, aunque el torneo, el evento o la sede sea privado.',
             'Eventos y sedes. Los organizadores pueden guardar eventos y sedes con su nombre, dirección, teléfono, sitio web y punto en el mapa. Todos los datos de una sede pública son visibles para cualquiera. La dirección y el contacto de una sede privada solo los ven quien organiza, quien participa y la administración.',
             'Ubicación del dispositivo. Solo la pedimos si pulsas un botón para usarla y tu navegador te pide permiso. En Explorar se usa en tu navegador para ordenar por distancia y no la guardamos. Si la usas para marcar una sede, ese punto se guarda como parte de la sede.',

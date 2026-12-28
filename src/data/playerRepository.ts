@@ -178,6 +178,38 @@ export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
   };
 }
 
+/** Lo que contó Life Counter en las partidas de torneo que ya guardó su organizador. */
+export type PlayerTableStatistics = {
+  games: number;
+  averageMulligans?: number;
+  /** Partidas en las que empezó primero, y cuántas de esas ganó. */
+  firstGames: number;
+  firstWins: number;
+  /** Tiempo propio por partida, en segundos. */
+  averageSeconds?: number;
+  outs: { reason: 'life' | 'commander' | 'poison'; count: number }[];
+};
+
+export async function loadPlayerTableStatistics(): Promise<PlayerTableStatistics> {
+  const { data, error } = await (await client()).rpc('get_my_table_statistics');
+  if (error) throw error;
+  const row = (data ?? {}) as Row;
+  const outs = (row.outs ?? {}) as Row;
+  const optional = (value: unknown) =>
+    value === null || value === undefined ? undefined : Number(value);
+  return {
+    games: Number(row.games ?? 0),
+    averageMulligans: optional(row.averageMulligans),
+    firstGames: Number(row.firstGames ?? 0),
+    firstWins: Number(row.firstWins ?? 0),
+    averageSeconds: optional(row.averageSeconds),
+    outs: (['life', 'commander', 'poison'] as const)
+      .map((reason) => ({ reason, count: Number(outs[reason] ?? 0) }))
+      .filter((out) => out.count > 0)
+      .sort((a, b) => b.count - a.count),
+  };
+}
+
 /** Victorias del jugador por forma; vacío si el torneo no la registra o falta la migración. */
 export async function loadPlayerWinMethods(): Promise<WinMethodCount[]> {
   const { data, error } = await (await client()).rpc('get_my_player_win_methods');

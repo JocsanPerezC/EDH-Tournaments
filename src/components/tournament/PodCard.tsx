@@ -1,6 +1,6 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
-import { Check, Equal, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
+import { Check, Equal, LoaderCircle, Pencil, RotateCcw, Smartphone, Undo2 } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod, ResultOutcome } from '@/domain/types';
 import { DEFAULT_FORMAT, winnerCounts } from '@/domain/formats';
@@ -15,16 +15,34 @@ import {
   type PodEntryErrors,
 } from '@/domain/podEntry';
 import { podSaveError } from '@/domain/podSave';
+import { reportState, reportedPod, type TableReport } from '@/domain/tableReport';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { WinMethodField } from '@/components/tournament/WinMethodField';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { PodEntryRows } from '@/components/tournament/PodEntryRows';
 import { PodOptions } from '@/components/tournament/PodOptions';
 import { PodSummary } from '@/components/tournament/PodSummary';
 import { PodTimeField } from '@/components/tournament/PodTimeField';
+import { TableReportNote, TableReportView } from '@/components/tournament/TableReportView';
 import i18n from '@/i18n';
 import { primary } from '@/components/ui/classes';
+
+const entriesOf = (pod: Pod): Record<string, PodEntryDraft> =>
+  Object.fromEntries(
+    pod.playerIds.map((playerId) => {
+      const saved = pod.results?.find((item) => item.playerId === playerId);
+      return [
+        playerId,
+        {
+          outcome: saved?.outcome,
+          points: String(saved?.points ?? 0),
+          kills: String(saved?.kills ?? 0),
+        },
+      ];
+    }),
+  );
 
 export function PodCard({
   tournamentId,
@@ -41,6 +59,8 @@ export function PodCard({
   onSave,
   onSaved,
   onDirtyChange,
+  report,
+  onReview,
 }: {
   tournamentId: string;
   roundId: string;
@@ -65,6 +85,10 @@ export function PodCard({
   onSaved?: () => void;
   /** Avisa si la mesa tiene cambios sin guardar (p. ej. para confirmar antes de cambiar de ronda). */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Lo que envió la mesa desde Life Counter, si envió algo. */
+  report?: TableReport;
+  /** La mesa se guardó con ese envío (`used`) o se descartó. */
+  onReview?: (report: TableReport, status: 'used' | 'discarded') => void;
 }) {
   const store = useContext(TournamentContext);
   const savePod = (next: Pod) =>
@@ -72,24 +96,9 @@ export function PodCard({
   // Con Supabase, "guardada" se dice cuando la base lo confirma, no al tocar Guardar.
   const tracksRemote = !onSave && supabaseConfigured;
   const remoteState = tracksRemote ? store?.podSaveState?.(pod.id) : undefined;
-  const result = (playerId: string) => pod.results?.find((item) => item.playerId === playerId);
   const done = Boolean(pod.results?.length) && podSaveError({ tracksKills }, pod) === undefined;
 
-  const [entries, setEntries] = useState<Record<string, PodEntryDraft>>(() =>
-    Object.fromEntries(
-      pod.playerIds.map((playerId) => {
-        const saved = result(playerId);
-        return [
-          playerId,
-          {
-            outcome: saved?.outcome,
-            points: String(saved?.points ?? 0),
-            kills: String(saved?.kills ?? 0),
-          },
-        ];
-      }),
-    ),
-  );
+  const [entries, setEntries] = useState<Record<string, PodEntryDraft>>(() => entriesOf(pod));
   const [errors, setErrors] = useState<Record<string, PodEntryErrors>>({});
   const [timeError, setTimeError] = useState(false);
   const [editingTime, setEditingTime] = useState(false);
@@ -100,12 +109,26 @@ export function PodCard({
   const [savedFeedback, setSavedFeedback] = useState(false);
   // Se tocó algo de la mesa desde la última vez que se guardó.
   const [dirty, setDirty] = useState(false);
+  // El envío que se está usando: al corregirlo, el formulario parte de él en vez de lo guardado.
+  const [usedReport, setUsedReport] = useState<TableReport>();
+  const [reportOpen, setReportOpen] = useState(false);
+  const reported =
+    editable && !readOnly && !usedReport
+      ? reportState(
+          { tracksKills, tracksFirstBlood, tracksWinMethod: winMethods.length > 0 },
+          pod,
+          report,
+        )
+      : undefined;
+  // Si ya se escribió algo o la mesa está guardada, lo enviado no lo tapa: se abre con un toque.
+  const showReport = reported === 'waiting' && !dirty ? true : Boolean(reported) && reportOpen;
+  const source = usedReport ? reportedPod(pod, usedReport) : pod;
   const dirtyListener = useRef(onDirtyChange);
   dirtyListener.current = onDirtyChange;
   const successMessage = useRef('');
   const formRef = useRef<HTMLFormElement>(null);
   const savedFeedbackTimer = useRef<number | undefined>(undefined);
-  const duration = podDuration({ startedAt: roundStartedAt }, pod);
+  const duration = podDuration({ startedAt: roundStartedAt }, source);
   const savedTime = duration !== undefined ? formatDuration(duration) : '';
   const winnersWithoutPoints = pod.playerIds
     .filter(
@@ -126,7 +149,7 @@ export function PodCard({
   const winnerNames = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
     winners.map((playerId) => names[playerId]),
   );
-  const savedWinMethod = pod.results?.find((item) => item.outcome === 'win')?.winMethod;
+  const savedWinMethod = source.results?.find((item) => item.outcome === 'win')?.winMethod;
   const killsMax = maxKills(pod.playerIds.length);
   const hasErrors = Object.keys(errors).length > 0;
   const detailed =
@@ -143,10 +166,12 @@ export function PodCard({
   useEffect(() => dirtyListener.current?.(dirty), [dirty]);
   useEffect(() => () => dirtyListener.current?.(false), []);
 
-  const confirmSaved = () => {
+  const confirmSaved = (sent = usedReport) => {
     setDirty(false);
     showToast(successMessage.current);
     onSaved?.();
+    if (sent) onReview?.(sent, 'used');
+    setUsedReport(undefined);
     setCollapsed(true);
     setSavedFeedback(true);
     if (savedFeedbackTimer.current) window.clearTimeout(savedFeedbackTimer.current);
@@ -154,11 +179,12 @@ export function PodCard({
   };
 
   // Espera la confirmación de Supabase: si falla, la mesa queda abierta con "Reintentar".
-  const onConfirmed = useEffectEvent(confirmSaved);
+  const onConfirmed = useEffectEvent(() => confirmSaved());
   useEffect(() => {
     if (!awaitingConfirm || remoteState === 'saving') return;
     setAwaitingConfirm(false);
     if (remoteState === undefined) onConfirmed();
+    else setCollapsed(false);
   }, [awaitingConfirm, remoteState]);
 
   const setEntry = (playerId: string, patch: Partial<PodEntryDraft>) => {
@@ -204,12 +230,12 @@ export function PodCard({
     setEditingTime(false);
     const winMethod = form.get('winMethod');
     const next: Pod = {
-      ...pod,
+      ...source,
       finishedAt:
         roundStartedAt && typedDuration !== undefined
           ? new Date(Date.parse(roundStartedAt) + typedDuration).toISOString()
           : typedTime
-            ? pod.finishedAt
+            ? source.finishedAt
             : undefined,
       results: pod.playerIds.map((playerId) => {
         const entry = entries[playerId];
@@ -226,6 +252,11 @@ export function PodCard({
         };
       }),
     };
+    submit(next);
+  }
+
+  /** Guarda la mesa; dice si se pudo enviar. */
+  function submit(next: Pod, sent = usedReport) {
     const message = savePod(next) ?? i18n.t('app.tournament.results');
     const validationMessages = [
       i18n.t('app.messages.completeResults'),
@@ -234,18 +265,43 @@ export function PodCard({
     ];
     if (validationMessages.includes(message)) {
       showToast(message, true);
-      return;
+      return false;
     }
     successMessage.current = message;
     if (tracksRemote) setAwaitingConfirm(true);
-    else confirmSaved();
+    else confirmSaved(sent);
+    return true;
   }
+
+  /** Pasa a la mesa lo que se envió, para guardarlo o corregirlo. */
+  const takeReport = (sent: TableReport) => {
+    setUsedReport(sent);
+    setReportOpen(false);
+    setEntries(entriesOf(reportedPod(pod, sent)));
+    setErrors({});
+    setPerPlayer(false);
+  };
+  const confirmReport = (sent: TableReport) => {
+    takeReport(sent);
+    // Queda plegada mientras se guarda; si falla, se abre con «Reintentar».
+    setCollapsed(submit(reportedPod(pod, sent), sent));
+  };
+  const editReport = (sent: TableReport) => {
+    takeReport(sent);
+    setDirty(true);
+    setCollapsed(false);
+  };
 
   const statusChip =
     remoteState === 'saving' ? (
       <span className="pod-status pod-status--saving" role="status">
         <LoaderCircle aria-hidden className="action-feedback-button__loader" />
         {i18n.t('app.tournament.saveStatus.saving')}
+      </span>
+    ) : showReport ? (
+      <span className="pod-status pod-status--reported">
+        <Smartphone aria-hidden />
+        {i18n.t('app.tournament.tableReport.waiting')}
       </span>
     ) : editable && done && remoteState !== 'failed' ? (
       <span className="pod-status pod-status--done">
@@ -257,15 +313,31 @@ export function PodCard({
   return (
     <div
       id={`pod-${pod.id}`}
-      className={`game-table${editable && done ? ' game-table--done' : ''}${
-        savedFeedback ? ' game-table--saved' : ''
-      }`}
+      className={`game-table${
+        showReport ? ' game-table--reported' : editable && done ? ' game-table--done' : ''
+      }${savedFeedback ? ' game-table--saved' : ''}`}
     >
       <div className="game-table__head">
         <h4>{i18n.t('app.common.table', { number: pod.number })}</h4>
         <div className="game-table__tools">
           {statusChip}
-          {editable && !collapsed && !readOnly && (
+          {showReport && report && (
+            <ActionMenu
+              label={i18n.t('app.tournament.tableOptions', { number: pod.number })}
+              className="app-button app-button--icon app-button--quiet"
+              actions={[
+                {
+                  label: i18n.t('app.tournament.tableReport.discard'),
+                  icon: Undo2,
+                  onSelect: () => {
+                    setReportOpen(false);
+                    onReview?.(report, 'discarded');
+                  },
+                },
+              ]}
+            />
+          )}
+          {editable && !collapsed && !readOnly && !showReport && (
             <PodOptions
               number={pod.number}
               detailed={detailed}
@@ -276,15 +348,31 @@ export function PodCard({
           )}
         </div>
       </div>
-      {(!editable || collapsed) && duration !== undefined && (
+      {showReport && report && (
+        <TableReportView
+          report={report}
+          pod={pod}
+          names={names}
+          roundStartedAt={roundStartedAt}
+          tracksKills={tracksKills}
+          tracksFirstBlood={tracksFirstBlood}
+          showWinMethod={winMethods.length > 0}
+          onConfirm={() => confirmReport(report)}
+          onEdit={() => editReport(report)}
+        />
+      )}
+      {reported && !showReport && (
+        <TableReportNote saved={reported === 'different'} onOpen={() => setReportOpen(true)} />
+      )}
+      {(!editable || collapsed) && !showReport && duration !== undefined && (
         <p className="pod-time">
           {i18n.t('app.tournament.finishedIn', { time: formatDuration(duration) })}
         </p>
       )}
-      {(!editable || collapsed) && (
+      {(!editable || collapsed) && !showReport && (
         <>
           <PodSummary
-            pod={pod}
+            pod={source}
             names={names}
             tracksKills={tracksKills}
             tracksFirstBlood={tracksFirstBlood}
@@ -294,7 +382,7 @@ export function PodCard({
             <Button
               type="button"
               variant="outline"
-              disabled={readOnly}
+              disabled={readOnly || remoteState === 'saving'}
               className="app-button app-button--secondary pod-summary__edit"
               onClick={() => setCollapsed(false)}
             >
@@ -305,7 +393,10 @@ export function PodCard({
         </>
       )}
       {editable && !collapsed && (
+        // Lo escrito se conserva mientras se mira lo que envió la mesa.
         <form
+          key={usedReport?.reportedAt}
+          style={showReport ? { display: 'none' } : undefined}
           ref={formRef}
           onSubmit={save}
           onChange={() => setDirty(true)}
@@ -313,7 +404,7 @@ export function PodCard({
           className="pod-form"
         >
           <PodEntryRows
-            pod={pod}
+            pod={source}
             names={names}
             entries={entries}
             errors={errors}

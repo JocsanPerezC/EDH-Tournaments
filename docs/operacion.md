@@ -70,40 +70,41 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 
 ### Migraciones
 
-`supabase/migrations/` parte de seis archivos temáticos (esquema, cuentas y roles, torneos, invitaciones, perfil y seguridad) que consolidan el historial anterior; ver [ADR 0004](decisions/0004-consolidacion-de-migraciones.md). Las migraciones aplicadas no se editan: cada cambio va en una migración nueva y fechada. Al 2026-12-25 todas las de la tabla están aplicadas en producción; las notas de abajo sirven para montar otro entorno. El esquema resultante está en [base-de-datos.md](base-de-datos.md). Las posteriores se aplican con `npx supabase db push` o pegándolas **en orden** en el SQL Editor:
+`supabase/migrations/` parte de seis archivos temáticos (esquema, cuentas y roles, torneos, invitaciones, perfil y seguridad) que consolidan el historial anterior; ver [ADR 0004](decisions/0004-consolidacion-de-migraciones.md). Las migraciones aplicadas no se editan: cada cambio va en una migración nueva y fechada. Al 2026-12-28 todas las de la tabla están aplicadas en producción; las notas de abajo sirven para montar otro entorno. El esquema resultante está en [base-de-datos.md](base-de-datos.md). Las posteriores se aplican con `npx supabase db push` o pegándolas **en orden** en el SQL Editor:
 
-| Migración                                        | Agrega                                 |
-| ------------------------------------------------ | -------------------------------------- |
-| `20261030120000_apodo_de_jugador`                | Apodo público.                         |
-| `20261030130000_historial_de_jugador`            | Historial del jugador.                 |
-| `20261102120000_desempates_de_clasificacion`     | Desempates de la clasificación.        |
-| `20261102130000_tiempo_de_mesa`                  | Tiempo en que terminó cada mesa.       |
-| `20261102140000_tiempos_de_jugador`              | Tiempos de victoria del jugador.       |
-| `20261102150000_cierre_automatico_de_torneos`    | Cierre automático de rondas y torneos. |
-| `20261102160000_mazos`                           | Mis mazos.                             |
-| `20261102170000_mazo_por_torneo`                 | Mazo por inscripción.                  |
-| `20261102180000_permisos_de_perfil`              | Permisos de columnas del perfil.       |
-| `20261117120000_reglas_de_partida`               | Reglas de kills y primera sangre.      |
-| `20261117130000_endurecer_registro`              | Registro endurecido.                   |
-| `20261126120000_consola_admin`                   | Consola de administración.             |
-| `20261127120000_borrar_torneo_sin_scoring_rules` | Arreglo al borrar torneos.             |
-| `20261128120000_forma_de_victoria`               | Regla de forma de victoria.            |
-| `20261128130000_formas_de_victoria_del_jugador`  | Formas de victoria del jugador.        |
-| `20261128140000_reglas_del_torneo`               | Bracket máximo y etiquetas.            |
-| `20261129130000_perfil_publico`                  | Perfil público del jugador.            |
-| `20261201120000_actividad_completa`              | Actividad completa en Administración.  |
-| `20261223120000_eventos`                         | Eventos y jornadas automáticas.        |
-| `20261224120000_sedes`                           | Sedes por organizador.                 |
-| `20261225120000_directorio_de_sedes`             | Sedes públicas y nombres por jornada.  |
-| `20261226120000_nombre_por_fecha`                | Jornadas «Fecha 6 de 8».               |
-| `20261227120000_eliminar_evento`                 | Eliminar eventos finalizados.          |
-| `20261228120000_imagen_de_evento`                | Imagen o cartel del evento.            |
-| `20261229120000_idioma_del_evento`               | Nombre de jornada en español o inglés. |
-| `20261230120000_pais_de_la_sede`                 | País de cada sede y región opcional.   |
-| `20261231120000_eventos_en_administracion`       | Eventos y sedes en Administración.     |
-| `20261231130000_eventos_del_jugador`             | Mis eventos en las estadísticas.       |
-| `20270101120000_cerrar_tarea_de_torneos`         | Cierra una tarea interna a la API.     |
-| `20270102120000_errores_de_la_app`               | Errores de la app en Administración.   |
+| Migración                                        | Agrega                                  |
+| ------------------------------------------------ | --------------------------------------- |
+| `20261030120000_apodo_de_jugador`                | Apodo público.                          |
+| `20261030130000_historial_de_jugador`            | Historial del jugador.                  |
+| `20261102120000_desempates_de_clasificacion`     | Desempates de la clasificación.         |
+| `20261102130000_tiempo_de_mesa`                  | Tiempo en que terminó cada mesa.        |
+| `20261102140000_tiempos_de_jugador`              | Tiempos de victoria del jugador.        |
+| `20261102150000_cierre_automatico_de_torneos`    | Cierre automático de rondas y torneos.  |
+| `20261102160000_mazos`                           | Mis mazos.                              |
+| `20261102170000_mazo_por_torneo`                 | Mazo por inscripción.                   |
+| `20261102180000_permisos_de_perfil`              | Permisos de columnas del perfil.        |
+| `20261117120000_reglas_de_partida`               | Reglas de kills y primera sangre.       |
+| `20261117130000_endurecer_registro`              | Registro endurecido.                    |
+| `20261126120000_consola_admin`                   | Consola de administración.              |
+| `20261127120000_borrar_torneo_sin_scoring_rules` | Arreglo al borrar torneos.              |
+| `20261128120000_forma_de_victoria`               | Regla de forma de victoria.             |
+| `20261128130000_formas_de_victoria_del_jugador`  | Formas de victoria del jugador.         |
+| `20261128140000_reglas_del_torneo`               | Bracket máximo y etiquetas.             |
+| `20261129130000_perfil_publico`                  | Perfil público del jugador.             |
+| `20261201120000_actividad_completa`              | Actividad completa en Administración.   |
+| `20261223120000_eventos`                         | Eventos y jornadas automáticas.         |
+| `20261224120000_sedes`                           | Sedes por organizador.                  |
+| `20261225120000_directorio_de_sedes`             | Sedes públicas y nombres por jornada.   |
+| `20261226120000_nombre_por_fecha`                | Jornadas «Fecha 6 de 8».                |
+| `20261227120000_eliminar_evento`                 | Eliminar eventos finalizados.           |
+| `20261228120000_imagen_de_evento`                | Imagen o cartel del evento.             |
+| `20261229120000_idioma_del_evento`               | Nombre de jornada en español o inglés.  |
+| `20261230120000_pais_de_la_sede`                 | País de cada sede y región opcional.    |
+| `20261231120000_eventos_en_administracion`       | Eventos y sedes en Administración.      |
+| `20261231130000_eventos_del_jugador`             | Mis eventos en las estadísticas.        |
+| `20270101120000_cerrar_tarea_de_torneos`         | Cierra una tarea interna a la API.      |
+| `20270102120000_errores_de_la_app`               | Errores de la app en Administración.    |
+| `20270116120000_resultados_de_mesa`              | Resultados enviados desde Life Counter. |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -120,6 +121,8 @@ Para mostrar «Mis eventos» en las estadísticas del jugador, ejecuta `20261231
 Para recibir los errores de la app en Administración → Errores, ejecuta `20270102120000_errores_de_la_app.sql`. Hasta entonces la app funciona igual, pero los fallos no se guardan. El código publicado está comprimido: para ubicar una línea del detalle técnico, usa el commit que incluye «Copiar detalle».
 
 Para Amigos, ejecuta `20270115120000_amigos.sql` antes de publicar la versión que los incluye. Los perfiles que eran privados pasan a «Mis amigos»; los públicos siguen públicos. Comprueba que `/amigos` abre y que un perfil ajeno sale como «Perfil privado» hasta que se aceptan.
+
+Para recibir los resultados que envían las mesas desde Life Counter, ejecuta `20270116120000_resultados_de_mesa.sql`. Hasta entonces Rondas funciona igual, sin el aviso «Por confirmar» ([decisión 0020](decisions/0020-resultados-enviados-por-la-mesa.md)).
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

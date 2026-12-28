@@ -39,6 +39,7 @@ import {
 import {
   podComplete,
   podEmpty,
+  podReport,
   podPartial,
   roundActive,
   roundCompleted,
@@ -183,6 +184,24 @@ export function TournamentSection() {
                 readOnly={false}
                 editable
                 roundStartedAt={roundActive.startedAt}
+              />
+            </div>
+            <div className="grid content-start gap-2">
+              <small className="showcase-note m-0">
+                {t('app.tournament.tableReport.waiting')} · Life Counter
+              </small>
+              <PodCard
+                tournamentId={showcaseTournament.id}
+                roundId={roundActive.id}
+                pod={{ ...podEmpty, id: 'pod-reported' }}
+                names={showcaseNames}
+                readOnly={false}
+                editable
+                roundStartedAt={roundActive.startedAt}
+                tracksFirstBlood
+                winMethods={['combat', 'combo']}
+                report={podReport}
+                onSave={() => t('app.tournament.saveStatus.saved')}
               />
             </div>
             {['Dual Commander', 'Archenemy'].map((format) => (

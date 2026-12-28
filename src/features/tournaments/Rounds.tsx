@@ -2,8 +2,12 @@ import { useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
+import { reportState, type TableReport } from '@/domain/tableReport';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
+import { useTableReports } from '@/features/tournaments/useTableReports';
+import { supabaseConfigured } from '@/lib/supabase/client';
+import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -59,6 +63,25 @@ export function Rounds() {
     ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
     : -1;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
+  const { reports, review } = useTableReports(
+    tournament.id,
+    supabaseConfigured && !finished && selectedRound?.status === 'activa',
+  );
+  const reportOf = (podId: string) => reports.find((report) => report.podId === podId);
+  const reportCount = (selectedRound?.pods ?? []).filter(
+    (pod) => reportState(tournament, pod, reportOf(pod.id)) === 'waiting',
+  ).length;
+  const reviewReport = (report: TableReport, status: 'used' | 'discarded') =>
+    review(report, status).then(
+      () => {
+        if (status === 'discarded') showToast(i18n.t('app.tournament.tableReport.discarded'));
+      },
+      () => {
+        // Si la mesa ya se guardó con él, no hace falta avisar: deja de salir por ser igual.
+        if (status === 'discarded')
+          showToast(i18n.t('app.tournament.tableReport.discardFailed'), true);
+      },
+    );
   const canReopen =
     selectedRound !== undefined && reopenRoundError(tournament, selectedRound) === undefined;
   const say = (text: string, error = false) => setMessage({ text, error });
@@ -199,6 +222,7 @@ export function Rounds() {
             round={selectedRound}
             publicSlug={tournament.publicSlug}
             pendingCount={pending.length}
+            reportCount={reportCount}
             canReopen={canReopen}
             justChanged={roundStatusFeedback === selectedRound.id}
             onReopen={() => setRoundToReopen(selectedRound)}
@@ -255,6 +279,8 @@ export function Rounds() {
                   format={tournament.format}
                   onSaved={() => setMessage(undefined)}
                   onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
+                  report={reportOf(pod.id)}
+                  onReview={(report, status) => void reviewReport(report, status)}
                 />
               ),
             )}

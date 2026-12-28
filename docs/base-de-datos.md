@@ -1,15 +1,16 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 49 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 50 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
-Revisado el 2026-12-25 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
+Revisado el 2026-12-28 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
 ## Mapa
 
 ```text
 auth.users ─ profiles ─┬─ tournaments ─┬─ players ──────── decks (copia del mazo elegido)
                        │               ├─ rounds ─ pods ─┬─ pod_players
-                       │               │                 └─ pod_results
+                       │               │                 ├─ pod_results
+                       │               │                 └─ pod_reports (lo que envió la mesa)
                        │               └─ tournament_join_links
                        ├─ venues ─ events ─┬─ tournaments (una por jornada)
                        │                   └─ event_exceptions
@@ -43,6 +44,7 @@ Todas tienen RLS activada.
 | `pods`                  | Mesas y la hora en que terminaron (`finished_at`).                                                                                                                                 |
 | `pod_players`           | Quién se sienta en cada mesa.                                                                                                                                                      |
 | `pod_results`           | Resultado por jugador: puntos, kills, primera sangre y forma de victoria.                                                                                                          |
+| `pod_reports`           | Lo que envió la mesa desde Life Counter: resultado, resumen de la partida, quién lo envió y si ya se usó (`pending`, `used`, `discarded`). No cuenta hasta guardar la mesa.        |
 | `tournament_join_links` | Invitación del torneo: token del enlace y código corto; `revoked_at` si se anuló.                                                                                                  |
 
 ### Eventos y sedes
@@ -71,20 +73,21 @@ Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_ac
 
 ## Quién puede qué
 
-| Datos                                     | Dueño                                         | `admin` | `super_admin`                                         | Sin sesión u otras cuentas                                           |
-| ----------------------------------------- | --------------------------------------------- | ------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| `profiles`                                | Lee; cambia nombre, apodo, foto y visibilidad | Lee     | Lee; el resto por Edge Function                       | Nada; solo lo que devuelven `get_public_profile` y `get_player_card` |
-| `tournaments`                             | Todo sobre los suyos                          | Lee     | Todo                                                  | Fila de los públicos; el resto por `get_public_tournament`           |
-| `players`, `rounds`, `pods`, `pod_*`      | Todo en sus torneos                           | Lee     | Todo                                                  | Nada directo                                                         |
-| `events`, `event_exceptions`              | Lee; cambia por RPC                           | Lee     | Lee; oculta, quita la imagen y corrige textos por RPC | Por `get_event` y `list_events`                                      |
-| `venues`                                  | Todo sobre las suyas                          | Lee     | Lee y corrige; oculta por RPC                         | Las públicas, por `list_public_venues` y `get_public_venue`          |
-| `decks`                                   | Todo sobre los suyos                          | —       | —                                                     | Nada                                                                 |
-| `friendships`                             | Las suyas, por RPC                            | —       | —                                                     | Nada; un rechazo no se le dice a quien envió la solicitud            |
-| `tournament_join_links`                   | Por RPC                                       | —       | Por RPC                                               | Solo con el token o el código                                        |
-| `admin_audit_log`                         | —                                             | Lee     | Lee                                                   | Nada                                                                 |
-| `app_errors`                              | —                                             | —       | Lee y resuelve                                        | Solo envía, con `report_app_error`                                   |
-| `feedback`                                | —                                             | —       | Lee, marca como atendido y borra                      | Solo envía, con `send_feedback`                                      |
-| `login_accesses`, `failed_login_attempts` | —                                             | —       | Por Edge Function o RPC                               | Nada                                                                 |
+| Datos                                                     | Dueño                                         | `admin` | `super_admin`                                         | Sin sesión u otras cuentas                                           |
+| --------------------------------------------------------- | --------------------------------------------- | ------- | ----------------------------------------------------- | -------------------------------------------------------------------- |
+| `profiles`                                                | Lee; cambia nombre, apodo, foto y visibilidad | Lee     | Lee; el resto por Edge Function                       | Nada; solo lo que devuelven `get_public_profile` y `get_player_card` |
+| `tournaments`                                             | Todo sobre los suyos                          | Lee     | Todo                                                  | Fila de los públicos; el resto por `get_public_tournament`           |
+| `players`, `rounds`, `pods`, `pod_players`, `pod_results` | Todo en sus torneos                           | Lee     | Todo                                                  | Nada directo                                                         |
+| `pod_reports`                                             | Lee y revisa, por RPC                         | —       | Por RPC                                               | Nada; quien juega la mesa solo envía, por RPC                        |
+| `events`, `event_exceptions`                              | Lee; cambia por RPC                           | Lee     | Lee; oculta, quita la imagen y corrige textos por RPC | Por `get_event` y `list_events`                                      |
+| `venues`                                                  | Todo sobre las suyas                          | Lee     | Lee y corrige; oculta por RPC                         | Las públicas, por `list_public_venues` y `get_public_venue`          |
+| `decks`                                                   | Todo sobre los suyos                          | —       | —                                                     | Nada                                                                 |
+| `friendships`                                             | Las suyas, por RPC                            | —       | —                                                     | Nada; un rechazo no se le dice a quien envió la solicitud            |
+| `tournament_join_links`                                   | Por RPC                                       | —       | Por RPC                                               | Solo con el token o el código                                        |
+| `admin_audit_log`                                         | —                                             | Lee     | Lee                                                   | Nada                                                                 |
+| `app_errors`                                              | —                                             | —       | Lee y resuelve                                        | Solo envía, con `report_app_error`                                   |
+| `feedback`                                                | —                                             | —       | Lee, marca como atendido y borra                      | Solo envía, con `send_feedback`                                      |
+| `login_accesses`, `failed_login_attempts`                 | —                                             | —       | Por Edge Function o RPC                               | Nada                                                                 |
 
 Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`), `is_super_admin()` e `is_tournament_owner(id)`. Un rol sin confirmar (`role_locked = false`) no puede organizar ni inscribirse.
 
@@ -92,18 +95,19 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 
 `anon` marca las que se pueden llamar sin sesión porque alimentan páginas públicas o el registro. Las demás piden una sesión o, sin ella, no devuelven nada.
 
-| Área              | Funciones                                                                                                                                                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Páginas públicas  | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                        |
-| Registro y cuenta | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                      |
-| Torneos           | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`                                                                                                                |
-| Invitaciones      | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
-| Jugador           | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
-| Amigos            | `get_my_friends`, `count_friend_requests`, `get_player_card`, `send_friend_request`, `answer_friend_request`, `cancel_friend_request`, `remove_friend`                                                                  |
-| Eventos y sedes   | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_public_tournaments`, `list_venue_areas`                                                                |
-| Administración    | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
-| Errores           | `report_app_error` (anon)                                                                                                                                                                                               |
-| Comentarios       | `send_feedback` (anon)                                                                                                                                                                                                  |
+| Área                  | Funciones                                                                                                                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Páginas públicas      | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                        |
+| Registro y cuenta     | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                      |
+| Torneos               | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`                                                                                                                |
+| Invitaciones          | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
+| Jugador               | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
+| Resultados de la mesa | `get_table_reports`, `review_table_report` (quien organiza), `get_my_table_statistics` (jugador); la app Life Counter usa `get_my_tournament_table` y `send_table_report`                                               |
+| Amigos                | `get_my_friends`, `count_friend_requests`, `get_player_card`, `send_friend_request`, `answer_friend_request`, `cancel_friend_request`, `remove_friend`                                                                  |
+| Eventos y sedes       | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_public_tournaments`, `list_venue_areas`                                                                |
+| Administración        | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
+| Errores               | `report_app_error` (anon)                                                                                                                                                                                               |
+| Comentarios           | `send_feedback` (anon)                                                                                                                                                                                                  |
 
 Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
 

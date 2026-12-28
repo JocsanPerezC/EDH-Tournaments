@@ -1,4 +1,4 @@
-import { Check, ExternalLink, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, ExternalLink, RotateCcw, Smartphone, Trash2 } from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { Badge } from '@/components/ui/Badge';
@@ -10,6 +10,7 @@ export function RoundSheetHead({
   round,
   publicSlug,
   pendingCount,
+  reportCount,
   canReopen,
   justChanged,
   onReopen,
@@ -19,6 +20,8 @@ export function RoundSheetHead({
   publicSlug: string;
   /** Mesas sin resultado. */
   pendingCount: number;
+  /** Mesas que enviaron su resultado y falta confirmarlo. */
+  reportCount: number;
   canReopen: boolean;
   /** Acaba de cambiar de estado: muestra la confirmación. */
   justChanged: boolean;
@@ -51,6 +54,14 @@ export function RoundSheetHead({
             })}
           </span>
         )}
+        <span role="status">
+          {reportCount > 0 && (
+            <span className="round-progress round-progress--reports">
+              <Smartphone size={15} aria-hidden />
+              {i18n.t('app.tournament.tableReport.count', { count: reportCount })}
+            </span>
+          )}
+        </span>
         {justChanged && <Check className="round-status-feedback__check" size={18} aria-hidden />}
       </div>
       <ActionMenu

@@ -1,3 +1,4 @@
+import type { TableReport } from '@/domain/tableReport';
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
 import { standings } from '@/domain/scoring';
 
@@ -60,6 +61,24 @@ export const podComplete: Pod = {
 };
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+/** Lo que envió la mesa 1 desde Life Counter, sin confirmar. */
+export const podReport: TableReport = {
+  podId: 'pod-reported',
+  reporter: 'Bruno',
+  finishedAt: minutesAgo(2),
+  reportedAt: minutesAgo(2),
+  corrected: false,
+  status: 'pending',
+  results: tableA.map((playerId, index) => ({
+    playerId,
+    points: index ? 1 : 3,
+    kills: index ? 0 : 2,
+    firstBlood: !index,
+    outcome: index ? 'loss' : 'win',
+    winMethod: index ? undefined : 'combo',
+  })),
+};
 
 export const roundCompleted: Round = {
   id: 'round-1',

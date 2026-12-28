@@ -6,19 +6,21 @@ import {
   loadRecentResults,
   loadPlayerWinMethods,
   loadPlayerWinTimes,
+  loadPlayerTableStatistics,
 } from '@/data/playerRepository';
 
 /** Lo que falla queda sin valor: cada pestaña muestra lo que sí llegó. */
 async function loadAll() {
-  const [statistics, history, recent, winTimes, winMethods, events] = await Promise.all([
+  const [statistics, history, recent, winTimes, winMethods, events, table] = await Promise.all([
     loadPlayerStatistics().catch(() => undefined),
     loadPlayerTournamentResults().catch(() => undefined),
     loadRecentResults().catch(() => []),
     loadPlayerWinTimes().catch(() => undefined),
     loadPlayerWinMethods().catch(() => undefined),
     loadPlayerEvents().catch(() => []),
+    loadPlayerTableStatistics().catch(() => undefined),
   ]);
-  return { statistics, history, recent, winTimes, winMethods, events };
+  return { statistics, history, recent, winTimes, winMethods, events, table };
 }
 
 export type PlayerRecord = Awaited<ReturnType<typeof loadAll>>;

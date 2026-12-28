@@ -112,7 +112,7 @@ export const auth = {
     closeTab: 'Close tab',
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective date: September 22, 2026. Last updated: December 27, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 28, 2026',
       intro:
         'This Privacy Policy explains how EDH Tournaments handles personal information when you use the platform. It is an operational description of the current application and is not legal advice.',
       sections: [
@@ -129,6 +129,7 @@ export const auth = {
             'Google Sign-In information. When you choose Google Sign-In, authentication is provided through Supabase Auth using Google’s basic OpenID Connect identity information. This may include the name, email address, and profile photo supplied by Google. EDH Tournaments uses the information to create or identify your account and display your name and photo. We do not request access to Gmail, Google Drive, contacts, calendars, or other Google data.',
             'Tournament content. Organizers may provide tournament names, formats, player names, rounds, table assignments, scores, kills, standings, and optional tournament information. Public tournaments can make the relevant tournament content available through their public link. An organizer can register people who do not have an account by name.',
             'Decks. Players can save the name, link, and commander of their decks and choose which one they play in a tournament. The chosen deck may be visible on the tournament page.',
+            'Tournament games with Life Counter. If your table sends its result from the Life Counter EDH Tournaments app, we store who sent it, the result, and a summary of the game: length, turns, life totals, mulligans, each player’s time, and how they went out. The organizer sees the result; you see your averages in your statistics. They are deleted with the tournament.',
             'Photos. You can upload a profile photo and, if you organize, images for your tournaments, events, and venues. They are optional. Anyone who has an image’s address can view it, even if the tournament, event, or venue is private.',
             'Events and venues. Organizers can save events and venues with their name, address, phone number, website, and map location. All the details of a public venue are visible to anyone. The address and contact details of a private venue are only visible to its organizer, participants, and administrators.',
             'Device location. We only ask for it if you press a button that uses it, and your browser asks for your permission. In Explore it is used in your browser to sort by distance and we do not store it. If you use it to place a venue, that point is saved as part of the venue.',
