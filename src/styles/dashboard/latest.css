@@ -1,0 +1,66 @@
+/* «Lo último» en el Inicio del jugador: una sede, un evento y un torneo. */
+.latest-list {
+  margin: 0;
+  padding: 0;
+  border-radius: 1.25rem 0.5rem 1.25rem 0.5rem;
+  box-shadow: var(--app-shadow-sm);
+  list-style: none;
+}
+.latest-list li + li {
+  border-top: 1px solid var(--border);
+}
+.latest-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.latest-row:hover {
+  background: var(--pastel-butter);
+}
+.latest-row:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.latest-row > svg {
+  transition: transform 150ms ease;
+}
+.latest-row:hover > svg {
+  transform: translateX(3px);
+}
+.latest-row__mark {
+  display: grid;
+  height: 3rem;
+  place-items: center;
+  border-radius: 0.9rem 0.4rem 0.9rem 0.4rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.latest-row > .card-art {
+  width: 2.6rem;
+  aspect-ratio: 5 / 7;
+  justify-self: center;
+  border: 2px solid #111;
+  border-radius: 0.35rem;
+}
+.latest-row__text {
+  display: grid;
+  gap: 0.1rem;
+  overflow-wrap: anywhere;
+}
+.latest-row__text small {
+  color: var(--accent-text);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.latest-row__text strong {
+  font-size: var(--app-title-sm);
+  line-height: 1.25;
+}
+.latest-row__text > span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}

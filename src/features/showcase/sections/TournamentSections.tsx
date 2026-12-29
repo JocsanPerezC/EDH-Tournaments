@@ -26,6 +26,9 @@ import { OverviewBoard } from '@/features/tournaments/Overview';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
+import { organizerHistory } from '@/domain/organizerHistory';
+import { HostedHistory } from '@/features/profile/components/OrganizerHistory';
+import { OwnProfileView } from '@/features/profile/ProfilePage';
 import { PublicProfileView } from '@/features/public/PublicProfilePage';
 import { CounterPage } from '@/features/counter/CounterPage';
 import {
@@ -65,7 +68,7 @@ import {
   showcaseOrganizerTournaments,
   showcaseStatistics,
 } from '@/features/showcase/fixtures/organizer';
-import { showcaseLeague } from '@/features/showcase/fixtures/events';
+import { showcaseEventDetail, showcaseLeague } from '@/features/showcase/fixtures/events';
 import { noop } from '@/features/showcase/sections/noop';
 
 export function MetricsSection() {
@@ -393,6 +396,7 @@ export function StatisticsSection() {
         'BattleGlyphs · src/components/tournament/BattleGlyphs.tsx',
         'StatisticsLedger · src/features/player/components/StatisticsLedger.tsx',
         'OrganizerStatisticsLedger · src/components/statistics/OrganizerStatisticsLedger.tsx',
+        'HostedHistory · src/features/profile/components/OrganizerHistory.tsx',
         'PublicProfileView · src/features/public/PublicProfilePage.tsx',
       ]}
     >
@@ -428,6 +432,26 @@ export function StatisticsSection() {
         <div className="organizer-statistics">
           <OrganizerStatisticsLedger tournaments={showcaseLeague} />
         </div>
+      </Variant>
+      <Variant label="HostedHistory">
+        <HostedHistory
+          entries={organizerHistory(
+            [...showcaseOrganizerTournaments, ...showcaseEventDetail.tournaments],
+            [{ ...showcaseEventDetail, status: 'ended' }],
+          )}
+        />
+      </Variant>
+      <Variant label={`OwnProfileView · ${t('app.profile.roles.organizer')}`}>
+        <OwnProfileView
+          nickname="Organizador demo"
+          memberSince="2026-10-08T00:00:00Z"
+          statistics={
+            <div className="organizer-statistics">
+              <OrganizerStatisticsLedger tournaments={showcaseOrganizerTournaments} />
+            </div>
+          }
+          history={<HostedHistory entries={organizerHistory(showcaseOrganizerTournaments, [])} />}
+        />
       </Variant>
       <Variant label="StatisticsLedger">
         <StatisticsLedger name="Ana Rojas" {...showcasePlayerStatistics} />

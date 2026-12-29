@@ -1015,6 +1015,40 @@ export type Database = {
           },
         ];
       };
+      venue_follows: {
+        Row: {
+          created_at: string;
+          profile_id: string;
+          venue_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          profile_id: string;
+          venue_id: string;
+        };
+        Update: {
+          created_at?: string;
+          profile_id?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_follows_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'venue_follows_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       venues: {
         Row: {
           address: string;
@@ -1203,6 +1237,7 @@ export type Database = {
         Returns: string;
       };
       get_event: { Args: { event_id: string }; Returns: Json };
+      get_followed_venues: { Args: Record<PropertyKey, never>; Returns: Json };
       get_joinable_tournament: {
         Args: { p_token: string };
         Returns: {
@@ -1214,6 +1249,7 @@ export type Database = {
       };
       get_my_events: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_friends: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_last_event: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_player_statistics: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1314,6 +1350,7 @@ export type Database = {
         Args: { p_tournament_id: string };
         Returns: string;
       };
+      get_venue_followers: { Args: Record<PropertyKey, never>; Returns: Json };
       is_active_player: { Args: { p_id: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_nickname_available: { Args: { candidate: string }; Returns: boolean };
@@ -1411,6 +1448,10 @@ export type Database = {
       set_tournament_winners_image: {
         Args: { path: string; tournament_id: string };
         Returns: string;
+      };
+      set_venue_follow: {
+        Args: { p_follow: boolean; p_venue_id: string };
+        Returns: boolean;
       };
       tournament_deck_locked: {
         Args: { p_tournament_id: string };

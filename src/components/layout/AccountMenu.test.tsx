@@ -49,7 +49,7 @@ describe('Menú de la cuenta', () => {
     closed();
   });
 
-  it('cada rol ve lo suyo: Perfil y Amigos son de quien juega', () => {
+  it('cada rol ve lo suyo: Amigos es de quien juega', () => {
     const links = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     const { unmount } = setup(false, true);
     fireEvent.click(screen.getByRole('button'));
@@ -57,8 +57,8 @@ describe('Menú de la cuenta', () => {
     unmount();
     setup();
     fireEvent.click(screen.getByRole('button'));
-    expect(links()).not.toContain('/amigos');
-    expect(links()).not.toContain('/perfil');
+    // Sus sedes ya están en el sidebar.
+    expect(links()).toEqual(['/perfil', '/configuracion', '/fuera']);
   });
 
   it('contraído conserva un nombre accesible con el rol', () => {

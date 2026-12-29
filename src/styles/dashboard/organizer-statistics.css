@@ -63,16 +63,12 @@
   color: var(--ink-soft);
   font-size: var(--app-text-md);
 }
+.organizer-statistics__scope {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
 /* Asistencia: una barra por torneo, proporcional al que reunió más gente. */
-.organizer-statistics .dashboard-board__header {
-  flex-wrap: wrap;
-}
-/* En celular el encabezado es una columna: el título queda a la izquierda (responsive.css). */
-@media (min-width: 761px) {
-  .organizer-statistics .dashboard-board__header {
-    align-items: center;
-  }
-}
 .player-history .organizer-attendance {
   gap: 0;
   border: 1.5px solid var(--border-strong);

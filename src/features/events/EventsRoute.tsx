@@ -5,6 +5,7 @@ import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
 import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
+import { useVenueFollows } from '@/components/venues/useVenueFollows';
 import { listPublicVenues } from '@/data/venueRepository';
 import { listPublicTournaments } from '@/data/publicTournamentRepository';
 import type { PublicTournament } from '@/domain/publicTournaments';
@@ -94,6 +95,7 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
   const [detail, setDetail] = useState<EventDetail>();
   const [loading, setLoading] = useState(!creating);
   const [failure, setFailure] = useState('');
+  const { ready: followsReady, follows } = useVenueFollows(mode === 'explore');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -293,7 +295,7 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
             <p role="alert" className="app-inline-error">
               {t(failure)}
             </p>
-          ) : loading ? (
+          ) : loading || !followsReady ? (
             <Loading />
           ) : detail && mode === 'manage' ? (
             <EventDesk
@@ -309,7 +311,12 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
           ) : (
             events &&
             (mode === 'explore' ? (
-              <EventExplorer events={events} venues={venues} tournaments={published} />
+              <EventExplorer
+                events={events}
+                venues={venues}
+                tournaments={published}
+                follows={follows}
+              />
             ) : (
               <EventCards events={events} />
             ))

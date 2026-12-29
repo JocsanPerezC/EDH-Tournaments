@@ -1,6 +1,6 @@
 import { playerEvents } from '@/domain/eventStandings';
 import type { PlayerStatisticsData } from '@/features/player/components/StatisticsLedger';
-import type { PlayerTournament } from '@/data/playerRepository';
+import type { PlayerTournament, PlayerTournamentResult } from '@/data/playerRepository';
 import { playerSpot, type PlayerSpot } from '@/domain/playerSpot';
 import { atraxa } from '@/features/showcase/fixtures/decks';
 import { showcaseBusyTournament } from '@/features/showcase/fixtures/tournaments';
@@ -145,6 +145,7 @@ export const showcaseMyData: MyData = {
     profileVisibility: 'friends',
   },
   friends: ['DragonTico', 'mari_blue'],
+  followedVenues: ['La Mesa de Cartas', 'El Dado Azul'],
   decks: [
     {
       id: 'deck-1',
@@ -199,3 +200,25 @@ export const showcaseDuels: { tournament: PlayerTournament; spot?: PlayerSpot }[
           'Ana Rojas',
         ),
 }));
+
+/** El último torneo que jugó, para «Lo último» del Inicio. */
+export const showcaseLastTournament: {
+  tournament: PlayerTournament;
+  result: PlayerTournamentResult;
+} = {
+  tournament: {
+    id: showcasePlayerStatistics.history[1].id,
+    name: showcasePlayerStatistics.history[1].name,
+    format: 'Commander',
+    status: 'finalizado',
+    publicSlug: 'showcase-1',
+    plannedRounds: 4,
+    roundCount: 4,
+    completedRounds: 4,
+    participantName: 'Ana Rojas',
+    createdAt: showcasePlayerStatistics.history[1].createdAt,
+    deck: showcaseProfileDecks[1],
+    deckLocked: true,
+  },
+  result: showcasePlayerStatistics.history[1],
+};

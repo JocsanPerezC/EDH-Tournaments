@@ -3,7 +3,9 @@
 @import './dashboard/organizer-statistics.css';
 @import './dashboard/player-statistics.css';
 @import './dashboard/player-history.css';
+@import './dashboard/organizer-history.css';
 @import './dashboard/tickets.css';
 @import './dashboard/duel.css';
+@import './dashboard/latest.css';
 @import './dashboard/join.css';
 @import './dashboard/home.css';

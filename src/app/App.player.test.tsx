@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '@/app/App';
+import { showcaseEvents, showcaseVenues } from '@/features/showcase/fixtures/events';
 import { showcaseTournament } from '@/features/showcase/fixtures/tournaments';
 import { click, confirm, inDialog, press, resetBrowser, t, visit, wait } from '@/test/appFlow';
 import { createPlayerBackend, PLAYER } from '@/test/fakePlayerBackend';
@@ -229,4 +230,102 @@ describe('El recorrido de quien juega', () => {
     expect(await card.findByText(t('app.friends.requestSent'))).toBeInTheDocument();
     expect(fake.state.sent).toEqual([rival]);
   }, 40_000);
+
+  it('sin cuenta, un enlace compartido se abre; para ir a otra página hay que entrar', async () => {
+    fake.state.venues = showcaseVenues;
+    fake.state.events = showcaseEvents;
+    const [event] = showcaseEvents;
+    window.history.replaceState({}, '', '/s/' + event.venueId);
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: showcaseVenues[0].name }, wait);
+    expect(
+      screen.queryByRole('button', { name: new RegExp(t('app.venues.follow.start')) }),
+    ).toBeNull();
+
+    // El evento de esa sede es otra página: pide entrar y luego lleva ahí.
+    await press(screen.getByRole('link', { name: t('app.events.backToEvent') }));
+    await screen.findByLabelText(t('app.common.email'), {}, wait);
+    expect(path()).toBe('/login');
+    expect(screen.getByText(t('app.auth.sharedDescription'))).toBeInTheDocument();
+    type(t('app.common.email'), PLAYER.email);
+    type(t('app.common.password'), PLAYER.password);
+    fireEvent.submit(screen.getByLabelText(t('app.common.email')).closest('form')!);
+    await waitFor(() => expect(path()).toBe('/e/' + event.id), wait);
+    expect(await screen.findByRole('heading', { level: 1, name: event.name }, wait)).toBeVisible();
+  }, 40_000);
+
+  describe('Seguir sedes', () => {
+    const [mesa, dado] = showcaseVenues;
+    const follow = (on: boolean) => t('app.venues.follow.' + (on ? 'on' : 'start'));
+    const button = (name: string, on: boolean) =>
+      screen.findByRole('button', { name: follow(on) + ' ' + name }, wait);
+    const openApp = (route: string) => {
+      fake.signIn();
+      fake.state.venues = showcaseVenues;
+      fake.state.events = showcaseEvents;
+      window.history.replaceState({}, '', route);
+      render(<App />);
+    };
+
+    it('sigue una sede y la ve en Inicio y primero en Explorar; la quita y lo deshace', async () => {
+      openApp('/dashboard');
+      // Sin seguir ninguna, el Inicio invita a buscar una.
+      await press(
+        await screen.findByRole(
+          'link',
+          { name: new RegExp(t('app.playerDashboard.latest.findVenue')) },
+          wait,
+        ),
+      );
+      expect(path()).toBe('/eventos');
+      await press(await button(dado.name, false));
+      expect(fake.state.follows).toEqual([dado.id]);
+      expect(await button(dado.name, true)).toHaveAttribute('aria-pressed', 'true');
+
+      // El aviso lleva a Explorar, con lo de su sede en su grupo.
+      await click('app.venues.follow.explore');
+      const mine = await screen.findByRole(
+        'list',
+        { name: t('app.eventFields.fromFollowed') },
+        wait,
+      );
+      const ofDado = showcaseEvents.filter((event) => event.venueId === dado.id);
+      expect(within(mine).getAllByRole('link')).toHaveLength(ofDado.length);
+
+      visit('/dashboard');
+      const row = await screen.findByRole('link', { name: new RegExp(dado.name) }, wait);
+      expect(row).toHaveAttribute('href', '/s/' + dado.id);
+      expect(row).toHaveTextContent(t('app.playerDashboard.latest.venue'));
+
+      // En la página de la sede deja de seguirla y se arrepiente.
+      visit('/s/' + dado.id);
+      await press(await button(dado.name, true));
+      expect(fake.state.follows).toEqual([]);
+      await click('app.venues.follow.undo');
+      expect(fake.state.follows).toEqual([dado.id]);
+      expect(await button(dado.name, true)).toBeInTheDocument();
+    }, 40_000);
+
+    it('vuelve a como estaba si no se pudo guardar', async () => {
+      openApp('/eventos?tab=venues');
+      fake.state.failing = ['set_venue_follow'];
+      await press(await button(mesa.name, false));
+      expect(await screen.findByText(t('app.venues.follow.failed'))).toBeInTheDocument();
+      expect(await button(mesa.name, false)).toHaveAttribute('aria-pressed', 'false');
+      // Los avisos viven fuera de la app: se cierra para que no lo vea la prueba siguiente.
+      await click('app.toast.close');
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    }, 40_000);
+
+    it('sin la migración, la app funciona igual y no ofrece seguir', async () => {
+      fake.state.missing = ['get_followed_venues', 'set_venue_follow', 'get_my_last_event'];
+      openApp('/eventos?tab=venues');
+      await screen.findByRole('link', { name: new RegExp(mesa.name) }, wait);
+      expect(screen.queryByRole('button', { name: new RegExp(follow(false)) })).toBeNull();
+      visit('/dashboard');
+      await screen.findByRole('heading', { name: t('app.playerDashboard.latest.title') }, wait);
+      expect(screen.queryByText(t('app.playerDashboard.latest.findVenue'))).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+    }, 40_000);
+  });
 });

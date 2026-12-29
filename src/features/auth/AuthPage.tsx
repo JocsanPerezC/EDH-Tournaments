@@ -2,10 +2,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BackLink } from '@/components/layout/BackLink';
 import { useAuth } from '@/state/AuthContext';
-import {
-  invitationReturnPath,
-  savedInvitationReturnPath,
-} from '@/lib/account/invitationReturnPath';
+import { isSharedPath, safeReturnPath, savedReturnPath } from '@/lib/account/returnPath';
 import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
@@ -76,8 +73,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
   });
   const title = i18n.t(`app.auth.${screen}`);
   const requestedPath = searchParams.get('next');
-  const returnPath =
-    invitationReturnPath(requestedPath) ?? savedInvitationReturnPath() ?? '/dashboard';
+  const returnPath = safeReturnPath(requestedPath) ?? savedReturnPath() ?? '/dashboard';
 
   useEffect(() => {
     if (register && user) navigate(returnPath, { replace: true });
@@ -226,7 +222,11 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                     ? recovery
                       ? ''
                       : i18n.t(
-                          register ? 'app.auth.registerDescription' : 'app.auth.loginDescription',
+                          register
+                            ? 'app.auth.registerDescription'
+                            : isSharedPath(returnPath)
+                              ? 'app.auth.sharedDescription'
+                              : 'app.auth.loginDescription',
                         )
                     : i18n.t('app.auth.localMode')}
               </p>

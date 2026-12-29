@@ -172,8 +172,7 @@
   margin: 0;
   font-size: var(--app-title-sm);
 }
-.dashboard-join-prompt p,
-.dashboard-history > header p {
+.dashboard-join-prompt p {
   margin: 0.2rem 0 0;
   color: var(--ink-soft);
   font-size: var(--app-text-sm);
@@ -205,39 +204,6 @@
   overflow: hidden;
   background: var(--paper);
 }
-.dashboard-history__item {
-  display: grid;
-  grid-template-columns: 1.7rem minmax(0, 1fr) minmax(8rem, auto) 1rem;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.8rem 0.9rem;
-  color: var(--foreground);
-  text-decoration: none;
-}
-.dashboard-history__item + .dashboard-history__item {
-  border-top: 1px solid var(--border);
-}
-.dashboard-history__item:hover {
-  background: var(--pastel-butter);
-}
-.dashboard-history__item > span {
-  color: var(--accent);
-}
-.dashboard-history__item > span svg,
-.dashboard-history__item > svg {
-  width: 1rem;
-  height: 1rem;
-}
-.dashboard-history__item strong,
-.dashboard-history__item small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dashboard-history__item small {
-  color: var(--muted-foreground);
-  font-size: var(--app-text-xs);
-}
 .dashboard-history__empty {
   margin: 0;
   padding: 1rem;
@@ -263,7 +229,6 @@
   color: var(--accent-text);
 }
 .tournament-ticket__link:focus-visible,
-.dashboard-history__item:focus-visible,
 .dashboard-history__all:focus-visible,
 .app-sidebar__link:focus-visible {
   outline: 2px solid var(--accent);

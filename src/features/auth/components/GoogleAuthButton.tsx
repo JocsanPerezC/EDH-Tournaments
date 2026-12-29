@@ -5,7 +5,7 @@ import { loadSupabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { currentLegalConsent, legalConsentStorageKey } from '@/lib/account/legal';
-import { saveInvitationReturnPath } from '@/lib/account/invitationReturnPath';
+import { saveReturnPath } from '@/lib/account/returnPath';
 import { createNonce, googleClientId, loadGoogleIdentity } from '@/lib/account/googleIdentity';
 
 function GoogleIcon() {
@@ -148,7 +148,7 @@ export function GoogleAuthButton({
     try {
       if (requiresConsent)
         sessionStorage.setItem(legalConsentStorageKey, JSON.stringify(currentLegalConsent));
-      saveInvitationReturnPath(redirectPath);
+      saveReturnPath(redirectPath);
       const redirectUrl = new URL(`${window.location.origin}${redirectPath}`);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

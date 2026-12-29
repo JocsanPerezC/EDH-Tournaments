@@ -156,6 +156,17 @@ export function MyDataDocument({ data }: { data: MyData }) {
         </section>
       )}
 
+      {data.followedVenues && (
+        <section aria-labelledby="my-data-venues">
+          <h2 id="my-data-venues">{t('app.myData.venues.title')}</h2>
+          <p className={data.followedVenues.length ? undefined : 'my-data__empty'}>
+            {data.followedVenues.length
+              ? new Intl.ListFormat(i18n.language).format(data.followedVenues)
+              : t('app.myData.venues.empty')}
+          </p>
+        </section>
+      )}
+
       {data.playedTournaments && (
         <section aria-labelledby="my-data-played">
           <h2 id="my-data-played">{t('app.myData.played.title')}</h2>

@@ -116,6 +116,36 @@
   font-size: var(--app-text-sm);
   font-weight: 600;
 }
+.venue-card__details {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+.venue-card__followers {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.venue-card__followers svg {
+  flex: none;
+  color: var(--accent-text);
+}
+/* Seguir una sede: encendido, en azul de selección. */
+.follow-button {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  font-size: var(--app-text-md);
+}
+.follow-button[aria-pressed='true'] {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.follow-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 .venue-card__top h2 {
   font-size: var(--app-title-md);
 }
@@ -158,6 +188,23 @@
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   object-fit: cover;
+}
+/* En celular no cabe al lado: va arriba, como en Explorar. */
+@media (max-width: 640px) {
+  .events-page .app-panel.venue-card:has(> .venue-card__photo) {
+    --venue-photo: 8.5rem;
+    padding-top: calc(var(--venue-photo) + 1rem);
+    padding-left: 1.1rem;
+  }
+  .venue-card__photo {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--venue-photo);
+    border-right: 0;
+    border-bottom: 1px solid var(--border-strong);
+    border-top-right-radius: inherit;
+    border-bottom-left-radius: 0;
+  }
 }
 /* Página de la sede: a todo el ancho; se abre completa al tocarla. */
 .venue-profile__photo {

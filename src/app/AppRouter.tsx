@@ -1,8 +1,8 @@
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
-import { savedInvitationReturnPath } from '@/lib/account/invitationReturnPath';
+import { clearReturnPath, savedReturnPath } from '@/lib/account/returnPath';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
 import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
 import { RouteLoading } from '@/components/feedback/RouteLoading';
@@ -63,10 +63,6 @@ const ConfirmedAccount = lazyNamed(
   'ConfirmedAccount',
 );
 const Dashboard = lazyNamed(() => import('@/features/dashboard/Dashboard'), 'Dashboard');
-const PlayerStatisticsRoute = lazyNamed(
-  () => import('@/features/player/PlayerStatisticsRoute'),
-  'PlayerStatisticsRoute',
-);
 const CounterRoute = lazyNamed(() => import('@/features/counter/CounterRoute'), 'CounterRoute');
 const FriendsRoute = lazyNamed(() => import('@/features/friends/FriendsRoute'), 'FriendsRoute');
 const events = () => import('@/features/events/EventsRoute');
@@ -96,10 +92,12 @@ const AdminRoute = lazyNamed(() => import('@/features/admin/AdminRoute'), 'Admin
 
 export function AppRouter() {
   useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  /** La página con la que se abrió la app en esta pestaña. */
+  const [arrival] = useState(pathname);
   return (
     <AppErrorBoundary resetKey={pathname}>
-      <InvitationReturn />
+      <ReturnAfterSignIn />
       <Suspense fallback={<RouteLoading />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -243,14 +241,6 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/estadisticas"
-            element={
-              <ConsentGuard>
-                <PlayerStatisticsRoute />
-              </ConsentGuard>
-            }
-          />
-          <Route
             path="/amigos"
             element={
               <ConsentGuard>
@@ -259,6 +249,7 @@ export function AppRouter() {
             }
           />
           {/* Ahora son pestañas; los enlaces de antes siguen sirviendo. */}
+          <Route path="/estadisticas" element={<Navigate to={'/perfil' + search} replace />} />
           <Route path="/historial" element={<Navigate to="/perfil?view=history" replace />} />
           <Route path="/mazos" element={<Navigate to="/perfil?view=decks" replace />} />
           <Route
@@ -299,9 +290,12 @@ export function AppRouter() {
             <Route path="standings" element={<Standings />} />
             <Route path="settings" element={<Settings />} />
           </Route>
-          <Route path="/t/:slug" element={<PublicView />} />
-          <Route path="/e/:id" element={<PublicEventRoute />} />
-          <Route path="/s/:id" element={<PublicVenueRoute />} />
+          <Route element={<SharedPage arrival={arrival} />}>
+            <Route path="/t/:slug" element={<PublicView />} />
+            <Route path="/e/:id" element={<PublicEventRoute />} />
+            <Route path="/s/:id" element={<PublicVenueRoute />} />
+            <Route path="/u/:nickname" element={<PlayerProfileRoute />} />
+          </Route>
           <Route
             path="/sedes"
             element={
@@ -318,7 +312,6 @@ export function AppRouter() {
               </ConsentGuard>
             }
           />
-          <Route path="/u/:nickname" element={<PlayerProfileRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
@@ -326,19 +319,36 @@ export function AppRouter() {
   );
 }
 
-function InvitationReturn() {
+/** Después de entrar con Google, que recarga la app, sigue a donde iba. */
+function ReturnAfterSignIn() {
   const { loading, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const path = savedInvitationReturnPath();
+    const path = savedReturnPath();
     const resumePaths = ['/', '/login', '/register', '/auth/confirmed', '/dashboard'];
     if (!user || loading || !path || !resumePaths.includes(location.pathname)) return;
     navigate(path, { replace: true });
   }, [loading, location.pathname, navigate, user]);
 
   return null;
+}
+
+/**
+ * Un enlace compartido se abre sin cuenta. Desde ahí, ir a otro torneo, evento, sede o perfil pide
+ * entrar y después lleva a donde se iba.
+ */
+function SharedPage({ arrival }: { arrival: string }) {
+  const { configured, loading, user } = useAuth();
+  const { pathname, search } = useLocation();
+  const path = pathname + search;
+  useEffect(() => {
+    if (user && savedReturnPath() === path) clearReturnPath();
+  }, [path, user]);
+  if (configured && !loading && !user && pathname !== arrival)
+    return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
+  return <Outlet />;
 }
 
 function LocalOnly({ children }: { children: React.ReactNode }) {

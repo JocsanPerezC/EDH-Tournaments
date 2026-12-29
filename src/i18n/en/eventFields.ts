@@ -12,6 +12,17 @@ export const eventFields = {
   venueResults_other: '{{count}} venues',
   noVenues: 'No venues found. Try another area or change the filters.',
   emptyVenues: 'There are no public venues yet.',
+  about: {
+    events: 'An event repeats over several dates and keeps an overall leaderboard.',
+    tournaments: 'A tournament is a single date. The ones in an event are under Events.',
+    venues: 'Stores and places to play.',
+    follow: 'Follow yours to see what’s on there first.',
+  },
+  fromFollowed: 'From your venues',
+  otherEvents: 'Other events',
+  otherTournaments: 'Other tournaments',
+  onlyFollowed: 'Only the ones I follow',
+  noneFollowed: 'You don’t follow any venues yet. Turn off the filter to see them all.',
   locating: 'Finding your location…',
   nearby: 'Near me',
   locationFailed:

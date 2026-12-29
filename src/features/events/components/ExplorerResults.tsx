@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, MapPin, Store, Trophy } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, MapPin, Store, Trophy } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
+import { FollowVenueButton } from '@/components/venues/FollowVenueButton';
+import type { VenueFollows } from '@/components/venues/useVenueFollows';
 import { foreignCountry } from '@/domain/countries';
 import { eventTime, type EventSeries } from '@/domain/events';
 import type { PublicTournament } from '@/domain/publicTournaments';
@@ -16,7 +18,9 @@ function Result({
   km,
   name,
   place,
+  next,
   tags = [],
+  action,
 }: {
   to: string;
   image?: string;
@@ -26,7 +30,11 @@ function Result({
   km: number;
   name: string;
   place?: string;
+  /** Próxima fecha, ya escrita. */
+  next?: string;
   tags?: (string | false | null | undefined)[];
+  /** Botón propio de la tarjeta: va fuera del enlace, sobre su última línea. */
+  action?: ReactNode;
 }) {
   const { i18n } = useTranslation();
   const distance = new Intl.NumberFormat(i18n.language, {
@@ -52,6 +60,12 @@ function Result({
               {place}
             </p>
           )}
+          {next && (
+            <p>
+              <CalendarDays size={16} aria-hidden />
+              {next}
+            </p>
+          )}
           {shown.length > 0 && (
             <div className="event-result__tags">
               {shown.map((tag) => (
@@ -62,6 +76,7 @@ function Result({
         </div>
         <ArrowUpRight aria-hidden size={20} />
       </PublicTournamentLink>
+      {action && <div className="event-result__action">{action}</div>}
     </li>
   );
 }
@@ -70,8 +85,35 @@ const iconStamp = (icon: ReactNode) => (
   <span className="event-result__stamp event-result__store">{icon}</span>
 );
 
-export function VenueResult({ venue, km }: { venue: Venue; km: number }) {
-  const { i18n } = useTranslation();
+/** Resultados con su título, si están separados en grupos. */
+export function ResultGroup({ title, children }: { title?: string; children: ReactNode }) {
+  const id = useId();
+  const list = (
+    <ul className="event-explorer__list" aria-labelledby={title ? id : undefined}>
+      {children}
+    </ul>
+  );
+  if (!title) return list;
+  return (
+    <section className="event-explorer__group">
+      <h2 id={id}>{title}</h2>
+      {list}
+    </section>
+  );
+}
+
+export function VenueResult({
+  venue,
+  km,
+  next,
+  follows,
+}: {
+  venue: Venue;
+  km: number;
+  next?: string;
+  follows?: VenueFollows;
+}) {
+  const { t, i18n } = useTranslation();
   return (
     <Result
       to={'/s/' + venue.id}
@@ -81,6 +123,8 @@ export function VenueResult({ venue, km }: { venue: Venue; km: number }) {
       km={km}
       name={venue.name}
       place={[venue.district, venue.address].filter(Boolean).join(' · ')}
+      next={next && t('app.venues.next', { date: next })}
+      action={follows && <FollowVenueButton venue={venue} follows={follows} />}
     />
   );
 }

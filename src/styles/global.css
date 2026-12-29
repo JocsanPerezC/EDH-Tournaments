@@ -230,6 +230,21 @@ select:focus {
   font-size: var(--app-text-xs);
   line-height: 1.35;
 }
+.app-toast__action {
+  display: block;
+  margin-top: 0.15rem;
+  padding: 0.4rem 0;
+  background: transparent;
+  color: #ffe08a;
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+html.dark .app-toast__action {
+  color: inherit;
+}
 .app-toast__close {
   display: grid;
   width: 1.7rem;
@@ -245,7 +260,7 @@ select:focus {
 .app-toast__close:hover {
   background: rgba(255, 255, 255, 0.13);
 }
-.app-toast__close:focus-visible {
+:is(.app-toast__action, .app-toast__close):focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

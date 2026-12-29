@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { newEventDraft, type EventSeries } from '@/domain/events';
@@ -104,6 +104,39 @@ describe('Explorar sedes y eventos', () => {
     fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
     fireEvent.click(screen.getByRole('radio', { name: 'Oathbreaker' }));
     expect(found()).toEqual(['/t/casa']);
+  });
+
+  it('separa lo de las sedes que sigue y filtra solo esas, sin mover las tarjetas', () => {
+    const other = { ...venue, id: 'v2', name: 'Café Sol' };
+    const follows = { venues: [other], toggle: vi.fn() };
+    const show = (tab: string) => (
+      <MemoryRouter initialEntries={['/eventos?tab=' + tab]}>
+        <EventExplorer
+          events={[
+            { ...event, venueId: 'v1' },
+            { ...event, id: 'e2', name: 'Domingos', venueId: 'v2' },
+          ]}
+          venues={[venue, other]}
+          follows={follows}
+        />
+      </MemoryRouter>
+    );
+    const { unmount } = render(show('events'));
+    const hrefs = (key: string) =>
+      within(screen.getByRole('list', { name: i18n.t('app.eventFields.' + key) }))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+    expect(hrefs('fromFollowed')).toEqual(['/e/e2']);
+    expect(hrefs('otherEvents')).toEqual(['/e/e1']);
+    unmount();
+
+    render(show('venues'));
+    expect(screen.queryByText(i18n.t('app.eventFields.fromFollowed'))).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.eventFields.onlyFollowed') }));
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/s/v2');
+    fireEvent.click(screen.getByRole('button', { name: /Café Sol/ }));
+    expect(follows.toggle).toHaveBeenCalledWith(other);
   });
 
   it('elige una ciudad, muestra lo más cercano primero y limita la distancia', () => {

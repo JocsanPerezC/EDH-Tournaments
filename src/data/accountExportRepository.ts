@@ -7,6 +7,7 @@ import {
   type PlayerTournament,
   type PlayerTournamentResult,
 } from '@/data/playerRepository';
+import { loadFollowedVenues } from '@/data/venueFollowRepository';
 import { loadOwnerTournaments } from '@/data/tournamentRepository';
 import type { PlayerDeck, Tournament } from '@/domain/types';
 
@@ -52,6 +53,8 @@ export type MyData = {
   decks: Deck[];
   /** Apodos de sus amigos; solo quien juega tiene. */
   friends?: string[];
+  /** Nombres de las sedes que sigue; solo quien juega puede seguirlas. */
+  followedVenues?: string[];
   playedTournaments?: MyPlayedTournament[];
   organizedTournaments?: MyOrganizedTournament[];
 };
@@ -100,9 +103,10 @@ export async function loadMyData(
   if (error) throw error;
   const profile = (data ?? {}) as Row;
   const optional = <T>(work: Promise<T>) => work.catch(() => undefined);
-  const [decks, friends, joined, results, organized] = await Promise.all([
+  const [decks, friends, venues, joined, results, organized] = await Promise.all([
     optional(listDecks()),
     isPlayer ? optional(loadFriends()) : undefined,
+    isPlayer ? optional(loadFollowedVenues()) : undefined,
     isPlayer ? optional(loadPlayerTournaments()) : undefined,
     isPlayer ? optional(loadPlayerTournamentResults()) : undefined,
     isPlayer ? undefined : optional(loadOwnerTournaments(account.id)),
@@ -122,6 +126,7 @@ export async function loadMyData(
     },
     decks: decks ?? [],
     friends: friends?.friends.map((friend) => friend.nickname),
+    followedVenues: venues?.map((venue) => venue.name),
     ...(isPlayer
       ? { playedTournaments: mergePlayedTournaments(joined ?? [], results ?? []) }
       : {

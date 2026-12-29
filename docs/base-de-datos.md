@@ -1,8 +1,8 @@
 # Base de datos
 
-Cómo queda la base de Supabase con las 51 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
+Cómo queda la base de Supabase con las 53 migraciones de `supabase/migrations/` aplicadas. El SQL es la fuente de verdad: este documento es el mapa. Para aplicar migraciones, ver [operacion.md](operacion.md).
 
-Revisado el 2026-12-28 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
+Revisado el 2026-12-29 aplicando las migraciones en un Postgres en memoria; tablas, columnas y funciones coinciden con `src/lib/supabase/database.types.ts`.
 
 ## Mapa
 
@@ -14,6 +14,7 @@ auth.users ─ profiles ─┬─ tournaments ─┬─ players ─────�
                        │               └─ tournament_join_links
                        ├─ venues ─ events ─┬─ tournaments (una por jornada)
                        │                   └─ event_exceptions
+                       ├─ venue_follows (jugador y sede)
                        ├─ decks
                        ├─ friendships (dos cuentas)
                        ├─ login_accesses · failed_login_attempts
@@ -54,6 +55,7 @@ Todas tienen RLS activada.
 | `events`           | Serie de torneos: calendario (`starts_on`, `frequency`, `weekdays`, `ends_on` o `target`), reglas que heredan sus jornadas, sede, imagen, idioma y visibilidad. |
 | `event_exceptions` | Fechas del calendario que no se jugaron o se cancelaron, con el motivo.                                                                                         |
 | `venues`           | Sedes de cada organizador: país, región, ciudad, dirección, contacto y coordenadas; `is_public` la muestra en el directorio.                                    |
+| `venue_follows`    | Sedes que sigue cada jugador y desde cuándo. Solo se siguen las públicas ([decisión 0022](decisions/0022-seguir-sedes.md)).                                     |
 
 En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la publica en Explorar y en la página de su sede; `listed` nace en `false` y las jornadas de un evento no la usan.
 
@@ -85,6 +87,7 @@ Vistas (`security_invoker`, respetan la RLS de quien consulta): `latest_login_ac
 | `venues`                                                  | Todo sobre las suyas                          | Lee     | Lee y corrige; oculta por RPC                         | Las públicas, por `list_public_venues` y `get_public_venue`          |
 | `decks`                                                   | Todo sobre los suyos                          | —       | —                                                     | Nada                                                                 |
 | `friendships`                                             | Las suyas, por RPC                            | —       | —                                                     | Nada; un rechazo no se le dice a quien envió la solicitud            |
+| `venue_follows`                                           | Las que sigue, por RPC                        | —       | —                                                     | Nada; quien administra la sede solo sabe cuántos la siguen           |
 | `tournament_join_links`                                   | Por RPC                                       | —       | Por RPC                                               | Solo con el token o el código                                        |
 | `admin_audit_log`                                         | —                                             | Lee     | Lee                                                   | Nada                                                                 |
 | `app_errors`                                              | —                                             | —       | Lee y resuelve                                        | Solo envía, con `report_app_error`                                   |
@@ -97,19 +100,19 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 
 `anon` marca las que se pueden llamar sin sesión porque alimentan páginas públicas o el registro. Las demás piden una sesión o, sin ella, no devuelven nada.
 
-| Área                  | Funciones                                                                                                                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Páginas públicas      | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                        |
-| Registro y cuenta     | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                      |
-| Torneos               | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`, `set_tournament_winners_image`                                                                                |
-| Invitaciones          | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                       |
-| Jugador               | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck` |
-| Resultados de la mesa | `get_table_reports`, `review_table_report` (quien organiza), `get_my_table_statistics` (jugador); la app Life Counter usa `get_my_tournament_table` y `send_table_report`                                               |
-| Amigos                | `get_my_friends`, `count_friend_requests`, `get_player_card`, `send_friend_request`, `answer_friend_request`, `cancel_friend_request`, `remove_friend`                                                                  |
-| Eventos y sedes       | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_public_tournaments`, `list_venue_areas`                                                                |
-| Administración        | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                       |
-| Errores               | `report_app_error` (anon)                                                                                                                                                                                               |
-| Comentarios           | `send_feedback` (anon)                                                                                                                                                                                                  |
+| Área                  | Funciones                                                                                                                                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Páginas públicas      | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                                                                  |
+| Registro y cuenta     | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                                                                |
+| Torneos               | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`, `set_tournament_winners_image`                                                                                                                          |
+| Invitaciones          | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                                                                 |
+| Jugador               | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck`                                           |
+| Resultados de la mesa | `get_table_reports`, `review_table_report` (quien organiza), `get_my_table_statistics` (jugador); la app Life Counter usa `get_my_tournament_table` y `send_table_report`                                                                                         |
+| Amigos                | `get_my_friends`, `count_friend_requests`, `get_player_card`, `send_friend_request`, `answer_friend_request`, `cancel_friend_request`, `remove_friend`                                                                                                            |
+| Eventos y sedes       | `list_events`, `save_event`, `cancel_event_date`, `delete_event`, `set_event_image`, `list_public_venues`, `list_public_tournaments`, `list_venue_areas`, `get_my_last_event`, `get_followed_venues`, `set_venue_follow` (jugador), `get_venue_followers` (dueño) |
+| Administración        | `admin_access_stats`, `admin_failed_logins`, `admin_set_event_hidden`, `admin_set_venue_hidden`, `admin_remove_event_image`, `admin_update_event`                                                                                                                 |
+| Errores               | `report_app_error` (anon)                                                                                                                                                                                                                                         |
+| Comentarios           | `send_feedback` (anon)                                                                                                                                                                                                                                            |
 
 Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los desempates (`tie_key`, `table_milliseconds`) viven en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
 

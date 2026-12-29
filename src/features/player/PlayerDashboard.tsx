@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, LayoutDashboard, Swords, Trophy } from 'lucide-react';
+import { LayoutDashboard, Swords } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
+import { loadLastEvent } from '@/data/eventRepository';
 import {
   loadPlayerTournamentResults,
   loadPlayerTournaments,
@@ -10,25 +10,24 @@ import {
   type PlayerTournamentResult,
 } from '@/data/playerRepository';
 import { loadPublicTournament } from '@/data/tournamentRepository';
+import { loadFollowedVenues } from '@/data/venueFollowRepository';
 import { playerSpot, type PlayerSpot } from '@/domain/playerSpot';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { FocusCardSkeleton, ListSkeleton } from '@/components/feedback/Skeleton';
 import { showToast } from '@/components/ui/toast';
 import { listDecks, type Deck } from '@/data/deckRepository';
-import { CardArt } from '@/components/decks/CardArt';
+import { LatestList, type LatestActivity } from '@/features/player/components/LatestList';
 import { TournamentDuel } from '@/features/player/components/TournamentDuel';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 
-/** Torneos terminados que muestra el Inicio; el resto está en Historial. */
-const RECENT_TOURNAMENTS = 3;
-
-/** Inicio del jugador: lo que juega ahora y sus últimos torneos. */
+/** Inicio del jugador: lo que juega ahora y lo último que hizo. El resto está en Historial. */
 export function PlayerDashboard() {
   const { t } = useTranslation();
   const [tournaments, setTournaments] = useState<PlayerTournament[]>();
   const [results, setResults] = useState<Record<string, PlayerTournamentResult>>({});
   const [spots, setSpots] = useState<Record<string, PlayerSpot | undefined>>({});
+  const [activity, setActivity] = useState<LatestActivity>();
   const [failed, setFailed] = useState(false);
   const [decks, setDecks] = useState<Deck[]>();
   const [choosingDeckFor, setChoosingDeckFor] = useState<PlayerTournament>();
@@ -54,6 +53,14 @@ export function PlayerDashboard() {
       .catch(() => {
         if (active) setFailed(true);
       });
+    // La última sede y el último evento también: lo que falle no sale.
+    void Promise.allSettled([loadFollowedVenues(), loadLastEvent()]).then(([venues, event]) => {
+      if (active)
+        setActivity({
+          venues: venues.status === 'fulfilled' ? venues.value : undefined,
+          event: event.status === 'fulfilled' ? event.value : undefined,
+        });
+    });
     // El puesto final de cada torneo es un extra: si falla, el historial se ve sin él.
     void loadPlayerTournamentResults()
       .then((items) => {
@@ -68,10 +75,7 @@ export function PlayerDashboard() {
   useEffect(() => load(), [load]);
 
   const activeTournaments = tournaments?.filter((tournament) => tournament.status === 'activo');
-  const recent = (
-    tournaments?.filter((tournament) => tournament.status === 'finalizado') ?? []
-  ).slice(0, RECENT_TOURNAMENTS);
-  const place = (rank: number) => t('app.playerDashboard.place', { rank });
+  const lastTournament = tournaments?.find((tournament) => tournament.status === 'finalizado');
 
   return (
     <div className="dashboard-board player-dashboard">
@@ -139,51 +143,11 @@ export function PlayerDashboard() {
             </section>
           )}
 
-          <section className="dashboard-history" aria-labelledby="recent-title">
-            <header>
-              <span>
-                <Trophy aria-hidden="true" />
-              </span>
-              <div>
-                <h2 id="recent-title">{t('app.playerDashboard.recent')}</h2>
-              </div>
-              {recent.length > 0 && (
-                <Link to="/perfil?view=history" className="dashboard-history__all">
-                  {t('app.playerDashboard.viewHistory')}
-                </Link>
-              )}
-            </header>
-            {recent.length ? (
-              <div className="dashboard-history__list">
-                {recent.map((tournament) => {
-                  const result = results[tournament.id];
-                  return (
-                    <PublicTournamentLink
-                      key={tournament.id}
-                      to={`/t/${tournament.publicSlug}`}
-                      className="dashboard-history__item"
-                    >
-                      <CardArt image={tournament.deck?.commanderImage} />
-                      <strong>{tournament.name}</strong>
-                      <small>
-                        {tournament.format}
-                        {result?.position
-                          ? ` · ${t('app.playerDashboard.finalStanding', {
-                              place: place(result.position),
-                              count: result.playerCount,
-                              points: result.points,
-                            })}`
-                          : ''}
-                      </small>
-                      <ArrowRight aria-hidden="true" />
-                    </PublicTournamentLink>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="dashboard-history__empty">{t('app.playerDashboard.emptyHistory')}</p>
-            )}
-          </section>
+          <LatestList
+            activity={activity}
+            tournament={lastTournament}
+            result={lastTournament && results[lastTournament.id]}
+          />
         </>
       )}
       {choosingDeckFor && (

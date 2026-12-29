@@ -1,10 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTournaments } from '@/state/TournamentContext';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { publicAppUrl } from '@/lib/publicUrl';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRightFromSquare, MapPinned, Pencil, Plus, Store, Trash2 } from 'lucide-react';
+import {
+  ArrowUpRightFromSquare,
+  MapPinned,
+  Pencil,
+  Plus,
+  Store,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
@@ -12,6 +20,7 @@ import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import { deleteVenue } from '@/data/venueRepository';
+import { loadVenueFollowers } from '@/data/venueFollowRepository';
 import { countryName, countryOf, foreignCountry } from '@/domain/countries';
 import { venueAddress, type Venue } from '@/domain/venues';
 import { supabaseConfigured } from '@/lib/supabase/client';
@@ -30,6 +39,18 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
   const [pending, confirm] = useState<Venue>();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
+  const [followers, setFollowers] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let live = true;
+    // Es un dato extra: si falla, las sedes se muestran sin él.
+    void loadVenueFollowers().then(
+      (counts) => live && setFollowers(counts),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
 
   async function erase(venue: Venue) {
     confirm(undefined);
@@ -77,6 +98,7 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
       )}
       <VenueList
         venues={venues}
+        followers={followers}
         canPublish={canPublish}
         busy={busy}
         onEdit={(v) => {
@@ -113,12 +135,15 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
 
 export function VenueList({
   venues,
+  followers = {},
   canPublish,
   busy,
   onEdit,
   onDelete,
 }: {
   venues: Venue[];
+  /** Cuántos jugadores siguen cada sede, por id. */
+  followers?: Record<string, number>;
   canPublish: boolean;
   busy: boolean;
   onEdit: (venue: Venue) => void;
@@ -192,7 +217,15 @@ export function VenueList({
               />
             </div>
           </div>
-          <p>{venueAddress(venue, foreignCountry(venue, i18n.language))}</p>
+          <div className="venue-card__details">
+            <p>{venueAddress(venue, foreignCountry(venue, i18n.language))}</p>
+            {venue.isPublic && followers[venue.id] > 0 && (
+              <p className="venue-card__followers">
+                <Users size={16} aria-hidden="true" />
+                {t('app.venues.followers', { count: followers[venue.id] })}
+              </p>
+            )}
+          </div>
           <VenueLinks
             place={venue}
             description={

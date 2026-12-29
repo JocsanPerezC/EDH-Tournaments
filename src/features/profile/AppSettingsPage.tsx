@@ -16,7 +16,7 @@ import { useAuth } from '@/state/AuthContext';
 /** Configuración: una tarjeta por tema. Cada una abre su página. */
 export function AppSettingsPage() {
   const { t } = useTranslation();
-  const { user, isPlayer } = useAuth();
+  const { user, isAdmin, isPlayer } = useAuth();
   const signedIn = Boolean(user);
   const cards = [
     { key: 'profile', to: '/configuracion/perfil', icon: CircleUserRound, show: signedIn },
@@ -47,7 +47,7 @@ export function AppSettingsPage() {
         {user && (
           <p>
             {t('app.settings.signedInAs')} <strong>{getUserProfile(user).nickname}</strong> (
-            {user.email}). {isPlayer && <Link to="/perfil">{t('app.settings.viewProfile')}</Link>}
+            {user.email}). {!isAdmin && <Link to="/perfil">{t('app.settings.viewProfile')}</Link>}
           </p>
         )}
       </header>

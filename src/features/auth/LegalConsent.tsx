@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/state/AuthContext';
 import { consentErrors } from '@/lib/account/authValidation';
 import { LegalConsentField } from '@/features/auth/components/LegalConsentField';
-import { invitationReturnPath } from '@/lib/account/invitationReturnPath';
+import { safeReturnPath } from '@/lib/account/returnPath';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 
@@ -20,7 +20,7 @@ export function LegalConsent() {
   const missing = consentErrors({ legalConsent, ageConsent });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const destination = invitationReturnPath(searchParams.get('next')) ?? '/dashboard';
+  const destination = safeReturnPath(searchParams.get('next')) ?? '/dashboard';
   if (!user || !requiresLegalConsent) return <Navigate to={destination} replace />;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

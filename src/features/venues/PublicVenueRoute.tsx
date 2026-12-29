@@ -8,6 +8,7 @@ import { useTournaments } from '@/state/TournamentContext';
 import { Layout } from '@/components/layout/Layout';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import type { PublicVenue } from '@/domain/venues';
+import { useVenueFollows } from '@/components/venues/useVenueFollows';
 import { getPublicVenue } from '@/data/venueRepository';
 import { PublicVenuePage } from '@/features/venues/PublicVenuePage';
 
@@ -28,6 +29,7 @@ function VenueProfile({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState('');
   const [revision, setRevision] = useState(0);
+  const { ready, follows } = useVenueFollows(isPlayer);
   const local = configured ? undefined : tournaments;
   useEffect(() => {
     let live = true;
@@ -70,14 +72,14 @@ function VenueProfile({ id }: { id: string }) {
           />
         )}
       </header>
-      {loading ? (
+      {loading || !ready ? (
         <TicketGridSkeleton count={2} label={t('app.common.loading')} />
       ) : failure ? (
         <p className="app-inline-error" role="alert">
           {t(failure)}
         </p>
       ) : (
-        venue && <PublicVenuePage venue={venue} />
+        venue && <PublicVenuePage venue={venue} follows={follows} />
       )}
     </div>
   );

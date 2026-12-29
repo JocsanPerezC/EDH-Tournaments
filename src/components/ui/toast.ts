@@ -33,7 +33,8 @@ export function dismissToast(id: number) {
   }, 220);
 }
 
-export function showToast(message: ReactNode, error = false) {
+/** `duration` alarga los avisos que traen un botón. Devuelve su id, para cerrarlo con `dismissToast`. */
+export function showToast(message: ReactNode, error = false, duration = 3500) {
   const id = nextToastId++;
   // Un aviso de éxito nuevo reemplaza a los anteriores ("Ronda generada" → "Ronda iniciada"):
   // no se apilan. Los errores se quedan hasta que vencen.
@@ -44,9 +45,10 @@ export function showToast(message: ReactNode, error = false) {
   window.setTimeout(() => {
     toasts = toasts.map((toast) => (toast.id === id ? { ...toast, exiting: true } : toast));
     notify();
-  }, 3500);
+  }, duration);
   window.setTimeout(() => {
     toasts = toasts.filter((toast) => toast.id !== id);
     notify();
-  }, 4000);
+  }, duration + 500);
+  return id;
 }

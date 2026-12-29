@@ -119,7 +119,8 @@ export function EventHistory({ title, events }: { title: string; events: PlayerE
   );
 }
 
-function HistorySection({ title, children }: { title: string; children: ReactNode[] }) {
+/** Una lista del historial con su título; sin filas no sale. */
+export function HistorySection({ title, children }: { title: string; children: ReactNode[] }) {
   const id = useId();
   if (!children.length) return null;
   return (

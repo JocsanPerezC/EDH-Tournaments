@@ -28,6 +28,7 @@ export const auth = {
       follow: 'Follow your games',
       share: 'Share the table',
     },
+    sharedDescription: 'Sign in to keep browsing.',
     loginDescription: 'Sign in to get back to your tournaments and games.',
     registerDescription: 'Create your account and start playing with your community.',
     passwordRequirement: 'At least 8 characters',
@@ -112,7 +113,7 @@ export const auth = {
     closeTab: 'Close tab',
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective date: September 22, 2026. Last updated: December 28, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: December 29, 2026',
       intro:
         'This Privacy Policy explains how EDH Tournaments handles personal information when you use the platform. It is an operational description of the current application and is not legal advice.',
       sections: [
@@ -131,7 +132,7 @@ export const auth = {
             'Decks. Players can save the name, link, and commander of their decks and choose which one they play in a tournament. The chosen deck may be visible on the tournament page.',
             'Tournament games with Life Counter. If your table sends its result from the Life Counter EDH Tournaments app, we store who sent it, the result, and a summary of the game: length, turns, life totals, mulligans, each player’s time, and how they went out. The organizer sees the result; you see your averages in your statistics. They are deleted with the tournament.',
             'Photos. You can upload a profile photo and, if you organize, images for your tournaments, events, and venues, and a photo of the winners when a tournament ends. They are optional. Ask the people in a photo for permission before uploading it. Anyone who has an image’s address can view it, even if the tournament, event, or venue is private.',
-            'Events and venues. Organizers can save events and venues with their name, address, phone number, website, and map location. All the details of a public venue are visible to anyone. The address and contact details of a private venue are only visible to its organizer, participants, and administrators.',
+            'Events and venues. Organizers can save events and venues with their name, address, phone number, website, and map location. All the details of a public venue are visible to anyone. The address and contact details of a private venue are only visible to its organizer, participants, and administrators. If you have a player account, we store the venues you follow until you unfollow them or delete your account. Whoever manages a venue can see how many people follow it, but not who they are.',
             'Device location. We only ask for it if you press a button that uses it, and your browser asks for your permission. In Explore it is used in your browser to sort by distance and we do not store it. If you use it to place a venue, that point is saved as part of the venue.',
             'Account access. Each time you sign in we store the date, IP address, approximate country and city, browser, operating system, and device type. For failed attempts we store the same data plus the email entered, partially hidden and as a code that cannot be read back. We use them to protect accounts, detect misuse, and learn where the app is used from.',
             'Player profile and friends. If you have a player account, other people with an account can see your nickname, photo, and the date you joined. In Settings, under Privacy, you choose who also sees the decks you saved and your results and commanders in public tournaments: only you, your friends, or everyone. At first only your friends can see them, meaning people whose request you accept or who accept yours. With “Everyone”, anyone with the /u/your-nickname link can see them, even without an account. We store your friends and requests, with their dates, until they are removed or you delete your account. Your email and name are never shown.',
@@ -296,6 +297,7 @@ export const auth = {
       empty: 'You have no saved decks.',
     },
     friends: { title: 'Friends', empty: 'You have no friends yet.' },
+    venues: { title: 'Venues you follow', empty: 'You don’t follow any venues yet.' },
     played: {
       title: 'Tournaments played',
       tournament: 'Tournament',

@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { FilterMenu, type FilterGroup } from '@/components/ui/FilterMenu';
@@ -13,6 +14,8 @@ import {
   type EventSeries,
 } from '@/domain/events';
 import { BRACKETS } from '@/domain/tournamentRules';
+import { useNextDate } from '@/components/venues/useNextDate';
+import type { VenueFollows } from '@/components/venues/useVenueFollows';
 import { useEventLocation, type EventLocation } from '@/components/venues/useEventLocation';
 import { countryName, countryOf, foreignCountry, homeCountry } from '@/domain/countries';
 import type { PublicTournament } from '@/domain/publicTournaments';
@@ -20,6 +23,7 @@ import { cityKey, distanceKm, knownCities, plainText } from '@/domain/places';
 import { venueArea, type Venue } from '@/domain/venues';
 import {
   EventResult,
+  ResultGroup,
   TournamentResult,
   VenueResult,
 } from '@/features/events/components/ExplorerResults';
@@ -39,15 +43,26 @@ const texts = {
   venues: ['searchVenues', 'venueResults', 'noVenues', 'emptyVenues'],
 } as const;
 
-/** Buscador del jugador. Sedes y torneos solo tienen pestaña si la base ya los publica. */
+/** Cómo se llama lo que no es de las sedes que sigue el jugador, debajo de lo suyo. */
+const otherTitles = { events: 'otherEvents', tournaments: 'otherTournaments' } as const;
+
+/** Un resultado y si es de una sede que sigue el jugador. */
+type Found = { followed: boolean; card: ReactNode };
+
+/**
+ * Buscador del jugador. Sedes y torneos solo tienen pestaña si la base ya los publica. Con
+ * `follows`, los eventos y torneos de las sedes que sigue salen primero.
+ */
 export function EventExplorer({
   events,
   venues,
   tournaments,
+  follows,
 }: {
   events: EventSeries[];
   venues?: Venue[];
   tournaments?: PublicTournament[];
+  follows?: VenueFollows;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -68,6 +83,8 @@ export function EventExplorer({
   const [city, setCity] = useState('');
   const [here, setHere] = useState<EventLocation | null>(null);
   const [radius, setRadius] = useState('');
+  const [onlyFollowed, setOnlyFollowed] = useState(false);
+  const nextDate = useNextDate();
   const { locate, state } = useEventLocation();
   const { query, date, format, bracket } = filters;
   const published = events.filter(
@@ -76,7 +93,15 @@ export function EventExplorer({
   const visible = tab === 'events' ? published : [];
   const open = (tab === 'tournaments' && tournaments) || [];
   const directory = venues?.filter((v) => v.isPublic) ?? [];
-  const places = tab === 'venues' ? directory : [];
+  const followed = new Set(follows?.venues.map((venue) => venue.id));
+  const isFollowed = (id?: string | null) => Boolean(id && followed.has(id));
+  const canFilterFollowed = tab === 'venues' && (followed.size > 0 || onlyFollowed);
+  const places =
+    tab !== 'venues'
+      ? []
+      : onlyFollowed
+        ? directory.filter((venue) => isFollowed(venue.id))
+        : directory;
   // Las coordenadas de una sede privada no se usan aunque llegaran.
   const cities = knownCities([...directory, ...published.filter((e) => e.venuePublic !== false)]);
   const point = here ?? cities.get(city) ?? null;
@@ -190,7 +215,33 @@ export function EventExplorer({
       ],
     });
   const applied = [point && radius, format, bracket, date].filter(Boolean).length;
-  const count = matches.length + tournamentMatches.length + venueMatches.length;
+  const found: Found[] = [
+    ...venueMatches.map(({ venue, km }) => ({
+      followed: false, // Todas juntas: si cambiara de grupo, la tarjeta se movería al tocar Seguir.
+      card: (
+        <VenueResult
+          key={venue.id}
+          venue={venue}
+          km={km}
+          next={nextDate(published.filter((event) => event.venueId === venue.id))}
+          follows={follows}
+        />
+      ),
+    })),
+    ...tournamentMatches.map(({ tournament, km }) => ({
+      followed: isFollowed(tournament.place?.id),
+      card: <TournamentResult key={tournament.id} tournament={tournament} km={km} />,
+    })),
+    ...matches.map(({ event, next, km }) => ({
+      followed: isFollowed(event.venueId),
+      card: <EventResult key={event.id} event={event} next={next} km={km} />,
+    })),
+  ];
+  const count = found.length;
+  const [mine, others] = [true, false].map((value) =>
+    found.filter((item) => item.followed === value).map((item) => item.card),
+  );
+  const othersTitle = mine.length > 0 && tab !== 'venues' ? otherTitles[tab] : undefined;
 
   return (
     <div className="event-explorer">
@@ -201,6 +252,10 @@ export function EventExplorer({
         role={tabs.length > 1 ? 'tabpanel' : undefined}
         aria-labelledby={tabs.length > 1 ? id + '-' + tab : undefined}
       >
+        <p className="event-explorer__about">
+          {t('app.eventFields.about.' + tab)}
+          {tab === 'venues' && follows && ' ' + t('app.eventFields.about.follow')}
+        </p>
         <div className="event-explorer__filters">
           <SearchField
             value={query}
@@ -271,41 +326,55 @@ export function EventExplorer({
         )}
         <div className="event-explorer__count">
           <strong role="status">{t('app.eventFields.' + resultsKey, { count })}</strong>
-          {(point || Object.values(filters).some(Boolean)) && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setFilters(empty);
-                setCity('');
-                setHere(null);
-                setRadius('');
-              }}
-            >
-              {t('app.dashboard.filters.clear')}
-            </Button>
-          )}
+          <div className="event-explorer__tools">
+            {(point || Object.values(filters).some(Boolean)) && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setFilters(empty);
+                  setCity('');
+                  setHere(null);
+                  setRadius('');
+                }}
+              >
+                {t('app.dashboard.filters.clear')}
+              </Button>
+            )}
+            {canFilterFollowed && (
+              <button
+                type="button"
+                className="app-button app-button--secondary follow-button"
+                aria-pressed={onlyFollowed}
+                onClick={() => setOnlyFollowed(!onlyFollowed)}
+              >
+                {onlyFollowed && <Check size={17} aria-hidden="true" />}
+                {t('app.eventFields.onlyFollowed')}
+              </button>
+            )}
+          </div>
         </div>
         {!count && (
           <p className="app-panel">
             {t(
               'app.eventFields.' +
-                (visible.length + open.length + places.length ? noMatchesKey : emptyKey),
+                (canFilterFollowed && !followed.size
+                  ? 'noneFollowed'
+                  : visible.length + open.length + places.length
+                    ? noMatchesKey
+                    : emptyKey),
             )}
           </p>
         )}
-        <ul className="event-explorer__list">
-          {venueMatches.map(({ venue, km }) => (
-            <VenueResult key={venue.id} venue={venue} km={km} />
-          ))}
-          {tournamentMatches.map(({ tournament, km }) => (
-            <TournamentResult key={tournament.id} tournament={tournament} km={km} />
-          ))}
-          {matches.map(({ event, next, km }) => (
-            <EventResult key={event.id} event={event} next={next} km={km} />
-          ))}
-        </ul>
+        {mine.length > 0 && (
+          <ResultGroup title={t('app.eventFields.fromFollowed')}>{mine}</ResultGroup>
+        )}
+        {others.length > 0 && (
+          <ResultGroup title={othersTitle && t('app.eventFields.' + othersTitle)}>
+            {others}
+          </ResultGroup>
+        )}
       </div>
     </div>
   );

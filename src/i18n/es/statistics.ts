@@ -110,6 +110,16 @@ export const statistics = {
       fastestWin: 'Aún no hay mesas ganadas con tiempo registrado.',
     },
   },
+  organizerHistory: {
+    search: 'Buscar nombre o ganador',
+    empty: 'Todavía no hay nada aquí. Tus torneos y eventos llegarán cuando terminen.',
+    players_one: 'jugador',
+    players_other: 'jugadores',
+    dates_one: '{{count}} fecha',
+    dates_other: '{{count}} fechas',
+    champion_one: 'Ganó',
+    champion_other: 'Ganaron',
+  },
   organizerStatistics: {
     scope: 'Torneos que se cuentan',
     allTournaments: 'Todos los torneos',

@@ -37,6 +37,15 @@ export async function listEvents(local: Tournament[]): Promise<EventSeries[]> {
   return ((data ?? []) as unknown as EventSeries[]).map((event) => withImage(db, event));
 }
 
+/** El último evento en que se inscribió la cuenta. Falla si falta la migración 20270119120000. */
+export async function loadLastEvent(): Promise<EventSeries | undefined> {
+  const db = await loadSupabase();
+  if (!db) return undefined;
+  const { data, error } = await db.rpc('get_my_last_event');
+  if (error) throw error;
+  return data ? withImage(db, data as unknown as EventSeries) : undefined;
+}
+
 /** Nombre de cada evento propio, para decir a cuál pertenece un torneo. */
 export async function listEventNames(): Promise<Map<string, string>> {
   const db = await loadSupabase();

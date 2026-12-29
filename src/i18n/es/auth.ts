@@ -28,6 +28,7 @@ export const auth = {
       follow: 'Sigue tus partidas',
       share: 'Comparte la mesa',
     },
+    sharedDescription: 'Inicia sesión para seguir viendo.',
     loginDescription: 'Inicia sesión para volver a tus torneos y partidas.',
     registerDescription: 'Crea tu cuenta y empieza a jugar con tu comunidad.',
     passwordRequirement: 'Al menos 8 caracteres',
@@ -114,7 +115,7 @@ export const auth = {
     privacy: {
       title: 'Política de privacidad',
       updated:
-        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 28 de diciembre de 2026',
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 29 de diciembre de 2026',
       intro:
         'Esta Política de privacidad explica cómo EDH Tournaments maneja la información personal cuando utilizas la plataforma. Es una descripción operativa de la aplicación actual y no constituye asesoría legal.',
       sections: [
@@ -133,7 +134,7 @@ export const auth = {
             'Mazos. Los jugadores pueden guardar el nombre, el enlace y el comandante de sus mazos y elegir con cuál participan en un torneo. El mazo elegido puede verse en la página del torneo.',
             'Partidas de torneo con Life Counter. Si tu mesa envía su resultado desde la app Life Counter EDH Tournaments, guardamos quién lo envió, el resultado y un resumen de la partida: duración, turnos, vidas, mulligans, tiempo de cada jugador y cómo quedó fuera. Quien organiza ve el resultado; tú ves tus promedios en tus estadísticas. Se borran con el torneo.',
             'Fotos. Puedes subir una foto de perfil y, si organizas, imágenes de tus torneos, eventos y sedes, y una foto de los ganadores al terminar un torneo. Son opcionales. Pide permiso a las personas que salgan en una foto antes de subirla. Cualquier persona que tenga la dirección de una imagen puede verla, aunque el torneo, el evento o la sede sea privado.',
-            'Eventos y sedes. Los organizadores pueden guardar eventos y sedes con su nombre, dirección, teléfono, sitio web y punto en el mapa. Todos los datos de una sede pública son visibles para cualquiera. La dirección y el contacto de una sede privada solo los ven quien organiza, quien participa y la administración.',
+            'Eventos y sedes. Los organizadores pueden guardar eventos y sedes con su nombre, dirección, teléfono, sitio web y punto en el mapa. Todos los datos de una sede pública son visibles para cualquiera. La dirección y el contacto de una sede privada solo los ven quien organiza, quien participa y la administración. Si tienes una cuenta de jugador, guardamos las sedes que sigues hasta que dejes de seguirlas o elimines tu cuenta. Quien administra una sede ve cuántas personas la siguen, pero no quiénes son.',
             'Ubicación del dispositivo. Solo la pedimos si pulsas un botón para usarla y tu navegador te pide permiso. En Explorar se usa en tu navegador para ordenar por distancia y no la guardamos. Si la usas para marcar una sede, ese punto se guarda como parte de la sede.',
             'Accesos a la cuenta. Cada vez que inicias sesión guardamos la fecha, la dirección IP, el país y la ciudad aproximados, el navegador, el sistema operativo y el tipo de dispositivo. De los intentos fallidos guardamos los mismos datos y el correo escrito, parcialmente oculto y como un código que no permite leerlo. Los usamos para proteger las cuentas, detectar usos indebidos y saber desde qué lugares se usa la aplicación.',
             'Perfil de jugador y amigos. Si tienes una cuenta de jugador, las demás personas con cuenta pueden ver tu apodo, tu foto y la fecha en que te uniste. En Configuración, en Privacidad, eliges quién ve además los mazos que guardaste y tus resultados y comandantes en torneos públicos: solo tú, tus amigos o todos. De entrada los ven solo tus amigos, que son las personas cuya solicitud aceptas o que aceptan la tuya. Con «Todos», cualquier persona con el enlace /u/tu-apodo puede verlos, aunque no tenga cuenta. Guardamos tus amigos y las solicitudes, con sus fechas, hasta que se quiten o elimines tu cuenta. Tu correo y tu nombre no se muestran nunca.',
@@ -299,6 +300,7 @@ export const auth = {
       empty: 'No tienes mazos guardados.',
     },
     friends: { title: 'Amigos', empty: 'Todavía no tienes amigos.' },
+    venues: { title: 'Sedes que sigues', empty: 'Todavía no sigues ninguna sede.' },
     played: {
       title: 'Torneos jugados',
       tournament: 'Torneo',

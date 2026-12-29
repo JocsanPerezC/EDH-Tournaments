@@ -1,0 +1,53 @@
+/* Historial de quien organiza: las filas del jugador, con quién ganó en vez de su récord. */
+.player-history__row.is-hosted {
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 16rem) 1.25rem;
+}
+.is-hosted .player-history__position {
+  border-style: solid;
+  background: var(--accent-soft);
+}
+.is-hosted .player-history__arrow {
+  grid-column: -2;
+}
+.player-history__champion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.player-history__champion > svg {
+  flex: none;
+  padding: 0.3rem;
+  box-sizing: content-box;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #ffe08a;
+  color: #111;
+}
+.player-history__champion > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.player-history__champion small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-history__champion strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .player-history__row.is-hosted {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-areas:
+      'position name'
+      'position champion';
+  }
+  .is-hosted .player-history__name:nth-last-child(2) {
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+  .player-history__champion {
+    grid-area: champion;
+  }
+}

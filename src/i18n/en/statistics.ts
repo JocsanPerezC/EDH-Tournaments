@@ -110,6 +110,16 @@ export const statistics = {
       fastestWin: 'No won tables with a recorded time yet.',
     },
   },
+  organizerHistory: {
+    search: 'Search name or winner',
+    empty: 'Nothing here yet. Your tournaments and events will show up once they end.',
+    players_one: 'player',
+    players_other: 'players',
+    dates_one: '{{count}} date',
+    dates_other: '{{count}} dates',
+    champion_one: 'Won by',
+    champion_other: 'Won by',
+  },
   organizerStatistics: {
     scope: 'Tournaments included',
     allTournaments: 'All tournaments',

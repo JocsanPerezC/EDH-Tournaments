@@ -137,6 +137,19 @@ describe('El recorrido de quien organiza', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(9);
     // En un torneo público, cualquiera puede compartir el enlace o la imagen de la clasificación.
     expect(screen.getByRole('button', { name: t('app.common.share') })).toBeInTheDocument();
+
+    // En su perfil: la dirección de antes lleva a las estadísticas, y el historial dice quién ganó.
+    visit('/estadisticas');
+    const history = await screen.findByRole('tab', { name: t('app.friends.player.history') }, wait);
+    expect(window.location.pathname).toBe('/perfil');
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(
+      await screen.findByRole('region', { name: t('app.organizerStatistics.title') }, wait),
+    ).toBeInTheDocument();
+    fireEvent.click(history);
+    const row = await screen.findByRole('link', { name: /Liga del sábado/ }, wait);
+    expect(row).toHaveAttribute('href', `/tournaments/${id}/standings`);
+    expect(winners.some((name) => row.textContent!.includes(name))).toBe(true);
   }, 40_000);
 
   it('crea un torneo público con otro formato y luego lo vuelve privado', async () => {

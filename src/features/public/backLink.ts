@@ -3,9 +3,9 @@ const places: [path: RegExp, label: string][] = [
   [/^\/s\//, 'app.public.venue'],
   [/^\/(e|eventos)\//, 'app.public.event'],
   [/^\/eventos/, 'app.events.explore'],
-  [/^\/perfil/, 'app.shell.history'],
+  [/^\/perfil\?(.*&)?view=history/, 'app.shell.history'],
+  [/^\/perfil/, 'app.shell.profile'],
   [/^\/u\//, 'app.shell.profile'],
-  [/^\/estadisticas/, 'app.shell.statistics'],
 ];
 
 type Viewer = { signedIn: boolean; playedAndFinished: boolean };

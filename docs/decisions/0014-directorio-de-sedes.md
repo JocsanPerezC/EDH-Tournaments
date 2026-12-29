@@ -19,7 +19,7 @@ Las sedes de la [decisión 0013](0013-sedes.md) solo servían para rellenar even
 - Este directorio reemplaza la privacidad descrita en la decisión 0013.
 - La lectura directa de `tournaments` oculta a terceros los torneos vinculados a una sede privada, para no revelar su identificador. La página pública `/t/:slug` sigue disponible mediante su RPC. Por eso, al crear un torneo no se debe pedir la fila insertada.
 - Los números no se reasignan al cancelar fechas. Una jornada retirada sin jugar no ocupa número.
-- Favoritos, seguidores y notificaciones quedan fuera de esta etapa.
+- Favoritos y notificaciones quedan fuera de esta etapa. Seguir sedes llegó después ([decisión 0022](0022-seguir-sedes.md)).
 
 ## Torneos en Explorar
 

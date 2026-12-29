@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { joinTournament } from '@/data/playerRepository';
 import { getUserProfile } from '@/lib/account/userProfile';
-import { clearInvitationReturnPath } from '@/lib/account/invitationReturnPath';
+import { clearReturnPath } from '@/lib/account/returnPath';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
@@ -50,7 +50,7 @@ export function JoinTournamentPage() {
       setError(undefined);
       try {
         const tournamentId = await joinTournament(invitation, getUserProfile(user).nickname);
-        clearInvitationReturnPath();
+        clearReturnPath();
         setJoined(true);
         const decks = tournamentId ? await listDecks().catch(() => []) : [];
         if (tournamentId && decks.length) {
@@ -62,7 +62,7 @@ export function JoinTournamentPage() {
           SEATED_MS,
         );
       } catch (reason) {
-        clearInvitationReturnPath();
+        clearReturnPath();
         setError(reason instanceof Error ? reason.message : t('app.join.error'));
       } finally {
         setBusy(false);
@@ -88,7 +88,7 @@ export function JoinTournamentPage() {
   }, [completeJoin, isPlayer, loading, token, user]);
 
   useEffect(() => {
-    if (token && user && !loading && !isPlayer) clearInvitationReturnPath();
+    if (token && user && !loading && !isPlayer) clearReturnPath();
   }, [isPlayer, loading, token, user]);
 
   if (!configured) return <Navigate to="/" replace />;

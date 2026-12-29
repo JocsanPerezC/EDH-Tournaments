@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { VenueFollows } from '@/components/venues/useVenueFollows';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import { EventForm } from '@/features/events/components/EventForm';
 import { VenueForm } from '@/components/venues/VenueForm';
@@ -14,7 +16,20 @@ import {
 } from '@/features/showcase/fixtures/events';
 import { noop } from '@/features/showcase/sections/noop';
 
+/** Sigue la segunda sede de ejemplo; los botones funcionan, sin guardar nada. */
+function useShowcaseFollows(): VenueFollows {
+  const [venues, setVenues] = useState(showcaseVenues.slice(1));
+  return {
+    venues,
+    toggle: (venue) =>
+      setVenues((items) =>
+        items.includes(venue) ? items.filter((item) => item !== venue) : [venue, ...items],
+      ),
+  };
+}
+
 export function EventsSection() {
+  const follows = useShowcaseFollows();
   return (
     <ShowcaseSection
       id="events"
@@ -28,6 +43,7 @@ export function EventsSection() {
           events={showcaseEvents}
           venues={showcaseVenues}
           tournaments={showcasePublicTournaments}
+          follows={follows}
         />
       </Variant>
       <Variant label="EventBoard">
@@ -63,6 +79,7 @@ export function EventsSection() {
 }
 
 export function VenuesSection() {
+  const follows = useShowcaseFollows();
   return (
     <ShowcaseSection
       id="venues"
@@ -77,6 +94,7 @@ export function VenuesSection() {
         <div className="events-page">
           <VenueList
             venues={showcaseVenues}
+            followers={{ [showcaseVenues[0].id]: 37 }}
             canPublish
             busy={false}
             onEdit={noop}
@@ -86,6 +104,7 @@ export function VenuesSection() {
       </Variant>
       <Variant label="PublicVenuePage">
         <PublicVenuePage
+          follows={follows}
           venue={{
             ...showcaseVenues[0],
             events: showcaseEvents.filter((event) => event.venueId === showcaseVenues[0].id),

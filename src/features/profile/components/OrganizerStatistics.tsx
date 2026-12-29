@@ -1,24 +1,20 @@
 import { useSearchParams } from 'react-router-dom';
-import { BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/state/AuthContext';
-import { useTournaments } from '@/state/TournamentContext';
-import type { Tournament } from '@/domain/types';
-import { useEventNames } from '@/features/dashboard/useEventNames';
-import { FilterSelect, type FilterOption } from '@/components/ui/FilterControls';
 import { Notice } from '@/components/feedback/Notice';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
+import { FilterSelect, type FilterOption } from '@/components/ui/FilterControls';
+import type { Tournament } from '@/domain/types';
+import { useEventNames } from '@/features/dashboard/useEventNames';
+import { useTournaments } from '@/state/TournamentContext';
 
 /** Valor del filtro para los torneos que no pertenecen a un evento. */
 const STANDALONE = 'sin-evento';
 
 /** Estadísticas del organizador: se calculan con sus torneos, ya cargados en la app. */
-export function OrganizerStatisticsPage() {
+export function OrganizerStatistics({ tournaments: own }: { tournaments: Tournament[] }) {
   const { t } = useTranslation();
-  const { tournaments, ready, remoteError } = useTournaments();
-  const { user } = useAuth();
-  const own = tournaments.filter((tournament) => tournament.ownerId === user?.id);
+  const { ready, remoteError } = useTournaments();
   const eventNames = useEventNames(own);
   const [params, setParams] = useSearchParams();
   const scopeOf = (tournament: Tournament) => tournament.eventId ?? STANDALONE;
@@ -39,31 +35,26 @@ export function OrganizerStatisticsPage() {
   // Un enlace a un evento que ya no existe muestra todos los torneos.
   const scope = options.find((option) => option.value === params.get('evento'))?.value ?? '';
   return (
-    <div className="dashboard-board player-statistics organizer-statistics">
-      <header className="dashboard-board__header">
-        <div>
-          <h1 className="flex items-center gap-3">
-            <BarChart3 className="size-7 shrink-0 text-accent" aria-hidden="true" />
-            {t('app.organizerStatistics.title')}
-          </h1>
-        </div>
-        {ready && options.length > 2 && (
+    <div className="organizer-statistics">
+      {ready && options.length > 2 && (
+        <div className="organizer-statistics__scope">
           <FilterSelect
             label={t('app.organizerStatistics.scope')}
             options={options}
             value={scope}
             onChange={(value) => setParams(value ? { evento: value } : {}, { replace: true })}
           />
-        )}
-      </header>
-      {!ready && <StatisticsSkeleton label={t('app.common.loading')} count={4} />}
+        </div>
+      )}
       {remoteError && (
         <div className="mb-4">
           <Notice error>{remoteError}</Notice>
         </div>
       )}
-      {ready && (
+      {ready ? (
         <OrganizerStatisticsLedger key={scope} tournaments={scope ? inScope(scope) : own} />
+      ) : (
+        <StatisticsSkeleton label={t('app.common.loading')} count={4} />
       )}
     </div>
   );

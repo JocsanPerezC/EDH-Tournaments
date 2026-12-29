@@ -4,6 +4,8 @@ import { CalendarDays, Store, Trophy } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { Button } from '@/components/ui/button';
+import { FollowVenueButton } from '@/components/venues/FollowVenueButton';
+import type { VenueFollows } from '@/components/venues/useVenueFollows';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import { VenueUpcoming } from '@/components/venues/VenueUpcoming';
 import { countryName, countryOf, foreignCountry } from '@/domain/countries';
@@ -11,7 +13,14 @@ import { venueAddress, type PublicVenue, type VenueTournament } from '@/domain/v
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { publicAppUrl } from '@/lib/publicUrl';
 
-export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
+export function PublicVenuePage({
+  venue,
+  follows,
+}: {
+  venue: PublicVenue;
+  /** Falta si quien mira no puede seguir sedes: solo lo hace quien juega. */
+  follows?: VenueFollows;
+}) {
   const { t, i18n } = useTranslation();
   const [limit, setLimit] = useState(6);
   const date = new Intl.DateTimeFormat(i18n.language, {
@@ -70,12 +79,17 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
             <h1>{venue.name}</h1>
           </div>
           <p>{address}</p>
+          {(follows || supabaseConfigured) && (
+            <div className="events-actions">
+              {follows && <FollowVenueButton venue={venue} follows={follows} primary />}
+              {supabaseConfigured && (
+                <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
+              )}
+            </div>
+          )}
         </div>
         <div className="events-when">
           <VenueLinks place={venue} description={venue.name + ', ' + directions} />
-          {supabaseConfigured && (
-            <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
-          )}
         </div>
       </header>
       {active.length > 0 && (

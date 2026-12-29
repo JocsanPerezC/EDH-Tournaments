@@ -166,16 +166,6 @@
   .dashboard-join-prompt .app-button {
     width: 100%;
   }
-  .dashboard-history__item {
-    grid-template-columns: 1.5rem minmax(0, 1fr) 1rem;
-  }
-  .dashboard-history__item small {
-    grid-column: 2;
-  }
-  .dashboard-history__item > svg {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-loading-note i {

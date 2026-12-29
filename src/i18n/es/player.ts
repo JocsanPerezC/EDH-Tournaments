@@ -6,7 +6,17 @@ export const player = {
     joinPrompt: '¿Tienes una invitación?',
     joinPromptDescription:
       'Pega el enlace o código que compartió el organizador para sumarte a la mesa.',
-    recent: 'Últimos torneos',
+    latest: {
+      title: 'Lo último',
+      venue: 'Última sede que seguiste',
+      noVenue: 'Aún no sigues ninguna sede',
+      findVenue: 'Busca tu tienda',
+      findVenueHelp: 'Te saldrá primero en Explorar.',
+      event: 'Último evento',
+      nextDate: 'Próximo: {{date}}',
+      noDates: 'Sin próximas fechas',
+      tournament: 'Último torneo',
+    },
     viewHistory: 'Ver historial',
     statusActive: 'En curso',
     statusAwaitingClose: 'Esperando cierre',

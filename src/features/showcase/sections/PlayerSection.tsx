@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { AddFriendModal } from '@/features/friends/components/AddFriendModal';
 import { FriendsBoard } from '@/features/friends/components/FriendsBoard';
+import { LatestList } from '@/features/player/components/LatestList';
 import { PlayerProfileView } from '@/features/player/PlayerProfilePage';
 import {
   ProfileDecks,
@@ -27,7 +28,11 @@ import {
   showcaseNoFriends,
   showcasePrivateCard,
 } from '@/features/showcase/fixtures/friends';
-import { showcasePublicProfile } from '@/features/showcase/fixtures/players';
+import { showcaseEvents, showcaseVenues } from '@/features/showcase/fixtures/events';
+import {
+  showcaseLastTournament,
+  showcasePublicProfile,
+} from '@/features/showcase/fixtures/players';
 import { ShowcaseAuthProvider } from '@/features/showcase/providers';
 import { noop } from '@/features/showcase/sections/noop';
 
@@ -44,6 +49,7 @@ export function PlayerSection() {
       sources={[
         'FriendsBoard, AddFriendModal · src/features/friends/components/',
         'PlayerCard, FriendActions · src/components/player/',
+        'LatestList · src/features/player/components/',
         'PlayerProfileView · src/features/player/PlayerProfilePage.tsx',
         'OwnProfileView · src/features/profile/ProfilePage.tsx',
         'AppSettingsPage · src/features/profile/',
@@ -87,6 +93,15 @@ export function PlayerSection() {
             <PlayerCardBody card={card} canAdd onChange={noop} />
           </Modal>
         )}
+        <Variant label="LatestList" className="showcase-latest">
+          <LatestList
+            activity={{ venues: showcaseVenues.slice(1), event: showcaseEvents[0] }}
+            {...showcaseLastTournament}
+          />
+        </Variant>
+        <Variant label={`LatestList · ${t('app.showcase.noResults')}`}>
+          <LatestList activity={{ venues: [] }} />
+        </Variant>
         <Variant label="FriendsBoard" className="showcase-friends">
           <FriendsBoard list={showcaseFriends} onChange={noop} />
         </Variant>

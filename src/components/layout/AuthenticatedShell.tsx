@@ -1,5 +1,5 @@
 import {
-  BarChart3,
+  MapPinned,
   CalendarDays,
   CalendarPlus,
   Compass,
@@ -213,11 +213,11 @@ export function AuthenticatedShell({
           },
           eventsItem,
           {
-            to: '/estadisticas',
-            label: t('app.shell.statistics'),
-            compactLabel: t('app.shell.statisticsShort'),
-            icon: BarChart3,
+            to: '/sedes',
+            label: t('app.venues.title'),
+            icon: MapPinned,
             sidebarOnly: true,
+            also: ['/s/'],
           },
           generalSettingsItem,
         ];

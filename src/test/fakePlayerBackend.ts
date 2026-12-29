@@ -1,8 +1,10 @@
+import type { EventSeries } from '@/domain/events';
 import type { Tournament } from '@/domain/types';
+import type { Venue } from '@/domain/venues';
 
 /**
  * Supabase de mentira para recorrer la app como jugador: una cuenta, un torneo al que unirse con un
- * código, sus mazos y sus amigos. Solo responde lo que piden esas pantallas; las reglas y los permisos de verdad
+ * código, sus mazos, sus amigos y las sedes que sigue. Solo responde lo que piden esas pantallas; las reglas y los permisos de verdad
  * se prueban en `tests/db/`.
  */
 type Row = Record<string, unknown>;
@@ -21,6 +23,14 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
     friends: [] as string[],
     received: [] as string[],
     sent: [] as string[],
+    /** Lo publicado en Explorar y las sedes que sigue la cuenta, primero la última. */
+    venues: [] as Venue[],
+    events: [] as EventSeries[],
+    follows: [] as string[],
+    /** Falta la migración: la base no conoce estas funciones. */
+    missing: [] as string[],
+    /** Funciones que fallan, como al quedarse sin conexión. */
+    failing: [] as string[],
   };
   const drop = (list: string[], name: unknown) => list.filter((item) => item !== name);
   const relation = (name: string) => {
@@ -125,6 +135,25 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
       state.friends = drop(state.friends, p_nickname);
       return true;
     },
+    list_events: () => state.events,
+    get_event: ({ event_id }) => {
+      const event = state.events.find((item) => item.id === event_id);
+      return event ? { ...event, tournaments: [], canManage: false } : null;
+    },
+    list_public_venues: () => state.venues,
+    get_public_venue: ({ venue_id }) => {
+      const venue = state.venues.find((item) => item.id === venue_id);
+      const events = state.events.filter((event) => event.venueId === venue_id);
+      return venue ? { ...venue, events, tournaments: [] } : null;
+    },
+    get_followed_venues: () =>
+      state.follows.map((id) => state.venues.find((venue) => venue.id === id)),
+    set_venue_follow: ({ p_venue_id, p_follow }) => {
+      const id = String(p_venue_id);
+      state.follows = p_follow ? [id, ...drop(state.follows, id)] : drop(state.follows, id);
+      return p_follow;
+    },
+    get_my_last_event: () => null,
   };
 
   /** Tabla con lo justo del constructor de consultas: se encadena y se espera. */
@@ -166,8 +195,10 @@ export function createPlayerBackend(tournament: Tournament, code: string, nickna
     functions: { invoke: async () => ({ data: {}, error: null }) },
     from: table,
     rpc: async (name: string, args: Row = {}) => {
+      if (state.missing.includes(name)) return failure('Function not found', 'PGRST202');
+      if (state.failing.includes(name)) return failure('Failed to fetch');
       try {
-        return { data: rpcs[name]?.(args) ?? [], error: null };
+        return { data: name in rpcs ? rpcs[name](args) : [], error: null };
       } catch (error) {
         return { data: null, error };
       }

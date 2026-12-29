@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  BarChart3,
   ChevronsUpDown,
   CircleHelp,
   CircleUserRound,
@@ -40,13 +39,12 @@ export function AccountMenu({
   const isOrganizer = !isPlayer && !isAdmin;
 
   const links = [
-    { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: isPlayer },
+    { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: !isAdmin },
     { to: '/amigos', label: t('app.friends.title'), icon: UsersRound, show: isPlayer },
-    { to: '/sedes', label: t('app.venues.title'), icon: MapPinned, show: isOrganizer },
     {
-      to: '/estadisticas',
-      label: t('app.shell.statistics'),
-      icon: BarChart3,
+      to: '/sedes',
+      label: t('app.venues.title'),
+      icon: MapPinned,
       // En la barra de celular no cabe; en el sidebar ya está.
       show: isOrganizer && inBar,
     },

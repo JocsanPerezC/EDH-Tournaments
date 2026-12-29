@@ -508,6 +508,16 @@
     width: 100%;
   }
 }
+/* Un solo botón (quien organiza) cabe a la derecha del nombre, salvo en los más angostos. */
+@media (min-width: 361px) and (max-width: 760px) {
+  .player-profile .public-profile__identity:has(> .profile-actions > :only-child) {
+    flex-wrap: nowrap;
+  }
+  .player-profile .public-profile__identity > .profile-actions:has(> :only-child) {
+    width: auto;
+    margin-left: auto;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .friend-card,
   .friend-card.is-dealt,

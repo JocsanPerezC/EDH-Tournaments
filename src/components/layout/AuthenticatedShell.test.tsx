@@ -45,8 +45,8 @@ describe('Navegación de quien organiza', () => {
     fireEvent.click(bar.getByRole('button', { name: new RegExp(`^${t('app.shell.account')}`) }));
     const menu = within(bar.getByRole('group', { name: t('app.shell.account') }));
     expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/perfil',
       '/sedes',
-      '/estadisticas',
       '/configuracion',
     ]);
     expect(menu.getByRole('button', { name: t('app.shell.signOut') })).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe('Navegación de quien organiza', () => {
     {
       who: 'quien organiza',
       player: false,
-      items: ['create', 'home', 'myTournaments', 'app.events.mine', 'statistics'],
+      items: ['create', 'home', 'myTournaments', 'app.events.mine', 'app.venues.title'],
     },
     {
       who: 'quien juega',

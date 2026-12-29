@@ -45,7 +45,7 @@
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
 - [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
-- [ ] Explorar abierto al público: ver eventos y sedes sin iniciar sesión (hoy exige cuenta), con enlace desde el landing, y un menú para ordenar por fecha o distancia.
+- [ ] Explorar: un menú para ordenar por fecha o distancia. Sigue exigiendo cuenta, por decisión ([decisión 0023](decisions/0023-paginas-compartidas-sin-cuenta.md)).
 - [x] Eventos y sedes en Administración: secciones propias con filtros, ocultar y volver a mostrar, quitar la imagen de un evento, evento de cada torneo y su actividad.
 - [x] Estadísticas del organizador por evento: ver todos los torneos, los de un evento o los sueltos (`?evento=`), con la asistencia de cada torneo, cuántos llegaron por primera vez y cuántos volvieron.
 - [x] Registro de errores: los fallos inesperados llegan a Administración → Errores, agrupados y sin datos personales en el texto ([decisión 0017](decisions/0017-registro-de-errores.md)).
@@ -62,4 +62,5 @@
 - [x] Enlace de Magic Companion: opcional en torneos y eventos; un torneo sin enlace propio muestra el de su evento.
 - [ ] Foto del torneo en la vista previa del enlace (WhatsApp y redes).
 - [x] Foto de los ganadores: opcional al terminar el torneo, en «Clasificación»; sale sobre el podio, en la página pública y en la imagen para compartir.
-- [ ] Seguir sedes: ver en Inicio las próximas fechas y torneos de las sedes que sigue el jugador.
+- [x] Seguir sedes: el jugador sigue las públicas, sus eventos y torneos salen primero en Explorar y la última que siguió, en Inicio; su dueño ve cuántos la siguen ([decisión 0022](decisions/0022-seguir-sedes.md)).
+- [ ] Compartir una sede: que otro organizador pida permiso a quien la administra para usarla en sus torneos y eventos, en vez de crearla repetida.

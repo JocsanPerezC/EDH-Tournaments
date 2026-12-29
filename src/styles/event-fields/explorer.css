@@ -1,3 +1,7 @@
+.event-explorer__about {
+  margin: 0;
+  color: var(--ink-soft);
+}
 .event-explorer__count {
   min-height: 2rem;
 }
@@ -46,6 +50,36 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.event-explorer__group {
+  display: grid;
+  gap: 0.75rem;
+}
+/* Una tarjeta sola no se estira: queda del ancho de las del otro grupo. */
+.event-explorer__group .event-explorer__list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+.event-explorer__group + .event-explorer__group {
+  margin-top: 0.75rem;
+}
+.event-explorer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.event-explorer__list > li {
+  position: relative;
+}
+/* El botón queda sobre la tarjeta, alineado con sus datos: la tarjeta entera sigue siendo un enlace. */
+.event-result:has(+ .event-result__action) {
+  padding-bottom: 4.5rem;
+}
+.event-result__action {
+  position: absolute;
+  bottom: 1rem;
+  left: 5.05rem;
 }
 .event-result {
   display: grid;
@@ -151,6 +185,9 @@
   }
   .event-result {
     gap: 0.55rem;
+  }
+  .event-result__action {
+    left: 4.6rem;
   }
   .event-result__details {
     grid-column: 2/-1;

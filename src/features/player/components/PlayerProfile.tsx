@@ -44,17 +44,26 @@ export function PlayerMasthead({
   );
 }
 
-/** Estadísticas, historial y mazos en pestañas; la elegida queda en la dirección (`?view=`). */
+/**
+ * Estadísticas, historial y, si juega, mazos en pestañas; la elegida queda en la dirección
+ * (`?view=`).
+ */
 export function PlayerTabs({
   nickname,
   statistics,
   history,
   decks,
-}: { nickname: string } & Record<View, ReactNode>) {
+}: { nickname: string; decks?: ReactNode } & Record<Exclude<View, 'decks'>, ReactNode>) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const id = useId();
-  const view = VIEWS.find((key) => key === params.get('view')) ?? 'statistics';
+  const panels: Partial<Record<View, ReactNode>> = { statistics, history, decks };
+  const view = VIEWS.find((key) => key === params.get('view') && panels[key]) ?? 'statistics';
+  const tabs = [
+    { key: 'statistics' as const, label: t('app.shell.statistics'), icon: BarChart3 },
+    { key: 'history' as const, label: t('app.friends.player.history'), icon: History },
+    { key: 'decks' as const, label: t('app.friends.player.decks'), icon: Layers },
+  ];
   return (
     <>
       <TabList<View>
@@ -62,14 +71,10 @@ export function PlayerTabs({
         label={t('app.friends.player.tabs', { name: nickname })}
         value={view}
         onChange={(key) => setParams({ view: key }, { replace: true })}
-        tabs={[
-          { key: 'statistics', label: t('app.shell.statistics'), icon: BarChart3 },
-          { key: 'history', label: t('app.friends.player.history'), icon: History },
-          { key: 'decks', label: t('app.friends.player.decks'), icon: Layers },
-        ]}
+        tabs={tabs.filter(({ key }) => panels[key])}
       />
       <div id={id} role="tabpanel" aria-labelledby={`${id}-${view}`} className="player-panel">
-        {{ statistics, history, decks }[view]}
+        {panels[view]}
       </div>
     </>
   );

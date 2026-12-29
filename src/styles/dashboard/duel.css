@@ -228,28 +228,3 @@
     white-space: normal;
   }
 }
-
-/* Torneos recientes: la carta con la que se jugó cada uno. */
-.player-dashboard .dashboard-history__item {
-  grid-template-columns: 2.6rem minmax(0, 1fr) minmax(8rem, auto) 1rem;
-}
-.dashboard-history__item > .card-art {
-  aspect-ratio: 5 / 7;
-  border: 2px solid #111;
-  border-radius: 0.35rem;
-}
-@media (max-width: 760px) {
-  .player-dashboard .dashboard-history__item {
-    grid-template-columns: 2.6rem minmax(0, 1fr) 1rem;
-  }
-  .dashboard-history__item > .card-art {
-    grid-row: 1 / span 2;
-  }
-  .player-dashboard .dashboard-history__item strong {
-    align-self: end;
-  }
-  .player-dashboard .dashboard-history__item small {
-    align-self: start;
-    white-space: normal;
-  }
-}

@@ -15,7 +15,7 @@ const fields = 'id, name, province, canton, district, address, latitude, longitu
 
 type Client = NonNullable<Awaited<ReturnType<typeof loadSupabase>>>;
 /** Las funciones públicas mandan la ruta de la foto; a la interfaz llega su dirección. */
-const withImage = <T extends Venue>(db: Client, venue: T & { imagePath?: string }): T => ({
+export const withImage = <T extends Venue>(db: Client, venue: T & { imagePath?: string }): T => ({
   ...venue,
   imageUrl: imageUrl(db, 'venue-images', venue.imagePath),
 });

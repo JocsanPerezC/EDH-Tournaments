@@ -12,7 +12,8 @@ describe('Volver desde la página de un torneo', () => {
     ['/eventos?tab=tournaments', 'app.events.explore'],
     ['/perfil?view=history', 'app.shell.history'],
     ['/u/Luna', 'app.shell.profile'],
-    ['/estadisticas', 'app.shell.statistics'],
+    ['/perfil', 'app.shell.profile'],
+    ['/perfil?q=liga&view=history', 'app.shell.history'],
   ])('regresa a %s, aunque haya jugado el torneo', (from, label) => {
     expect(backLink({ from }, player)).toEqual({ to: from, label });
     expect(backLink({ from }, visitor)).toEqual({ to: from, label });
