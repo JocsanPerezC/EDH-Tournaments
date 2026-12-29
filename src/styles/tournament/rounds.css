@@ -26,7 +26,14 @@
 .standings-board > header h2 .app-help:hover {
   background: var(--accent-tint);
 }
-.standings-board > header,
+/* El título a la izquierda y las acciones (foto y compartir) a la derecha. */
+.standings-board > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
 .standings-board > header h2 {
   display: inline-flex;
   align-items: center;

@@ -261,16 +261,40 @@
   .standings-table .standings-table__extra {
     display: none;
   }
-  .standings-table__toggle {
+  .standings-table :is(th, td) {
+    padding-inline: 0.45rem;
+  }
+  .standings-table .standings-table__toggle {
     display: table-cell;
-    width: 2.75rem;
-    padding: 0.25rem;
+    width: 2.5rem;
+    padding: 0.25rem 0.2rem;
   }
   .standings-table__more {
     display: table-row;
   }
+  /* El jugador ocupa lo que dejan las demás columnas, sin empujar los puntos ni el detalle. */
   .standings-table td:nth-child(2) {
+    width: 100%;
+    max-width: 0;
     white-space: normal;
+  }
+  .standings-table .player-name-stack {
+    max-width: calc(100% - 2.6rem);
+    grid-template-columns: minmax(0, auto);
+    overflow-wrap: anywhere;
+  }
+  /* El comandante sigue tras sus colores y baja de línea con todo el ancho. */
+  .standings-table .player-deck-tag {
+    display: block;
+  }
+  .standings-table .player-deck-tag .deck-pips {
+    margin-right: 0.35rem;
+  }
+  .standings-table .player-deck-tag > span:last-child {
+    white-space: normal;
+  }
+  .standings-table td small {
+    display: inline-block;
   }
   .standings-table__record {
     display: block;
@@ -341,5 +365,14 @@
   .standings-table__more dd {
     margin: 0;
     font-weight: 700;
+  }
+}
+/* En los celulares más angostos, el nombre necesita el sitio de la foto. */
+@media (max-width: 340px) {
+  .standings-table td .standings-table__avatar {
+    display: none;
+  }
+  .standings-table .player-name-stack {
+    max-width: 100%;
   }
 }
