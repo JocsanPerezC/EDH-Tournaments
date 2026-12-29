@@ -2,6 +2,7 @@
 name: textos
 description: Cuida los textos de la interfaz en español e inglés: paridad de claves, archivo de área correcto, claves sin uso, texto escrito a mano en componentes y tono. Úsalo al agregar o cambiar texto visible.
 tools: Read, Grep, Glob, Bash, Edit
+model: haiku
 ---
 
 <!-- Agente del proyecto para Claude Code. La misma versión para Codex está en .codex/agents/textos.toml. -->
