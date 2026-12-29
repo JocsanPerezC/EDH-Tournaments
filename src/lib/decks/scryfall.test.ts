@@ -59,3 +59,37 @@ describe('Artistas de las cartas', () => {
     expect(await both).toEqual([{ [image('1')]: 'Artista 1' }, { [image('2')]: 'Artista 2' }]);
   });
 });
+
+describe('Arte de un comandante por su nombre', () => {
+  it('lo pide por el frente en las de doble cara, y deja fuera lo que no existe', async () => {
+    vi.useFakeTimers();
+    const request = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      Response.json({
+        data: [
+          { name: 'Krenko, Mob Boss', image_uris: { art_crop: 'krenko.jpg' } },
+          { name: 'Esika // Bridge', card_faces: [{ image_uris: { art_crop: 'esika.jpg' } }, {}] },
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', request);
+    vi.resetModules();
+    try {
+      const { loadCommanderArt } = await import('@/lib/decks/scryfall');
+      const names = ['Krenko, Mob Boss', 'Esika // Bridge', 'Inventado'];
+      const result = loadCommanderArt(names);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual({
+        'Krenko, Mob Boss': 'krenko.jpg',
+        'Esika // Bridge': 'esika.jpg',
+      });
+      expect(JSON.parse(String(request.mock.calls[0][1]?.body)).identifiers).toEqual([
+        { name: 'Krenko, Mob Boss' },
+        { name: 'Esika' },
+        { name: 'Inventado' },
+      ]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+});

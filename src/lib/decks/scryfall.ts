@@ -10,6 +10,15 @@ export type ScryfallCommander = {
   colors: string;
 };
 
+type CardArtwork = {
+  name: string;
+  image_uris?: { art_crop?: string };
+  card_faces?: Array<{ image_uris?: { art_crop?: string } }>;
+};
+/** El arte de la carta; en una de doble cara, el del frente. */
+const artCrop = (card: CardArtwork) =>
+  card.image_uris?.art_crop ?? card.card_faces?.[0]?.image_uris?.art_crop;
+
 /** Nombres de cartas que empiezan como lo escrito (solo legendarias, que pueden comandar). */
 export async function searchCommanders(query: string, signal?: AbortSignal) {
   const text = query.trim();
@@ -26,16 +35,11 @@ export async function searchCommanders(query: string, signal?: AbortSignal) {
 export async function getCommander(name: string): Promise<ScryfallCommander> {
   const response = await fetch(`${API}/cards/named?${new URLSearchParams({ exact: name })}`);
   if (!response.ok) throw new Error('scryfall');
-  const card = (await response.json()) as {
-    name: string;
-    color_identity?: string[];
-    image_uris?: { art_crop?: string };
-    card_faces?: Array<{ image_uris?: { art_crop?: string } }>;
-  };
+  const card = (await response.json()) as CardArtwork & { color_identity?: string[] };
   const order = 'WUBRG';
   return {
     name: card.name,
-    image: card.image_uris?.art_crop ?? card.card_faces?.[0]?.image_uris?.art_crop,
+    image: artCrop(card),
     colors: (card.color_identity ?? [])
       .filter((color) => order.includes(color))
       .sort((a, b) => order.indexOf(a) - order.indexOf(b))
@@ -43,10 +47,6 @@ export async function getCommander(name: string): Promise<ScryfallCommander> {
   };
 }
 
-/** Artistas ya consultados, por URL de imagen. */
-const artists = new Map<string, string>();
-
-const cardId = (image: string) => image.match(/\/([0-9a-f-]{36})\./)?.[1];
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Scryfall admite 2 de estas consultas por segundo; si se pasa, bloquea 30 segundos. */
@@ -55,55 +55,100 @@ const BLOCKED_PAUSE = 31_000;
 const RETRY_PAUSE = 2_000;
 const COLLECTION_SIZE = 75;
 
-/** Las consultas de artistas van de una en una, separadas, aunque las pidan varias pantallas. */
-let artistQueue: Promise<void> = Promise.resolve();
+type CollectionCard = CardArtwork & { id: string; artist?: string };
+/** Una consulta de varias cartas: cómo se pide cada una y qué se guarda de la respuesta. */
+type Collection = {
+  identify: (key: string) => { id?: string } | { name: string };
+  save: (cards: CollectionCard[], keys: string[]) => void;
+  known: Map<string, string>;
+};
 
-/** Pide un grupo de artistas. Devuelve cuánto esperar para reintentar, o nada si respondió. */
-async function requestArtists(images: string[]): Promise<number | undefined> {
+/** Las consultas de cartas van de una en una, separadas, aunque las pidan varias pantallas. */
+let collectionQueue: Promise<void> = Promise.resolve();
+
+/** Pide un grupo de cartas. Devuelve cuánto esperar para reintentar, o nada si respondió. */
+async function requestGroup(keys: string[], collection: Collection): Promise<number | undefined> {
   try {
     const response = await fetch(`${API}/cards/collection`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiers: images.map((image) => ({ id: cardId(image) })) }),
+      body: JSON.stringify({ identifiers: keys.map(collection.identify) }),
     });
     if (!response.ok) return response.status === 429 ? BLOCKED_PAUSE : RETRY_PAUSE;
-    const body = (await response.json()) as { data?: { id: string; artist?: string }[] };
-    const byId = new Map(body.data?.map((card) => [card.id, card.artist]));
-    for (const image of images) {
-      const artist = byId.get(cardId(image)!);
-      if (artist) artists.set(image, artist);
-    }
+    const body = (await response.json()) as { data?: CollectionCard[] };
+    collection.save(body.data ?? [], keys);
     return undefined;
   } catch {
     return RETRY_PAUSE;
   }
 }
 
-/** Consulta los que aún no se conocen, en grupos, con un reintento por grupo. */
-async function fetchArtists(images: string[]) {
-  const pending = images.filter((image) => !artists.has(image));
+/** Consulta las que aún no se conocen, en grupos, con un reintento por grupo. */
+async function fetchCollection(keys: string[], collection: Collection) {
+  const pending = keys.filter((key) => !collection.known.has(key));
   for (let start = 0; start < pending.length; start += COLLECTION_SIZE) {
     const group = pending.slice(start, start + COLLECTION_SIZE);
-    const pause = await requestArtists(group);
+    const pause = await requestGroup(group, collection);
     if (pause) {
       await wait(pause);
-      await requestArtists(group);
+      await requestGroup(group, collection);
     }
     await wait(COLLECTION_GAP);
   }
 }
 
-/**
- * Artista de cada recorte de arte. La URL de la imagen lleva el id de la carta, así que se
- * piden todas juntas. Lo que falle queda fuera del resultado y se vuelve a pedir la próxima vez.
- */
-export async function loadArtists(images: string[]): Promise<Record<string, string>> {
-  const unknown = images.filter((image) => !artists.has(image) && cardId(image));
+/** Lo conocido de cada clave. Lo que falle queda fuera y se vuelve a pedir la próxima vez. */
+async function loadCollection(keys: string[], unknown: string[], collection: Collection) {
   if (unknown.length) {
-    artistQueue = artistQueue.then(() => fetchArtists(unknown));
-    await artistQueue;
+    collectionQueue = collectionQueue.then(() => fetchCollection(unknown, collection));
+    await collectionQueue;
   }
   return Object.fromEntries(
-    images.flatMap((image) => (artists.has(image) ? [[image, artists.get(image)!]] : [])),
+    keys.flatMap((key) => (collection.known.has(key) ? [[key, collection.known.get(key)!]] : [])),
   );
+}
+
+/** Artistas ya consultados, por URL de imagen. */
+const artists = new Map<string, string>();
+const cardId = (image: string) => image.match(/\/([0-9a-f-]{36})\./)?.[1];
+
+/**
+ * Artista de cada recorte de arte. La URL de la imagen lleva el id de la carta, así que se
+ * piden todas juntas.
+ */
+export function loadArtists(images: string[]): Promise<Record<string, string>> {
+  const unknown = images.filter((image) => !artists.has(image) && cardId(image));
+  return loadCollection(images, unknown, {
+    known: artists,
+    identify: (image) => ({ id: cardId(image) }),
+    save: (cards, keys) => {
+      const byId = new Map(cards.map((card) => [card.id, card.artist]));
+      for (const image of keys) {
+        const artist = byId.get(cardId(image)!);
+        if (artist) artists.set(image, artist);
+      }
+    },
+  });
+}
+
+/** Artes ya consultados, por nombre de comandante. */
+const commanderArt = new Map<string, string>();
+/** Scryfall busca las cartas de doble cara solo por el nombre del frente. */
+const frontName = (name: string) => name.split(' // ')[0].trim();
+
+/** Arte de cada comandante por su nombre, para donde solo se conoce el nombre. */
+export function loadCommanderArt(names: string[]): Promise<Record<string, string>> {
+  const unknown = names.filter((name) => !commanderArt.has(name));
+  return loadCollection(names, unknown, {
+    known: commanderArt,
+    identify: (name) => ({ name: frontName(name) }),
+    save: (cards, keys) => {
+      const byName = new Map(cards.map((card) => [frontName(card.name).toLowerCase(), card]));
+      for (const name of keys) {
+        const card = byName.get(frontName(name).toLowerCase());
+        const image = card && artCrop(card);
+        if (image) commanderArt.set(name, image);
+      }
+    },
+  });
 }

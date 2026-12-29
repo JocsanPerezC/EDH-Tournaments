@@ -1,23 +1,6 @@
 /* Amigos, la ficha de un jugador y su página. */
 
 /* Listas de Amigos: solicitudes, amigos y enviadas. */
-.friends-page__header {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  text-align: left;
-}
-.friends-page__header h1 {
-  justify-content: flex-start;
-  margin: 0;
-}
-.friends-page__header > .app-button {
-  width: auto;
-  flex: none;
-}
 .friends-section {
   margin-top: 1.75rem;
 }
@@ -39,12 +22,6 @@
   padding: 0;
   list-style: none;
 }
-.friends-section .app-search {
-  display: block;
-  width: 100%;
-  max-width: none;
-  margin-bottom: 0.8rem;
-}
 .friends-none {
   margin: 0.5rem 0;
   color: var(--ink-soft);
@@ -60,30 +37,8 @@
   color: var(--foreground);
   text-decoration: none;
 }
-a.friend-row {
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-a.friend-row:hover {
-  transform: translateY(-2px);
-  box-shadow: 4px 6px 0 rgba(17, 17, 17, 0.14);
-}
-a.friend-row:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-a.friend-row > svg {
-  flex: none;
-  color: var(--ink-soft);
-}
 .friends-requests .friend-row {
   background: var(--accent-soft);
-}
-.friend-row--sent {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background: transparent;
 }
 .friend-row__avatar {
   display: grid;
@@ -98,7 +53,7 @@ a.friend-row > svg {
   font-size: 1.15rem;
   font-weight: 700;
 }
-:is(.friend-row__avatar, .player-card__avatar) img {
+:is(.friend-row__avatar, .friend-card__avatar, .player-card__avatar) img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -160,6 +115,200 @@ a.friend-row > svg {
   color: var(--ink-soft);
   font-size: var(--app-text-sm);
   font-weight: 600;
+}
+
+/* El buscador y, a su derecha, «Agregar amigo»: en celular, solo el ícono. */
+.friends-find {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.friends-find .app-search {
+  display: block;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: 1;
+}
+.friends-find > .app-button {
+  width: auto;
+  flex: none;
+}
+
+/* Cada amigo, la carta de su comandante. Como las demás cartas, igual en claro y en oscuro. */
+.friends-section .friend-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 11.5rem), 1fr));
+  gap: 1.1rem 1rem;
+}
+.friend-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: 5 / 7;
+  border: 4px solid #111;
+  border-radius: 1.1rem;
+  background: #2f49d8;
+  color: #111;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+.friend-card:hover {
+  transform: translateY(-4px) rotate(-1deg);
+}
+.friend-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.friend-card .card-art {
+  height: 100%;
+}
+/* Si el arte tarda, sale el reverso; si llega enseguida, no alcanza a verse. */
+.friend-card.is-loading .card-art--back {
+  animation: friend-wait 0.3s 1.2s backwards;
+}
+@keyframes friend-wait {
+  from {
+    opacity: 0;
+  }
+}
+/* El emblema sube para que la placa del nombre no lo tape. */
+.friend-card .card-art--back svg {
+  transform: translateY(-22cqmin);
+}
+.friend-card .card-art--back::before {
+  background:
+    radial-gradient(circle at 50% calc(50% - 22cqmin), #2f49d8 37cqmin, transparent 38cqmin),
+    repeating-conic-gradient(#3d5afe 0 25%, #4f69ff 0 50%) center / 13cqmin 13cqmin;
+}
+.friend-card__avatar {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #111;
+  border-radius: 50%;
+  outline: 2px solid #fffdf7;
+  background: #fff3c4;
+  font-weight: 700;
+}
+.friend-card__plate {
+  position: absolute;
+  inset: auto 0.4rem 0.4rem;
+  display: grid;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border: 2px solid #111;
+  border-radius: 0.75rem 0.4rem 0.75rem 0.4rem;
+  background: #fffdf7;
+  line-height: 1.2;
+}
+.friend-card__plate :is(strong, small) {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* El apodo se ajusta al ancho de la carta para no partir una palabra. */
+.friend-card__plate strong {
+  font-size: clamp(0.9rem, 11.5cqi, 1.2rem);
+}
+.friend-card__plate small {
+  color: #514d45;
+  font-size: var(--app-text-sm);
+}
+.friend-card__plate .deck-pips {
+  margin-top: 0.3rem;
+}
+.friend-card__plate .deck-pip {
+  border-color: #111;
+}
+.friend-card.is-dealt {
+  animation: friend-dealt 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes friend-dealt {
+  from {
+    opacity: 0;
+    transform: translateY(-3rem) rotate(-14deg) scale(0.7);
+  }
+}
+
+/* Solicitudes enviadas: una línea que se abre. */
+.friends-sent {
+  margin-top: 1.75rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 1.2rem 0.6rem 1.2rem 0.6rem;
+  background: var(--card);
+}
+.friends-sent__toggle {
+  display: flex;
+  width: 100%;
+  min-height: 3.75rem;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.friends-sent__toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.friends-sent__toggle > span:nth-child(2) {
+  flex: 1;
+}
+.friends-sent__toggle > svg {
+  flex: none;
+  color: var(--ink-soft);
+  transition: transform 0.2s;
+}
+.friends-sent__toggle[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.friends-sent__people {
+  display: flex;
+}
+.friends-sent .friend-row__avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+.friends-sent__people .friend-row__avatar + .friend-row__avatar {
+  margin-left: -0.45rem;
+}
+.friends-sent ul {
+  margin: 0;
+  padding: 0 0.9rem;
+  list-style: none;
+}
+.friends-sent li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.friends-sent__cancel {
+  min-height: 2.75rem;
+  flex: none;
+  padding-inline: 0;
+  color: var(--danger-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Agregar amigo: el apodo exacto y quienes jugaron contigo. */
@@ -359,7 +508,29 @@ a.friend-row > svg {
     width: 100%;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .friend-card,
+  .friend-card.is-dealt,
+  .friend-card.is-loading .card-art--back,
+  .friends-sent__toggle > svg {
+    animation: none;
+    transition: none;
+  }
+}
 @media (max-width: 560px) {
+  .friends-find > .app-button {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  .friends-find > .app-button > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .friends-requests .friend-row {
     flex-wrap: wrap;
   }

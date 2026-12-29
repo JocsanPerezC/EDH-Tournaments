@@ -1,56 +1,51 @@
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Friend } from '@/data/friendsRepository';
-import { ColorPips } from '@/components/decks/ColorPips';
+import { useCommanderArt } from '@/components/decks/useCommanderArt';
+import { Button } from '@/components/ui/button';
 import { SearchField } from '@/components/ui/FilterControls';
 import { plainText } from '@/domain/places';
-import { FriendRow } from '@/features/friends/components/FriendRow';
+import { FriendCard } from '@/features/friends/components/FriendCard';
 
-/** «Tus amigos», en orden alfabético y con buscador. Cada uno abre su página. */
-export function FriendsList({ friends }: { friends: Friend[] }) {
+/** «Tus amigos» como cartas, en orden alfabético, con el buscador y «Agregar amigo». */
+export function FriendsList({ friends, onAdd }: { friends: Friend[]; onAdd: () => void }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
+  // Quiénes estaban al abrir la página: los que lleguen después entran repartidos.
+  const [initial] = useState(() => new Set(friends.map(({ nickname }) => nickname)));
+  const art = useCommanderArt(friends.flatMap(({ commander }) => commander?.name ?? []));
   const found = friends
     .filter(({ nickname }) => plainText(nickname).includes(plainText(query)))
     .sort((a, b) => a.nickname.localeCompare(b.nickname, i18n.language, { sensitivity: 'base' }));
   return (
     <section className="friends-section" aria-labelledby="friends-list">
       <h2 id="friends-list">{t('app.friends.list', { total: friends.length })}</h2>
-      <SearchField value={query} onChange={setQuery} label={t('app.friends.search')} />
+      <div className="friends-find">
+        <SearchField value={query} onChange={setQuery} label={t('app.friends.search')} />
+        <Button type="button" className="app-button app-button--primary" onClick={onAdd}>
+          <UserPlus aria-hidden="true" />
+          <span>{t('app.friends.add')}</span>
+        </Button>
+      </div>
       <p className="sr-only" role="status">
         {query.trim() && t('app.friends.results', { count: found.length })}
       </p>
-      {!found.length && (
+      {!found.length && query.trim() && (
         <p className="friends-none">{t('app.friends.noMatch', { query: query.trim() })}</p>
       )}
-      <ul>
+      <ul className="friend-cards">
         {found.map((friend) => (
           <li key={friend.nickname}>
-            <Link className="friend-row" to={`/u/${encodeURIComponent(friend.nickname)}`}>
-              <FriendRow
-                nickname={friend.nickname}
-                avatarUrl={friend.avatarUrl}
-                detail={<Detail friend={friend} />}
-              />
-              <ChevronRight aria-hidden="true" />
-            </Link>
+            <FriendCard
+              friend={friend}
+              image={friend.commander && art?.[friend.commander.name]}
+              loading={!art}
+              dealt={!initial.has(friend.nickname)}
+            />
           </li>
         ))}
       </ul>
     </section>
-  );
-}
-
-function Detail({ friend: { visible, commander } }: { friend: Friend }) {
-  const { t } = useTranslation();
-  if (!visible) return t('app.friends.privateProfile');
-  if (!commander) return t('app.friends.noCommander');
-  return (
-    <>
-      <span>{commander.name}</span>
-      <ColorPips colors={commander.colors} />
-    </>
   );
 }

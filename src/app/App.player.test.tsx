@@ -22,6 +22,7 @@ vi.mock('@/lib/decks/scryfall', () => ({
   searchCommanders: async () => ['Krenko, Mob Boss'],
   getCommander: async (name: string) => ({ name, colors: 'R' }),
   loadArtists: async () => ({}),
+  loadCommanderArt: async () => ({}),
 }));
 
 const CODE = 'K7Q2M9';

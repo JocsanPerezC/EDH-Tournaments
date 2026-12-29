@@ -4,7 +4,7 @@ import { showcasePublicProfile } from '@/features/showcase/fixtures/players';
 const commanders = [
   { name: "Atraxa, Praetors' Voice", colors: 'WUBG' },
   { name: 'Krenko, Mob Boss', colors: 'R' },
-  { name: 'Yuriko, the Tiger’s Shadow', colors: 'UB' },
+  { name: "Yuriko, the Tiger's Shadow", colors: 'UB' },
 ];
 
 export const showcaseFriends: FriendList = {
@@ -25,7 +25,7 @@ export const showcaseFriends: FriendList = {
     visible: index !== 2,
     commander: index === 2 || index === 5 ? undefined : commanders[index % 3],
   })),
-  sent: [{ nickname: 'ManaRoto' }],
+  sent: [{ nickname: 'ManaRoto' }, { nickname: 'Lucho7' }],
   suggestions: [
     { nickname: 'sofi.mtg', tournament: 'Copa de diciembre' },
     { nickname: 'TopDeckTere', tournament: 'Noche de mesas' },
