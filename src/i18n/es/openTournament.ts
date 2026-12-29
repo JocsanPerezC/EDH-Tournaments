@@ -250,6 +250,8 @@ export const openTournament = {
     syncError: 'Hay cambios que no se guardaron en el servidor: {{message}}',
     syncReload: 'Recargar datos',
     standingsTable: 'Tabla',
+    commander: 'Comandante',
+    deck: 'Mazo',
     standingsInfo: {
       button: 'Cómo se calcula la clasificación',
       title: 'Cómo se calcula la clasificación',

@@ -49,6 +49,7 @@
 }
 .standings-board__actions {
   display: flex;
+  flex: none;
   margin-left: auto;
   gap: 0.45rem;
 }

@@ -70,9 +70,13 @@ export function EventSettings({
       <section className="app-panel events-section">
         <div className="events-heading">
           <h2>{t('app.eventFields.details')}</h2>
-          <Link className={primary} to={'/eventos/' + event.id + '/editar'}>
+          <Link
+            className={primary}
+            to={'/eventos/' + event.id + '/editar'}
+            aria-label={t('app.events.edit')}
+          >
             <Pencil size={16} aria-hidden="true" />
-            {t('app.events.edit')}
+            {t('app.common.edit')}
           </Link>
         </div>
         <dl className="event-facts">

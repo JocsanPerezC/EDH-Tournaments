@@ -283,15 +283,9 @@
     grid-template-columns: minmax(0, auto);
     overflow-wrap: anywhere;
   }
-  /* El comandante sigue tras sus colores y baja de línea con todo el ancho. */
-  .standings-table .player-deck-tag {
-    display: block;
-  }
-  .standings-table .player-deck-tag .deck-pips {
-    margin-right: 0.35rem;
-  }
-  .standings-table .player-deck-tag > span:last-child {
-    white-space: normal;
+  /* El comandante va en una línea, sin su título; el nombre completo está en el detalle. */
+  .standings-table .player-deck-tag__title {
+    display: none;
   }
   .standings-table td small {
     display: inline-block;
@@ -355,6 +349,9 @@
   }
   .standings-help strong {
     color: var(--foreground);
+  }
+  .standings-table__more .is-wide {
+    grid-column: 1 / -1;
   }
   .standings-table__more dt {
     color: var(--ink-soft);

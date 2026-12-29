@@ -30,6 +30,10 @@
   justify-content: space-between;
   gap: 0.75rem;
 }
+/* Compartir se queda junto al título; el avance de las fechas sí baja. */
+.event-section-header:not(:has(.event-progress)) {
+  flex-wrap: nowrap;
+}
 .event-section-header > div:first-child {
   min-width: 0;
 }
@@ -268,6 +272,9 @@
 .event-action + .event-action {
   border-top: 1px solid var(--border);
   padding-top: 1rem;
+}
+.event-columns .events-heading {
+  flex-wrap: nowrap;
 }
 .event-columns .events-heading > .app-button,
 .event-columns .events-section > .app-button,

@@ -206,6 +206,18 @@ export function StandingsTable({
                   <tr className="standings-table__more" id={moreId}>
                     <td colSpan={columnCount}>
                       <dl>
+                        {row.player.deck && (
+                          <div className="is-wide">
+                            <dt>
+                              {i18n.t(
+                                row.player.deck.commander
+                                  ? 'app.tournament.commander'
+                                  : 'app.tournament.deck',
+                              )}
+                            </dt>
+                            <dd>{row.player.deck.commander ?? row.player.deck.name}</dd>
+                          </div>
+                        )}
                         {extras(row).map(([label, value]) => (
                           <div key={label}>
                             <dt>{label}</dt>

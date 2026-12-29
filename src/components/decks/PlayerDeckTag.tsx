@@ -7,10 +7,16 @@ export function PlayerDeckTag({ deck }: { deck?: PlayerDeck }) {
   const { t } = useTranslation();
   if (!deck) return null;
   const label = deck.commander ?? deck.name;
+  // «Atraxa, Praetors' Voice»: donde no cabe, el CSS oculta el título y queda «Atraxa».
+  const comma = deck.commander ? label.indexOf(',') : -1;
+  const end = comma > 0 ? comma : label.length;
   const content = (
     <>
       <ColorPips colors={deck.colors} />
-      <span>{label}</span>
+      <span>
+        {label.slice(0, end)}
+        {end < label.length && <span className="player-deck-tag__title">{label.slice(end)}</span>}
+      </span>
     </>
   );
   return deck.url ? (
