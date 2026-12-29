@@ -1,8 +1,20 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Coins, Crown, Dices, Maximize, Minimize, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeft,
+  Coins,
+  Crown,
+  Dices,
+  Maximize,
+  Minimize,
+  RotateCcw,
+  Smartphone,
+} from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
+import { LifeCounterApp } from '@/features/counter/components/LifeCounterApp';
 import { LIFE_OPTIONS, PLAYER_OPTIONS } from '@/domain/lifeCounter';
+import { devicePlatform } from '@/lib/lifeCounterApp';
 import type { useFullscreen } from '@/lib/screen';
 
 export type ToolKind = 'die' | 'coin' | 'first';
@@ -40,6 +52,8 @@ export function CounterTools({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [appOpen, setAppOpen] = useState(false);
+  if (appOpen) return <LifeCounterApp onClose={onClose} />;
   return (
     <Modal title={t('app.counter.tools')} onClose={onClose} dialogClassName="counter-tools">
       {result && (
@@ -132,6 +146,12 @@ export function CounterTools({
         <ArrowLeft aria-hidden="true" />
         {t('app.counter.back')}
       </button>
+      {devicePlatform() !== 'ios' && (
+        <button type="button" className="counter-tools__app" onClick={() => setAppOpen(true)}>
+          <Smartphone aria-hidden="true" />
+          {t('app.counter.app.open')}
+        </button>
+      )}
     </Modal>
   );
 }

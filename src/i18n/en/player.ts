@@ -152,5 +152,20 @@ export const player = {
     markPoison: '{{count}} poison',
     markDamage: 'Highest commander damage: {{count}}',
     markTax: 'Tax: +{{mana}}',
+    app: {
+      open: 'Android app',
+      title: 'Life Counter for Android',
+      description: 'The same counter as an app, with more for your table.',
+      results: 'Send your table’s result to the tournament organizer.',
+      modes: 'Play Planechase, Archenemy and Bounty.',
+      history: 'Save your games and see who wins the most.',
+      download: 'Download app',
+      downloadFile: 'Download on this computer',
+      scan: 'Scan it with your Android phone to download it there.',
+      qrAlt: 'QR code to download Life Counter',
+      install:
+        'Open the downloaded file to install it. Since it doesn’t come from the Play Store, Android will ask for permission to install apps from your browser: allow it and continue.',
+      requirements: 'Android 8 or newer. About 6 MB.',
+    },
   },
 };

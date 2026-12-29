@@ -8,6 +8,7 @@
 - [ ] Notificaciones: todavia pendiente para que podria ser, quizas para los amigos
 - [x] Control de vidas: `/contador` con 2 a 6 jugadores, dados, moneda y quién empieza.
 - [x] Contador avanzado: daño de comandante por rival (con compañeros), veneno, impuesto, monarca e iniciativa, en un panel que se abre tocando el nombre del asiento; nombres propios por asiento y pantalla completa (Android y computadoras).
+- [x] Descarga de Life Counter para Android desde el contador (Herramientas → «App para Android»), con QR en computadora.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [x] Modo oscuro: interruptor por dispositivo en Configuración; el landing, Acerca de y las páginas legales siguen en claro.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
