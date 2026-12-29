@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Droplets } from 'lucide-react';
 import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
@@ -11,12 +12,21 @@ export function PodSummary({
   tracksKills,
   tracksFirstBlood,
   showWinMethod,
+  renderName,
+  mark,
+  pending,
 }: {
   pod: Pod;
   names: Record<string, string>;
   tracksKills: boolean;
   tracksFirstBlood: boolean;
   showWinMethod: boolean;
+  /** El nombre de cada fila, si es más que texto. */
+  renderName?: (playerId: string) => ReactNode;
+  /** Filas que se resaltan (la propia o la que se buscó). */
+  mark?: string[];
+  /** Qué decir mientras no hay resultado. */
+  pending?: string;
 }) {
   return (
     <ul className="pod-summary">
@@ -25,10 +35,12 @@ export function PodSummary({
         return (
           <li
             key={playerId}
-            className={`pod-summary__row${saved?.outcome ? ` pod-summary__row--${saved.outcome}` : ''}`}
+            className={`pod-summary__row${saved?.outcome ? ` pod-summary__row--${saved.outcome}` : ''}${
+              mark?.includes(playerId) ? ' is-marked' : ''
+            }`}
           >
             <span className="pod-summary__name">
-              {names[playerId]}
+              {renderName?.(playerId) ?? names[playerId]}
               {tracksFirstBlood && saved?.firstBlood && (
                 <Droplets
                   className="pod-summary__first-blood"
@@ -52,7 +64,9 @@ export function PodSummary({
                 )}
               </>
             ) : (
-              <span className="pod-summary__pending">{i18n.t('app.common.noResults')}</span>
+              <span className="pod-summary__pending">
+                {pending ?? i18n.t('app.common.noResults')}
+              </span>
             )}
           </li>
         );

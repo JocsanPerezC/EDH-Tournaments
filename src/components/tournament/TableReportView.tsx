@@ -2,10 +2,10 @@ import { Check, Pencil, Smartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
-import { PodSummary } from '@/components/tournament/PodSummary';
+import { PodBoard } from '@/components/tournament/PodBoard';
 import { reportedPod, type TableReport } from '@/domain/tableReport';
 import { formatDuration, podDuration } from '@/domain/timing';
-import type { Pod } from '@/domain/types';
+import type { Player, Pod } from '@/domain/types';
 
 const MINUTE = 60_000;
 
@@ -24,6 +24,7 @@ export function TableReportView({
   report,
   pod,
   names,
+  players,
   roundStartedAt,
   tracksKills,
   tracksFirstBlood,
@@ -34,6 +35,7 @@ export function TableReportView({
   report: TableReport;
   pod: Pod;
   names: Record<string, string>;
+  players?: Record<string, Player>;
   roundStartedAt?: string;
   tracksKills: boolean;
   tracksFirstBlood: boolean;
@@ -56,9 +58,10 @@ export function TableReportView({
         {duration !== undefined &&
           ` · ${t('app.tournament.tableReport.lasted', { time: formatDuration(duration) })}`}
       </p>
-      <PodSummary
+      <PodBoard
         pod={next}
         names={names}
+        players={players}
         tracksKills={tracksKills}
         tracksFirstBlood={tracksFirstBlood}
         showWinMethod={showWinMethod}

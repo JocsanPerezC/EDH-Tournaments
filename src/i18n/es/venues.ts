@@ -14,6 +14,7 @@ export const venues = {
     'En los eventos públicos se verán el nombre, la ciudad, la región y el país. Solo tú, los participantes del evento y la administración del sitio podrán consultar la dirección exacta y el contacto.',
   where: 'Sede',
   profile: 'Ver sede',
+  fullPage: 'Ver página de la sede',
   notFound: 'Esta sede no está disponible públicamente.',
   profileFailed: 'No pudimos cargar esta sede.',
   upcoming: 'Próximos eventos',

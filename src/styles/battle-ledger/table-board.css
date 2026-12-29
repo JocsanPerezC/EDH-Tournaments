@@ -1,118 +1,175 @@
-/* Una mesa vista desde arriba: cada asiento, en su punto de la elipse (--x y --y, de -1 a 1). */
+/*
+ * Una mesa rectangular vista desde arriba, como se juega: dos personas por lado y, si son cinco, una
+ * en la punta. Las cartas van sobre el fieltro y los nombres, en el borde de cada lado. Las medidas
+ * van en em: la pantalla grande la agranda con solo cambiar el tamaño de letra.
+ */
 .table-board {
-  --seat: 7.5rem;
-  position: relative;
+  --card: 4.3em;
   display: grid;
-  height: 26rem;
-  margin-top: 0.75rem;
-  place-items: center;
+  max-width: 34em;
+  margin: 0.75rem auto 0;
+  grid-template-rows: auto minmax(2.6em, auto) auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6em 0.4em;
+  font-size: 1rem;
+}
+.table-board[data-seats='5'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.95fr);
 }
 /* El fieltro es el mismo en claro y en oscuro, como las cartas. */
 .table-board::before {
   content: '';
-  position: absolute;
-  inset: 3.9rem calc(var(--seat) / 2.4) 4.6rem;
+  margin-block: 1em;
+  grid-area: 1 / 1 / -1 / -1;
   border: 3px solid #111;
-  border-radius: 50%;
+  border-radius: 1.5em;
   background: #1f7a57;
   box-shadow:
-    inset 0 0 0 7px #17603f,
+    inset 0 0 0 6px #17603f,
     3px 5px 0 rgba(17, 17, 17, 0.15);
 }
 .table-board ol {
-  position: absolute;
-  inset: 0;
+  display: contents;
 }
 .table-board li {
-  position: absolute;
-  top: calc(50% - var(--y) * (50% - 4.6rem));
-  left: calc(50% + var(--x) * (50% - var(--seat) / 2));
-  display: grid;
-  width: var(--seat);
-  justify-items: center;
-  gap: 0.3rem;
-  transform: translate(-50%, -50%);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+}
+.table-board .is-top {
+  --from: 5em;
+  align-self: start;
+  grid-row: 1;
+}
+.table-board .is-bottom {
+  --from: -5em;
+  align-self: end;
+  grid-row: 3;
+}
+.table-board .is-end {
+  --from: 0;
+  align-self: center;
+  grid-row: 1 / -1;
+  grid-column: 3;
+}
+/* Los turnos siguen alrededor de la mesa: abajo se cuenta de derecha a izquierda. */
+.table-board li:nth-child(1),
+.table-board li:nth-child(4),
+.table-board[data-seats='5'] li:nth-child(5) {
+  grid-column: 1;
+}
+.table-board li:nth-child(2),
+.table-board li:nth-child(3):not(.is-end),
+.table-board[data-seats='5'] li:nth-child(4) {
+  grid-column: 2;
+}
+/* Con tres, quien está solo en su lado se sienta en el medio. */
+.table-board[data-seats='3'] li:nth-child(3) {
+  grid-column: 1 / -1;
+}
+/* El nombre va siempre del lado de la persona. */
+.table-board .is-top,
+.table-board .is-top > .pod-board__seat {
+  flex-direction: column-reverse;
 }
 .table-board__card {
+  position: relative;
   display: grid;
-  height: 5rem;
+  height: calc(var(--card) * 1.4);
+  /* Girada, la carta sobresale por igual arriba y abajo. */
+  place-content: center;
   place-items: center;
 }
 .table-board .card-art {
-  width: 4.3rem;
+  width: var(--card);
   aspect-ratio: 5 / 7;
   border: 3px solid #111;
-  border-radius: 0.45rem;
+  border-radius: 0.45em;
+  transition: transform 180ms ease;
 }
 .table-board .is-loss .card-art {
   transform: rotate(90deg);
 }
 .table-board .is-draw .card-art {
-  transform: translateY(-0.3rem) rotate(45deg) scale(0.8);
-}
-/* La inicial del reverso se lee derecha aunque la carta esté girada. */
-.table-board .is-loss .card-art b {
-  transform: rotate(-90deg);
-}
-.table-board .is-draw .card-art b {
-  transform: rotate(-45deg);
-}
-.table-board .is-win .table-board__card {
-  height: 7.6rem;
+  transform: rotate(45deg) scale(0.8);
 }
 .table-board .is-win .card-art {
-  width: 5.2rem;
   outline: 4px solid #f5c84c;
+}
+/* Foto o inicial de quien juega, como una ficha sobre su carta: nunca gira. */
+.table-board__chip {
+  position: absolute;
+  right: -0.55em;
+  bottom: -0.1em;
+  display: grid;
+  overflow: hidden;
+  width: 1.85em;
+  height: 1.85em;
+  place-items: center;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #ffe08a;
+  color: #111;
+  font-weight: 700;
+  line-height: 1;
+}
+.table-board__chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .table-board__name {
   position: relative;
   display: grid;
   max-width: 100%;
-  padding: 0.15rem 0.65rem 0.2rem;
+  padding: 0.15em 0.65em 0.2em;
   border: 1.5px solid #111;
-  border-radius: 0.75rem;
+  border-radius: 0.8em;
   background: #fffdf7;
   color: #111;
-  font-size: var(--app-text-md);
+  font-size: 1.2em;
   line-height: 1.25;
   text-align: center;
+}
+/* El nombre es lo que se busca: los datos van más chicos. */
+.table-board__name > strong {
+  font-size: 0.78em;
 }
 .table-board .is-win .table-board__name {
   background: #ffe08a;
 }
 .table-board__name > span:first-child {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .table-board__center {
   position: relative;
-  max-width: calc(100% - 2 * var(--seat));
+  padding-inline: 1em;
+  grid-area: 2 / 1 / 3 / 3;
+  place-self: center;
+  color: #fff9e6;
   text-align: center;
 }
 .table-board__center .battle-record__value :is(strong, span) {
   color: #fff9e6;
 }
+.table-board + .battle-record__tagline {
+  margin-top: 0.75rem;
+}
 @media (max-width: 760px) {
   .table-board {
-    --seat: 6.2rem;
-    height: 24rem;
-  }
-  .table-board::before {
-    inset-inline: 1.5rem;
+    --card: 3.8em;
   }
   .table-board__name {
-    padding-inline: 0.45rem;
-    font-size: var(--app-text-sm);
+    padding-inline: 0.5em;
+    font-size: 1.05em;
   }
-  .table-board .card-art {
-    width: 3.6rem;
-  }
-  .table-board .is-win .card-art {
-    width: 4.6rem;
-  }
-  .table-board .is-win .table-board__card {
-    height: 6.7rem;
+  /* Con cinco hay tres nombres a lo ancho. */
+  .table-board[data-seats='5'] .table-board__name {
+    font-size: 0.9em;
   }
 }

@@ -58,6 +58,7 @@ export function Rounds() {
   const canGenerate =
     !finished && !openRoundNow && tournament.rounds.length < tournament.plannedRounds;
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
+  const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const selectedIndex = selectedRound
     ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
@@ -241,6 +242,7 @@ export function Rounds() {
                   pod={pod}
                   pods={selectedRound.pods}
                   names={names}
+                  players={players}
                   draggedPlayer={draggedPlayer}
                   movingPlayer={movingPlayer}
                   isDropTarget={dropTargetPod === pod.id}
@@ -269,6 +271,7 @@ export function Rounds() {
                   pod={pod}
                   readOnly={finished || selectedRound.status !== 'activa'}
                   names={names}
+                  players={players}
                   editable={selectedRound.status === 'activa'}
                   roundStartedAt={selectedRound.startedAt}
                   tracksKills={tournament.tracksKills !== false}

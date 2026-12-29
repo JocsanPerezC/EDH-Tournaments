@@ -12,7 +12,7 @@ export interface PlayerSpot {
   /** Su mesa, solo mientras la ronda está en juego. */
   table?: {
     number: number;
-    opponents: string[];
+    opponents: Player[];
     outcome?: ResultOutcome;
     points?: number;
   };
@@ -45,7 +45,6 @@ export function playerSpot(
     round?.status === 'activa'
       ? round.pods.find((item) => item.playerIds.includes(me.id))
       : undefined;
-  const names = new Map(tournament.players.map((player) => [player.id, player.name]));
   const result = pod?.results?.find((item) => item.playerId === me.id);
   return {
     playerId: me.id,
@@ -56,7 +55,9 @@ export function playerSpot(
     table: pod
       ? {
           number: pod.number,
-          opponents: pod.playerIds.filter((id) => id !== me.id).map((id) => names.get(id) ?? ''),
+          opponents: tournament.players.filter(
+            ({ id }) => id !== me.id && pod.playerIds.includes(id),
+          ),
           outcome: result?.outcome,
           points: result?.points,
         }

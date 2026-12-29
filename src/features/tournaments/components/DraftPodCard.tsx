@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
-import type { Pod } from '@/domain/types';
+import { SeatCard, TableSeats } from '@/components/tournament/TableSeats';
+import type { Player, Pod } from '@/domain/types';
 import i18n from '@/i18n';
+import { useTableCards } from '@/lib/appearance/tableCards';
 
 /** Mesa del borrador: se reorganiza arrastrando o tocando a un jugador y eligiendo su mesa. */
 export function DraftPodCard({
   pod,
   pods,
   names,
+  players = {},
   draggedPlayer,
   movingPlayer,
   isDropTarget,
@@ -22,6 +25,8 @@ export function DraftPodCard({
   /** Todas las mesas de la ronda: las demás son los destinos posibles. */
   pods: Pod[];
   names: Record<string, string>;
+  /** Los participantes por id: ponen el comandante y la foto de cada asiento. */
+  players?: Record<string, Player>;
   draggedPlayer?: string;
   /** Jugador elegido para moverlo sin arrastrar (de cualquier mesa). */
   movingPlayer?: string;
@@ -34,6 +39,7 @@ export function DraftPodCard({
   onMove: (playerId: string, targetPodId: string) => void;
 }) {
   const moving = movingPlayer && pod.playerIds.includes(movingPlayer) ? movingPlayer : undefined;
+  const cards = useTableCards();
   const panelRef = useRef<HTMLDivElement>(null);
   const canLeave = pod.playerIds.length > 3;
   const panelId = `draft-move-${pod.id}`;
@@ -41,6 +47,24 @@ export function DraftPodCard({
   useEffect(() => {
     if (moving) panelRef.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
   }, [moving]);
+
+  /** Lo que hace cada persona del borrador, en la mesa o en la lista: se arrastra o se toca. */
+  const seatButton = (playerId: string, className = ''): ComponentProps<'button'> => ({
+    type: 'button',
+    draggable: true,
+    'aria-expanded': moving === playerId,
+    'aria-controls': moving === playerId ? panelId : undefined,
+    onClick: () => onSelect(moving === playerId ? undefined : playerId),
+    onDragStart: (event) => {
+      event.dataTransfer.setData('text/plain', playerId);
+      event.dataTransfer.effectAllowed = 'move';
+      onDragStart(playerId);
+    },
+    onDragEnd,
+    className: `${className}${draggedPlayer === playerId ? ' is-dragging' : ''}${
+      moving === playerId ? ' is-moving' : ''
+    }`,
+  });
 
   return (
     <div
@@ -65,30 +89,33 @@ export function DraftPodCard({
           <span className="game-table__drop">{i18n.t('app.tournament.dropHere')}</span>
         )}
       </div>
-      <div className="game-table__draft-players">
-        {pod.playerIds.map((playerId) => (
-          <button
-            type="button"
-            draggable
-            aria-expanded={moving === playerId}
-            aria-controls={moving === playerId ? panelId : undefined}
-            onClick={() => onSelect(moving === playerId ? undefined : playerId)}
-            onDragStart={(event) => {
-              event.dataTransfer.setData('text/plain', playerId);
-              event.dataTransfer.effectAllowed = 'move';
-              onDragStart(playerId);
-            }}
-            onDragEnd={onDragEnd}
-            className={`${draggedPlayer === playerId ? 'is-dragging' : ''}${
-              moving === playerId ? ' is-moving' : ''
-            }`}
-            key={playerId}
-          >
-            <span>{names[playerId]}</span>
-            <ArrowRightLeft aria-hidden />
-          </button>
-        ))}
-      </div>
+      {cards ? (
+        <TableSeats
+          className="pod-board pod-board--draft"
+          seats={pod.playerIds.map((playerId) => ({
+            id: playerId,
+            content: (
+              <button {...seatButton(playerId, 'pod-board__seat')}>
+                <SeatCard name={names[playerId]} player={players[playerId]} decorative>
+                  <ArrowRightLeft className="pod-board__move" aria-hidden />
+                </SeatCard>
+                <span className="table-board__name">
+                  <span>{names[playerId]}</span>
+                </span>
+              </button>
+            ),
+          }))}
+        />
+      ) : (
+        <div className="game-table__draft-players">
+          {pod.playerIds.map((playerId) => (
+            <button key={playerId} {...seatButton(playerId)}>
+              <span>{names[playerId]}</span>
+              <ArrowRightLeft aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
       {moving && (
         <div
           ref={panelRef}

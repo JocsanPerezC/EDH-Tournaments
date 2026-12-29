@@ -19,7 +19,6 @@ import { formatDuration } from '@/domain/timing';
 import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
 import { RECORD_ICONS, recordGlyph } from '@/components/tournament/recordVisuals';
 import { TableBoard } from '@/components/tournament/TableBoard';
-import { ArtCredits } from '@/components/decks/ArtCredits';
 import { CardArt } from '@/components/decks/CardArt';
 import { StatCard, WinLoss } from '@/components/decks/StatCard';
 import { useArtists } from '@/components/decks/useArtists';
@@ -75,15 +74,7 @@ export function BattleLedger({
   const stamp = (key: RecordKey) => String(order.indexOf(key) + 1).padStart(2, '0');
 
   const figureCommander = playerCommander(figure?.player);
-  const shown = [
-    ...featured.flatMap(artOf),
-    ...tableRecords.flatMap((key) =>
-      (statistics[key] as TableHighlight).tables[0].seats.map((seat) =>
-        playerCommander(seat.player),
-      ),
-    ),
-  ];
-  const artists = useArtists([figureCommander, ...shown].map((commander) => commander?.image));
+  const artists = useArtists([figureCommander?.image]);
 
   /** Hasta dos comandantes con arte entre quienes tienen el récord; el de la figura ya se ve. */
   function artOf(key: RecordKey) {
@@ -362,8 +353,6 @@ export function BattleLedger({
               </ul>
             </section>
           )}
-
-          <ArtCredits commanders={shown} artists={artists} />
         </>
       )}
     </section>

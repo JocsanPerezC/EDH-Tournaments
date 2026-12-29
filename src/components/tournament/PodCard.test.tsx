@@ -180,6 +180,27 @@ describe('PodCard', () => {
     );
   });
 
+  it('tocar la carta de alguien lo marca como ganador, y tocarla otra vez lo quita', () => {
+    const { container } = render(
+      <TournamentContext.Provider value={{ savePod: vi.fn() } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] }}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly={false}
+          editable
+        />
+      </TournamentContext.Provider>,
+    );
+    const card = container.querySelectorAll('.table-board__card')[1];
+
+    fireEvent.click(card);
+    expect(screen.getByRole('radio', { name: 'Bruno' })).toBeChecked();
+    fireEvent.click(card);
+    expect(screen.getByRole('radio', { name: 'Bruno' })).not.toBeChecked();
+  });
+
   it('dice junto a cada campo qué falta y no guarda', () => {
     const savePod = vi.fn(() => undefined);
     render(

@@ -151,22 +151,16 @@
   .player-slip--added,
   .standings-row--moved,
   .join-submit--success,
-  .join-confirmation,
-  .join-link--revoked,
-  .join-link-code--created,
-  .invite-code-display__content--created .invite-code-display__code,
-  .invite-code-display__content--created .invite-code-display__qr {
+  .join-confirmation {
     animation: none;
   }
 }
 @media (max-width: 760px) {
-  .dashboard-focus,
   .dashboard-join-prompt {
     align-items: flex-start;
     grid-template-columns: 1fr;
     flex-direction: column;
   }
-  .dashboard-focus .app-button,
   .dashboard-join-prompt .app-button {
     width: 100%;
   }
@@ -187,6 +181,7 @@
   }
   .app-button,
   .tournament-ticket,
+  .game-table__drop,
   .game-table__draft-players button {
     transition: none;
   }

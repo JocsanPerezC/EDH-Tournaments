@@ -2,11 +2,13 @@
 @import './tournament/masthead.css';
 @import './tournament/overview.css';
 @import './tournament/players.css';
+@import './tournament/invite.css';
 @import './tournament/rounds.css';
 @import './tournament/standings.css';
 @import './tournament/winners-photo.css';
 @import './tournament/settings.css';
 @import './tournament/house-rules.css';
+@import './tournament/pod-board.css';
 @import './tournament/pod-fields.css';
 @import './tournament/round-progress.css';
 @import './tournament/pod-form.css';

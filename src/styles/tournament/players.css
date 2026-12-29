@@ -53,8 +53,7 @@
   animation: player-slip-added 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .player-slip__avatar,
-.standings-table__avatar,
-.public-table__avatar {
+.standings-table__avatar {
   display: grid;
   overflow: hidden;
   width: 2rem;
@@ -69,7 +68,6 @@
 }
 .player-slip__avatar img,
 .standings-table__avatar img,
-.public-table__avatar img,
 .standings-podium__avatar img,
 .profile-avatar img {
   width: 100%;

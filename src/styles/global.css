@@ -156,7 +156,7 @@ select:focus {
 }
 .toast-viewport {
   position: fixed;
-  z-index: 50;
+  z-index: 60; /* Sobre los diálogos (50): también avisan de lo que se hace en ellos. */
   top: 1.25rem;
   right: 1.25rem;
   display: flex;

@@ -325,3 +325,12 @@
   background: var(--violet-soft);
   color: var(--violet);
 }
+/* En celular la mesa aprovecha todo el ancho. */
+@media (max-width: 760px) {
+  .round-sheet {
+    padding: 0.7rem;
+  }
+  .game-table {
+    padding: 0.65rem;
+  }
+}

@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { ArtCredits } from '@/components/decks/ArtCredits';
 import { useArtists } from '@/components/decks/useArtists';
 import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
 import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
@@ -21,12 +20,7 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
   const stats = organizerStatistics(tournaments);
   const [champion, ...previous] = stats.champions;
   const championCommander = playerCommander(champion?.winners[0].player);
-  const shown = [
-    ...previous.map(({ winners }) => playerCommander(winners[0].player)),
-    ...stats.regulars.map((regular) => regular.commander),
-    ...stats.commanders,
-  ];
-  const artists = useArtists([championCommander, ...shown].map((commander) => commander?.image));
+  const artists = useArtists([championCommander?.image]);
 
   if (tournaments.length === 0)
     return (
@@ -116,7 +110,6 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
 
       <OrganizerRegulars regulars={stats.regulars} />
       <OrganizerCommanders commanders={stats.commanders} />
-      <ArtCredits commanders={shown} artists={artists} />
     </section>
   );
 }

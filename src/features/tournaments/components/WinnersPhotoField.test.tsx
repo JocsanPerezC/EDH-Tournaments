@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Tournament } from '@/domain/types';
+import type { Round, Tournament } from '@/domain/types';
 import { WinnersPhotoField } from '@/features/tournaments/components/WinnersPhotoField';
 import i18n from '@/i18n';
 
@@ -15,7 +15,19 @@ vi.mock('@/components/ui/toast', () => ({ showToast }));
 const photo = new Blob(['chica'], { type: 'image/jpeg' });
 vi.mock('@/lib/resizeImage', () => ({ resizeImage: async () => photo }));
 
-const tournament = { id: 't1', name: 'Viernes', status: 'finalizado' } as Tournament;
+const tournament = {
+  id: 't1',
+  name: 'Viernes',
+  status: 'finalizado',
+  plannedRounds: 2,
+  rounds: [],
+} as unknown as Tournament;
+const playing = (...statuses: Round['status'][]) => ({
+  ...tournament,
+  status: 'activo' as const,
+  winnersImageUrl: '/foto.jpg',
+  rounds: statuses.map((status) => ({ status }) as Round),
+});
 const choose = (label: string, type = 'image/png') =>
   fireEvent.change(screen.getByLabelText(label), {
     target: { files: [new File(['foto'], 'foto', { type })] },
@@ -62,12 +74,18 @@ describe('Foto de los ganadores', () => {
     );
   });
 
-  it('no aparece con el torneo en juego, aunque tenga foto', () => {
-    const { container } = render(
-      <WinnersPhotoField
-        tournament={{ ...tournament, status: 'activo', winnersImageUrl: '/foto.jpg' }}
-      />,
-    );
+  it('aparece al terminar todas las rondas, sin esperar a finalizar el torneo', () => {
+    render(<WinnersPhotoField tournament={playing('completada', 'completada')} />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/foto.jpg');
+    expect(screen.getByLabelText('Cambiar')).toBeEnabled();
+  });
+
+  it('no aparece mientras falten rondas, aunque tenga foto', () => {
+    const { container, rerender } = render(<WinnersPhotoField tournament={playing()} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<WinnersPhotoField tournament={playing('completada')} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<WinnersPhotoField tournament={playing('completada', 'activa')} />);
     expect(container).toBeEmptyDOMElement();
     expect(winnersImageReady).not.toHaveBeenCalled();
   });

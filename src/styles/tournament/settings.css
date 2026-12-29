@@ -3,7 +3,8 @@
   gap: 1rem;
 }
 .settings-desk__form,
-.settings-desk__image {
+.settings-desk__image,
+.settings-desk__closing {
   display: grid;
   gap: 1.15rem;
   padding: 1.15rem;
@@ -24,6 +25,7 @@
   padding: 1rem 0 0;
 }
 .settings-desk__section h3,
+.settings-desk__closing h3,
 .settings-desk__rules legend {
   padding: 0;
   color: var(--foreground);

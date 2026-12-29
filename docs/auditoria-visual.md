@@ -151,5 +151,5 @@ La marca «EDH Tournaments» aparece sin traducir en varios headers. Es un nombr
 - **`RoundTimer`** es un cronómetro: no tiene estado «vencido».
 - **`FormLimits`** aplica límites y mensajes de validación, pero no muestra contador de caracteres.
 - **`ArrowGlyph`** siempre antepone «+», incluso con valores negativos o cero.
-- **Propiedades nuevas, solo para el muestrario:** `QrScannerModal` recibe `preview` (no enciende la cámara) y `TournamentJoinLink` recibe `preview` (token de ejemplo, sin Supabase). Por defecto se comportan igual que antes.
+- **Propiedades nuevas, solo para el muestrario:** `QrScannerModal` recibe `preview` (no enciende la cámara) y la invitación se muestra con `InviteTicket` (token de ejemplo, sin Supabase). Por defecto se comportan igual que antes.
 - El toggle «Ancho mobile (390 px)» limita el ancho del lienzo, pero las media queries siguen al viewport. Para validar el responsive de verdad, usá los marcos del landing (iframes) o DevTools. Aun así revela un hallazgo: en un contenedor de 390 px, `.rounds-deck__tables` sigue en dos columnas y `.pod-entry__metrics` corta «Resultado» y su valor, porque esas reglas dependen del ancho de pantalla y no del contenedor.

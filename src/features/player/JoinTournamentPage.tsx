@@ -31,6 +31,7 @@ export function JoinTournamentPage() {
   const [joined, setJoined] = useState(false);
   // Tras inscribirse, si la cuenta tiene mazos, se ofrece elegir uno (opcional).
   const [deckStep, setDeckStep] = useState<{ tournamentId: string; decks: Deck[] }>();
+  const [chosenDeck, setChosenDeck] = useState<Deck>();
   const attemptedToken = useRef<string | undefined>(undefined);
   const joinTimer = useRef<number | undefined>(undefined);
 
@@ -99,6 +100,7 @@ export function JoinTournamentPage() {
         description={t('app.decks.pickHelp')}
         player={player}
         seated
+        card={chosenDeck?.commanderImage}
       >
         <p className="join-confirmation" role="status">
           <Check size={18} aria-hidden />
@@ -109,6 +111,7 @@ export function JoinTournamentPage() {
             tournamentId={deckStep.tournamentId}
             decks={deckStep.decks}
             dismissLabel={t('app.decks.notNow')}
+            onSelect={setChosenDeck}
             onDone={() => navigate('/dashboard', { replace: true })}
           />
         </div>

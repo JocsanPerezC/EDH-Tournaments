@@ -250,7 +250,7 @@ export const landing = {
     support: 'Support the project',
     github: 'Jocsan Pérez Coto on GitHub',
     fanContent:
-      'EDH Tournaments is unofficial Fan Content permitted under the Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC.',
+      'EDH Tournaments is unofficial Fan Content permitted under the Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC. Card images come from Scryfall and the art belongs to each artist.',
   },
   intro: {
     kicker: 'Commander tournament organizer',

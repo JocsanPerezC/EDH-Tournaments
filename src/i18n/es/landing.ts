@@ -253,7 +253,7 @@ export const landing = {
     support: 'Apoyar el proyecto',
     github: 'GitHub de Jocsan Pérez Coto',
     fanContent:
-      'EDH Tournaments es Fan Content no oficial permitido bajo la Fan Content Policy. No está aprobado ni respaldado por Wizards. Parte del material utilizado es propiedad de Wizards of the Coast. © Wizards of the Coast LLC.',
+      'EDH Tournaments es Fan Content no oficial permitido bajo la Fan Content Policy. No está aprobado ni respaldado por Wizards. Parte del material utilizado es propiedad de Wizards of the Coast. © Wizards of the Coast LLC. Las imágenes de las cartas vienen de Scryfall y su arte es de cada artista.',
   },
   intro: {
     kicker: 'Organizador de torneos de Commander',

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Flame, Leaf, Skull } from 'lucide-react';
+import { CardArt } from '@/components/decks/CardArt';
 import { Avatar } from '@/components/ui/Avatar';
 import { CODE_LENGTH } from '@/features/player/joinCode';
 
@@ -10,10 +11,12 @@ function JoinTable({
   player,
   steps,
   seated,
+  card,
 }: {
   player?: JoinPlayer;
   steps: number;
   seated: boolean;
+  card?: string;
 }) {
   return (
     <div
@@ -27,10 +30,11 @@ function JoinTable({
         ))}
       </div>
       <div className="join-table__felt">
-        <i />
-        <i />
-        <i />
-        <i />
+        {[undefined, undefined, undefined, card].map((image, seat) => (
+          <span key={seat}>
+            <CardArt key={image} image={image} eager />
+          </span>
+        ))}
       </div>
       <span className="join-table__seat is-north">
         <Flame />
@@ -58,6 +62,7 @@ export function JoinTicket({
   player,
   steps = 0,
   seated = false,
+  card,
   stub,
   children,
 }: {
@@ -68,13 +73,15 @@ export function JoinTicket({
   steps?: number;
   /** Ya quedó inscrito: ocupa la silla. */
   seated?: boolean;
+  /** Arte del comandante con el que se sienta; sin él, su carta va boca abajo. */
+  card?: string;
   stub?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className={`join-ticket${stub ? ' has-stub' : ''}`}>
       <div className="join-ticket__main">
-        <JoinTable player={player} steps={steps} seated={seated} />
+        <JoinTable player={player} steps={steps} seated={seated} card={card} />
         <div className="join-ticket__body">
           <h1>{title}</h1>
           {description && <p>{description}</p>}

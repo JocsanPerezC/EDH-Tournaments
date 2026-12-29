@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { Moon, SlidersHorizontal, Sparkles, type LucideIcon } from 'lucide-react';
+import {
+  GalleryHorizontalEnd,
+  Moon,
+  SlidersHorizontal,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { SettingsSection } from '@/features/profile/components/SettingsSection';
 import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/appearance/motion';
+import { setTableCardsSetting, tableCardsSetting } from '@/lib/appearance/tableCards';
 import { darkModeSetting, setDarkModeSetting } from '@/lib/appearance/theme';
 
 /** Configuración → Preferencias: idioma y apariencia. Se guardan en este dispositivo. */
@@ -28,6 +35,12 @@ export function PreferencesPage() {
           initial={reduceMotionSetting}
           save={setReduceMotionSetting}
         />
+        <Preference
+          icon={GalleryHorizontalEnd}
+          name="tableCards"
+          initial={tableCardsSetting}
+          save={setTableCardsSetting}
+        />
       </div>
     </SettingsSection>
   );
@@ -40,7 +53,7 @@ function Preference({
   save,
 }: {
   icon: LucideIcon;
-  name: 'darkMode' | 'reduceMotion';
+  name: 'darkMode' | 'reduceMotion' | 'tableCards';
   initial: () => boolean;
   save: (value: boolean) => void;
 }) {

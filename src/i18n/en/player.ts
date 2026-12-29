@@ -15,6 +15,7 @@ export const player = {
     roundDraft: 'Round {{round}} is being set up.',
     waitingRound: 'Waiting for round {{round}}.',
     tableResult: 'Your table has a result: {{outcome}}.',
+    outcome: { win: 'You won!', loss: 'Not this time', draw: 'Draw' },
     standing: "You're {{place}} of {{count}} · {{points}} pts",
     finalStanding: '{{place}} of {{count}} · {{points}} pts',
     place: '#{{rank}}',
@@ -83,7 +84,6 @@ export const player = {
       anyColor: 'All colors',
       noMatches: 'No deck matches your search.',
     },
-    artCredits: 'Card art: {{cards}}.',
     colors: {
       W: 'White',
       U: 'Blue',

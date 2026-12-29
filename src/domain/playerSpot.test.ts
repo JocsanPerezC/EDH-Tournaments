@@ -67,7 +67,7 @@ describe('playerSpot', () => {
     expect(spot).toMatchObject({ rank: 1, points: 3, round: { number: 2, status: 'activa' } });
     expect(spot?.table).toEqual({
       number: 3,
-      opponents: ['Bruno', 'Carla', 'Diego'],
+      opponents: [player('b', 'Bruno'), player('c', 'Carla'), player('d', 'Diego')],
       outcome: undefined,
       points: undefined,
     });

@@ -2,8 +2,10 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CardArt } from '@/components/decks/CardArt';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import type { PlayerTournamentResult } from '@/data/playerRepository';
+import { deckCommander } from '@/domain/commanders';
 import type { PlayerEvent } from '@/domain/eventStandings';
 import { Button } from '@/components/ui/button';
 import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
@@ -49,7 +51,7 @@ export function PlayerHistoryLists({
   );
 }
 
-/** Torneos jugados, con puesto, récord y puntos. También en el perfil público. */
+/** Torneos jugados: la carta con la que se jugó cada uno, puesto, récord y puntos. También en el perfil público. */
 export function TournamentHistory({
   title,
   history,
@@ -63,9 +65,10 @@ export function TournamentHistory({
     month: 'short',
     year: 'numeric',
   });
+  const commanders = history.map((entry) => deckCommander(entry.deck));
   return (
     <HistorySection title={title}>
-      {history.map((entry) => (
+      {history.map((entry, index) => (
         <li key={entry.id}>
           <HistoryRow
             to={`/t/${entry.publicSlug}`}
@@ -75,6 +78,8 @@ export function TournamentHistory({
             podium={entry.isFinal}
             live={!entry.isFinal && t('app.playerStatistics.provisional')}
             result={entry}
+            card={<CardArt image={commanders[index]?.image} />}
+            detail={commanders[index]?.name}
           >
             {entry.format} · {date.format(new Date(entry.createdAt))}
           </HistoryRow>
@@ -125,7 +130,7 @@ function HistorySection({ title, children }: { title: string; children: ReactNod
   );
 }
 
-/** Fila de un torneo o de un evento: puesto, nombre, récord y puntos. */
+/** Fila de un torneo o de un evento: puesto (sobre su carta, si tiene), nombre, récord y puntos. */
 function HistoryRow({
   to,
   name,
@@ -134,6 +139,8 @@ function HistoryRow({
   podium,
   live,
   result,
+  card,
+  detail,
   children,
 }: {
   to: string;
@@ -146,23 +153,41 @@ function HistoryRow({
   /** Etiqueta mientras sigue en juego. */
   live: string | false;
   result: { wins: number; draws: number; losses: number; points: number };
+  /** La carta de ese torneo; un evento junta varios y no lleva. */
+  card?: ReactNode;
+  /** Una línea más bajo el nombre: el comandante. */
+  detail?: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const place = (
+    <span
+      className={`player-history__position${podium && position && position <= 3 ? ` is-podium-${position}` : ''}`}
+    >
+      <strong>{position ? `#${position}` : '—'}</strong>
+      <small>{t('app.playerStatistics.positionOf', { count: playerCount })}</small>
+    </span>
+  );
   return (
-    <PublicTournamentLink to={to} className="player-history__row">
-      <span
-        className={`player-history__position${podium && position && position <= 3 ? ` is-podium-${position}` : ''}`}
-      >
-        <strong>{position ? `#${position}` : '—'}</strong>
-        <small>{t('app.playerStatistics.positionOf', { count: playerCount })}</small>
-      </span>
+    <PublicTournamentLink
+      to={to}
+      className={`player-history__row${podium && position === 1 ? ' is-first' : ''}`}
+    >
+      {card ? (
+        <span className="player-history__card">
+          {card}
+          {place}
+        </span>
+      ) : (
+        place
+      )}
       <span className="player-history__name">
         <strong>{name}</strong>
         <small>
           {children}
           {live && <em className="player-history__live">{live}</em>}
         </small>
+        {detail && <small className="player-history__commander">{detail}</small>}
       </span>
       <span className="player-history__record" aria-label={t('app.common.outcome')}>
         <span className="is-win">

@@ -1,0 +1,243 @@
+/* «Invitar jugadores»: la ventana es el paño y encima va la entrada, con el código y el QR. */
+.invite-modal {
+  max-width: 52rem;
+  padding: 1.1rem;
+  border-color: #111;
+  background: #1f7a57;
+  color: #fff8e7;
+}
+.invite-modal .app-icon-button {
+  color: inherit;
+}
+.invite-modal .app-icon-button:hover {
+  background: #17603f;
+}
+.invite-modal .join-ticket {
+  max-width: none;
+  color: var(--foreground);
+}
+.invite-modal .join-ticket__stub::before,
+.invite-modal .join-ticket__stub::after {
+  background: #1f7a57;
+}
+.invite-modal__note {
+  display: grid;
+  min-height: 14rem;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 2px solid var(--foreground);
+  border-radius: 1.55rem 0.8rem;
+  background: var(--paper);
+  color: var(--foreground);
+  text-align: center;
+}
+.invite-modal__note p {
+  max-width: 26rem;
+  margin: 0;
+  line-height: 1.45;
+}
+.invite-ticket__main {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 1rem;
+  padding: 1.15rem;
+  container-type: inline-size;
+}
+.invite-ticket__main h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--app-title-md);
+  line-height: 1.15;
+}
+.invite-ticket__code {
+  margin: 0;
+}
+.invite-ticket__code span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+/* Seis caracteres que llenan el ancho de la entrada. */
+.invite-ticket__code strong {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--accent-text);
+  font-size: clamp(2.5rem, 20cqi, 6.5rem);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: all;
+}
+.invite-ticket__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.invite-ticket__stub {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.7rem;
+  padding: 1.15rem;
+  border-radius: 0 0 1.4rem 0.65rem;
+  background: var(--highlight);
+}
+.invite-ticket__stub p {
+  margin: 0;
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.invite-ticket__qr {
+  width: min(100%, 15rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #111;
+  border-radius: 0.7rem;
+  background: #fffdf7;
+}
+.invite-ticket__qr img {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 479px) {
+  .invite-ticket__actions .app-button--primary {
+    flex: 1 0 100%;
+  }
+  .invite-ticket__actions .app-button--secondary:not(.app-button--icon) {
+    min-width: 0;
+    flex: 1 1 7rem;
+    padding-inline: 0.5rem;
+  }
+}
+/* Sin ancho para todo en una fila: copiar en la suya y los dos redondos debajo. */
+@media (max-width: 359px) {
+  .invite-ticket__actions .app-button--secondary:not(.app-button--icon) {
+    flex-basis: 100%;
+  }
+  .invite-ticket__actions > .app-button--icon,
+  .invite-ticket__actions > .app-action-menu {
+    flex: 1;
+  }
+  .invite-ticket__actions > .app-action-menu .app-button {
+    width: 100%;
+  }
+}
+/* El corte al costado va con el de .join-ticket (dashboard/join.css). */
+@media (min-width: 860px) {
+  .invite-modal {
+    padding: 1.5rem;
+  }
+  .invite-ticket {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+  .invite-ticket__main {
+    gap: 1.5rem;
+    padding: 1.75rem;
+  }
+  .invite-ticket__stub {
+    border-radius: 0 0.65rem 1.4rem 0;
+  }
+}
+/* En grande: ocupa la pantalla y todo crece con ella, a lo ancho o a lo alto. */
+.invite-modal.is-big {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  max-width: none;
+  max-height: none;
+  flex-direction: column;
+  padding: clamp(1rem, 3vmin, 3rem);
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 45%, #21805c, #12402e);
+}
+.is-big h2 {
+  font-size: clamp(1.4rem, 5vmin, 4rem);
+  line-height: 1.15;
+}
+.is-big > div:last-child {
+  display: grid;
+  flex: 1;
+}
+.is-big .invite-ticket {
+  grid-template: minmax(min-content, 1fr) auto / minmax(0, 1fr);
+}
+.is-big .join-ticket__stub::before,
+.is-big .join-ticket__stub::after {
+  background: #1b6a4c;
+}
+.is-big .invite-ticket__main {
+  text-align: center;
+}
+.is-big .invite-ticket__code span,
+.is-big .invite-ticket__stub p {
+  font-size: clamp(1rem, 2.8vmin, 2.2rem);
+}
+.is-big .invite-ticket__code strong {
+  font-size: min(21cqi, 40dvh);
+}
+.is-big .invite-ticket__qr {
+  width: min(70vw, 48dvh);
+}
+/* Más baja que ancha: el QR al costado, también en un celular acostado. */
+@media (orientation: landscape) {
+  .is-big .join-ticket__stub {
+    border-top: 0;
+    border-left: 2px dashed var(--foreground);
+  }
+  .is-big .join-ticket__stub::before,
+  .is-big .join-ticket__stub::after {
+    top: -2px;
+    right: auto;
+    left: calc(-0.7rem - 1px);
+    width: 1.4rem;
+    height: 0.7rem;
+    border: 2px solid var(--foreground);
+    border-top: 0;
+    border-radius: 0 0 999px 999px;
+  }
+  .is-big .join-ticket__stub::after {
+    top: auto;
+    bottom: -2px;
+    border-top: 2px solid var(--foreground);
+    border-bottom: 0;
+    border-radius: 999px 999px 0 0;
+  }
+  .is-big .invite-ticket {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .is-big .invite-ticket__stub {
+    padding: clamp(0.75rem, 3vmin, 3rem);
+    border-radius: 0 0.65rem 1.4rem 0;
+  }
+  .is-big .invite-ticket__qr {
+    width: min(38vw, 58dvh);
+  }
+  .is-big .invite-ticket__stub p {
+    max-width: min(38vw, 58dvh);
+  }
+}
+/* Un celular acostado: el QR se queda con toda la altura. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .is-big > div:last-child {
+    margin-top: 0.6rem;
+  }
+  .is-big .invite-ticket__stub p {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invite-ticket {
+    animation: invite-ticket-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes invite-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) rotate(-1.5deg);
+  }
+}

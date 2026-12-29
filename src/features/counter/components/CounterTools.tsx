@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Coins, Crown, Dices, Maximize, Minimize, RotateCcw } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { LIFE_OPTIONS, PLAYER_OPTIONS } from '@/domain/lifeCounter';
-import type { useFullscreen } from '@/features/counter/screen';
+import type { useFullscreen } from '@/lib/screen';
 
 export type ToolKind = 'die' | 'coin' | 'first';
 export type ToolResult = {

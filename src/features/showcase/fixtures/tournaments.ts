@@ -1,5 +1,6 @@
 import type { TableReport } from '@/domain/tableReport';
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
+import { atraxa, kinnan, krenko, meren, urDragon } from '@/features/showcase/fixtures/decks';
 import { standings } from '@/domain/scoring';
 
 export const showcasePlayers: Player[] = [
@@ -10,23 +11,20 @@ export const showcasePlayers: Player[] = [
     tieBreaker: 1,
     hasAccount: true,
     avatarUrl: '/default-avatar.svg',
-    deck: {
-      name: 'Atraxa contadores',
-      url: 'https://moxfield.com/decks/showcase',
-      commander: "Atraxa, Praetors' Voice",
-      commanderImage:
-        'https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1783930136',
-      colors: 'WUBG',
-    },
+    deck: { ...atraxa, name: 'Atraxa contadores', url: 'https://moxfield.com/decks/showcase' },
   },
-  { id: 'p-bruno', name: 'Bruno Vega', active: true, tieBreaker: 2, hasAccount: true },
+  { id: 'p-bruno', name: 'Bruno Vega', active: true, tieBreaker: 2, hasAccount: true, deck: meren },
   { id: 'p-carla', name: 'Carla Mora', active: true, tieBreaker: 3 },
-  { id: 'p-diego', name: 'Diego León', active: true, tieBreaker: 4 },
-  { id: 'p-elena', name: 'Elena Solís', active: true, tieBreaker: 5 },
-  { id: 'p-felipe', name: 'Felipe Araya', active: true, tieBreaker: 6 },
+  { id: 'p-diego', name: 'Diego León', active: true, tieBreaker: 4, deck: urDragon },
+  { id: 'p-elena', name: 'Elena Solís', active: true, tieBreaker: 5, deck: krenko },
+  { id: 'p-felipe', name: 'Felipe Araya', active: true, tieBreaker: 6, deck: kinnan },
   { id: 'p-gabi', name: 'Gabriela Ruiz', active: true, tieBreaker: 7 },
   { id: 'p-hugo', name: 'Hugo Castro', active: false, tieBreaker: 8 },
 ];
+
+export const showcasePlayersById: Record<string, Player> = Object.fromEntries(
+  showcasePlayers.map((player) => [player.id, player]),
+);
 
 export const showcaseNames: Record<string, string> = Object.fromEntries(
   showcasePlayers.map((player) => [player.id, player.name]),
@@ -145,3 +143,56 @@ export const showcaseTournament: Tournament = {
 export const showcaseStandings = standings(showcaseTournament);
 
 export const showcaseJoinPreview = { token: 'k7q2m9xa4p', code: 'K7Q2M9' };
+
+/** Cinco mesas con todos los estados, para la vista pública y la pantalla grande. */
+export const showcaseBusyTournament: Tournament = {
+  ...showcaseTournament,
+  tracksFirstBlood: true,
+  tracksWinMethod: true,
+  rounds: [
+    roundCompleted,
+    {
+      ...roundActive,
+      pods: [
+        { ...podEmpty, id: 'busy-1' },
+        {
+          ...podComplete,
+          id: 'busy-2',
+          number: 2,
+          finishedAt: minutesAgo(3),
+          results: podComplete.results?.map((result) => ({
+            ...result,
+            outcome: result.outcome === 'win' ? 'win' : 'loss',
+            firstBlood: result.outcome === 'win',
+            winMethod: result.outcome === 'win' ? 'combo' : undefined,
+          })),
+        },
+        { id: 'busy-3', number: 3, playerIds: ['p-elena', 'p-felipe', 'p-gabi'] },
+        {
+          id: 'busy-4',
+          number: 4,
+          playerIds: tableB,
+          results: tableB.map((playerId) => ({
+            playerId,
+            points: 1,
+            kills: 0,
+            outcome: 'draw' as const,
+          })),
+        },
+        { id: 'busy-5', number: 5, playerIds: [...tableA, 'p-felipe'] },
+        {
+          id: 'busy-6',
+          number: 6,
+          playerIds: [...tableB, 'p-bruno'],
+          results: [...tableB, 'p-bruno'].map((playerId, index) => ({
+            playerId,
+            points: index ? 1 : 5,
+            kills: index ? 0 : 4,
+            outcome: index ? ('loss' as const) : ('win' as const),
+            winMethod: index ? undefined : ('combo' as const),
+          })),
+        },
+      ],
+    },
+  ],
+};

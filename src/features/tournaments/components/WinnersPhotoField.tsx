@@ -5,12 +5,12 @@ import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { winnersImageReady } from '@/data/tournamentRepository';
-import type { Tournament } from '@/domain/types';
+import { hasWinners, type Tournament } from '@/domain/types';
 import { IMAGE_TYPES, useImageChoice } from '@/lib/useImageChoice';
 import { useTournaments } from '@/state/TournamentContext';
 
 /**
- * Foto de los ganadores, al terminar el torneo. Sin foto es solo un ícono, junto a «Compartir»; con
+ * Foto de los ganadores, al terminar todas las rondas. Sin foto es solo un ícono, junto a «Compartir»; con
  * ella, la foto y cómo cambiarla o quitarla.
  */
 export function WinnersPhotoField({ tournament }: { tournament: Tournament }) {
@@ -23,7 +23,7 @@ export function WinnersPhotoField({ tournament }: { tournament: Tournament }) {
     (image) => void save(image),
     () => showToast(t('app.common.imageInvalid'), true),
   );
-  const finished = tournament.status === 'finalizado';
+  const finished = hasWinners(tournament);
   const photo = tournament.winnersImageUrl;
   const busy = saving || reading;
 

@@ -17,14 +17,16 @@ export function useMenu() {
     };
     const closeWithEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      // Dentro de una ventana, Escape cierra solo el menú.
+      event.stopPropagation();
       setOpen(false);
       trigger.current?.focus();
     };
     document.addEventListener('mousedown', closeOutside);
-    document.addEventListener('keydown', closeWithEscape);
+    document.addEventListener('keydown', closeWithEscape, true);
     return () => {
       document.removeEventListener('mousedown', closeOutside);
-      document.removeEventListener('keydown', closeWithEscape);
+      document.removeEventListener('keydown', closeWithEscape, true);
     };
   }, [open]);
 

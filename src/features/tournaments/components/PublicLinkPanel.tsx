@@ -44,7 +44,8 @@ export function PublicLinkPanel({
           className="app-button app-button--secondary app-button--icon"
           to={path}
           target="_blank"
-          rel="noreferrer"
+          // Página propia: así la pestaña nueva puede ofrecer «Cerrar pestaña».
+          rel="opener"
           aria-label={i18n.t('app.tournament.openPublicView')}
           title={i18n.t('app.tournament.openPublicView')}
         >

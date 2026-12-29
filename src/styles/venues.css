@@ -172,6 +172,13 @@
   overflow: hidden;
   border-radius: var(--app-radius-md);
 }
+.venue-modal {
+  display: grid;
+  gap: 1rem;
+}
+.venue-modal > .app-button {
+  justify-self: start;
+}
 .venue-profile__photo img {
   display: block;
   width: 100%;

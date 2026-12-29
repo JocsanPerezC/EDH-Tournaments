@@ -2,7 +2,7 @@ import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { Check, Equal, LoaderCircle, Pencil, RotateCcw, Smartphone, Undo2 } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
-import type { Pod, ResultOutcome } from '@/domain/types';
+import type { Player, Pod, ResultOutcome } from '@/domain/types';
 import { DEFAULT_FORMAT, winnerCounts } from '@/domain/formats';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
 import {
@@ -21,9 +21,9 @@ import { WinMethodField } from '@/components/tournament/WinMethodField';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
+import { PodBoard } from '@/components/tournament/PodBoard';
 import { PodEntryRows } from '@/components/tournament/PodEntryRows';
 import { PodOptions } from '@/components/tournament/PodOptions';
-import { PodSummary } from '@/components/tournament/PodSummary';
 import { PodTimeField } from '@/components/tournament/PodTimeField';
 import { TableReportNote, TableReportView } from '@/components/tournament/TableReportView';
 import i18n from '@/i18n';
@@ -49,6 +49,7 @@ export function PodCard({
   roundId,
   pod,
   names,
+  players,
   readOnly,
   editable,
   roundStartedAt,
@@ -66,6 +67,8 @@ export function PodCard({
   roundId: string;
   pod: Pod;
   names: Record<string, string>;
+  /** Los participantes por id: ponen el comandante y la foto de cada asiento. */
+  players?: Record<string, Player>;
   readOnly: boolean;
   editable: boolean;
   /** Inicio de la ronda: sin él no se puede medir ni editar el tiempo de la mesa. */
@@ -353,6 +356,7 @@ export function PodCard({
           report={report}
           pod={pod}
           names={names}
+          players={players}
           roundStartedAt={roundStartedAt}
           tracksKills={tracksKills}
           tracksFirstBlood={tracksFirstBlood}
@@ -371,9 +375,10 @@ export function PodCard({
       )}
       {(!editable || collapsed) && !showReport && (
         <>
-          <PodSummary
+          <PodBoard
             pod={source}
             names={names}
+            players={players}
             tracksKills={tracksKills}
             tracksFirstBlood={tracksFirstBlood}
             showWinMethod={winMethods.length > 0}
@@ -383,7 +388,7 @@ export function PodCard({
               type="button"
               variant="outline"
               disabled={readOnly || remoteState === 'saving'}
-              className="app-button app-button--secondary pod-summary__edit"
+              className="app-button app-button--secondary pod-board__edit"
               onClick={() => setCollapsed(false)}
             >
               <Pencil size={15} aria-hidden />
@@ -406,6 +411,7 @@ export function PodCard({
           <PodEntryRows
             pod={source}
             names={names}
+            players={players}
             entries={entries}
             errors={errors}
             killsMax={killsMax}

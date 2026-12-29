@@ -4,7 +4,7 @@ import { Settings2 } from 'lucide-react';
 import { prefersReducedMotion } from '@/lib/appearance/motion';
 import { changeLife, freshCounter, restoreCounter, type CounterState } from '@/domain/lifeCounter';
 import { random, spinDelays } from '@/features/counter/chance';
-import { useFullscreen, useWakeLock } from '@/features/counter/screen';
+import { useFullscreen, useWakeLock } from '@/lib/screen';
 import { seatName } from '@/features/counter/seats';
 import {
   CounterTools,
@@ -36,7 +36,7 @@ export function CounterPage() {
   const [rolling, setRolling] = useState(false);
   const [landed, setLanded] = useState(0);
   const [openSeat, setOpenSeat] = useState<number>();
-  const fullscreen = useFullscreen();
+  const fullscreen = useFullscreen({ portrait: true });
   const animationTimer = useRef<number>(undefined);
   useWakeLock();
 

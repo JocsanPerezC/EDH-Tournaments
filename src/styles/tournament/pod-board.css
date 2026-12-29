@@ -1,0 +1,205 @@
+/* La mesa de una ronda: por llenar, guardada o en borrador (sobre `.table-board`). */
+.pod-board {
+  --card: 3.9em;
+}
+/* Girada ocupa menos alto: el nombre no queda lejos. */
+.pod-board .is-loss .table-board__card {
+  height: calc(var(--card) * 1.05);
+}
+/* El nombre va completo: en dos líneas si hace falta. */
+.pod-board .table-board__name > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pod-board .player-link {
+  padding: 0;
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+}
+/* El botón es más bajo que un dedo: el toque alcanza toda la etiqueta. */
+.pod-board .player-link::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem;
+}
+.pod-board .player-link:hover {
+  color: #2947dc;
+}
+/* «Tú» sobresale del nombre: deja lugar para el título de la mesa. */
+.pod-board:has(.you-tag) {
+  margin-top: 1.3rem;
+}
+.pod-board .you-tag {
+  position: absolute;
+  top: -1.05em;
+  left: -0.5em;
+  margin: 0;
+  border: 1.5px solid #111;
+  background: #2947dc;
+  font-size: 0.85em;
+}
+.pod-board__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.55em;
+  font-variant-numeric: tabular-nums;
+}
+.pod-board__stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+}
+.pod-board__stats svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+.pod-board__outcome {
+  flex-basis: 100%;
+  justify-content: center;
+}
+.pod-board__first-blood {
+  color: #6d28d9;
+  fill: currentColor;
+}
+.pod-board .is-marked .card-art {
+  outline: 4px solid #6f8bff;
+}
+.pod-board .is-marked.is-win .card-art {
+  outline-color: #f5c84c;
+}
+.pod-board .table-board__center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em 0.6em;
+  line-height: 1.2;
+}
+/* Lo que toca hacer o quién ganó se lee de un vistazo. */
+.pod-board .table-board__center > :is(span, strong):not(.win-method-tag) {
+  font-size: 1.3em;
+  font-weight: 700;
+}
+.pod-board .win-method-tag {
+  margin: 0;
+  border-color: #111;
+  background: #fffdf7;
+  color: #111;
+}
+.pod-board .win-method-tag svg {
+  color: #8a5a00;
+}
+.pod-board__edit {
+  margin-top: 0.75rem;
+}
+
+/* Por llenar: se toca la carta de quien ganó. Nadie cambia de asiento ni la mesa cambia de alto. */
+.pod-board--entry {
+  --card: 3.6em;
+  margin-top: 0;
+}
+.pod-board--entry li .table-board__card {
+  height: calc(var(--card) * 1.4);
+}
+.pod-board__seat {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+label.pod-board__seat {
+  cursor: pointer;
+}
+label.pod-board__seat:hover .card-art,
+button.pod-board__seat:hover .card-art {
+  outline: 3px solid #f5c84c;
+}
+.pod-board__crown {
+  width: 2.2em;
+  height: 2.2em;
+  color: #f5c84c;
+  fill: currentColor;
+}
+
+/* Borrador: cada carta se arrastra o se toca para cambiarla de mesa. */
+.pod-board--draft {
+  grid-template-rows: auto minmax(1em, auto) auto;
+}
+button.pod-board__seat {
+  cursor: grab;
+}
+button.pod-board__seat:focus-visible {
+  border-radius: 0.6em;
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+button.pod-board__seat.is-dragging {
+  opacity: 0.4;
+}
+.pod-board__seat.is-moving .card-art {
+  outline: 4px solid #6f8bff;
+}
+.pod-board__move {
+  position: absolute;
+  top: -0.35em;
+  left: -0.6em;
+  width: 1.6em;
+  height: 1.6em;
+  padding: 0.25em;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #fffdf7;
+  color: #2947dc;
+}
+
+@media (max-width: 760px) {
+  .pod-board {
+    --card: 3.6em;
+  }
+  /* Más baja: debajo va la lista con los campos. */
+  .pod-board--entry {
+    --card: 3.3em;
+  }
+}
+/* En los más angostos, cinco personas caben con cartas más chicas. */
+@media (max-width: 380px) {
+  .pod-board[data-seats='5'] {
+    --card: 2.7em;
+    column-gap: 0.25em;
+  }
+  .pod-board[data-seats='5'] .table-board__name {
+    padding-inline: 0.3em;
+    font-size: 0.84em;
+  }
+}
+
+/* Recién generada la ronda, las cartas salen del centro de la mesa. */
+@keyframes deal-card {
+  from {
+    opacity: 0;
+    translate: 0 var(--from);
+    rotate: -30deg;
+  }
+}
+.round-sheet--generated .pod-board li {
+  animation: deal-card 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(120ms + var(--turn) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .round-sheet--generated .pod-board li {
+    animation: none;
+  }
+  .table-board .card-art {
+    transition: none;
+  }
+}

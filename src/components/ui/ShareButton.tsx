@@ -4,17 +4,19 @@ import { Button } from '@/components/ui/button';
 import { copyLinkWithToast } from '@/components/ui/clipboard';
 
 /**
- * Botón redondo, sin texto, para compartir un enlace con el menú de compartir del sistema (WhatsApp, Discord, correo…), en
+ * Botón redondo (con `label`, uno normal con ese texto) para compartir un enlace con el menú de compartir del sistema (WhatsApp, Discord, correo…), en
  * celular y en computadora. Donde el navegador no lo ofrece (Firefox de escritorio), copia el
  * enlace y lo avisa.
  */
 export function ShareButton({
   url,
   title,
+  label,
   className = 'app-button app-button--secondary',
 }: {
   url: string;
   title: string;
+  label?: string;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -35,12 +37,13 @@ export function ShareButton({
     <Button
       type="button"
       variant="outline"
-      className={className + ' app-button--icon'}
-      aria-label={t('app.common.share')}
-      title={t('app.common.share')}
+      className={label ? className : className + ' app-button--icon'}
+      aria-label={label ? undefined : t('app.common.share')}
+      title={label ? undefined : t('app.common.share')}
       onClick={() => void share()}
     >
       <Share2 size={18} aria-hidden="true" />
+      {label}
     </Button>
   );
 }

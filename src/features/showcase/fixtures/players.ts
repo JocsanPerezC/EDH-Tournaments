@@ -1,5 +1,9 @@
 import { playerEvents } from '@/domain/eventStandings';
 import type { PlayerStatisticsData } from '@/features/player/components/StatisticsLedger';
+import type { PlayerTournament } from '@/data/playerRepository';
+import { playerSpot, type PlayerSpot } from '@/domain/playerSpot';
+import { atraxa } from '@/features/showcase/fixtures/decks';
+import { showcaseBusyTournament } from '@/features/showcase/fixtures/tournaments';
 import type { PublicProfile } from '@/data/publicProfileRepository';
 import type { MyData } from '@/data/accountExportRepository';
 import { showcaseEventDetail, showcaseLeague } from '@/features/showcase/fixtures/events';
@@ -161,3 +165,37 @@ export const showcaseMyData: MyData = {
     result: entry,
   })),
 };
+
+/** El Inicio de quien juega: en su mesa, con la mesa ganada y sin empezar (todavía elige mazo). */
+export const showcaseDuels: { tournament: PlayerTournament; spot?: PlayerSpot }[] = [
+  { id: 'duel-table', name: 'Commander de sábado', deck: atraxa, pod: 0 },
+  { id: 'duel-won', name: 'Liga de los jueves', deck: atraxa, pod: 1 },
+  { id: 'duel-waiting', name: 'Copa de diciembre', deck: undefined, pod: undefined },
+].map(({ id, name, deck, pod }) => ({
+  tournament: {
+    id,
+    name,
+    deck,
+    format: 'Commander',
+    status: 'activo',
+    publicSlug: id,
+    plannedRounds: 3,
+    roundCount: pod === undefined ? 0 : 2,
+    completedRounds: pod === undefined ? 0 : 1,
+    participantName: 'Ana Rojas',
+    createdAt: showcaseBusyTournament.createdAt,
+    deckLocked: pod !== undefined,
+  },
+  spot:
+    pod === undefined
+      ? undefined
+      : playerSpot(
+          {
+            ...showcaseBusyTournament,
+            rounds: showcaseBusyTournament.rounds.map((round, index) =>
+              index ? { ...round, pods: [round.pods[pod]] } : round,
+            ),
+          },
+          'Ana Rojas',
+        ),
+}));

@@ -23,8 +23,7 @@ export function ShareImage(props: Props) {
     <>
       <Button
         type="button"
-        variant="outline"
-        className="app-button app-button--secondary app-button--icon"
+        className="app-button app-button--primary app-button--icon"
         aria-label={t('app.common.shareImage')}
         title={t('app.common.shareImage')}
         onClick={() => setOpen(true)}
@@ -101,11 +100,15 @@ function ShareImageDialog({ draw, help, alt, fileName, onClose }: Props & { onCl
               <Button
                 asChild
                 variant="outline"
-                className={`app-button app-button--${canShare ? 'secondary' : 'primary'}`}
+                className={`app-button app-button--icon app-button--${canShare ? 'secondary' : 'primary'}`}
               >
-                <a href={preview} download={file.name}>
-                  <Download size={16} aria-hidden="true" />
-                  {t('app.common.download')}
+                <a
+                  href={preview}
+                  download={file.name}
+                  aria-label={t('app.common.download')}
+                  title={t('app.common.download')}
+                >
+                  <Download size={18} aria-hidden="true" />
                 </a>
               </Button>
             </div>

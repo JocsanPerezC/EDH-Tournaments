@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import colorless from 'mana-font/svg/c.svg';
+import { CardBack } from '@/components/decks/CardBack';
 import { nameInitial } from '@/lib/utils';
 
-/** Arte de un comandante; sin imagen, o si Scryfall no responde, un reverso propio. */
+/** Arte de un comandante; sin imagen (o si no carga), el reverso de la app. */
 export function CardArt({
   image,
   alt = '',
@@ -17,7 +17,7 @@ export function CardArt({
   owner?: string;
 }) {
   const [failed, setFailed] = useState<string>();
-  if (image && image !== failed)
+  if (image && failed !== image)
     return (
       <img
         className="card-art"
@@ -29,7 +29,8 @@ export function CardArt({
     );
   return (
     <span className="card-art card-art--back" aria-hidden="true">
-      {owner ? <b>{nameInitial(owner)}</b> : <i style={{ maskImage: `url("${colorless}")` }} />}
+      <CardBack />
+      {owner && <b>{nameInitial(owner)}</b>}
     </span>
   );
 }

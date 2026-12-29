@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Droplets } from 'lucide-react';
+import { PodEntryBoard } from '@/components/tournament/PodEntryBoard';
 import { PodPlayerEntry } from '@/components/tournament/PodPlayerEntry';
 import type { PodEntryDraft, PodEntryErrors } from '@/domain/podEntry';
-import type { Pod } from '@/domain/types';
+import type { Player, Pod } from '@/domain/types';
 import i18n from '@/i18n';
+import { useTableCards } from '@/lib/appearance/tableCards';
 
-/** Los jugadores de una mesa por llenar: encabezado con «¿Quién ganó?» y una fila por persona. */
+/** Los jugadores de una mesa por llenar: encabezado con «¿Quién ganó?» y una fila por persona. La mesa de arriba marca a quien ganó igual que la lista. */
 export function PodEntryRows({
   pod,
   names,
+  players,
   entries,
   errors,
   killsMax,
@@ -22,6 +25,7 @@ export function PodEntryRows({
 }: {
   pod: Pod;
   names: Record<string, string>;
+  players?: Record<string, Player>;
   entries: Record<string, PodEntryDraft>;
   errors: Record<string, PodEntryErrors>;
   killsMax: number;
@@ -38,6 +42,7 @@ export function PodEntryRows({
   const [firstBlood, setFirstBlood] = useState(
     () => pod.results?.find((result) => result.firstBlood)?.playerId,
   );
+  const cards = useTableCards();
   const severalWinners = Math.max(...winnerCounts) > 1;
   const question = !severalWinners
     ? 'app.tournament.quickWinner'
@@ -46,6 +51,17 @@ export function PodEntryRows({
       : 'app.tournament.quickPair';
   return (
     <>
+      {cards && (
+        <PodEntryBoard
+          podId={pod.id}
+          playerIds={pod.playerIds}
+          names={names}
+          players={players}
+          entries={entries}
+          detailed={detailed}
+          severalWinners={severalWinners}
+        />
+      )}
       <div
         className={`pod-rows${tracksKills ? ' pod-rows--kills' : ''}${
           tracksFirstBlood ? ' pod-rows--first-blood' : ''

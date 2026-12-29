@@ -34,7 +34,7 @@
   --table-w: 8.6rem;
   --free-x: calc(var(--table-x) - var(--table-w) / 2 - 1.3rem);
   position: relative;
-  height: 10.5rem;
+  height: 11.5rem;
   overflow: hidden;
   border-bottom: 2px solid var(--foreground);
   border-radius: 1.4rem 0.65rem 0 0;
@@ -45,47 +45,48 @@
   top: 50%;
   left: var(--table-x);
   width: var(--table-w);
-  height: 5.4rem;
+  height: 6.4rem;
   border: 2px solid var(--foreground);
-  border-radius: 50%;
-  background: var(--primary);
+  border-radius: 1.1rem;
+  background: #1f7a57;
   box-shadow:
-    inset 0 0 0 0.4rem color-mix(in srgb, var(--primary) 78%, #111),
+    inset 0 0 0 0.35rem #17603f,
     0 6px 0 rgba(17, 17, 17, 0.18);
   transform: translate(-50%, -50%);
 }
-/* Un comandante frente a cada silla. */
-.join-table__felt i {
+/* Una carta frente a cada silla; la de quien se une, con el arte del mazo que elija. */
+.join-table__felt > span {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0.95rem;
-  height: 1.3rem;
-  border: 1.5px solid #111;
-  border-radius: 0.2rem;
-  background: #fffdf7;
+  width: 1.55rem;
   transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0)) rotate(var(--turn, 0deg));
 }
-.join-table__felt i:nth-child(1) {
-  --y: -1.2rem;
+.join-table__felt > span:nth-child(1) {
+  --y: -1.45rem;
   --turn: 4deg;
 }
-.join-table__felt i:nth-child(2) {
+.join-table__felt > span:nth-child(2) {
   --x: 2.5rem;
   --turn: 86deg;
 }
-.join-table__felt i:nth-child(3) {
-  --y: 1.2rem;
+.join-table__felt > span:nth-child(3) {
+  --y: 1.45rem;
   --turn: -5deg;
 }
-.join-table__felt i:nth-child(4) {
+.join-table__felt > span:nth-child(4) {
   --x: -2.5rem;
   --turn: 94deg;
   opacity: 0;
 }
-.join-table.is-seated .join-table__felt i:nth-child(4) {
+.join-table.is-seated .join-table__felt > span:nth-child(4) {
   opacity: 1;
   transition: opacity 160ms ease 420ms;
+}
+.join-table__felt .card-art {
+  aspect-ratio: 5 / 7;
+  border: 1.5px solid #111;
+  border-radius: 0.2rem;
 }
 .join-table__seat {
   position: absolute;
@@ -175,10 +176,10 @@
   .join-table {
     --table-w: 6.6rem;
   }
-  .join-table__felt i:nth-child(2) {
+  .join-table__felt > span:nth-child(2) {
     --x: 1.7rem;
   }
-  .join-table__felt i:nth-child(4) {
+  .join-table__felt > span:nth-child(4) {
     --x: -1.7rem;
   }
 }
@@ -409,7 +410,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .join-table__player,
-  .join-table__felt i,
+  .join-table__felt > span,
   .join-scan__finder {
     transition: none !important;
   }

@@ -13,8 +13,15 @@ import { PodCard } from '@/components/tournament/PodCard';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
 import { Standings } from '@/features/tournaments/components/Standings';
 import { JoinPreview } from '@/features/showcase/sections/JoinPreview';
+import { TournamentDuel } from '@/features/player/components/TournamentDuel';
+import { PublicRound } from '@/features/public/components/PublicRound';
+import { PublicScreen } from '@/features/public/components/PublicScreen';
+import { showcaseBusyTournament } from '@/features/showcase/fixtures/tournaments';
+import { showcaseDuels } from '@/features/showcase/fixtures/players';
 import { JoinTicket } from '@/features/player/components/JoinTicket';
-import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
+import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
+import { showcaseDecks } from '@/features/showcase/fixtures/decks';
+import { InviteActions, InviteTicket } from '@/features/tournaments/components/InviteTicket';
 import { OverviewBoard } from '@/features/tournaments/Overview';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
@@ -31,7 +38,7 @@ import {
   Sparkline,
   SwordLink,
 } from '@/components/tournament/BattleGlyphs';
-import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
+import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
   showcasePublicProfile,
@@ -47,6 +54,7 @@ import {
   roundDraft,
   showcaseJoinPreview,
   showcaseNames,
+  showcasePlayersById,
   showcaseStandings,
   showcaseTournament,
 } from '@/features/showcase/fixtures/tournaments';
@@ -93,6 +101,7 @@ export function MetricsSection() {
 
 export function TournamentSection() {
   const { t } = useTranslation();
+  const [deckArt, setDeckArt] = useState(showcaseDecks[0].commanderImage);
   const [qrOpen, setQrOpen] = useState(false);
   const draftPod = roundDraft.pods[1];
   return (
@@ -102,7 +111,7 @@ export function TournamentSection() {
         titleKey="app.showcase.tournament"
         sources={[
           'RoundTimer, DraftPodCard, PodCard, OutcomeButtons, Standings · src/features/tournaments/components/',
-          'TournamentJoinLink, PublicLinkPanel, QrScannerModal · src/features/tournaments/components/',
+          'InviteTicket, PublicLinkPanel, QrScannerModal · src/features/tournaments/components/',
           'OverviewBoard · src/features/tournaments/Overview.tsx',
         ]}
       >
@@ -123,12 +132,13 @@ export function TournamentSection() {
           </div>
           <p className="showcase-note">{t('app.showcase.timerNote')}</p>
         </Variant>
-        <Variant label="DraftPodCard">
+        <Variant label="DraftPodCard" className="showcase-draft">
           <div className="rounds-deck__tables">
             <DraftPodCard
               pod={roundDraft.pods[0]}
               pods={[roundDraft.pods[0], draftPod]}
               names={showcaseNames}
+              players={showcasePlayersById}
               movingPlayer={roundDraft.pods[0].playerIds[0]}
               isDropTarget={false}
               onDragStart={noop}
@@ -142,6 +152,7 @@ export function TournamentSection() {
               pod={draftPod}
               pods={[roundDraft.pods[0], draftPod]}
               names={showcaseNames}
+              players={showcasePlayersById}
               draggedPlayer={draftPod.playerIds[0]}
               isDropTarget
               onDragStart={noop}
@@ -153,7 +164,7 @@ export function TournamentSection() {
             />
           </div>
         </Variant>
-        <Variant label="PodCard">
+        <Variant label="PodCard" className="showcase-pods">
           <div className="rounds-deck__tables">
             {[
               [podEmpty, t('app.showcase.noResults')],
@@ -167,6 +178,7 @@ export function TournamentSection() {
                   roundId={roundActive.id}
                   pod={pod as typeof podEmpty}
                   names={showcaseNames}
+                  players={showcasePlayersById}
                   readOnly={false}
                   editable={false}
                   roundStartedAt={
@@ -182,6 +194,7 @@ export function TournamentSection() {
                 roundId={roundActive.id}
                 pod={podPartial}
                 names={showcaseNames}
+                players={showcasePlayersById}
                 readOnly={false}
                 editable
                 roundStartedAt={roundActive.startedAt}
@@ -196,6 +209,7 @@ export function TournamentSection() {
                 roundId={roundActive.id}
                 pod={{ ...podEmpty, id: 'pod-reported' }}
                 names={showcaseNames}
+                players={showcasePlayersById}
                 readOnly={false}
                 editable
                 roundStartedAt={roundActive.startedAt}
@@ -215,6 +229,7 @@ export function TournamentSection() {
                   roundId={roundActive.id}
                   pod={{ ...podEmpty, id: `pod-${format.replace(' ', '-')}` }}
                   names={showcaseNames}
+                  players={showcasePlayersById}
                   readOnly={false}
                   editable
                   roundStartedAt={roundActive.startedAt}
@@ -224,6 +239,32 @@ export function TournamentSection() {
               </div>
             ))}
           </div>
+        </Variant>
+        <Variant label="PublicRound" className="showcase-public-round">
+          <PublicRound
+            tournament={showcaseBusyTournament}
+            round={showcaseBusyTournament.rounds[1]}
+            youId="p-ana"
+          />
+        </Variant>
+        <Variant label="PublicScreen" className="showcase-screen">
+          <ScaledFrame width={1600} height={900} scale={0.6}>
+            <PublicScreen
+              tournament={showcaseBusyTournament}
+              closeTo="#tournament"
+              onRefresh={noop}
+            />
+          </ScaledFrame>
+        </Variant>
+        <Variant label="TournamentDuel" className="showcase-duel">
+          {showcaseDuels.map(({ tournament, spot }) => (
+            <TournamentDuel
+              key={tournament.id}
+              tournament={tournament}
+              spot={spot}
+              onChooseDeck={noop}
+            />
+          ))}
         </Variant>
         <Variant label="OutcomeButtons">
           <div className="grid gap-3">
@@ -259,8 +300,20 @@ export function TournamentSection() {
             ))}
           </div>
         </Variant>
-        <Variant label="TournamentJoinLink">
-          <TournamentJoinLink tournamentId={showcaseTournament.id} preview={showcaseJoinPreview} />
+        <Variant label="InviteTicket">
+          <InviteTicket
+            name={showcaseTournament.name}
+            invitation={showcaseJoinPreview}
+            actions={
+              <InviteActions
+                name={showcaseTournament.name}
+                invitation={showcaseJoinPreview}
+                onEnlarge={noop}
+                onRotate={noop}
+                onRevoke={noop}
+              />
+            }
+          />
         </Variant>
         <Variant label="OverviewBoard">
           <OverviewBoard tournament={showcaseTournament} />
@@ -271,12 +324,28 @@ export function TournamentSection() {
         <Variant label="JoinTicket · JoinCodeForm">
           <JoinPreview />
         </Variant>
-        <Variant label={`JoinTicket · ${t('app.join.success')}`}>
-          <JoinTicket title={t('app.join.title')} player={{ nickname: 'Ana' }} seated>
+        <Variant label={`JoinTicket · ${t('app.join.success')}`} className="showcase-decks">
+          <JoinTicket
+            title={t('app.decks.pickTitle')}
+            description={t('app.decks.pickHelp')}
+            player={{ nickname: 'Ana' }}
+            seated
+            card={deckArt}
+          >
             <p className="join-confirmation">
               <Check size={18} aria-hidden />
               {t('app.join.success')}
             </p>
+            <div className="mt-5">
+              <TournamentDeckChooser
+                tournamentId={showcaseTournament.id}
+                decks={showcaseDecks}
+                currentDeckId={showcaseDecks[0].id}
+                dismissLabel={t('app.decks.notNow')}
+                onSelect={(deck) => setDeckArt(deck?.commanderImage)}
+                onDone={noop}
+              />
+            </div>
           </JoinTicket>
         </Variant>
         <Variant label="QrScannerModal">

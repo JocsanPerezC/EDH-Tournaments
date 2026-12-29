@@ -21,6 +21,7 @@ vi.mock('@/features/auth/components/GoogleAuthButton', () => ({ GoogleAuthButton
 vi.mock('@/lib/decks/scryfall', () => ({
   searchCommanders: async () => ['Krenko, Mob Boss'],
   getCommander: async (name: string) => ({ name, colors: 'R' }),
+  loadArtists: async () => ({}),
 }));
 
 const CODE = 'K7Q2M9';
@@ -91,8 +92,8 @@ describe('El recorrido de quien juega', () => {
     // En la página del torneo se reconoce a sí mismo.
     await press(screen.getByRole('link', { name: t('app.playerDashboard.openTournament') }));
     expect(path()).toBe(`/t/${showcaseTournament.publicSlug}`);
-    const you = await screen.findByText(t('app.tournament.you'), {}, wait);
-    expect(you.closest('section')).toHaveTextContent(ME);
+    const you = await screen.findByText(t('app.tournament.you'), { selector: '.you-tag' }, wait);
+    expect(you.closest('li')).toHaveTextContent(ME);
 
     // Sus estadísticas están en el perfil, y el enlace de antes lleva ahí: ganó su única ronda.
     visit('/estadisticas');

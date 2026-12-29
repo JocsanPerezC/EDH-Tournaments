@@ -7,34 +7,40 @@ import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import { tournamentCompanion } from '@/domain/companion';
 import { tournamentImage, type Tournament } from '@/domain/types';
-import { ArrowLeft, CalendarDays, Droplets, Hourglass, Info, MapPin, SearchX } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Hourglass,
+  Info,
+  MapPin,
+  Projector,
+  SearchX,
+  X,
+} from 'lucide-react';
 import { foreignCountry } from '@/domain/countries';
 import { venueArea } from '@/domain/venues';
 import { tournamentStatistics } from '@/domain/statistics';
 import { winMethodStatistics } from '@/domain/winMethodStatistics';
 import { standings } from '@/domain/scoring';
-import { formatDuration, podDuration } from '@/domain/timing';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
-import { Badge } from '@/components/ui/Badge';
-import { RoundTimer } from '@/components/tournament/RoundTimer';
-import { outcomeLabel } from '@/components/tournament/outcomeLabel';
-import { ParticipantName } from '@/components/player/PlayerLink';
 import { ToastViewport } from '@/components/ui/ToastViewport';
-import { Avatar } from '@/components/ui/Avatar';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
-import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
+import { canCloseTab } from '@/lib/appTab';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 import { backLink } from '@/features/public/backLink';
+import { PublicRound } from '@/features/public/components/PublicRound';
+import { PublicScreen } from '@/features/public/components/PublicScreen';
+import { VenueModal } from '@/features/public/components/VenueModal';
 import { PublicViewSkeleton } from '@/features/public/components/PublicViewSkeleton';
 
 export function PublicView() {
@@ -49,6 +55,7 @@ export function PublicView() {
   // Hora de la última carga. La vista no se actualiza sola: el botón «Actualizar» la recarga.
   const [loadedAt, setLoadedAt] = useState<Date>();
   const [refreshing, setRefreshing] = useState(false);
+  const [venueOpen, setVenueOpen] = useState(false);
   useEffect(() => {
     let active = true;
     void loadPublicTournament(slug ?? '')
@@ -122,7 +129,14 @@ export function PublicView() {
     if (roundId) params.set('round', roundId);
     return `/t/${tournament.publicSlug}?${params.toString()}`;
   };
-  const players = new Map(tournament.players.map((player) => [player.id, player]));
+  if (viewParam === 'screen')
+    return (
+      <PublicScreen
+        tournament={tournament}
+        closeTo={publicPath('round')}
+        onRefresh={() => void refresh()}
+      />
+    );
   const image = tournamentImage(tournament);
   const rows = standings(tournament);
   const tracksKills = tournament.tracksKills !== false;
@@ -152,10 +166,21 @@ export function PublicView() {
       <div className="public-scoreboard__wrap">
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
         <div className="public-scoreboard__toolbar">
-          <Link to={back.to} className="public-scoreboard__back">
-            <ArrowLeft size={16} aria-hidden />
-            {i18n.t(back.label)}
-          </Link>
+          {canCloseTab() && !location.state ? (
+            <button
+              type="button"
+              className="public-scoreboard__back"
+              onClick={() => window.close()}
+            >
+              <X size={16} aria-hidden />
+              {i18n.t('app.public.closeTab')}
+            </button>
+          ) : (
+            <Link to={back.to} className="public-scoreboard__back">
+              <ArrowLeft size={16} aria-hidden />
+              {i18n.t(back.label)}
+            </Link>
+          )}
           <div className="public-scoreboard__refresh">
             {loadedAt && (
               <span aria-live="polite">
@@ -168,6 +193,14 @@ export function PublicView() {
               </span>
             )}
             <RefreshButton refreshing={refreshing} onClick={() => void refresh()} />
+            {/* Para el televisor de la tienda: en un celular no hace falta. */}
+            <Link
+              to={`/t/${tournament.publicSlug}?view=screen`}
+              className="app-button app-button--secondary is-wide-only"
+            >
+              <Projector size={16} aria-hidden />
+              {i18n.t('app.public.screen')}
+            </Link>
             {(!tournament.eventId || tournament.isPublic) && (
               <ShareButton
                 url={publicAppUrl(`/t/${tournament.publicSlug}`)}
@@ -200,7 +233,17 @@ export function PublicView() {
                 </Link>
               )}
               {tournament.venueId && (
-                <Link className="events-link" to={'/s/' + tournament.venueId}>
+                <Link
+                  className="events-link"
+                  to={'/s/' + tournament.venueId}
+                  aria-haspopup="dialog"
+                  onClick={(event) => {
+                    // Con Ctrl o el botón central sigue abriendo su página en otra pestaña.
+                    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                    event.preventDefault();
+                    setVenueOpen(true);
+                  }}
+                >
                   <MapPin size={16} aria-hidden />
                   {/* Sin 20270108120000 la base solo manda el enlace, sin el nombre. */}
                   {tournament.venuePlace ? (
@@ -266,85 +309,7 @@ export function PublicView() {
         )}
         {view === 'round' &&
           (round ? (
-            <section className="public-round">
-              <header>
-                <div className="public-round__heading">
-                  <p>{i18n.t('app.common.round', { number: round.number })}</p>
-                  <Badge>{round.status}</Badge>
-                </div>
-                <RoundTimer round={round} />
-              </header>
-              <div className="public-round__tables">
-                {round.pods.map((pod) => (
-                  <article
-                    className={`public-table${tracksFirstBlood ? ' public-table--first-blood' : ''}`}
-                    key={pod.id}
-                  >
-                    <h3>
-                      {i18n.t('app.common.table', { number: pod.number })}
-                      {podDuration(round, pod) !== undefined && (
-                        <small className="public-table__time">
-                          {i18n.t('app.tournament.finishedIn', {
-                            time: formatDuration(podDuration(round, pod)!),
-                          })}
-                        </small>
-                      )}
-                    </h3>
-                    <div>
-                      {pod.playerIds.map((playerId) => {
-                        const player = players.get(playerId);
-                        const result = pod.results?.find((item) => item.playerId === playerId);
-                        return (
-                          <section key={playerId}>
-                            <Avatar
-                              name={player?.name ?? ''}
-                              src={player?.avatarUrl}
-                              className="public-table__avatar"
-                            />
-                            <strong>
-                              {player && <ParticipantName player={player} />}
-                              {playerId === youId && (
-                                <span className="you-tag">{i18n.t('app.tournament.you')}</span>
-                              )}
-                            </strong>
-                            {result ? (
-                              <>
-                                <b>
-                                  {result.points} <small>{i18n.t('app.common.points')}</small>
-                                </b>
-                                {tracksKills && <em>{result.kills} ☠</em>}
-                                {/* Solo quien hizo la primera sangre lleva el ícono, junto a las kills. */}
-                                {tracksFirstBlood && result.firstBlood && (
-                                  <Droplets
-                                    role="img"
-                                    className="public-table__first-blood"
-                                    aria-label={i18n.t('app.common.firstBlood')}
-                                  >
-                                    <title>{i18n.t('app.common.firstBlood')}</title>
-                                  </Droplets>
-                                )}
-                                <i
-                                  className={`public-outcome public-outcome--${result.outcome ?? 'pending'}`}
-                                >
-                                  {outcomeLabel(result.outcome)}
-                                </i>
-                                {tournament.tracksWinMethod &&
-                                  result.outcome === 'win' &&
-                                  result.winMethod && <WinMethodTag method={result.winMethod} />}
-                              </>
-                            ) : (
-                              <i className="public-outcome public-outcome--pending">
-                                {i18n.t('app.common.noResults')}
-                              </i>
-                            )}
-                          </section>
-                        );
-                      })}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <PublicRound key={round.id} tournament={tournament} round={round} youId={youId} />
           ) : (
             <section className="app-empty-state">
               <span aria-hidden>
@@ -392,6 +357,13 @@ export function PublicView() {
           </section>
         )}
       </div>
+      {venueOpen && tournament.venueId && (
+        <VenueModal
+          id={tournament.venueId}
+          name={tournament.venuePlace?.name}
+          onClose={() => setVenueOpen(false)}
+        />
+      )}
       <ToastViewport />
     </main>
   );

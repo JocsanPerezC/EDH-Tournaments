@@ -79,7 +79,7 @@ export interface Tournament {
   imageUrl?: string;
   /** Imagen de su evento, para cuando no tiene foto propia. */
   eventImageUrl?: string;
-  /** Foto de los ganadores. Para mostrarla, `winnersImage`: solo cuenta si el torneo terminó. */
+  /** Foto de los ganadores. Para mostrarla, `winnersImage`: solo cuenta con las rondas terminadas. */
   winnersImageUrl?: string;
   /** Enlace propio de Magic Companion. Sin definir: la base aún no tiene la columna. */
   companionUrl?: string;
@@ -107,9 +107,15 @@ export interface Tournament {
 /** La foto propia o, si no tiene, la imagen de su evento. */
 export const tournamentImage = (tournament: Tournament) =>
   tournament.imageUrl ?? tournament.eventImageUrl;
-/** La foto de los ganadores. Si el torneo se reabre se conserva, pero no se muestra. */
+/** Ya hay ganadores: el torneo se finalizó o se terminaron todas sus rondas y solo falta cerrarlo. */
+export const hasWinners = ({ status, rounds, plannedRounds }: Tournament) =>
+  status === 'finalizado' ||
+  (rounds.length > 0 &&
+    rounds.length >= plannedRounds &&
+    rounds.every((round) => round.status === 'completada'));
+/** La foto de los ganadores. Si se reabre una ronda se conserva, pero no se muestra. */
 export const winnersImage = (tournament: Tournament) =>
-  tournament.status === 'finalizado' ? tournament.winnersImageUrl : undefined;
+  hasWinners(tournament) ? tournament.winnersImageUrl : undefined;
 export interface Standing {
   player: Player;
   rank: number;

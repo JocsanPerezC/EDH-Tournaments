@@ -252,14 +252,11 @@
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: radial-gradient(circle, #21694c, #14402f);
+  background: #3d5afe;
   transform: translate(0.55rem, -0.2rem) rotate(6deg);
 }
 .regular-cards__pile.is-2::after {
   transform: translate(-0.5rem, -0.2rem) rotate(-6deg);
-}
-.regular-cards .card-art--back b {
-  font-size: 2.6rem;
 }
 .regular-cards__rank {
   position: relative;

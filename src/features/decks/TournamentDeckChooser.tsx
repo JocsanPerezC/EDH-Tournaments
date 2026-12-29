@@ -15,6 +15,7 @@ export function TournamentDeckChooser({
   decks,
   currentDeckId,
   dismissLabel,
+  onSelect,
   onDone,
 }: {
   tournamentId: string;
@@ -22,6 +23,8 @@ export function TournamentDeckChooser({
   currentDeckId?: string;
   /** Texto del botón para salir sin cambios ("Ahora no" o "Cancelar"). */
   dismissLabel: string;
+  /** Avisa qué mazo está marcado, antes de guardar. */
+  onSelect?(deck: Deck | undefined): void;
   onDone(changed: boolean): void;
 }) {
   const { t } = useTranslation();
@@ -53,7 +56,14 @@ export function TournamentDeckChooser({
 
   return (
     <div className="space-y-4">
-      <DeckPicker decks={decks} value={selected} onChange={setSelected} />
+      <DeckPicker
+        decks={decks}
+        value={selected}
+        onChange={(deckId) => {
+          setSelected(deckId);
+          onSelect?.(decks.find((deck) => deck.id === deckId));
+        }}
+      />
       <p className="text-xs text-muted-foreground">{t('app.decks.lockHelp')}</p>
       {error && (
         <p role="alert" className="app-field-error">

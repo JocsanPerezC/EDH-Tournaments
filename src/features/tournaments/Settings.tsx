@@ -185,10 +185,8 @@ export function Settings() {
       </div>
       <TournamentImageSettings tournament={tournament} />
       {/* Acciones poco frecuentes: van aparte y sin competir con «Guardar cambios». */}
-      <aside
-        className="settings-desk__closing"
-        aria-label={i18n.t('app.tournament.settingsFinish')}
-      >
+      <aside className="settings-desk__closing" aria-labelledby="settings-closing-title">
+        <h3 id="settings-closing-title">{i18n.t('app.tournament.settingsFinish')}</h3>
         <div>
           {tournament.status === 'finalizado' ? (
             <Button
@@ -222,7 +220,7 @@ export function Settings() {
         <div>
           <Button
             variant="outline"
-            className="app-button app-button--quiet settings-desk__delete"
+            className="app-button app-button--danger"
             disabled={!canDelete}
             aria-describedby={canDelete ? undefined : 'settings-delete-help'}
             onClick={() => setDeleting(true)}

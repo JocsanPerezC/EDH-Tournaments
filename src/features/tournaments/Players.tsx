@@ -24,7 +24,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';
-import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
+import { InviteModal } from '@/features/tournaments/components/InviteModal';
 import { field, primary } from '@/components/ui/classes';
 
 export function Players() {
@@ -36,8 +36,8 @@ export function Players() {
   const [message, setMessageState] = useState({ text: '', id: 0 });
   const setMessage = (text: string) => setMessageState((current) => ({ text, id: current.id + 1 }));
   const [adding, setAdding] = useState(false);
-  // "Invitar jugadores" despliega la invitación arriba de la lista; el panel llega con ?invitar.
-  const [searchParams] = useSearchParams();
+  // "Invitar jugadores" abre la entrada en una ventana; el panel llega con ?invitar.
+  const [searchParams, setSearchParams] = useSearchParams();
   const [inviting, setInviting] = useState(searchParams.has('invitar'));
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Tournament['players'][number]>();
@@ -52,6 +52,17 @@ export function Players() {
     },
     [],
   );
+  function closeInvitation() {
+    setInviting(false);
+    // Sin ?invitar, recargar la página no vuelve a abrirla.
+    setSearchParams(
+      (params) => {
+        params.delete('invitar');
+        return params;
+      },
+      { replace: true },
+    );
+  }
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = addPlayers(
@@ -116,9 +127,8 @@ export function Players() {
                   ? primary
                   : 'app-button app-button--secondary'
               }
-              aria-expanded={inviting}
-              aria-controls="tournament-invitation"
-              onClick={() => setInviting((open) => !open)}
+              aria-haspopup="dialog"
+              onClick={() => setInviting(true)}
             >
               <UserPlus size={16} aria-hidden />
               {i18n.t('app.joinLink.title')}
@@ -142,11 +152,7 @@ export function Players() {
         </p>
       )}
       {inviting && (!tournament.eventId || supabaseConfigured) && (
-        <TournamentJoinLink
-          id="tournament-invitation"
-          tournamentId={tournament.id}
-          className="players-ledger__invitation"
-        />
+        <InviteModal tournament={tournament} onClose={closeInvitation} />
       )}
       <div className="players-ledger__sheet">
         {message.text && <Notice key={message.id}>{message.text}</Notice>}

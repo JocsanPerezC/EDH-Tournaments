@@ -156,6 +156,9 @@ export const common = {
       reduceMotion: 'Reducir animaciones',
       reduceMotionHelp:
         'Quita los movimientos de la app en este dispositivo. Si tu sistema ya pide menos movimiento, se respeta igual.',
+      tableCards: 'Mesas con cartas',
+      tableCardsHelp:
+        'Las rondas muestran cada mesa con las cartas de sus jugadores. Sin esto, son listas de nombres. Vale en este dispositivo.',
     },
     privacy: {
       title: 'Privacidad',
@@ -176,7 +179,7 @@ export const common = {
       title: 'Acceso y seguridad',
       text: 'Tu correo, tu contraseña y eliminar la cuenta.',
     },
-    preferences: { title: 'Preferencias', text: 'Idioma, modo oscuro y animaciones.' },
+    preferences: { title: 'Preferencias', text: 'Idioma, modo oscuro, animaciones y mesas.' },
     data: { title: 'Tus datos', text: 'Tu cuenta, mazos y torneos en una página para guardar.' },
     help: {
       title: 'Ayuda e información',

@@ -1,22 +1,41 @@
 /* Cartas con arte de Magic: las usan las estadísticas del jugador, del torneo y del organizador. */
 
-/* Arte de una carta, o un reverso propio si no hay imagen. */
+/* Arte de una carta, o el reverso propio si no hay imagen. */
 .card-art {
   display: block;
   width: 100%;
   aspect-ratio: 626 / 457;
   object-fit: cover;
 }
+/*
+ * El reverso propio. Todo se mide con el lado corto (cqmin): el marco y el emblema quedan enteros
+ * en una carta de pie, en un recuadro apaisado o en una miniatura.
+ */
 .card-art--back {
   display: grid;
+  overflow: hidden;
+  container-type: size;
   place-items: center;
-  background: radial-gradient(circle, #21694c, #14402f);
+  background: #faf6e9;
 }
-.card-art--back i {
-  width: 34%;
-  aspect-ratio: 1;
-  background: #ffe08a;
-  mask: center / contain no-repeat;
+.card-art--back > *,
+.card-art--back::before {
+  grid-area: 1 / 1;
+}
+.card-art--back::before {
+  content: '';
+  box-sizing: border-box;
+  width: calc(100% - 13cqmin);
+  height: calc(100% - 13cqmin);
+  border: 2.2cqmin solid #141414;
+  border-radius: 7cqmin;
+  background:
+    radial-gradient(circle, #2f49d8 37cqmin, transparent 38cqmin),
+    repeating-conic-gradient(#3d5afe 0 25%, #4f69ff 0 50%) center / 13cqmin 13cqmin;
+}
+.card-art--back svg {
+  width: 60cqmin;
+  height: 60cqmin;
 }
 
 /* La carta tiene los mismos colores en claro y en oscuro, como una de verdad. */
@@ -116,9 +135,20 @@
   display: block;
   font-size: var(--app-text-xs);
 }
+/* La inicial va en la esquina, como una ficha: no tapa el emblema. */
 .card-art--back b {
-  color: #ffe08a;
-  font-size: 1.6rem;
+  z-index: 1;
+  margin: 0.3rem;
+  place-self: start end;
+  display: grid;
+  width: 2.3rem;
+  height: 2.3rem;
+  place-items: center;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #ffe08a;
+  color: #111;
+  font-size: 1.25rem;
   line-height: 1;
 }
 /* Quien ganó: la carta va un poco inclinada y con corona. */
@@ -142,12 +172,6 @@
 .stat-card__crown path:last-child {
   fill: none;
 }
-.art-credits {
-  margin-top: 1.75rem;
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-}
-
 /* Portada: una carta coronada y, al lado, lo que la acompaña. */
 .card-hero {
   display: grid;

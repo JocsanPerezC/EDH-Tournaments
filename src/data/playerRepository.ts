@@ -309,6 +309,38 @@ export async function createTournamentJoinLink(tournamentId: string) {
   return String(data);
 }
 
+/** Lo que se comparte para inscribirse: el enlace (token) y el código corto. */
+export type TournamentInvitation = { token: string; code?: string };
+
+/** Crea la invitación; si ya había una, deja de funcionar. */
+export async function createTournamentInvitation(
+  tournamentId: string,
+): Promise<TournamentInvitation> {
+  const token = await createTournamentJoinLink(tournamentId);
+  return { token, code: await loadTournamentJoinCode(tournamentId) };
+}
+
+const opening = new Map<string, Promise<TournamentInvitation | undefined>>();
+
+/**
+ * La invitación vigente; sin ninguna, la crea si se pide. Dos aperturas seguidas comparten la misma
+ * consulta: crear dos veces anularía el código que la primera ya mostró.
+ */
+export function openTournamentInvitation(tournamentId: string, createIfMissing: boolean) {
+  const current = opening.get(tournamentId);
+  if (current) return current;
+  const request = (async () => {
+    const [token, code] = await Promise.all([
+      loadTournamentJoinLink(tournamentId),
+      loadTournamentJoinCode(tournamentId),
+    ]);
+    if (token) return { token, code };
+    return createIfMissing ? createTournamentInvitation(tournamentId) : undefined;
+  })().finally(() => opening.delete(tournamentId));
+  opening.set(tournamentId, request);
+  return request;
+}
+
 export async function revokeTournamentJoinLink(tournamentId: string) {
   const { error } = await (
     await client()

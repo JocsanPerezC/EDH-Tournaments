@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { CalendarDays, Store, Trophy } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { Button } from '@/components/ui/button';
 import { VenueLinks } from '@/components/venues/VenueLinks';
-import { eventStatus, eventTime, upcomingDates } from '@/domain/events';
+import { VenueUpcoming } from '@/components/venues/VenueUpcoming';
 import { countryName, countryOf, foreignCountry } from '@/domain/countries';
 import { venueAddress, type PublicVenue, type VenueTournament } from '@/domain/venues';
 import { supabaseConfigured } from '@/lib/supabase/client';
@@ -21,13 +20,6 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
     year: 'numeric',
     timeZone: 'UTC',
   });
-  const next = venue.events
-    .flatMap((event) => {
-      if (event.visibility !== 'public' || eventStatus(event) !== 'active') return [];
-      const [day] = upcomingDates(event, 1);
-      return day ? [{ event, day, time: eventTime(event, day) }] : [];
-    })
-    .sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
   const ordered = [...venue.tournaments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const active = ordered.filter((item) => item.status === 'activo');
   const past = ordered.filter((item) => item.status === 'finalizado');
@@ -100,27 +92,7 @@ export function PublicVenuePage({ venue }: { venue: PublicVenue }) {
           <CalendarDays aria-hidden size={20} />
           {t('app.venues.upcoming')}
         </h2>
-        {!next.length ? (
-          <p>{t('app.venues.noUpcoming')}</p>
-        ) : (
-          <ul>
-            {next.map(({ event, day, time }) => (
-              <li className="events-row" key={event.id}>
-                <div>
-                  <h3>{event.name}</h3>
-                  <p>
-                    <time dateTime={day}>{date.format(new Date(day))}</time> · {time} ·{' '}
-                    {event.format}
-                    {event.price ? ' · ' + event.price : ''}
-                  </p>
-                </div>
-                <Link className="events-link" to={'/e/' + event.id}>
-                  {t('app.events.backToEvent')}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <VenueUpcoming venue={venue} />
       </section>
       <section className="app-panel events-section">
         <h2>{t('app.venues.history')}</h2>

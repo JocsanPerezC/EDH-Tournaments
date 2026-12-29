@@ -1,4 +1,4 @@
-import type { Player } from '@/domain/types';
+import type { Player, PlayerDeck } from '@/domain/types';
 
 /** Comandante con lo necesario para dibujar su carta. */
 export interface Commander {
@@ -8,12 +8,15 @@ export interface Commander {
   colors: string;
 }
 
-/** El comandante con el que se inscribió; sin mazo, o con uno sin comandante, no hay. */
-export function playerCommander(player: Player | undefined): Commander | undefined {
-  const name = player?.deck?.commander?.trim();
-  if (!name) return undefined;
-  return { name, image: player?.deck?.commanderImage, colors: player?.deck?.colors ?? '' };
+/** El comandante de un mazo; sin mazo, o con uno sin comandante, no hay. */
+export function deckCommander(deck: PlayerDeck | undefined): Commander | undefined {
+  const name = deck?.commander?.trim();
+  if (!deck || !name) return undefined;
+  return { name, image: deck.commanderImage, colors: deck.colors };
 }
+
+/** El comandante con el que se inscribió. */
+export const playerCommander = (player: Player | undefined) => deckCommander(player?.deck);
 
 /** Un mismo comandante escrito con otras mayúsculas cuenta como uno. */
 export const commanderKey = (commander: Commander) => commander.name.toLocaleLowerCase();

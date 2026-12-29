@@ -185,108 +185,6 @@
   gap: 0.25rem;
 }
 
-/* Mazo por torneo: selector, línea en "Mis torneos" y etiqueta junto al nombre del jugador. */
-.deck-picker {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.deck-picker__option {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.45rem;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 0.85rem;
-  background: var(--paper);
-  cursor: pointer;
-}
-.deck-picker__option:hover {
-  border-color: var(--accent);
-}
-.deck-picker__option.is-selected {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-}
-.deck-picker__option:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.deck-picker__art {
-  display: grid;
-  width: 4rem;
-  height: 2.9rem;
-  flex: none;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 0.5rem;
-  background: #1d855c;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 1.3rem;
-}
-.deck-picker__art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.deck-picker__text {
-  display: grid;
-  min-width: 0;
-  gap: 0.15rem;
-}
-.deck-picker__text strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.deck-picker__text small {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-}
-.deck-picker__add {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  justify-self: start;
-  color: var(--accent);
-  font-size: var(--app-text-md);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.deck-picker__add svg {
-  width: 1rem;
-  height: 1rem;
-}
-.dashboard-focus__deck {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
-  font-size: var(--app-text-md);
-}
-.dashboard-focus__deck > span:first-child {
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-.dashboard-focus__deck-change {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 .player-deck-tag {
   display: inline-flex;
   max-width: 100%;
@@ -329,4 +227,105 @@ a.player-deck-tag:hover > span:last-child {
 .player-slip .player-deck-tag {
   order: 10;
   flex-basis: 100%;
+}
+
+/* Elegir el mazo de un torneo: una mano de cartas. En celular se desliza; en computadora, en filas. */
+.deck-picker {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.deck-picker__hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 0.8rem;
+  padding: 0.9rem 0.5rem 0.4rem;
+}
+.deck-picker__option {
+  display: grid;
+  width: 6.6rem;
+  flex: none;
+  align-content: start;
+  gap: 0.45rem;
+  text-align: center;
+  cursor: pointer;
+}
+.deck-picker__option .card-art {
+  aspect-ratio: 5 / 7;
+  border: 3px solid #111;
+  border-radius: 0.6rem;
+  transition: transform 160ms ease;
+}
+.deck-picker__option:nth-child(odd) .card-art {
+  transform: rotate(-2.5deg);
+}
+.deck-picker__option:nth-child(even) .card-art {
+  transform: rotate(2deg);
+}
+.deck-picker__option:hover .card-art {
+  transform: translateY(-0.2rem);
+}
+.deck-picker__option.is-selected .card-art {
+  outline: 4px solid #f5c84c;
+  transform: translateY(-0.4rem);
+}
+.deck-picker__option:has(input:focus-visible) .card-art {
+  box-shadow: 0 0 0 8px var(--accent);
+}
+.deck-picker__text {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 0.2rem;
+  line-height: 1.2;
+}
+.deck-picker__text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.is-selected .deck-picker__text strong {
+  text-decoration: underline;
+  text-decoration-color: #d9a514;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+.deck-picker__text small {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.deck-picker__add {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  color: var(--accent-text);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.deck-picker__add svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (max-width: 760px) {
+  .deck-picker__hand {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-padding-inline: 0.5rem;
+    scroll-snap-type: x proximity;
+  }
+  .deck-picker__option {
+    scroll-snap-align: start;
+  }
 }

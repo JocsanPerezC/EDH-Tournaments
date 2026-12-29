@@ -16,6 +16,7 @@ export const player = {
     roundDraft: 'La ronda {{round}} se está armando.',
     waitingRound: 'Esperando la ronda {{round}}.',
     tableResult: 'Tu mesa ya tiene resultado: {{outcome}}.',
+    outcome: { win: '¡Ganaste!', loss: 'Esta vez no', draw: 'Empate' },
     standing: 'Vas {{place}} de {{count}} · {{points}} pts',
     finalStanding: '{{place}} de {{count}} · {{points}} pts',
     place: '{{rank}}.º',
@@ -82,7 +83,6 @@ export const player = {
       anyColor: 'Todos los colores',
       noMatches: 'Ningún mazo coincide con la búsqueda.',
     },
-    artCredits: 'Arte de las cartas: {{cards}}.',
     colors: {
       W: 'Blanco',
       U: 'Azul',

@@ -46,28 +46,62 @@ export async function getCommander(name: string): Promise<ScryfallCommander> {
 /** Artistas ya consultados, por URL de imagen. */
 const artists = new Map<string, string>();
 
+const cardId = (image: string) => image.match(/\/([0-9a-f-]{36})\./)?.[1];
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Scryfall admite 2 de estas consultas por segundo; si se pasa, bloquea 30 segundos. */
+const COLLECTION_GAP = 600;
+const BLOCKED_PAUSE = 31_000;
+const RETRY_PAUSE = 2_000;
+const COLLECTION_SIZE = 75;
+
+/** Las consultas de artistas van de una en una, separadas, aunque las pidan varias pantallas. */
+let artistQueue: Promise<void> = Promise.resolve();
+
+/** Pide un grupo de artistas. Devuelve cuánto esperar para reintentar, o nada si respondió. */
+async function requestArtists(images: string[]): Promise<number | undefined> {
+  try {
+    const response = await fetch(`${API}/cards/collection`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifiers: images.map((image) => ({ id: cardId(image) })) }),
+    });
+    if (!response.ok) return response.status === 429 ? BLOCKED_PAUSE : RETRY_PAUSE;
+    const body = (await response.json()) as { data?: { id: string; artist?: string }[] };
+    const byId = new Map(body.data?.map((card) => [card.id, card.artist]));
+    for (const image of images) {
+      const artist = byId.get(cardId(image)!);
+      if (artist) artists.set(image, artist);
+    }
+    return undefined;
+  } catch {
+    return RETRY_PAUSE;
+  }
+}
+
+/** Consulta los que aún no se conocen, en grupos, con un reintento por grupo. */
+async function fetchArtists(images: string[]) {
+  const pending = images.filter((image) => !artists.has(image));
+  for (let start = 0; start < pending.length; start += COLLECTION_SIZE) {
+    const group = pending.slice(start, start + COLLECTION_SIZE);
+    const pause = await requestArtists(group);
+    if (pause) {
+      await wait(pause);
+      await requestArtists(group);
+    }
+    await wait(COLLECTION_GAP);
+  }
+}
+
 /**
  * Artista de cada recorte de arte. La URL de la imagen lleva el id de la carta, así que se
- * piden todas juntas (hasta 75). Lo que falle queda fuera del resultado.
+ * piden todas juntas. Lo que falle queda fuera del resultado y se vuelve a pedir la próxima vez.
  */
 export async function loadArtists(images: string[]): Promise<Record<string, string>> {
-  const cardId = (image: string) => image.match(/\/([0-9a-f-]{36})\./)?.[1];
-  const pending = images.filter((image) => !artists.has(image) && cardId(image)).slice(0, 75);
-  if (pending.length) {
-    try {
-      const response = await fetch(`${API}/cards/collection`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifiers: pending.map((image) => ({ id: cardId(image) })) }),
-      });
-      const body = (await response.json()) as { data?: { id: string; artist?: string }[] };
-      for (const image of pending) {
-        const artist = body.data?.find((card) => card.id === cardId(image))?.artist;
-        if (artist) artists.set(image, artist);
-      }
-    } catch {
-      // Sin conexión, el arte se atribuye a Scryfall.
-    }
+  const unknown = images.filter((image) => !artists.has(image) && cardId(image));
+  if (unknown.length) {
+    artistQueue = artistQueue.then(() => fetchArtists(unknown));
+    await artistQueue;
   }
   return Object.fromEntries(
     images.flatMap((image) => (artists.has(image) ? [[image, artists.get(image)!]] : [])),

@@ -173,14 +173,6 @@
   color: var(--ink-soft);
   text-overflow: ellipsis;
 }
-.copy-field.is-code {
-  max-width: 20rem;
-}
-.copy-field.is-code .app-field {
-  color: var(--foreground);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
 .copy-field .app-button {
   position: absolute;
   inset-block: 0;

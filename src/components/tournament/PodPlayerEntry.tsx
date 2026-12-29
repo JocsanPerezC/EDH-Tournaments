@@ -1,5 +1,6 @@
 import { Circle, Crown, Droplets, Equal } from 'lucide-react';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
+import { winnerFieldId } from '@/components/tournament/podFields';
 import { field } from '@/components/ui/classes';
 import type { PodEntryDraft, PodEntryErrors } from '@/domain/podEntry';
 import i18n from '@/i18n';
@@ -71,7 +72,9 @@ export function PodPlayerEntry({
       ) : (
         <label className="pod-row__name">
           <input
+            id={winnerFieldId(podId, playerId)}
             className="sr-only"
+            aria-label={name}
             type={severalWinners ? 'checkbox' : 'radio'}
             name={`quick-${podId}`}
             checked={won}

@@ -1,0 +1,293 @@
+/*
+ * El torneo en un televisor o proyector (/t/:slug?view=screen). Todo va en em de un tamaño que
+ * sale de la pantalla: se ve igual en cualquier resolución. Colores fijos, como el fieltro.
+ */
+.public-screen {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  overflow: auto;
+  container-type: size;
+  background: radial-gradient(circle at 50% 45%, #21805c, #12402e);
+  color: #fff9e6;
+}
+.public-screen__stage {
+  display: grid;
+  min-height: 100%;
+  padding: 1.6em 2em 0.9em;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1em;
+  font-size: max(0.75rem, min(1.25cqw, 2.2cqh));
+}
+.public-screen header {
+  display: flex;
+  align-items: center;
+  gap: 2em;
+}
+.public-screen h1 {
+  overflow: hidden;
+  flex: 1;
+  margin: 0;
+  font-size: 2.3em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.public-screen header p {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.public-screen .round-timer {
+  border-color: #111;
+  background: #ffe08a;
+  color: #111;
+  font-size: 1.6em;
+}
+.public-screen nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.public-screen nav > * {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.public-screen nav > :hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.public-screen nav > :focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+.public-screen nav svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.public-screen__body {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 21em;
+  gap: 1.6em;
+}
+.public-screen__tables {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1em;
+}
+.public-screen__tables article {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.4em 1em 0.4em 1.3em;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9em;
+  border-radius: 1.4em 0.6em;
+  background: rgba(0, 0, 0, 0.22);
+}
+.public-screen__tables h2 {
+  margin: 0;
+  font-size: 4.2em;
+  line-height: 1;
+}
+.public-screen .pod-board {
+  --card: 2.9em;
+  width: 100%;
+  height: 100%;
+  max-width: 30em;
+  min-height: 15.6em;
+  margin: 0 auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: 0.3em;
+  font-size: 1em;
+}
+/* El centro no empuja las filas: hay lugar entre las cartas de los lados. */
+.public-screen .pod-board .table-board__center {
+  height: 0;
+  align-content: center;
+}
+/* Quien ganó ya va en dorado: en el centro queda solo cómo ganó. */
+.public-screen .pod-board ol:has(> .is-win) + .table-board__center > strong {
+  display: none;
+}
+.public-screen .pod-board .win-method-tag {
+  font-size: 0.8em;
+}
+/* Con una o dos mesas hay lugar de sobra. */
+.public-screen__tables[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.public-screen__tables:is([data-count='1'], [data-count='2']) .pod-board {
+  font-size: 1.3em;
+}
+.public-screen__tables[data-count='1'] .pod-board {
+  font-size: 1.8em;
+}
+/* Dos mesas son altas: el número va arriba y las cartas crecen para llenar el resto. */
+.public-screen__tables[data-count='2'] article {
+  padding: 0.8em 1.3em 1em;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.public-screen__tables[data-count='2'] .pod-board {
+  --card: 5em;
+}
+.public-screen__empty {
+  place-self: center;
+  max-width: 26em;
+  font-size: 1.5em;
+  text-align: center;
+}
+.public-screen__ranking h2 {
+  margin: 0 0 0.45em;
+  font-size: 1.6em;
+}
+.public-screen__ranking ol {
+  display: grid;
+  gap: 0.5em;
+}
+.public-screen__ranking li {
+  display: grid;
+  padding: 0.22em 0.9em;
+  grid-template-columns: 1.4em 1.8em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+  border-radius: 0.6em;
+  background: #fffdf7;
+  color: #111;
+}
+.public-screen__ranking .card-art {
+  aspect-ratio: 5 / 7;
+  border: 1.5px solid #111;
+  border-radius: 0.25em;
+}
+.public-screen__player {
+  overflow: hidden;
+  font-size: 1.15em;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.public-screen__ranking strong {
+  font-size: 1.15em;
+}
+.public-screen footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  font-size: 0.9em;
+}
+.public-screen footer p {
+  margin: 0;
+}
+/*
+ * Cambio de grupo: las cartas se juntan en el centro de la mesa y se reparten las de las mesas
+ * siguientes; la clasificación gira fila por fila, como un tablero de aeropuerto.
+ */
+@keyframes screen-table-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em) scale(0.96);
+  }
+}
+@keyframes screen-table-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.8em) scale(0.97);
+  }
+}
+@keyframes gather-card {
+  to {
+    opacity: 0;
+    translate: 0 var(--from);
+    rotate: 25deg;
+  }
+}
+@keyframes screen-row-in {
+  from {
+    opacity: 0;
+    transform: perspective(30em) rotateX(-85deg);
+  }
+}
+@keyframes screen-row-out {
+  to {
+    opacity: 0;
+    transform: perspective(30em) rotateX(85deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-screen__tables article {
+    animation: screen-table-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--order) * 90ms);
+  }
+  .public-screen .pod-board li {
+    animation: deal-card 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(220ms + var(--order) * 90ms + var(--turn) * 80ms);
+  }
+  .public-screen__ranking li {
+    animation: screen-row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--order) * 55ms);
+  }
+  .public-screen__tables.is-leaving article {
+    animation: screen-table-out 240ms ease-in forwards;
+    animation-delay: calc(140ms + var(--order) * 30ms);
+  }
+  .public-screen .is-leaving .pod-board li {
+    animation: gather-card 260ms ease-in forwards;
+    animation-delay: calc(var(--turn) * 30ms);
+  }
+  .public-screen__ranking .is-leaving li {
+    animation: screen-row-out 240ms ease-in forwards;
+    animation-delay: calc(var(--order) * 30ms);
+  }
+}
+/* En una pantalla angosta o vertical se lee hacia abajo. */
+@media (max-width: 900px), (orientation: portrait) {
+  .public-screen__stage {
+    display: block;
+    font-size: max(0.85rem, 1.6cqw);
+  }
+  .public-screen header {
+    flex-wrap: wrap;
+    gap: 0.5em 1em;
+  }
+  .public-screen h1 {
+    font-size: 1.7em;
+    flex-basis: 60%;
+    white-space: normal;
+  }
+  .public-screen nav {
+    order: -1;
+    margin-left: auto;
+  }
+  .public-screen__body {
+    margin-block: 1.2em;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-screen footer {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .public-screen__tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-screen__tables article {
+    padding-inline: 0.7em;
+    gap: 0.4em;
+  }
+  .public-screen .pod-board {
+    height: auto;
+  }
+}

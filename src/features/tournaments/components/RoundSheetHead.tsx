@@ -1,9 +1,20 @@
-import { Check, ExternalLink, RotateCcw, Smartphone, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ExternalLink,
+  GalleryHorizontalEnd,
+  List,
+  Projector,
+  RotateCcw,
+  Smartphone,
+  Trash2,
+} from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { Badge } from '@/components/ui/Badge';
 import type { Tournament } from '@/domain/types';
 import i18n from '@/i18n';
+import { openAppTab } from '@/lib/appTab';
+import { setTableCardsSetting, useTableCards } from '@/lib/appearance/tableCards';
 
 /** Encabezado de la ronda abierta: estado, tiempo, avance y menú. La acción principal es `RoundAction`. */
 export function RoundSheetHead({
@@ -29,6 +40,7 @@ export function RoundSheetHead({
   /** Solo la última ronda de un torneo activo se puede eliminar. */
   onDelete?: () => void;
 }) {
+  const cards = useTableCards();
   return (
     <div className="round-sheet__head">
       <div className="round-sheet__title">
@@ -71,7 +83,17 @@ export function RoundSheetHead({
           {
             label: i18n.t('app.tournament.openPublicView'),
             icon: ExternalLink,
-            onSelect: () => window.open(`/t/${publicSlug}?round=${round.id}`, '_blank', 'noopener'),
+            onSelect: () => openAppTab(`/t/${publicSlug}?round=${round.id}`),
+          },
+          {
+            label: i18n.t('app.public.screen'),
+            icon: Projector,
+            onSelect: () => openAppTab(`/t/${publicSlug}?view=screen`),
+          },
+          {
+            label: i18n.t(cards ? 'app.tournament.viewAsList' : 'app.tournament.viewAsCards'),
+            icon: cards ? List : GalleryHorizontalEnd,
+            onSelect: () => setTableCardsSetting(!cards),
           },
           ...(canReopen
             ? [

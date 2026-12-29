@@ -181,6 +181,7 @@
 }
 /* Resultados de una mesa en una fila por jugador: guardada, plegada o de una ronda terminada. */
 .pod-summary {
+  overflow: hidden;
   margin: 0.75rem 0 0;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--app-radius-md);
@@ -250,14 +251,16 @@
   color: var(--muted-foreground);
   font-size: var(--app-text-xs);
 }
-.pod-summary__edit {
-  margin-top: 0.75rem;
+/* La fila propia o la que se buscó. */
+.pod-summary__row.is-marked {
+  background: var(--accent-soft);
 }
 @media (max-width: 420px) {
   .pod-summary__row {
     grid-template-columns: auto auto 1fr;
   }
-  .pod-summary__name {
+  .pod-summary__name,
+  .pod-summary__pending {
     grid-column: 1 / -1;
   }
 }

@@ -4,5 +4,6 @@
 @import './dashboard/player-statistics.css';
 @import './dashboard/player-history.css';
 @import './dashboard/tickets.css';
+@import './dashboard/duel.css';
 @import './dashboard/join.css';
 @import './dashboard/home.css';

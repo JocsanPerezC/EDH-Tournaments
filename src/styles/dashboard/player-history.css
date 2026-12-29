@@ -73,6 +73,61 @@
 .player-history__position.is-podium-3 {
   background: var(--danger-soft-strong);
 }
+/* La carta con la que se jugó el torneo, con el puesto encima. */
+.player-history__card {
+  display: grid;
+  justify-items: center;
+}
+.player-history__card .card-art {
+  aspect-ratio: 5 / 7;
+  border: 3px solid #111;
+  border-radius: 0.5rem;
+  transform: rotate(-2.5deg);
+}
+.player-history li:nth-child(even) .player-history__card .card-art {
+  transform: rotate(2.5deg);
+}
+.player-history__card .player-history__position {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-top: -1rem;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid #111;
+  border-radius: 0.6rem;
+  background-color: #fffdf7;
+  color: #111;
+  white-space: nowrap;
+}
+.player-history__card .player-history__position strong {
+  font-size: 1.1rem;
+}
+.player-history__card .player-history__position small {
+  margin: 0;
+  color: inherit;
+}
+.player-history__card .is-podium-1 {
+  background: #ffe08a;
+}
+.player-history__card .is-podium-2 {
+  background: #dfe3ea;
+}
+.player-history__card .is-podium-3 {
+  background: #efc9a4;
+}
+/* Los torneos ganados se encuentran de un vistazo. */
+.player-history__row.is-first {
+  background: var(--gold-soft);
+}
+.is-first .player-history__position {
+  border-color: #111;
+  background: #ffe08a;
+  color: #111;
+}
+.is-first .player-history__position small {
+  color: inherit;
+}
 .player-history__name {
   display: grid;
   min-width: 0;
@@ -91,6 +146,13 @@
   margin-top: 0.15rem;
   color: var(--ink-soft);
   font-size: var(--app-text-sm);
+}
+.player-history__name .player-history__commander {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .player-history__live {
   padding: 0.05rem 0.45rem;
@@ -151,24 +213,47 @@
   .player-history__row {
     grid-template-columns: 4rem minmax(0, 1fr) auto;
     grid-template-areas:
-      'position name points'
-      'position record record';
-    row-gap: 0.5rem;
+      'position name name'
+      'position record points';
+    gap: 0.5rem 0.9rem;
   }
-  .player-history__position {
+  .player-history__row > :is(.player-history__position, .player-history__card) {
     grid-area: position;
   }
   .player-history__name {
     grid-area: name;
+    align-self: end;
+  }
+  .player-history__name :is(strong, .player-history__commander) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .player-history__row > .player-history__record {
     grid-area: record;
+    align-self: start;
   }
   .player-history__points {
+    display: flex;
     grid-area: points;
+    align-items: baseline;
+    justify-self: end;
+    gap: 0.25rem;
   }
   .player-history__arrow {
     display: none;
+  }
+}
+/* En los más angostos, los puntos bajan a su propia línea. */
+@media (max-width: 380px) {
+  .player-history__row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-areas:
+      'position name'
+      'position record'
+      'position points';
+  }
+  .player-history__points {
+    justify-self: start;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,7 @@ export const venues = {
     'Public events show the venue name, city, region and country. Only you, event participants and site administrators can see the exact address and contact details.',
   where: 'Venue',
   profile: 'View venue',
+  fullPage: 'View venue page',
   notFound: 'This venue isn’t publicly available.',
   profileFailed: 'We couldn’t load this venue.',
   upcoming: 'Upcoming events',

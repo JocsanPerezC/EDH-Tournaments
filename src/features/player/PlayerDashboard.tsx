@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, LayoutDashboard, Play, Swords, Table, Trophy } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, Swords, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
@@ -16,8 +16,8 @@ import { Modal } from '@/components/ui/modal';
 import { FocusCardSkeleton, ListSkeleton } from '@/components/feedback/Skeleton';
 import { showToast } from '@/components/ui/toast';
 import { listDecks, type Deck } from '@/data/deckRepository';
-import { ColorPips } from '@/components/decks/ColorPips';
-import { outcomeLabel } from '@/components/tournament/outcomeLabel';
+import { CardArt } from '@/components/decks/CardArt';
+import { TournamentDuel } from '@/features/player/components/TournamentDuel';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 
 /** Torneos terminados que muestra el Inicio; el resto está en Historial. */
@@ -25,7 +25,7 @@ const RECENT_TOURNAMENTS = 3;
 
 /** Inicio del jugador: lo que juega ahora y sus últimos torneos. */
 export function PlayerDashboard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [tournaments, setTournaments] = useState<PlayerTournament[]>();
   const [results, setResults] = useState<Record<string, PlayerTournamentResult>>({});
   const [spots, setSpots] = useState<Record<string, PlayerSpot | undefined>>({});
@@ -72,8 +72,6 @@ export function PlayerDashboard() {
     tournaments?.filter((tournament) => tournament.status === 'finalizado') ?? []
   ).slice(0, RECENT_TOURNAMENTS);
   const place = (rank: number) => t('app.playerDashboard.place', { rank });
-  const names = (items: string[]) =>
-    new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(items);
 
   return (
     <div className="dashboard-board player-dashboard">
@@ -112,124 +110,20 @@ export function PlayerDashboard() {
       {tournaments && activeTournaments && (
         <>
           {activeTournaments.length ? (
-            activeTournaments.map((tournament) => {
-              // Ya se jugaron todas sus rondas: solo falta que el organizador lo cierre (o el
-              // cierre automático, 24 horas después de la última ronda).
-              const awaitingClose = tournament.completedRounds >= tournament.plannedRounds;
-              const spot = spots[tournament.id];
-              return (
-                <section
-                  key={tournament.id}
-                  className="dashboard-focus"
-                  aria-labelledby={`tournament-${tournament.id}-title`}
-                >
-                  <div>
-                    <span className="dashboard-focus__icon">
-                      <Play aria-hidden="true" />
-                    </span>
-                    <span
-                      className={`dashboard-focus__status${awaitingClose ? ' is-awaiting-close' : ''}`}
-                    >
-                      {awaitingClose
-                        ? t('app.playerDashboard.statusAwaitingClose')
-                        : t('app.playerDashboard.statusActive')}
-                    </span>
-                    <h2 id={`tournament-${tournament.id}-title`}>{tournament.name}</h2>
-                    <span className="dashboard-focus__meta">
-                      {tournament.format} ·{' '}
-                      {tournament.roundCount
-                        ? t('app.playerDashboard.progress', {
-                            current: tournament.roundCount,
-                            total: tournament.plannedRounds,
-                          })
-                        : t('app.playerDashboard.notStarted')}
-                    </span>
-                    {spot && !awaitingClose && (
-                      <div className="dashboard-focus__spot">
-                        {spot.table ? (
-                          <p>
-                            <Table aria-hidden="true" />
-                            <span>
-                              <strong>
-                                {t('app.common.table', { number: spot.table.number })}
-                              </strong>{' '}
-                              · {t('app.common.round', { number: spot.round?.number })}
-                              <small>
-                                {t('app.playerDashboard.withPlayers', {
-                                  names: names(spot.table.opponents),
-                                })}
-                              </small>
-                              {spot.table.outcome && (
-                                <small>
-                                  {t('app.playerDashboard.tableResult', {
-                                    outcome: outcomeLabel(spot.table.outcome),
-                                  })}
-                                </small>
-                              )}
-                            </span>
-                          </p>
-                        ) : spot.round?.status === 'borrador' ? (
-                          <p>
-                            <Table aria-hidden="true" />
-                            <span>
-                              {t('app.playerDashboard.roundDraft', { round: spot.round.number })}
-                            </span>
-                          </p>
-                        ) : spot.round ? (
-                          <p>
-                            <Table aria-hidden="true" />
-                            <span>
-                              {t('app.playerDashboard.waitingRound', {
-                                round: spot.round.number + 1,
-                              })}
-                            </span>
-                          </p>
-                        ) : null}
-                        {spot.rank !== undefined && (
-                          <p>
-                            <Trophy aria-hidden="true" />
-                            <span>
-                              {t('app.playerDashboard.standing', {
-                                place: place(spot.rank),
-                                count: spot.playerCount,
-                                points: spot.points,
-                              })}
-                            </span>
-                          </p>
-                        )}
-                      </div>
-                    )}
-                    {/* Mazo del torneo: se elige o cambia hasta que empieza la primera ronda. */}
-                    <span className="dashboard-focus__deck">
-                      <span>{t('app.decks.deckLabel')}</span>
-                      <strong>{tournament.deck?.name ?? t('app.decks.noDeck')}</strong>
-                      {tournament.deck?.commander && <ColorPips colors={tournament.deck.colors} />}
-                      {!tournament.deckLocked && (
-                        <button
-                          type="button"
-                          className="dashboard-focus__deck-change"
-                          onClick={() => {
-                            setChoosingDeckFor(tournament);
-                            if (!decks)
-                              void listDecks()
-                                .then(setDecks)
-                                .catch(() => setDecks([]));
-                          }}
-                        >
-                          {t(tournament.deck ? 'app.decks.change' : 'app.decks.choose')}
-                        </button>
-                      )}
-                    </span>
-                  </div>
-                  <Button asChild className="app-button app-button--primary">
-                    <PublicTournamentLink to={`/t/${tournament.publicSlug}`}>
-                      {t('app.playerDashboard.openTournament')}
-                      <ArrowRight aria-hidden="true" />
-                    </PublicTournamentLink>
-                  </Button>
-                </section>
-              );
-            })
+            activeTournaments.map((tournament) => (
+              <TournamentDuel
+                key={tournament.id}
+                tournament={tournament}
+                spot={spots[tournament.id]}
+                onChooseDeck={() => {
+                  setChoosingDeckFor(tournament);
+                  if (!decks)
+                    void listDecks()
+                      .then(setDecks)
+                      .catch(() => setDecks([]));
+                }}
+              />
+            ))
           ) : (
             <section className="dashboard-join-prompt" aria-labelledby="join-prompt-title">
               <span>
@@ -269,9 +163,7 @@ export function PlayerDashboard() {
                       to={`/t/${tournament.publicSlug}`}
                       className="dashboard-history__item"
                     >
-                      <span>
-                        <Trophy aria-hidden="true" />
-                      </span>
+                      <CardArt image={tournament.deck?.commanderImage} />
                       <strong>{tournament.name}</strong>
                       <small>
                         {tournament.format}

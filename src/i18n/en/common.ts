@@ -153,6 +153,9 @@ export const common = {
       reduceMotion: 'Reduce motion',
       reduceMotionHelp:
         'Turns off the app animations on this device. If your system already asks for less motion, that is respected too.',
+      tableCards: 'Tables with cards',
+      tableCardsHelp:
+        'Rounds show each table with its players’ cards. Turn it off to see lists of names. Applies on this device.',
     },
     privacy: {
       title: 'Privacy',
@@ -173,7 +176,7 @@ export const common = {
       title: 'Access and security',
       text: 'Your email, your password and deleting your account.',
     },
-    preferences: { title: 'Preferences', text: 'Language, dark mode and motion.' },
+    preferences: { title: 'Preferences', text: 'Language, dark mode, motion and tables.' },
     data: {
       title: 'Your data',
       text: 'Your account, decks and tournaments on one page you can save.',
