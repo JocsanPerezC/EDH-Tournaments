@@ -32,8 +32,8 @@ export type NavigationItem = {
   icon: LucideIcon;
   /** La acción destacada del rol: una por menú. */
   accent?: boolean;
-  /** Deja un espacio antes en el sidebar. */
-  apart?: boolean;
+  /** Solo va en el sidebar: en celular está en el menú de la cuenta. */
+  sidebarOnly?: boolean;
   /** Otras rutas que también marcan esta opción como activa. */
   also?: string[];
   end?: boolean;
@@ -84,7 +84,7 @@ export function NavigationLink({
       aria-label={collapsed || compact ? item.label : undefined}
       title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${item.apart ? ' is-apart' : ''}${compact ? ' is-compact' : ''}`
+        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`
       }
     >
       <item.icon aria-hidden="true" />
@@ -217,7 +217,7 @@ export function AuthenticatedShell({
             label: t('app.shell.statistics'),
             compactLabel: t('app.shell.statisticsShort'),
             icon: BarChart3,
-            apart: true,
+            sidebarOnly: true,
           },
           generalSettingsItem,
         ];
@@ -271,7 +271,7 @@ export function AuthenticatedShell({
   // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
   const mobileItems = inside
     ? sidebarItems
-    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
+    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.sidebarOnly);
   // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
   const canCreate = !inside && !isAdmin && !isPlayer;
   const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;

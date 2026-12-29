@@ -115,9 +115,6 @@
 .app-sidebar__link.is-active svg {
   color: var(--accent);
 }
-.app-sidebar__link.is-apart:not(.is-compact) {
-  margin-top: 0.9rem;
-}
 /* «Crear» es un botón con menú: se ve igual que un enlace de la navegación. */
 :is(.app-sidebar__nav, .app-mobile-nav) .app-action-menu {
   display: grid;

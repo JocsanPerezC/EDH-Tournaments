@@ -51,7 +51,7 @@
 .events-page--form > h1,
 .events-page .events-heading h1 {
   font-size: var(--app-title-display);
-  font-weight: 400;
+  font-weight: 700;
 }
 .events-heading h1 svg,
 .events-empty svg {
