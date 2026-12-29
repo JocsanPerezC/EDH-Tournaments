@@ -61,6 +61,25 @@ describe('Navegación de quien organiza', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    {
+      who: 'quien organiza',
+      player: false,
+      items: ['create', 'home', 'myTournaments', 'app.events.mine', 'statistics'],
+    },
+    {
+      who: 'quien juega',
+      player: true,
+      items: ['joinTournament', 'home', 'app.events.explore', 'counter'],
+    },
+  ])('en el sidebar de $who la acción destacada va de primera', ({ player, items }) => {
+    show({}, player);
+    const sidebar = screen.getByRole('navigation', { name: t('app.shell.navigation') });
+    expect([...sidebar.querySelectorAll('a, button')].map((item) => item.textContent)).toEqual(
+      items.map((key) => t(key.includes('.') ? key : `app.shell.${key}`)),
+    );
+  });
+
   it('no ofrece Crear dentro de un torneo ni a quien juega', () => {
     show({ tournament: { id: 't1', name: 'Torneo' } });
     expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();

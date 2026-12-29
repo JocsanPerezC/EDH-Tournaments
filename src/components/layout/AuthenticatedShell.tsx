@@ -6,7 +6,6 @@ import {
   Heart,
   ClipboardList,
   LayoutDashboard,
-  MapPinned,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -260,13 +259,10 @@ export function AuthenticatedShell({
     ? tournamentItems
     : event
       ? eventItems
-      : globalItems
-          .filter((item) => item.to !== generalSettingsItem.to)
-          .flatMap((item) =>
-            item === eventsItem && !isPlayer
-              ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
-              : [item],
-          );
+      : // La acción destacada va de primera, como «Crear»; en celular va en el centro de la barra.
+        globalItems
+          .filter((item) => item !== generalSettingsItem)
+          .sort((a, b) => Number(Boolean(b.accent)) - Number(Boolean(a.accent)));
   const back: BackTarget | undefined = tournament
     ? isAdmin
       ? { to: '/dashboard', label: t('app.shell.home') }
