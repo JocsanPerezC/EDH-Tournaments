@@ -63,6 +63,8 @@ export const events = {
   scoring:
     'Points from all completed tournaments are added together. You don’t lose points for missing a date. Cancelled and unplayed tournaments don’t count toward the standings.',
   pointsByDate: 'Points by matchday',
+  shareLink: 'Event link',
+  sharePoints: 'Points image',
   shareImageHelp: 'Ready for WhatsApp or social media, with the points from finished tournaments.',
   shareImageAlt: 'Image with the points by matchday for {{name}}',
   shareImageNoCover: 'We could not load the event image, so this one goes without it.',

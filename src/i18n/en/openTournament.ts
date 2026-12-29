@@ -183,6 +183,8 @@ export const openTournament = {
     progressLabel: '{{done}} of {{total}} tables with results',
     roundOf: 'Round {{number}} of {{total}}',
     finalStandings: 'Final standings',
+    shareLink: 'Tournament link',
+    shareStandings: 'Standings image',
     shareStandingsHelp:
       'Ready for WhatsApp or social media, with the podium and the points so far.',
     shareStandingsAlt: 'Image with the standings of {{name}}',

@@ -139,6 +139,7 @@ export function PublicView() {
     );
   const image = tournamentImage(tournament);
   const rows = standings(tournament);
+  const link = { url: publicAppUrl(`/t/${tournament.publicSlug}`), title: tournament.name };
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
   const youId = youName ? findParticipant(tournament, youName)?.id : undefined;
@@ -201,12 +202,10 @@ export function PublicView() {
               <Projector size={16} aria-hidden />
               {i18n.t('app.public.screen')}
             </Link>
-            {(!tournament.eventId || tournament.isPublic) && (
-              <ShareButton
-                url={publicAppUrl(`/t/${tournament.publicSlug}`)}
-                title={tournament.name}
-                className={primary}
-              />
+            {tournament.isPublic ? (
+              <ShareStandings tournament={tournament} rows={rows} link={link} />
+            ) : (
+              !tournament.eventId && <ShareButton {...link} className={primary} />
             )}
           </div>
         </div>
@@ -322,10 +321,7 @@ export function PublicView() {
           (rows.length > 0 ? (
             <>
               <section className="public-podium" aria-labelledby="public-standings-title">
-                <header className="public-podium__header">
-                  <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
-                  {tournament.isPublic && <ShareStandings tournament={tournament} rows={rows} />}
-                </header>
+                <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
                 <WinnersPhoto tournament={tournament} />
                 <StandingsPodium rows={rows} tracksKills={tracksKills} />
                 <StandingsTable

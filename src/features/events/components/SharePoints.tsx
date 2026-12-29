@@ -1,15 +1,20 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ShareImage } from '@/components/ui/ShareImage';
+import { ShareImage, type ShareTarget } from '@/components/ui/ShareImage';
 import { pointsGrid, type eventStandings } from '@/domain/eventStandings';
 import type { EventDetail } from '@/domain/events';
 import { drawPointsImage } from '@/features/events/pointsImage';
 import { publicAppUrl } from '@/lib/publicUrl';
 
-type Props = { event: EventDetail; results: ReturnType<typeof eventStandings> };
+type Props = {
+  event: EventDetail;
+  results: ReturnType<typeof eventStandings>;
+  /** Solo si el evento se puede abrir desde un enlace. */
+  link?: ShareTarget;
+};
 
 /** Imagen con la portada del evento y los puntos por fecha. */
-export function SharePoints({ event, results }: Props) {
+export function SharePoints({ event, results, link }: Props) {
   const { t } = useTranslation();
   const { name, target, imageUrl } = event;
   const draw = useCallback(async () => {
@@ -33,6 +38,14 @@ export function SharePoints({ event, results }: Props) {
       help={t('app.events.shareImageHelp')}
       alt={t('app.events.shareImageAlt', { name })}
       fileName={name}
+      className="app-button app-button--secondary"
+      link={
+        link && {
+          ...link,
+          label: t('app.events.shareLink'),
+          imageLabel: t('app.events.sharePoints'),
+        }
+      }
     />
   );
 }

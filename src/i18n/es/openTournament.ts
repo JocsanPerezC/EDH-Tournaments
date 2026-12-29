@@ -193,6 +193,8 @@ export const openTournament = {
     progressLabel: '{{done}} de {{total}} mesas con resultado',
     roundOf: 'Ronda {{number}} de {{total}}',
     finalStandings: 'Clasificación final',
+    shareLink: 'Enlace del torneo',
+    shareStandings: 'Imagen de la clasificación',
     shareStandingsHelp: 'Lista para WhatsApp o redes, con el podio y los puntos hasta ahora.',
     shareStandingsAlt: 'Imagen con la clasificación de {{name}}',
     roundTime: 'Tiempo de la ronda',

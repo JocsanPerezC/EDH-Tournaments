@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPublicTournament } from '@/data/tournamentRepository';
@@ -141,6 +141,35 @@ describe('Volver o cerrar la pestaña', () => {
   });
 });
 
+describe('Compartir desde la página pública', () => {
+  it('un solo botón ofrece el enlace y la imagen de la clasificación', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share }));
+    try {
+      open({}, '/t/x?view=standings');
+      const button = await screen.findByRole('button', { name: 'Compartir' });
+      expect(screen.getAllByRole('button', { name: /^Compartir/ })).toHaveLength(1);
+      fireEvent.click(button);
+      fireEvent.click(screen.getByRole('button', { name: 'Enlace del torneo' }));
+      expect(share).toHaveBeenCalledWith({
+        title: showcaseTournament.name,
+        url: expect.stringContaining('/t/' + showcaseTournament.publicSlug),
+      });
+      fireEvent.click(button);
+      fireEvent.click(screen.getByRole('button', { name: 'Imagen de la clasificación' }));
+      expect(screen.getByRole('dialog', { name: 'Compartir imagen' })).toBeVisible();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('sin resultados comparte el enlace directo, sin preguntar', async () => {
+    open({ rounds: [] });
+    const button = await screen.findByRole('button', { name: 'Compartir' });
+    expect(button).not.toHaveAttribute('aria-expanded');
+  });
+});
+
 describe('Mesas en la página pública del torneo', () => {
   it('busca a alguien, dice su mesa y la pone primero', async () => {
     open(showcaseBusyTournament);
@@ -155,10 +184,10 @@ describe('Mesas en la página pública del torneo', () => {
   it('se pueden ver como lista, y volver a las cartas', async () => {
     open(showcaseBusyTournament);
     fireEvent.click(await screen.findByRole('button', { name: 'Ver mesas como lista' }));
-    expect(document.querySelector('.pod-summary')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('.pod-summary')).not.toBeNull());
     expect(document.querySelector('.pod-board')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ver mesas con cartas' }));
-    expect(document.querySelector('.pod-board')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('.pod-board')).not.toBeNull());
   });
 
   it('la pantalla grande pasa sola a las mesas siguientes, y vuelve a empezar', async () => {

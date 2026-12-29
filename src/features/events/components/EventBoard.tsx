@@ -42,6 +42,7 @@ import { EventMoment } from '@/features/events/components/EventMoment';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { EventResults } from '@/features/events/components/EventResults';
 import { useEventDate, useProgress } from '@/features/events/eventProgress';
+import { SharePoints } from '@/features/events/components/SharePoints';
 import { EventState } from '@/features/events/components/EventCards';
 
 type Props = {
@@ -90,6 +91,8 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
   };
   const resume = onChange && (() => void onChange({ ...event, status: 'active' }));
   const shared = event.visibility !== 'private';
+  const link =
+    shared && supabaseConfigured ? { url: publicAppUrl(path), title: event.name } : undefined;
   const actions: MenuAction[] = !onChange
     ? []
     : [
@@ -181,8 +184,10 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
           }
           actions={
             <>
-              {shared && supabaseConfigured && (
-                <ShareButton title={event.name} url={publicAppUrl(path)} />
+              {results.rows.length > 0 ? (
+                <SharePoints event={event} results={results} link={link} />
+              ) : (
+                link && <ShareButton {...link} />
               )}
               {actions.length > 0 ? (
                 <ActionMenu label={t('app.events.options')} actions={actions} />

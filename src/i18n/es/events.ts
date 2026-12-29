@@ -64,6 +64,8 @@ export const events = {
   scoring:
     'Se suman los puntos de cada torneo finalizado. Faltar a una jornada no resta puntos. Las jornadas canceladas o no realizadas quedan fuera de la clasificación.',
   pointsByDate: 'Puntos por fecha',
+  shareLink: 'Enlace del evento',
+  sharePoints: 'Imagen de los puntos',
   shareImageHelp: 'Lista para WhatsApp o redes, con los puntos de los torneos ya finalizados.',
   shareImageAlt: 'Imagen con los puntos por fecha de {{name}}',
   shareImageNoCover: 'No pudimos cargar la imagen del evento, así que esta va sin ella.',

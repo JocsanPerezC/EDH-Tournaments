@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Share2 } from 'lucide-react';
+import { Download, Image, Link, Share2 } from 'lucide-react';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { shareLink } from '@/components/ui/shareLink';
 import { showToast } from '@/components/ui/toast';
 import { useObjectUrl } from '@/lib/useObjectUrl';
 
-type Props = {
+type ImageProps = {
   /** Dibuja la imagen. Debe ser estable (`useCallback`): si cambia, se vuelve a dibujar. */
   draw: () => Promise<{ blob: Blob; notice?: string }>;
   help: string;
@@ -15,29 +17,65 @@ type Props = {
   fileName: string;
 };
 
+/** El enlace de lo mismo que muestra la imagen. */
+export type ShareTarget = { url: string; title: string };
+
+type Props = ImageProps & {
+  className?: string;
+  /** Con un enlace, un solo botón pregunta qué se comparte: el enlace o la imagen. */
+  link?: ShareTarget & { label: string; imageLabel: string };
+};
+
 /** Botón que crea una imagen en el navegador para enviarla o guardarla. */
-export function ShareImage(props: Props) {
+export function ShareImage({
+  className = 'app-button app-button--primary',
+  link,
+  ...image
+}: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        type="button"
-        className="app-button app-button--primary app-button--icon"
-        aria-label={t('app.common.shareImage')}
-        title={t('app.common.shareImage')}
-        onClick={() => setOpen(true)}
-      >
-        <Share2 size={18} aria-hidden="true" />
-      </Button>
-      {open && <ShareImageDialog {...props} onClose={() => setOpen(false)} />}
+      {link ? (
+        <ActionMenu
+          label={t('app.common.share')}
+          className={className + ' app-button--icon'}
+          trigger={
+            <>
+              <Share2 size={18} aria-hidden="true" />
+              <span className="sr-only">{t('app.common.share')}</span>
+            </>
+          }
+          actions={[
+            { label: link.label, icon: Link, onSelect: () => void shareLink(link.url, link.title) },
+            { label: link.imageLabel, icon: Image, onSelect: () => setOpen(true) },
+          ]}
+        />
+      ) : (
+        <Button
+          type="button"
+          className={className + ' app-button--icon'}
+          aria-label={t('app.common.shareImage')}
+          title={t('app.common.shareImage')}
+          onClick={() => setOpen(true)}
+        >
+          <Share2 size={18} aria-hidden="true" />
+        </Button>
+      )}
+      {open && <ShareImageDialog {...image} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function ShareImageDialog({ draw, help, alt, fileName, onClose }: Props & { onClose: () => void }) {
+function ShareImageDialog({
+  draw,
+  help,
+  alt,
+  fileName,
+  onClose,
+}: ImageProps & { onClose: () => void }) {
   const { t } = useTranslation();
-  const [image, setImage] = useState<Awaited<ReturnType<Props['draw']>>>();
+  const [image, setImage] = useState<Awaited<ReturnType<ImageProps['draw']>>>();
   const [failed, setFailed] = useState(false);
 
   // Se dibuja al abrir: «Compartir» solo funciona si la imagen ya existe al tocar el botón.

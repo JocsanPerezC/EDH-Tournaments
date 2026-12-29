@@ -128,8 +128,8 @@ describe('El recorrido de quien organiza', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Liga del sábado');
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(9);
-    // En un torneo público, cualquiera puede compartir la clasificación como imagen.
-    expect(screen.getByRole('button', { name: t('app.common.shareImage') })).toBeInTheDocument();
+    // En un torneo público, cualquiera puede compartir el enlace o la imagen de la clasificación.
+    expect(screen.getByRole('button', { name: t('app.common.share') })).toBeInTheDocument();
   }, 40_000);
 
   it('crea un torneo público con otro formato y luego lo vuelve privado', async () => {
