@@ -13,18 +13,18 @@ Esta guía conserva la identidad de Torneos TCG al diseñar o modificar pantalla
 
 ## Fundamentos visuales
 
-| Elemento                 | Uso                                                 |
-| ------------------------ | --------------------------------------------------- |
-| Fondo                    | Crema `#FCFAEC` con el patrón `edh-bg-pattern.svg`. |
-| Superficies              | Blanco cálido `#FFFFFF` para tarjetas y secciones.  |
-| Texto y bordes           | Negro suave `#111111`.                              |
-| Acción principal         | Verde `#21B876`.                                    |
-| Navegación e información | Azul `#3D5AFB`.                                     |
-| Superficie secundaria    | Crema grisácea `#F2F0E5`.                           |
-| Estados apagados         | Gris cálido `#6B675C`.                              |
-| Bordes suaves            | `#E7E2D2`.                                          |
-| Acción destructiva       | Rojo `#C1272D`.                                     |
-| Acento excepcional       | Violeta `#5B1FE0`.                                  |
+| Elemento                 | Uso                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| Fondo                    | Crema `#FCFAEC` con el patrón `edh-bg-pattern.svg`, o el que elija cada quien. |
+| Superficies              | Blanco cálido `#FFFFFF` para tarjetas y secciones.                             |
+| Texto y bordes           | Negro suave `#111111`.                                                         |
+| Acción principal         | Verde `#21B876`.                                                               |
+| Navegación e información | Azul `#3D5AFB`.                                                                |
+| Superficie secundaria    | Crema grisácea `#F2F0E5`.                                                      |
+| Estados apagados         | Gris cálido `#6B675C`.                                                         |
+| Bordes suaves            | `#E7E2D2`.                                                                     |
+| Acción destructiva       | Rojo `#C1272D`.                                                                |
+| Acento excepcional       | Violeta `#5B1FE0`.                                                             |
 
 ### Tokens
 
@@ -97,6 +97,7 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - Toda clasificación lleva al lado la «i» de `StandingsInfo`, que explica cómo se ordena con los desempates de ese torneo o evento. En `StandingsTable`, esas columnas van en el orden elegido y las que solo informan, después.
 - En Amigos cada quien es la carta de su comandante más jugado (`FriendCard`). Donde solo se conoce el nombre del comandante, el arte sale de `useCommanderArt`.
 - «Mesas con cartas» (Configuración → Preferencias, el menú de la ronda o el botón de la vista pública) cambia las mesas de Rondas y de la vista pública por listas (`PodSummary`). Se guarda en el navegador (`src/lib/appearance/tableCards.ts`); la pantalla grande siempre lleva cartas. Un cambio en las mesas tiene que servir en las dos formas. En la pantalla grande, al pasar de un grupo de mesas a otro las cartas se juntan y se reparten las siguientes; sin movimiento si el sistema pide reducirlo.
+- El fondo de la app se elige en Configuración → Preferencias (`BackgroundField`): el clásico (de entrada), liso o el paisaje de una de las 32 combinaciones de colores (`src/components/landscape/`). `landscapeShapes.ts` tiene las piezas y `landscapes.ts` las escenas, de atrás hacia adelante; los tonos, de día y de noche, están en `src/styles/landscapes.css`. Cada color aporta su tierra y ninguna pieza flota: su base queda tapada por el suelo de adelante. El arte es propio. `AppBackground` lo pinta solo en las pantallas de la app, no en la portada, el acceso, la prueba ni la vista pública. Un texto sin panel debe leerse también sobre el suelo.
 - `TournamentDuel` es el Inicio del jugador: en celular va primero el número de mesa. Sobre el fieltro, la acción principal va en amarillo.
 - `PublicScreen` es la vista para el televisor de la tienda: todo en `em` de un tamaño que sale de la pantalla, con colores fijos.
 - Los símbolos de maná salen de `mana-font`, importando solo el SVG que se usa (`ColorPips symbols`), no la fuente completa.

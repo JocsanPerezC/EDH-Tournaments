@@ -3,18 +3,6 @@
 .dashboard-board {
   position: relative;
 }
-.dashboard-board::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -1rem;
-  right: -4rem;
-  width: 13rem;
-  height: 13rem;
-  border: 2px solid rgba(61, 90, 251, 0.14);
-  border-radius: 38% 62% 55% 45%;
-  transform: rotate(18deg);
-}
 .dashboard-board__header {
   display: flex;
   align-items: flex-end;

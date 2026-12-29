@@ -1,0 +1,210 @@
+/* Fondos de la app: un paisaje por combinación de colores (src/components/landscape/). */
+
+/* Cada color: 0 cielo, 1 astro, 2 a 4 suelo (de lejos a cerca) y 5 trazos. */
+:root {
+  --land-W0: #fdf7df;
+  --land-W1: #f7dc86;
+  --land-W2: #f8edbf;
+  --land-W3: #f3e2a2;
+  --land-W4: #ecd584;
+  --land-W5: #a98a2c;
+  --land-U0: #f0f6fb;
+  --land-U1: #fbe6b4;
+  --land-U2: #d9e9f6;
+  --land-U3: #cbe0f3;
+  --land-U4: #afcfeb;
+  --land-U5: #54789c;
+  --land-B0: #f5f2f7;
+  --land-B1: #e9e1b8;
+  --land-B2: #e1dae8;
+  --land-B3: #cec3d8;
+  --land-B4: #b7a8c4;
+  --land-B5: #6f6080;
+  --land-R0: #fdf3ee;
+  --land-R1: #f9cfa6;
+  --land-R2: #f2d2c5;
+  --land-R3: #e9b8a6;
+  --land-R4: #dc9d88;
+  --land-R5: #b56a53;
+  --land-G0: #f3f8ee;
+  --land-G1: #f3e7ae;
+  --land-G2: #d6e8cd;
+  --land-G3: #bbd9b1;
+  --land-G4: #9bc492;
+  --land-G5: #4f7f4b;
+  --land-C0: #f5f5f3;
+  --land-C1: #e6e3d6;
+  --land-C2: #e2e1dc;
+  --land-C3: #cfcdc7;
+  --land-C4: #b9b7b0;
+  --land-C5: #77746c;
+  --land-snow: #ffffff;
+  --land-lava: #ee8a55;
+  --land-bolt: #efc04a;
+  --land-island: #c3dcc9;
+  --land-smoke: #ddd3da;
+}
+html.dark {
+  --land-W0: #1d1a10;
+  --land-W1: #6b5a22;
+  --land-W2: #2a2515;
+  --land-W3: #352e18;
+  --land-W4: #41381b;
+  --land-W5: #8d7836;
+  --land-U0: #11181f;
+  --land-U1: #52502f;
+  --land-U2: #18242f;
+  --land-U3: #1b2d40;
+  --land-U4: #23405c;
+  --land-U5: #5f83a6;
+  --land-B0: #16131a;
+  --land-B1: #5b5640;
+  --land-B2: #231e2b;
+  --land-B3: #2d2638;
+  --land-B4: #382f46;
+  --land-B5: #85769a;
+  --land-R0: #1c1412;
+  --land-R1: #6a4326;
+  --land-R2: #33221d;
+  --land-R3: #432a23;
+  --land-R4: #54332a;
+  --land-R5: #a4644f;
+  --land-G0: #121812;
+  --land-G1: #50502c;
+  --land-G2: #1c2a1d;
+  --land-G3: #233725;
+  --land-G4: #2c472f;
+  --land-G5: #6c9a69;
+  --land-C0: #171716;
+  --land-C1: #4b483d;
+  --land-C2: #242422;
+  --land-C3: #302f2c;
+  --land-C4: #3d3b37;
+  --land-C5: #89867c;
+  --land-snow: #8f7f78;
+  --land-lava: #b9552c;
+  --land-bolt: #b0913a;
+  --land-island: #1f3230;
+  --land-smoke: #3a323b;
+}
+.landscape {
+  background: var(--land-sky);
+}
+.landscape svg {
+  display: block;
+  width: 100%;
+}
+.landscape path {
+  fill: currentColor;
+}
+.landscape .landscape__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+/* Detrás de toda la app, fijo al bajar. `isolation` lo deja por encima del fondo de `body`. */
+body {
+  isolation: isolate;
+}
+.app-background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--background);
+  pointer-events: none;
+}
+.app-background.landscape {
+  background: var(--land-sky);
+}
+.app-background svg {
+  position: absolute;
+  bottom: 0;
+  height: min(58vh, 35rem);
+  overflow: visible;
+  opacity: 0.85;
+}
+/* Los textos secundarios que van sin panel también se leen sobre el suelo del paisaje. */
+html:not(.dark):has(.app-background.landscape) {
+  --ink-soft: #3a372f;
+  --muted-foreground: #3f3c34;
+}
+/* Sobre la barra inferior; el suelo sigue por debajo. */
+@media (max-width: 1023px) {
+  .app-background svg {
+    bottom: 3.75rem;
+    height: min(42vh, 22rem);
+  }
+}
+@media print {
+  .app-background {
+    display: none;
+  }
+}
+
+/* Configuración → Preferencias. */
+.background-field {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.background-field__colors {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.background-field__colors button {
+  display: grid;
+  min-height: 4rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.9rem 0.4rem 0.9rem 0.4rem;
+  padding: 0.45rem 0;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.background-field__colors button:hover {
+  background: var(--secondary);
+}
+.background-field__colors button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.background-field__colors button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.background-field__colors .deck-pips--symbols .deck-pip {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.background-field__colors button[aria-pressed='false'] .deck-pip {
+  opacity: 0.55;
+}
+.background-field__preview {
+  overflow: hidden;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+}
+.background-field__art svg {
+  height: clamp(10rem, 22vw, 14rem);
+}
+.background-field__preview figcaption {
+  padding: 0.6rem 0.9rem;
+  background: var(--paper);
+  font-size: var(--app-title-sm);
+  font-weight: 700;
+}

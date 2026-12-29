@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { BackgroundField } from '@/features/profile/components/BackgroundField';
 import { SettingsSection } from '@/features/profile/components/SettingsSection';
 import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/appearance/motion';
 import { setTableCardsSetting, tableCardsSetting } from '@/lib/appearance/tableCards';
@@ -42,6 +43,7 @@ export function PreferencesPage() {
           save={setTableCardsSetting}
         />
       </div>
+      <BackgroundField />
     </SettingsSection>
   );
 }
