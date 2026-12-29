@@ -1,84 +1,25 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
-import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
 import type { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { EventDetail } from '@/domain/events';
-import { supabaseConfigured } from '@/lib/supabase/client';
 
+/** Clasificación acumulada del evento: puntos por fecha, tabla general y comandantes. */
 export function EventResults({
   event,
   results,
-  view,
-  managing,
   format,
 }: {
   event: EventDetail;
   results: ReturnType<typeof eventStandings>;
-  view: 'standings' | 'history';
-  managing: boolean;
   format: (date: string) => string;
 }) {
-  const { t, i18n } = useTranslation();
-  const { played, rows, winners, tracksKills, tracksFirstBlood } = results;
+  const { t } = useTranslation();
+  const { played, rows, tracksKills, tracksFirstBlood } = results;
   const { commanders } = useMemo(() => organizerStatistics(played), [played]);
-  const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
-  const history = [
-    ...event.exceptions,
-    ...played.map((tournament) => ({
-      date: tournament.eventDate!,
-      tournament,
-      players: tournament.players.length,
-    })),
-  ].sort((a, b) => b.date.localeCompare(a.date));
-
-  if (view === 'history')
-    return (
-      <section className="app-panel events-section">
-        <h2>{t('app.events.history')}</h2>
-        {!history.length && <p>{t('app.events.noHistory')}</p>}
-        <ul>
-          {history.map((entry) => {
-            const tournament = 'tournament' in entry ? entry.tournament : undefined;
-            const champions = tournament
-              ? winners.get(tournament.id)?.map((player) => player.name)
-              : undefined;
-            return (
-              <li key={entry.date} className="events-row">
-                <div>
-                  <EditionNumber number={tournament?.eventNumber} total={event.target} />
-                  {tournament && <h3>{tournament.name}</h3>}
-                  <strong>{format(entry.date)}</strong>
-                  <p>
-                    {'status' in entry && t('app.events.' + entry.status) + ' · '}
-                    {t('app.events.players', { count: entry.players })}
-                  </p>
-                  {champions?.length ? (
-                    <span>{t('app.events.winner', { name: names.format(champions) })}</span>
-                  ) : null}
-                </div>
-                {tournament && (managing || (supabaseConfigured && tournament.isPublic)) && (
-                  <PublicTournamentLink
-                    className="events-link"
-                    to={
-                      managing
-                        ? '/tournaments/' + tournament.id + '/standings'
-                        : '/t/' + tournament.publicSlug
-                    }
-                  >
-                    {t('app.events.details')}
-                  </PublicTournamentLink>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    );
   return (
     <>
       {rows.length > 0 && (

@@ -51,6 +51,7 @@
 - [x] Eventos: serie que crea sola el torneo de cada fecha, clasificación acumulada con puntos por fecha, cartel, imagen para compartir y mapa ([decisión 0012](decisions/0012-eventos.md)).
 - [x] Sedes de cualquier país, con directorio público y página propia ([decisión 0015](decisions/0015-sedes-de-cualquier-pais.md)).
 - [x] Eventos del jugador en sus estadísticas: «Mis eventos» con su puesto, su récord, sus puntos y las fechas que jugó.
+- [x] Evento con menú propio para quien organiza: al entrar, el sidebar muestra Resumen, Fechas, Clasificación, Estadísticas y Configuración.
 - [ ] Seguridad: revisar la verificación en dos pasos de las cuentas de los servicios del proyecto (Google, GitHub, Supabase y Vercel). No requiere cambios en la app.
 - [ ] Seguridad: rechazar contraseñas filtradas al crear la cuenta o cambiarla (opción de Supabase Auth; confirmar si el plan la incluye).
 - [x] Compartir la clasificación de un torneo como imagen: podio con foto, puntos y comandante, y el resto de la lista (hasta 16 y «y N más»), con «Ronda 3 de 5» si sigue en juego. Botón en «Clasificación» y en la página pública; en un torneo privado, solo para el organizador y sin enlace. Comparte el dibujo y el diálogo con la imagen de puntos de los eventos (`src/lib/shareCanvas.ts`, `ShareImage`).

@@ -225,7 +225,7 @@ export function EventMoment({
         </>
       )}
       <Place event={event} />
-      {next && <p>{t('app.events.opensThatDay')}</p>}
+      {next && <p>{t(managing ? 'app.events.opensThatDayManage' : 'app.events.opensThatDay')}</p>}
       {winners?.length ? (
         <span className="event-moment__last">
           <Avatar name={winners[0].name} src={winners[0].avatarUrl} className="event-face" />

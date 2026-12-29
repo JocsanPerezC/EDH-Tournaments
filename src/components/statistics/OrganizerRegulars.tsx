@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { CardArt } from '@/components/decks/CardArt';
 import type { RegularPlayer } from '@/domain/organizerStatistics';
-import { OutcomeRecord } from '@/features/dashboard/components/OutcomeRecord';
+import { OutcomeRecord } from '@/components/statistics/OutcomeRecord';
 
 /**
  * Quienes más vuelven, cada uno con su comandante principal. Si usó otros, asoman detrás como un

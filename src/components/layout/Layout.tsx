@@ -6,6 +6,7 @@ import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Header } from '@/components/layout/PublicHeader';
 import {
   AuthenticatedShell,
+  type EventNavigation,
   type SidebarSections,
   type TournamentNavigation,
 } from '@/components/layout/AuthenticatedShell';
@@ -32,6 +33,7 @@ export function Layout({
   wide = false,
   immersive = false,
   tournament,
+  event,
   showHeader = true,
   hideNavigation = false,
   sidebarSections,
@@ -40,6 +42,7 @@ export function Layout({
   wide?: boolean;
   immersive?: boolean;
   tournament?: TournamentNavigation;
+  event?: EventNavigation;
   showHeader?: boolean;
   /** Para flujos temporales que no deben mostrar la sesión de la cuenta. */
   hideNavigation?: boolean;
@@ -55,6 +58,7 @@ export function Layout({
         wide={wide}
         immersive={immersive}
         tournament={tournament}
+        event={event}
         sidebarSections={sidebarSections}
       >
         <CompletionRedirect />

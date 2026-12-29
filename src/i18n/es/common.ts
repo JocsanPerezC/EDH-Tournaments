@@ -106,6 +106,7 @@ export const common = {
     navigation: 'Navegación principal',
     mobileNavigation: 'Navegación móvil',
     tournamentNavigation: 'Navegación del torneo',
+    eventNavigation: 'Navegación del evento',
     collapseNavigation: 'Contraer navegación',
     expandNavigation: 'Expandir navegación',
     home: 'Inicio',

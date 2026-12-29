@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Play, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Play, X } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { Avatar } from '@/components/ui/Avatar';
 import type { eventStandings } from '@/domain/eventStandings';
@@ -23,12 +24,15 @@ export function SeasonPath({
   managing,
   format,
   progress,
+  datesLink,
 }: {
   event: EventDetail;
   results: ReturnType<typeof eventStandings>;
   managing: boolean;
   format: (date: string) => string;
   progress: string;
+  /** La sección con todas las fechas, para quien organiza. */
+  datesLink?: string;
 }) {
   const { t, i18n } = useTranslation();
   const track = useRef<HTMLOListElement>(null);
@@ -61,7 +65,15 @@ export function SeasonPath({
     <section className="app-panel season">
       <div className="events-heading">
         <h2>{t('app.events.path')}</h2>
-        <span>{progress}</span>
+        <span className="season__progress">
+          {progress}
+          {datesLink && (
+            <Link className="events-link" to={datesLink}>
+              {t('app.events.seeDates')}
+              <ChevronRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+        </span>
       </div>
       <ol className="season__track" ref={track}>
         {path.map((stop) => {

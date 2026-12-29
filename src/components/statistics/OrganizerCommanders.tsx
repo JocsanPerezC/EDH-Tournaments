@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { CardArt } from '@/components/decks/CardArt';
 import { ColorPips } from '@/components/decks/ColorPips';
 import type { CommanderStatistic } from '@/domain/organizerStatistics';
-import { OutcomeRecord } from '@/features/dashboard/components/OutcomeRecord';
+import { OutcomeRecord } from '@/components/statistics/OutcomeRecord';
 
 /** Cuántos van en grande; los demás quedan debajo, más pequeños. */
 const LEADERS = 3;

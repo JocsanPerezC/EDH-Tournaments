@@ -8,7 +8,7 @@ import { useEventNames } from '@/features/dashboard/useEventNames';
 import { FilterSelect, type FilterOption } from '@/components/ui/FilterControls';
 import { Notice } from '@/components/feedback/Notice';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
-import { OrganizerStatisticsLedger } from '@/features/dashboard/components/OrganizerStatisticsLedger';
+import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 
 /** Valor del filtro para los torneos que no pertenecen a un evento. */
 const STANDALONE = 'sin-evento';

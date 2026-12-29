@@ -5,13 +5,10 @@ import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import { playerCommander } from '@/domain/commanders';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { Tournament } from '@/domain/types';
-import { OrganizerAttendance } from '@/features/dashboard/components/OrganizerAttendance';
-import {
-  ChampionCard,
-  PreviousChampions,
-} from '@/features/dashboard/components/OrganizerChampions';
-import { OrganizerCommanders } from '@/features/dashboard/components/OrganizerCommanders';
-import { OrganizerRegulars } from '@/features/dashboard/components/OrganizerRegulars';
+import { OrganizerAttendance } from '@/components/statistics/OrganizerAttendance';
+import { ChampionCard, PreviousChampions } from '@/components/statistics/OrganizerChampions';
+import { OrganizerCommanders } from '@/components/statistics/OrganizerCommanders';
+import { OrganizerRegulars } from '@/components/statistics/OrganizerRegulars';
 
 /** Resumen visual de los torneos de un organizador; exportado también para el muestrario. */
 export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tournament[] }) {

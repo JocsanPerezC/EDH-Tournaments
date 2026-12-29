@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ScanLine, Table, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { OrganizerStatisticsLedger } from '@/features/dashboard/components/OrganizerStatisticsLedger';
+import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
@@ -391,7 +391,7 @@ export function StatisticsSection() {
         'BattleLedger · src/components/tournament/BattleLedger.tsx',
         'BattleGlyphs · src/components/tournament/BattleGlyphs.tsx',
         'StatisticsLedger · src/features/player/components/StatisticsLedger.tsx',
-        'OrganizerStatisticsLedger · src/features/dashboard/components/OrganizerStatisticsLedger.tsx',
+        'OrganizerStatisticsLedger · src/components/statistics/OrganizerStatisticsLedger.tsx',
         'PublicProfileView · src/features/public/PublicProfilePage.tsx',
       ]}
     >

@@ -241,9 +241,13 @@ export type SeasonDate = {
 /**
  * Todas las fechas de un evento en orden: jugadas, retiradas, abiertas y próximas. Con un total de
  * torneos se ven las que faltan (hasta 12); sin total, las 4 siguientes. El número de una fecha
- * futura es el que recibirá si se juegan todas las anteriores.
+ * futura es el que recibirá si se juegan todas las anteriores. `count` pide otra cantidad de próximas.
  */
-export function seasonPath(event: EventDetail, now = new Date()): SeasonDate[] {
+export function seasonPath(
+  event: EventDetail,
+  now = new Date(),
+  count = event.target ? 12 : 4,
+): SeasonDate[] {
   const editions = event.tournaments.filter((t) => t.eventDate);
   let number = editions.reduce((max, t) => Math.max(max, t.eventNumber ?? 0), 0) || editions.length;
   const known: SeasonDate[] = [
@@ -259,9 +263,9 @@ export function seasonPath(event: EventDetail, now = new Date()): SeasonDate[] {
     ...event.activeDates,
     ...editions.filter((t) => t.status !== 'finalizado').map((t) => t.eventDate!),
   ]);
-  const ahead = upcomingDates(event, (event.target ? 12 : 4) + open.size, undefined, now)
+  const ahead = upcomingDates(event, count + open.size, undefined, now)
     .filter((date) => !open.has(date))
-    .slice(0, event.target ? 12 : 4)
+    .slice(0, count)
     .map((date, index): SeasonDate => ({
       date,
       state: index === 0 && !open.size ? 'next' : 'upcoming',

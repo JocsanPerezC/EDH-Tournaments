@@ -4,6 +4,7 @@ import { VenueForm } from '@/components/venues/VenueForm';
 import { VenueList } from '@/features/venues/VenuesPage';
 import { PublicVenuePage } from '@/features/venues/PublicVenuePage';
 import { EventBoard } from '@/features/events/components/EventBoard';
+import { EventDesk } from '@/features/events/components/EventDesk';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import {
   showcaseEvents,
@@ -18,7 +19,9 @@ export function EventsSection() {
     <ShowcaseSection
       id="events"
       titleKey="app.showcase.events"
-      sources={['EventExplorer, EventForm, EventBoard · src/features/events/components/']}
+      sources={[
+        'EventExplorer, EventForm, EventBoard, EventDesk · src/features/events/components/',
+      ]}
     >
       <Variant label="EventExplorer">
         <EventExplorer
@@ -29,14 +32,22 @@ export function EventsSection() {
       </Variant>
       <Variant label="EventBoard">
         <div className="events-page">
-          <EventBoard
-            event={showcaseEventDetail}
-            busy={false}
-            onEdit={noop}
-            onChange={() => Promise.resolve()}
-          />
+          <EventBoard event={showcaseEventDetail} />
         </div>
       </Variant>
+      {([undefined, 'fechas', 'configuracion'] as const).map((section) => (
+        <Variant key={section ?? 'resumen'} label={`EventDesk · ${section ?? 'resumen'}`}>
+          <div className="events-page">
+            <EventDesk
+              event={showcaseEventDetail}
+              section={section}
+              busy={false}
+              onChange={() => Promise.resolve()}
+              onDelete={() => Promise.resolve()}
+            />
+          </div>
+        </Variant>
+      ))}
       <Variant label="EventForm">
         <EventForm
           initial={showcaseEvents[0]}

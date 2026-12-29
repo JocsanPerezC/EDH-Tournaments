@@ -23,6 +23,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
 import { AccountMenu } from '@/components/layout/AccountMenu';
+import { eventNavigation } from '@/components/layout/eventNavigation';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 
 export type NavigationItem = {
@@ -47,6 +48,12 @@ export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> &
 export type TournamentNavigation = {
   id: string;
   name: string;
+};
+
+/** El evento abierto; sin `name` mientras carga. */
+export type EventNavigation = {
+  id: string;
+  name?: string;
 };
 
 /** Navegación propia de una pantalla (p. ej. las secciones de Administración). */
@@ -124,6 +131,7 @@ export function AuthenticatedShell({
   wide = false,
   immersive = false,
   tournament,
+  event,
   sidebarSections,
 }: {
   children: React.ReactNode;
@@ -131,6 +139,7 @@ export function AuthenticatedShell({
   /** En celular oculta la barra inferior: la pantalla ocupa todo y trae su propio "Volver". */
   immersive?: boolean;
   tournament?: TournamentNavigation;
+  event?: EventNavigation;
   /** Reemplaza la navegación global del sidebar y, si trae `renderMobile`, la de celular. */
   sidebarSections?: SidebarSections;
 }) {
@@ -253,21 +262,32 @@ export function AuthenticatedShell({
         },
       ]
     : [];
-  const sidebarItems = tournamentItems.length
+  const eventItems = event ? eventNavigation(event.id) : [];
+  // Dentro de un torneo o de un evento, la navegación es la suya.
+  const inside = tournament ?? event;
+  const insideLabel = t(
+    tournament ? 'app.shell.tournamentNavigation' : 'app.shell.eventNavigation',
+  );
+  const sidebarItems = tournament
     ? tournamentItems
-    : globalItems
-        .filter((item) => item.to !== generalSettingsItem.to)
-        .flatMap((item) =>
-          item === eventsItem && !isPlayer
-            ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
-            : [item],
-        );
+    : event
+      ? [{ to: '/eventos', label: t('app.events.mine'), icon: ArrowLeft, end: true }, ...eventItems]
+      : globalItems
+          .filter((item) => item.to !== generalSettingsItem.to)
+          .flatMap((item) =>
+            item === eventsItem && !isPlayer
+              ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
+              : [item],
+          );
   // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
-  const mobileItems = tournamentItems.length
+  // La de un evento no lleva «Mis eventos»: vuelve desde arriba de la página y sus secciones caben.
+  const mobileItems = tournament
     ? tournamentItems
-    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
+    : event
+      ? eventItems
+      : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
   // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
-  const canCreate = !tournament && !isAdmin && !isPlayer;
+  const canCreate = !inside && !isAdmin && !isPlayer;
   const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;
 
   return (
@@ -307,17 +327,15 @@ export function AuthenticatedShell({
           </button>
         </div>
         <div className="app-sidebar__nav-wrap">
-          {tournament && <p className="app-sidebar__context-name">{tournament.name}</p>}
-          {sidebarSections && !tournament ? (
+          {inside && <p className="app-sidebar__context-name">{inside.name || '\u00a0'}</p>}
+          {sidebarSections && !inside ? (
             <>
               <p className="app-sidebar__context-name">{sidebarSections.title}</p>
               {sidebarSections.render(sidebarCollapsed)}
             </>
           ) : (
             <nav
-              aria-label={
-                tournament ? t('app.shell.tournamentNavigation') : t('app.shell.navigation')
-              }
+              aria-label={inside ? insideLabel : t('app.shell.navigation')}
               className="app-sidebar__nav"
             >
               {canCreate && <NavigationMenuButton item={create} collapsed={sidebarCollapsed} />}
@@ -333,13 +351,11 @@ export function AuthenticatedShell({
         <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>{children}</main>
       </div>
       <div className="app-mobile-account-wrap">
-        {sidebarSections?.renderMobile && !tournament ? (
+        {sidebarSections?.renderMobile && !inside ? (
           sidebarSections.renderMobile()
         ) : (
           <nav
-            aria-label={t(
-              tournament ? 'app.shell.tournamentNavigation' : 'app.shell.mobileNavigation',
-            )}
+            aria-label={inside ? insideLabel : t('app.shell.mobileNavigation')}
             className={`app-mobile-nav${tournament ? ' is-tournament-navigation' : ''}`}
           >
             {mobileItems.map((item, index) => (
@@ -348,7 +364,7 @@ export function AuthenticatedShell({
                 <NavigationLink item={item} compact />
               </Fragment>
             ))}
-            {!tournament && <AccountMenu placement="bar" />}
+            {!inside && <AccountMenu placement="bar" />}
           </nav>
         )}
       </div>

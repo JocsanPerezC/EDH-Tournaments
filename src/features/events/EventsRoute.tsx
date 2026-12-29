@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
 import { RefreshButton } from '@/components/ui/RefreshButton';
@@ -29,6 +29,8 @@ import type { ImageChange } from '@/components/ui/ImageField';
 import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { EventCards } from '@/features/events/components/EventCards';
+import { EventDesk } from '@/features/events/components/EventDesk';
+import { eventRedirect, eventSection, type EventSection } from '@/features/events/eventSections';
 
 function errorKey(error: unknown, fallback: string) {
   if (error && typeof error === 'object') {
@@ -43,16 +45,22 @@ function errorKey(error: unknown, fallback: string) {
 
 export function EventsRoute() {
   const { configured, user, isAdmin, isPlayer, loading, role } = useAuth();
-  const { id } = useParams();
+  const { id, section } = useParams();
+  const [params] = useSearchParams();
   if (loading) return <Loading />;
   if (configured && !user) return <Navigate to="/login" replace />;
   if (isAdmin || (configured && !isPlayer && role !== 'organizer'))
     return <Navigate to="/dashboard" replace />;
   if (isPlayer && id) return <Navigate to={id === 'nuevo' ? '/eventos' : '/e/' + id} replace />;
+  const redirect = id && eventRedirect(id, section, params.get('tab'));
+  if (redirect) return <Navigate to={redirect} replace />;
   return (
-    <Layout>
-      <EventsPage key={(user?.id ?? 'demo') + id} id={id} mode={isPlayer ? 'explore' : 'manage'} />
-    </Layout>
+    <EventsPage
+      key={(user?.id ?? 'demo') + id}
+      id={id}
+      section={eventSection(section)}
+      mode={isPlayer ? 'explore' : 'manage'}
+    />
   );
 }
 
@@ -60,11 +68,7 @@ export function PublicEventRoute() {
   const { id } = useParams();
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  return (
-    <Layout>
-      <EventsPage key={(user?.id ?? 'guest') + id} id={id} mode="public" />
-    </Layout>
-  );
+  return <EventsPage key={(user?.id ?? 'guest') + id} id={id} mode="public" />;
 }
 
 function Loading() {
@@ -73,14 +77,14 @@ function Loading() {
 }
 
 type Mode = 'public' | 'explore' | 'manage';
-function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
+function EventsPage({ id, section, mode }: { id?: string; section?: EventSection; mode: Mode }) {
   const { t } = useTranslation();
   const { configured, isPlayer, user } = useAuth();
   const { tournaments, refreshTournaments, ready } = useTournaments();
   const synced = useRef(false);
   const navigate = useNavigate();
   const creating = mode === 'manage' && id === 'nuevo';
-  const [editing, setEditing] = useState(creating);
+  const settings = '/eventos/' + id + '/configuracion';
   const [version, setVersion] = useState(0);
   const [events, setEvents] = useState<EventSeries[]>();
   const [venues, setVenues] = useState<Venue[]>();
@@ -167,8 +171,8 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
           navigate('/eventos/' + saved, { replace: true });
           return;
         }
+        if (section === 'editar') navigate(settings, { replace: true });
       }
-      setEditing(false);
       await reload();
     } catch (error) {
       showToast(
@@ -195,29 +199,6 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
     await refreshTournaments();
   }
 
-  const back = () => (creating ? navigate('/eventos') : setEditing(false));
-  const canEdit = mode === 'manage' && detail?.canManage;
-  if (editing)
-    return (
-      <div className="events-page events-page--form">
-        <h1>{t(creating ? 'app.eventFields.create' : 'app.events.edit')}</h1>
-        {!creating && <p>{t('app.events.editHelp')}</p>}
-        <VenueDirectory>
-          {({ venues, canPublish, update }) => (
-            <EventForm
-              initial={detail}
-              canPublish={canPublish}
-              venues={venues}
-              onVenueAdded={update}
-              onCancel={back}
-              busy={busy}
-              onSave={(draft, image) => change(draft, undefined, image)}
-            />
-          )}
-        </VenueDirectory>
-      </div>
-    );
-
   const backLink =
     mode === 'manage' || isPlayer
       ? { to: '/eventos', label: t(isPlayer ? 'app.events.explore' : 'app.events.mine') }
@@ -227,78 +208,109 @@ function EventsPage({ id, mode }: { id?: string; mode: Mode }) {
   // La portada del evento ya trae el enlace de vuelta y sus acciones.
   const showsEvent = Boolean(detail) && !loading && !failure;
 
+  // Un fallo al volver a cargar no descarta lo que se está editando.
+  const editing = section === 'editar' && detail && !loading;
+  // Quien organiza ve el menú del evento en cuanto entra, mientras se carga.
+  const inside = mode === 'manage' && id && !creating && !failure;
   return (
-    <div className="events-page">
-      {!showsEvent && (
-        <header className="events-heading">
-          {id ? (
-            backLink && (
-              <Link className="events-link" to={backLink.to}>
-                ← {backLink.label}
-              </Link>
-            )
-          ) : (
-            <h1>
-              {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
-              {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
-            </h1>
-          )}
-          {/* Todo se carga al entrar: el botón de actualizar solo sale para reintentar si algo falló. */}
-          {(failure || (!id && mode === 'manage')) && (
-            <div className={`events-actions${configured ? ' is-inline' : ''}`}>
-              {failure && (
-                <RefreshButton
-                  refreshing={loading}
-                  disabled={loading || busy}
-                  onClick={() => void reload()}
-                />
-              )}
-              {!id && mode === 'manage' && (
-                <>
-                  <Button asChild variant="outline" className="app-button app-button--secondary">
-                    <Link to="/sedes">
-                      <MapPinned aria-hidden size={16} />
-                      {t('app.venues.title')}
-                    </Link>
-                  </Button>
-                  {/* Con sesión, en celular se crea desde la barra inferior. */}
-                  <Button asChild className={configured ? `${primary} is-wide-only` : primary}>
-                    <Link to="/eventos/nuevo">
-                      <Plus size={18} aria-hidden />
-                      {t('app.eventFields.create')}
-                    </Link>
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-        </header>
-      )}
-      {!configured && <p className="events-note">{t('app.events.demo')}</p>}
-      {failure ? (
-        <p role="alert" className="app-inline-error">
-          {t(failure)}
-        </p>
-      ) : loading ? (
-        <Loading />
-      ) : detail ? (
-        <EventBoard
-          event={detail}
-          busy={busy}
-          onEdit={() => setEditing(true)}
-          onChange={canEdit ? change : undefined}
-          onDelete={canEdit ? remove : undefined}
-          onReload={() => void reload()}
-          back={backLink}
-        />
+    <Layout event={inside ? { id, name: detail?.name } : undefined}>
+      {creating || editing ? (
+        <div className="events-page events-page--form">
+          <h1>{t(creating ? 'app.eventFields.create' : 'app.events.edit')}</h1>
+          {!creating && <p>{t('app.events.editHelp')}</p>}
+          <VenueDirectory>
+            {({ venues, canPublish, update }) => (
+              <EventForm
+                initial={detail}
+                canPublish={canPublish}
+                venues={venues}
+                onVenueAdded={update}
+                onCancel={() => navigate(creating ? '/eventos' : settings)}
+                busy={busy}
+                onSave={(draft, image) => change(draft, undefined, image)}
+              />
+            )}
+          </VenueDirectory>
+        </div>
       ) : (
-        events &&
-        (mode === 'explore' ? (
-          <EventExplorer events={events} venues={venues} tournaments={published} />
-        ) : (
-          <EventCards events={events} />
-        ))
+        <div className="events-page">
+          {!showsEvent && (
+            <header className="events-heading">
+              {id ? (
+                backLink && (
+                  <Link className="events-link" to={backLink.to}>
+                    ← {backLink.label}
+                  </Link>
+                )
+              ) : (
+                <h1>
+                  {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
+                  {t(mode === 'manage' ? 'app.events.mine' : 'app.events.explore')}
+                </h1>
+              )}
+              {/* Todo se carga al entrar: el botón de actualizar solo sale para reintentar si algo falló. */}
+              {(failure || (!id && mode === 'manage')) && (
+                <div className={`events-actions${configured ? ' is-inline' : ''}`}>
+                  {failure && (
+                    <RefreshButton
+                      refreshing={loading}
+                      disabled={loading || busy}
+                      onClick={() => void reload()}
+                    />
+                  )}
+                  {!id && mode === 'manage' && (
+                    <>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="app-button app-button--secondary"
+                      >
+                        <Link to="/sedes">
+                          <MapPinned aria-hidden size={16} />
+                          {t('app.venues.title')}
+                        </Link>
+                      </Button>
+                      {/* Con sesión, en celular se crea desde la barra inferior. */}
+                      <Button asChild className={configured ? `${primary} is-wide-only` : primary}>
+                        <Link to="/eventos/nuevo">
+                          <Plus size={18} aria-hidden />
+                          {t('app.eventFields.create')}
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
+            </header>
+          )}
+          {!configured && <p className="events-note">{t('app.events.demo')}</p>}
+          {failure ? (
+            <p role="alert" className="app-inline-error">
+              {t(failure)}
+            </p>
+          ) : loading ? (
+            <Loading />
+          ) : detail && mode === 'manage' ? (
+            <EventDesk
+              event={detail}
+              section={section === 'editar' ? undefined : section}
+              busy={busy}
+              sidebar={configured}
+              onChange={change}
+              onDelete={remove}
+            />
+          ) : detail ? (
+            <EventBoard event={detail} busy={busy} onReload={() => void reload()} back={backLink} />
+          ) : (
+            events &&
+            (mode === 'explore' ? (
+              <EventExplorer events={events} venues={venues} tournaments={published} />
+            ) : (
+              <EventCards events={events} />
+            ))
+          )}
+        </div>
       )}
-    </div>
+    </Layout>
   );
 }

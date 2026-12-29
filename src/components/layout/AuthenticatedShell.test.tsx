@@ -69,6 +69,20 @@ describe('Navegación de quien organiza', () => {
     expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
   });
 
+  it('dentro de un evento muestra sus secciones, y en celular caben todas', () => {
+    show({ event: { id: 'e1', name: 'Sábados' } });
+    const [sidebar, bar] = screen
+      .getAllByRole('navigation', { name: t('app.shell.eventNavigation') })
+      .map((nav) => [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href')));
+    const sections = ['', '/fechas', '/clasificacion', '/estadisticas', '/configuracion'].map(
+      (path) => '/eventos/e1' + path,
+    );
+    expect(sidebar).toEqual(['/eventos', ...sections]);
+    expect(bar).toEqual(sections);
+    expect(screen.getByText('Sábados')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
+  });
+
   it('abre la guía desde el menú de la cuenta', () => {
     show();
     fireEvent.click(screen.getAllByRole('button', { name: /Organizador demo|organizador/i })[0]);

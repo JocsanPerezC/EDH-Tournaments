@@ -311,7 +311,7 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/eventos/:id?"
+            path="/eventos/:id?/:section?"
             element={
               <ConsentGuard>
                 <EventsRoute />

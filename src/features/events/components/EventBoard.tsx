@@ -1,64 +1,42 @@
 import { useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  CalendarDays,
-  Pause,
-  Pencil,
-  Play,
-  Flag,
-  History,
-  Info,
-  MapPin,
-  Trophy,
-  Trash2,
-  RefreshCw,
-  ArrowUpRightFromSquare,
-} from 'lucide-react';
+import { History, Info, Trophy } from 'lucide-react';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { Button } from '@/components/ui/button';
-import { VenueLinks } from '@/components/venues/VenueLinks';
-import { countryName, countryOf, foreignCountry } from '@/domain/countries';
-import { venueAddress } from '@/domain/venues';
 import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
-import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
-import { CompanionLink } from '@/components/tournament/CompanionLink';
-import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
-import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import {
   eventStatus,
   eventTime,
   hasStarted,
   upcomingDates,
   type EventDetail,
-  type EventDraft,
 } from '@/domain/events';
 import { eventStandings } from '@/domain/eventStandings';
-import { publicAppUrl } from '@/lib/publicUrl';
-import { supabaseConfigured } from '@/lib/supabase/client';
+import { EventAbout } from '@/features/events/components/EventAbout';
+import { EventState } from '@/features/events/components/EventCards';
+import { EventHistory } from '@/features/events/components/EventHistory';
 import { EventHero } from '@/features/events/components/EventHero';
 import { EventMoment } from '@/features/events/components/EventMoment';
-import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { EventResults } from '@/features/events/components/EventResults';
-import { useEventDate, useProgress } from '@/features/events/eventProgress';
+import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { SharePoints } from '@/features/events/components/SharePoints';
-import { EventState } from '@/features/events/components/EventCards';
+import { eventLink, useEventDate, useProgress } from '@/features/events/eventProgress';
 
-type Props = {
+/** La página del evento para quien juega o la visita. Quien organiza usa `EventDesk`. */
+export function EventBoard({
+  event,
+  busy = false,
+  onReload,
+  back,
+}: {
   event: EventDetail;
-  busy: boolean;
-  onEdit: () => void;
-  onChange?: (draft: EventDraft, date?: string) => Promise<void>;
-  onDelete?: () => Promise<void>;
+  busy?: boolean;
   onReload?: () => void;
   back?: { to: string; label: string };
-};
-
-const secondary = 'app-button app-button--secondary';
-
-export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, back }: Props) {
-  const { t, i18n } = useTranslation();
+}) {
+  const { t } = useTranslation();
   const format = useEventDate();
   const [limit, setLimit] = useState(6);
   const panelId = useId();
@@ -66,109 +44,19 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab');
   const view = tab === 'standings' || tab === 'history' ? tab : 'info';
-  const [confirmation, confirm] = useState<string>();
-  const active = event.tournaments.filter((t) => t.status === 'activo');
   const dates = upcomingDates(event, limit + 1 + event.activeDates.length).filter(
     (d) => !event.activeDates.includes(d),
   );
-  const state = eventStatus(event);
-  const paused = state === 'paused';
-  const end = confirmation === 'end';
-  const removing = confirmation === 'delete';
-  const confirmKey = removing ? 'remove' : end ? 'end' : 'cancelDate';
-  const location = [event.venue, venueAddress(event, countryName(countryOf(event), i18n.language))]
-    .filter(Boolean)
-    .join(', ');
-  const path = '/e/' + event.id;
-  const managing = Boolean(onChange);
   const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
   const progress = useProgress(event);
+  const link = eventLink(event);
   const openTab = (key: string) => {
     const search = new URLSearchParams(params);
     if (key === 'info') search.delete('tab');
     else search.set('tab', key);
     setParams(search, { replace: true, preventScrollReset: true });
   };
-  const resume = onChange && (() => void onChange({ ...event, status: 'active' }));
-  const shared = event.visibility !== 'private';
-  const link =
-    shared && supabaseConfigured ? { url: publicAppUrl(path), title: event.name } : undefined;
-  const actions: MenuAction[] = !onChange
-    ? []
-    : [
-        { label: t('app.events.edit'), icon: Pencil, disabled: busy, onSelect: onEdit },
-        ...(shared
-          ? [{ label: t('app.events.preview'), icon: ArrowUpRightFromSquare, to: path }]
-          : []),
-        ...(onReload
-          ? [
-              {
-                label: t('app.common.refresh'),
-                icon: RefreshCw,
-                disabled: busy,
-                onSelect: onReload,
-              },
-            ]
-          : []),
-        ...(state === 'active'
-          ? [
-              {
-                label: t('app.events.pause'),
-                icon: Pause,
-                disabled: busy,
-                onSelect: () => void onChange({ ...event, status: 'paused' }),
-              },
-            ]
-          : []),
-        ...(paused && resume
-          ? [{ label: t('app.events.resume'), icon: Play, disabled: busy, onSelect: resume }]
-          : []),
-        ...(event.status !== 'ended'
-          ? [
-              {
-                label: t('app.events.end'),
-                icon: Flag,
-                danger: true,
-                disabled: busy,
-                onSelect: () => confirm('end'),
-              },
-            ]
-          : onDelete
-            ? [
-                {
-                  label: t('app.events.remove'),
-                  icon: Trash2,
-                  danger: true,
-                  disabled: busy,
-                  onSelect: () => confirm('delete'),
-                },
-              ]
-            : []),
-      ];
-  // La semana empieza el lunes, como en el formulario.
-  const weekOrder = [...event.weekdays].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
-  const weekdayNames = weekOrder.map((d) =>
-    new Date(Date.UTC(2023, 0, d + 1)).toLocaleDateString(i18n.language, {
-      weekday: 'long',
-      timeZone: 'UTC',
-    }),
-  );
-  const days = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(weekdayNames);
-  const frequency = t('app.eventFields.' + event.frequency);
-  const cancelButton = (date: string) =>
-    onChange && (
-      <Button
-        variant="outline"
-        disabled={busy}
-        className={secondary}
-        aria-label={t('app.events.cancelDate') + ' · ' + format(date)}
-        onClick={() => confirm(date)}
-      >
-        {t('app.events.cancelDate')}
-      </Button>
-    );
-  // Una jornada de hoy sin empezar todavía se puede cancelar.
-  const pending = active.filter((edition) => !hasStarted(edition));
+  const pending = event.tournaments.filter((t) => t.status === 'activo' && !hasStarted(t));
   const calendar = [...pending.map((edition) => edition.eventDate!), ...dates.slice(0, limit)];
   return (
     <>
@@ -176,12 +64,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
         <EventHero
           event={event}
           back={back}
-          status={
-            <>
-              <EventState state={state} />
-              {managing && <span>{t('app.eventFields.' + event.visibility)}</span>}
-            </>
-          }
+          status={<EventState state={eventStatus(event)} />}
           actions={
             <>
               {results.rows.length > 0 ? (
@@ -189,28 +72,23 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
               ) : (
                 link && <ShareButton {...link} />
               )}
-              {actions.length > 0 ? (
-                <ActionMenu label={t('app.events.options')} actions={actions} />
-              ) : (
-                onReload && <RefreshButton disabled={busy} onClick={onReload} />
-              )}
+              {onReload && <RefreshButton disabled={busy} onClick={onReload} />}
             </>
           }
         />
         <EventMoment
           event={event}
           results={results}
-          managing={managing}
+          managing={false}
           busy={busy}
           format={format}
-          onResume={resume}
           onStandings={() => openTab('standings')}
         />
       </div>
       <SeasonPath
         event={event}
         results={results}
-        managing={managing}
+        managing={false}
         format={format}
         progress={progress}
       />
@@ -234,53 +112,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
       >
         {view === 'info' ? (
           <>
-            <section className="app-panel events-section">
-              <h2>{t('app.events.about')}</h2>
-              {event.information && <p className="whitespace-pre-wrap">{event.information}</p>}
-              <TournamentRuleTags tournament={event} />
-              <CompanionLink url={event.companionUrl} />
-              <div className="events-details">
-                <div className="events-fact">
-                  <span className="venue-card__icon" aria-hidden="true">
-                    <CalendarDays size={20} />
-                  </span>
-                  <div>
-                    <h3>{t('app.events.when')}</h3>
-                    <strong className="events-weekdays">
-                      {(days || frequency) + ' · ' + event.startTime}
-                    </strong>
-                    {days && <span>{frequency}</span>}
-                    {event.timeZone !== Intl.DateTimeFormat().resolvedOptions().timeZone && (
-                      <span>
-                        {t('app.events.zone', { zone: event.timeZone.replaceAll('_', ' ') })}
-                      </span>
-                    )}
-                    {event.endsOn && (
-                      <span>{t('app.events.until', { date: format(event.endsOn) })}</span>
-                    )}
-                  </div>
-                </div>
-                <div className="events-fact">
-                  <span className="venue-card__icon" aria-hidden="true">
-                    <MapPin size={20} />
-                  </span>
-                  <div>
-                    <h3>{t('app.events.where')}</h3>
-                    <strong>{event.venue}</strong>
-                    <span>{venueAddress(event, foreignCountry(event, i18n.language))}</span>
-                    {(event.venuePublic !== false || event.venueId) && (
-                      <VenueLinks
-                        place={event}
-                        description={location}
-                        profile={
-                          event.venuePublic && event.venueId ? '/s/' + event.venueId : undefined
-                        }
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
+            <EventAbout event={event} />
             {(event.status !== 'ended' || calendar.length > 0) && (
               <section className="app-panel events-section">
                 <h2>{t('app.events.calendar')}</h2>
@@ -291,7 +123,6 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
                         <time dateTime={date}>
                           <strong>{format(date)}</strong> · {eventTime(event, date)}
                         </time>
-                        {cancelButton(date)}
                       </li>
                     ))}
                   </ul>
@@ -300,7 +131,7 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
                 )}
                 {dates.length > limit && (
                   <Button
-                    className={secondary}
+                    className="app-button app-button--secondary"
                     variant="outline"
                     onClick={() => setLimit((n) => n + 6)}
                   >
@@ -310,31 +141,12 @@ export function EventBoard({ event, busy, onEdit, onChange, onDelete, onReload, 
               </section>
             )}
           </>
+        ) : view === 'history' ? (
+          <EventHistory {...{ event, results, format }} />
         ) : (
-          <EventResults {...{ event, results, view, managing, format }} />
+          <EventResults {...{ event, results, format }} />
         )}
       </div>
-      {confirmation && onChange && (
-        <ConfirmModal
-          title={t('app.events.' + confirmKey)}
-          confirmLabel={t('app.events.' + confirmKey)}
-          description={
-            removing
-              ? t('app.events.removeHelp', { name: event.name, count: event.tournaments.length })
-              : end
-                ? t('app.events.endHelp')
-                : t('app.events.cancelHelp', { date: format(confirmation) })
-          }
-          destructive
-          onClose={() => confirm(undefined)}
-          onConfirm={() => {
-            confirm(undefined);
-            if (removing) void onDelete?.();
-            else if (end) void onChange({ ...event, status: 'ended' });
-            else void onChange(event, confirmation);
-          }}
-        />
-      )}
     </>
   );
 }
