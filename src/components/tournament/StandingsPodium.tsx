@@ -3,7 +3,10 @@ import { ParticipantName } from '@/components/player/PlayerLink';
 import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
-/** Los tres primeros de la clasificación; lo usan Clasificación y la vista pública. */
+/**
+ * Los tres primeros, con el ganador al centro; lo usan Clasificación y la vista pública. El orden
+ * visual lo pone el CSS: en el documento siguen siendo 1, 2 y 3. Va igual que `standingsImage.ts`.
+ */
 export function StandingsPodium({
   rows,
   tracksKills,
@@ -22,12 +25,14 @@ export function StandingsPodium({
           }`}
           key={row.player.id}
         >
-          <span className="standings-podium__rank">#{row.rank}</span>
-          <Avatar
-            name={row.player.name}
-            src={row.player.avatarUrl}
-            className="standings-podium__avatar"
-          />
+          <span className="standings-podium__photo">
+            <Avatar
+              name={row.player.name}
+              src={row.player.avatarUrl}
+              className="standings-podium__avatar"
+            />
+            <span className="standings-podium__rank">{row.rank}</span>
+          </span>
           <strong>
             <ParticipantName player={row.player} />
           </strong>

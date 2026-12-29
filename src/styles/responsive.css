@@ -54,9 +54,9 @@
     margin-top: 1.5rem;
   }
   .standings-podium__rank {
-    top: 0.4rem;
-    left: 0.5rem;
-    font-size: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1rem;
   }
   .standings-podium__avatar {
     width: 2.9rem;

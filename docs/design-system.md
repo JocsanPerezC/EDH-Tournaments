@@ -64,7 +64,7 @@ Declarados en `src/styles/base.css`. En CSS se usan con `var()`. Los colores tam
 
 No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suelto entre 0.7 y 0.9rem: usa el token. Para un título nuevo en CSS usa un `--app-title-*`; solo las cifras grandes, la vista pública proyectada y la bitácora de batalla tienen tamaño propio. Los radios, sombras y textos llevan el prefijo `app-` para no pisar `--radius-*`, `--shadow-*` ni `--text-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
 
-Además hay familias de color con su propio token: error (`--danger-soft`, `--danger-soft-strong`, `--danger-border`), dorado de victoria (`--gold`, `--gold-text`, `--gold-soft`, `--gold-border`), azul (`--accent-text`, `--accent-tint`, `--accent-border`), verde (`--success-tint`, `--success-border`, `--forest`) y `--pastel-lilac`.
+Además hay familias de color con su propio token: error (`--danger-soft`, `--danger-soft-strong`, `--danger-border`), dorado de victoria (`--gold`, `--gold-text`, `--gold-soft`, `--gold-border`), medallas del podio (`--medal-gold`, `--medal-silver`, `--medal-bronze`, `--medal-text`), azul (`--accent-text`, `--accent-tint`, `--accent-border`), verde (`--success-tint`, `--success-border`, `--forest`) y `--pastel-lilac`.
 
 ### Modo oscuro
 

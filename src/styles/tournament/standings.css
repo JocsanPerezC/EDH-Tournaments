@@ -18,8 +18,9 @@
   list-style: none;
 }
 .standings-podium__place {
-  position: relative;
+  --medal: var(--medal-gold);
   display: grid;
+  grid-row: 1;
   min-height: 15rem;
   align-content: center;
   justify-items: center;
@@ -30,23 +31,44 @@
   text-align: center;
   box-shadow: var(--app-shadow-sm);
 }
+/* Como en un podio: el primero al centro, el segundo a la izquierda y el tercero a la derecha. */
+.standings-podium__place:nth-child(1) {
+  grid-column: 2;
+}
+.standings-podium__place:nth-child(2) {
+  grid-column: 1;
+}
+.standings-podium__place:nth-child(3) {
+  grid-column: 3;
+}
 .standings-podium__place--2 {
+  --medal: var(--medal-silver);
   margin-top: 1.25rem;
   background: var(--secondary);
 }
 .standings-podium__place--3 {
+  --medal: var(--medal-bronze);
   margin-top: 2.25rem;
   background: var(--danger-soft-strong);
 }
+.standings-podium__photo {
+  position: relative;
+}
 .standings-podium__rank {
   position: absolute;
-  top: 0.55rem;
-  left: 0.8rem;
-  color: var(--red);
-  font-size: 2rem;
+  right: -0.55rem;
+  bottom: -0.3rem;
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--medal);
+  color: var(--medal-text);
+  font-size: 1.15rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.03em;
 }
 .standings-podium__avatar {
   display: grid;

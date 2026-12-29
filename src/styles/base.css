@@ -70,6 +70,11 @@
   --gold-text: #8a5f00;
   --gold-soft: #fff6df;
   --gold-border: #d9c08a;
+  /* Medallas del podio; las mismas de la imagen para compartir. */
+  --medal-gold: #f0c35a;
+  --medal-silver: #d8d3c4;
+  --medal-bronze: #d39a6a;
+  --medal-text: #111111;
   --accent-text: #2947dc;
   --accent-tint: #dce5ff;
   --accent-border: #d6deff;
@@ -147,6 +152,10 @@
     --gold-text: #f0c35a;
     --gold-soft: #3a3019;
     --gold-border: #7a6433;
+    --medal-gold: #f0c35a;
+    --medal-silver: #d8d3c4;
+    --medal-bronze: #d39a6a;
+    --medal-text: #111111;
     --accent-text: #9aabff;
     --accent-tint: #2c3566;
     --accent-border: #3d4a8a;
