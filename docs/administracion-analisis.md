@@ -26,7 +26,7 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 | Área              | Implementación                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Framework / build | Vite 8 + React 19.2.8                                                                                                   |
-| Lenguaje          | TypeScript 6                                                                                                            |
+| Lenguaje          | TypeScript 7                                                                                                            |
 | Rutas             | `react-router-dom` 7                                                                                                    |
 | Estilos           | Tailwind CSS 4 y CSS propio en `src/styles/`                                                                            |
 | UI                | Componentes locales; `Button` usa `class-variance-authority` y Radix `Slot`. No hay dependencia instalada de shadcn/ui. |
