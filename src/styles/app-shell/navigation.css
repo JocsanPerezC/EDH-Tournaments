@@ -138,7 +138,6 @@ button.app-sidebar__link {
   border: 1.5px solid var(--foreground);
   background: var(--primary);
   color: var(--primary-foreground);
-  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.16);
 }
 .app-sidebar__link.is-accent:not(.is-active, .is-compact) svg {
   color: var(--primary-foreground);
@@ -225,9 +224,7 @@ button.app-sidebar__link {
     border-radius: 50%;
     padding: 0.75rem;
     background: var(--primary);
-    box-shadow:
-      0 0 0 4px var(--paper),
-      2px 4px 0 3px rgba(17, 17, 17, 0.14);
+    box-shadow: 0 0 0 4px var(--paper);
     color: var(--primary-foreground);
     transition: transform 150ms ease;
   }
