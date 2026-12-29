@@ -13,6 +13,7 @@
   margin-top: 2.5rem;
 }
 .sides__side {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   padding: clamp(1.1rem, 2.5vw, 1.75rem);
@@ -24,7 +25,7 @@
 .sides__side--player {
   border-radius: 0.7rem 1.6rem 0.7rem 1.6rem;
 }
-.sides__side h3 {
+.sides__side > h3 {
   margin: 1.5rem 0 0.65rem;
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   line-height: 1;
@@ -62,12 +63,137 @@
   margin-top: auto;
   padding-top: 1.5rem;
 }
-.sides-chat {
+/* Las escenas: a la izquierda lo que maneja quien organiza, a la derecha lo que se lleva quien juega. */
+.sides-scene {
   display: grid;
-  gap: 0.6rem;
+  gap: 1rem;
   padding: 1rem;
   border-radius: 1.1rem 0.5rem 1.1rem 0.5rem;
   background: var(--secondary);
+  text-align: left;
+}
+.sides-chat {
+  display: grid;
+  gap: 0.6rem;
+}
+/* El televisor de la tienda y, encima de la esquina, la entrada con el código. */
+.sides-stage {
+  position: relative;
+  padding-bottom: 2.6rem;
+}
+.sides-tv {
+  display: grid;
+  width: 88%;
+  grid-template-columns: minmax(0, 1fr) 27%;
+  gap: 0.5rem 0.7rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border: 0.45rem solid #111;
+  border-radius: 0.8rem;
+  background: radial-gradient(circle at 50% 45%, #21805c, #12402e);
+  color: #fff9e6;
+}
+.sides-tv > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  grid-column: 1 / -1;
+}
+.sides-tv > p span {
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--app-radius-pill);
+  background: #ffe08a;
+  color: #111;
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sides-tv__tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.sides-tv__tables > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+.sides-tv__tables b {
+  font-size: 1.1rem;
+}
+.sides-tv__tables span {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: space-evenly;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border: 2px solid #111;
+  border-radius: 0.5rem;
+  background: #1f7a57;
+}
+.sides-tv__tables i {
+  width: 0.95rem;
+  aspect-ratio: 5 / 7;
+  border: 1.5px solid #fffdf7;
+  border-radius: 0.15rem;
+  outline: 1px solid #111;
+  background: #3d5afe;
+}
+.sides-tv ol {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sides-tv li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.3rem;
+  background: #fffdf7;
+  color: #111;
+  font-size: var(--app-text-xs);
+}
+.sides-ticket {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  border: 2px solid var(--foreground);
+  border-radius: 0.9rem 0.4rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-sm);
+  transform: rotate(-3deg);
+}
+.sides-ticket p {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+}
+.sides-ticket small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.sides-ticket strong {
+  color: var(--accent);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.sides-ticket svg {
+  box-sizing: content-box;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0.55rem;
+  border-left: 2px dashed var(--foreground);
+  border-radius: 0 0.3rem 0.8rem 0;
+  background: var(--highlight);
+  fill: var(--foreground);
 }
 .sides-chat__bubble {
   justify-self: start;
@@ -150,103 +276,73 @@
   overflow-wrap: anywhere;
 }
 .sides-player {
-  position: relative;
-  display: grid;
-  grid-template-areas:
-    'qr deck'
-    'qr life';
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 1rem;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
   border-radius: 0.5rem 1.1rem 0.5rem 1.1rem;
   background: var(--accent-soft);
-  text-align: left;
 }
-.sides-player__qr {
+.sides-player .stat-card {
+  align-self: start;
+  grid-row: 1 / -1;
+}
+.sides-player__box {
   display: grid;
-  grid-area: qr;
-  justify-items: center;
-  align-content: start;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.7rem 0.7rem 2.6rem;
-  border: 2px solid var(--foreground);
-  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
-  background: #fff;
-  box-shadow: var(--app-shadow-sm);
-}
-.sides-player__qr svg {
-  width: 7rem;
-  height: 7rem;
-  fill: var(--foreground);
-}
-.sides-player__qr figcaption {
-  font-size: var(--app-text-xs);
-  font-weight: 700;
-}
-.sides-player__seat {
-  position: absolute;
-  bottom: 1.6rem;
-  left: 1.9rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
-  border: 2px solid var(--foreground);
-  border-radius: 1rem 0.45rem 1rem 0.45rem;
-  background: var(--paper);
-  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.2);
-  font-weight: 700;
-  transform: rotate(-4deg);
-}
-.sides-player__deck,
-.sides-player__life {
-  display: grid;
-  align-content: center;
   gap: 0.2rem;
   padding: 0.7rem 0.8rem;
   border: 2px solid var(--foreground);
   border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
   background: var(--paper);
 }
-.sides-player__deck {
-  grid-area: deck;
-}
-.sides-player__life {
-  grid-area: life;
-}
-.sides-player__deck small,
-.sides-player__life small {
+.sides-player__box small {
   color: var(--ink-soft);
   font-size: var(--app-text-xs);
   font-weight: 600;
 }
-.sides-player__deck strong {
-  font-size: 1.2rem;
-  line-height: 1.1;
-}
-.sides-player__source {
-  color: var(--accent);
-  font-size: var(--app-text-xs);
-  font-weight: 700;
-}
-.sides-player__life span {
+.sides-player__box span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
-.sides-player__life strong {
+.sides-player__box span strong {
   font-size: 2.1rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.sides-player__life svg {
+.sides-player__box > strong {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+.sides-player__box > strong.is-number {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.sides-player__box > em {
+  color: var(--accent);
+  font-size: var(--app-text-xs);
+  font-style: normal;
+  font-weight: 700;
+}
+.sides-player__box svg {
   box-sizing: content-box;
   width: 0.95rem;
   height: 0.95rem;
-  padding: 0.3rem;
+  padding: 0.2rem;
   border: 1.5px solid var(--foreground);
   border-radius: 50%;
   background: var(--card);
+}
+/* En una columna angosta, la carta va a lo ancho y los datos debajo. */
+@container (max-width: 28rem) {
+  .sides-player {
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sides-player .stat-card {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .sides-player__box:last-child {
+    grid-column: 1 / -1;
+  }
 }

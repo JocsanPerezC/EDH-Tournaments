@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
+import { SeatCard, TableSeats } from '@/components/tournament/TableSeats';
 import { tableSizes } from '@/domain/tableSizes';
 import { Flip, gsap, prefersReducedMotion } from '@/lib/appearance/gsap';
 
@@ -30,7 +31,6 @@ const NAMES = [
   'Memo',
   'Sami',
 ];
-const COLORS = ['blue', 'green', 'violet', 'red', 'yellow'];
 const MIN = 3;
 const MAX = NAMES.length;
 
@@ -62,7 +62,7 @@ export function PodPlanner() {
     if (value === count) return;
     if (tablesRef.current && !prefersReducedMotion())
       flipState.current = Flip.getState(
-        Array.from(tablesRef.current.querySelectorAll('.pod-planner__token, .pod-planner__table')),
+        Array.from(tablesRef.current.querySelectorAll('.pod-planner__token')),
       );
     setCount(value);
   };
@@ -72,9 +72,7 @@ export function PodPlanner() {
     Flip.from(flipState.current, {
       duration: 0.5,
       ease: 'power2.inOut',
-      absolute: true,
-      nested: true,
-      // Fichas y mesas nuevas: entran desde su lugar, sin recorrido.
+      // Las cartas nuevas entran desde su lugar, sin recorrido.
       onEnter: (elements) =>
         gsap.fromTo(
           elements,
@@ -134,31 +132,26 @@ export function PodPlanner() {
         </header>
         <div ref={tablesRef} className="pod-planner__tables" aria-hidden="true">
           {sizes.map((size, tableIndex) => (
-            <div
-              className="pod-planner__table"
-              key={tableIndex}
-              data-flip-id={`table-${tableIndex}`}
-            >
+            <div className="pod-planner__table" key={tableIndex}>
               <p>
                 {t('landing.pods.table', { number: tableIndex + 1 })} <span>· {size}</span>
               </p>
-              <ul>
-                {Array.from({ length: size }, (_, seatIndex) => {
-                  const index = firstSeats[tableIndex] + seatIndex;
-                  return (
-                    <li
-                      key={NAMES[index]}
-                      className="pod-planner__token"
-                      data-flip-id={NAMES[index]}
-                    >
-                      <span className={`night-token night-token--${COLORS[index % COLORS.length]}`}>
-                        {NAMES[index][0]}
+              <TableSeats
+                className="pod-planner__board"
+                seats={NAMES.slice(firstSeats[tableIndex], firstSeats[tableIndex] + size).map(
+                  (name) => ({
+                    id: name,
+                    content: (
+                      <span className="pod-board__seat pod-planner__token" data-flip-id={name}>
+                        <SeatCard name={name} />
+                        <span className="table-board__name">
+                          <span>{name}</span>
+                        </span>
                       </span>
-                      {NAMES[index]}
-                    </li>
-                  );
-                })}
-              </ul>
+                    ),
+                  }),
+                )}
+              />
             </div>
           ))}
         </div>

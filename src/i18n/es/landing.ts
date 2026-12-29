@@ -17,9 +17,10 @@ export const landing = {
   concept: {
     title: 'De “¿quién va con quién?” a posiciones listas.',
     step1Title: 'Reparte la mesa',
-    step1Description: 'Arma pods de 3 a 5 personas sin hacer Tetris humano.',
+    step1Description: 'Mesas de 3 a 5, y cada quien se sienta con su comandante.',
     step2Title: 'Anota la batalla',
-    step2Description: 'Puntos, kills y resultados antes de que alguien los recuerde distinto.',
+    step2Description:
+      'Toca la carta de quien ganó y anota puntos y kills antes de que alguien los recuerde distinto.',
     step3Title: 'Mira el tablero',
     step3Description: 'La clasificación se acomoda sola. Magia, pero de la útil.',
   },
@@ -46,25 +47,32 @@ export const landing = {
     description: 'Quien organiza lleva el torneo. Quien juega se lleva su historia.',
     organizerTitle: 'Si organizas',
     organizer1: 'Tus reglas: casual, cEDH o esa regla casera con demasiadas excepciones.',
-    organizer2: 'Retirados y quien llega tarde, sin romper la ronda.',
-    organizer3: 'La siguiente ronda en un toque, con mesas nuevas.',
+    organizer2:
+      'La siguiente ronda en un toque, con mesas nuevas y sin romperse por retirados o quien llega tarde.',
+    organizer3:
+      'Una pantalla grande para el televisor de la tienda: mesas, tiempo y clasificación.',
     organizer4: 'Un enlace público para que nadie pregunte quién va ganando.',
+    organizer5: 'Eventos de varias fechas y una página para tu sede.',
     playerTitle: 'Si juegas',
     player1: 'Con tu cuenta, te unes con un código o un QR desde el celular.',
-    player2: 'Tu historial, tu win rate y las estadísticas de cada torneo.',
-    player3: 'Tus mazos de Moxfield o Archidekt y el contador de vidas para la mesa.',
-    chatLabel:
-      'Conversación de ejemplo: alguien pregunta quién va ganando y recibe el enlace de la clasificación.',
+    player2: 'Buscas tu nombre y ves en qué mesa te toca.',
+    player3: 'Tu carta de jugador: win rate, comandantes y tu forma de ganar.',
+    player4: 'Tus mazos de Moxfield o Archidekt y el contador de vidas para la mesa.',
+    organizerLabel:
+      'Ejemplo de lo que usa quien organiza: las mesas en un televisor, una entrada con código y QR, y un chat donde alguien pregunta quién va ganando y recibe el enlace de la clasificación.',
     chatQuestion: '¿Quién va ganando?',
     chatLinkTitle: 'Commander de sábado',
     chatLinkMeta: 'Clasificación · ronda 2 de 3',
     chatReply: 'Listo, ya no pregunto más.',
     playerLabel:
-      'Ejemplo de la cuenta de un jugador: código QR para unirse, mazo del torneo y contador de vidas.',
-    qrCaption: 'Escanea y te sientas',
+      'Ejemplo de la cuenta de un jugador: su carta con comandante y estadísticas, el número de su mesa y el contador de vidas.',
+    ticketCode: 'Código de invitación',
     you: 'Tú',
-    deck: 'Mazo del torneo',
+    cardWins: 'Tu forma de ganar',
+    cardWinsText: 'Daño de comandante en 5 de 9 victorias.',
+    seat: 'Tu mesa',
     life: 'Vidas',
+    deck: 'Mazo del torneo',
   },
   feedback: {
     open: '¿Otra duda o una idea?',
@@ -102,6 +110,9 @@ export const landing = {
     shareQuestion: '¿Cómo comparto la clasificación?',
     shareAnswer:
       'Cada torneo público tiene un enlace de solo lectura. Mándalo al grupo y evita las fotos borrosas de una libreta.',
+    screenQuestion: '¿Puedo mostrarlo en la tele de la tienda?',
+    screenAnswer:
+      'Sí. Desde la ronda abres la pantalla grande en un televisor o proyector: mesas, tiempo y clasificación, y se actualiza sola. La invitación también se puede ver en grande, para que cada quien escanee el QR.',
   },
   cta: {
     title: '¿Cuándo es la próxima mesa?',
@@ -226,7 +237,9 @@ export const landing = {
     features: [
       'Mesas de 3 a 5 jugadores que evitan repetir rivales y acercan puntajes.',
       'Reglas de la casa: kills, primera sangre, forma de victoria, bracket y etiquetas.',
-      'Vista pública con las mesas y la clasificación de cada ronda.',
+      'Vista pública con las mesas, la clasificación y un buscador para encontrar la tuya.',
+      'Pantalla grande para un televisor o proyector, que se actualiza sola.',
+      'Eventos de varias fechas y páginas para las sedes.',
       'Invitaciones con enlace, código y QR.',
       'Estadísticas del torneo, del organizador y de cada jugador.',
       'Contador de vidas para la mesa.',
@@ -276,9 +289,9 @@ export const landing = {
   },
   night: {
     table: 'Mesa {{number}}',
-    players_one: '{{count}} jugador',
-    players_other: '{{count}} jugadores',
+    won: 'Ganó {{name}}',
     standingsTitle: 'Ronda 1 · Clasificación',
-    visualLabel: 'Ejemplo de una ronda con dos mesas y su clasificación',
+    visualLabel:
+      'Ejemplo de una ronda con dos mesas, las cartas de sus comandantes y la clasificación',
   },
 };

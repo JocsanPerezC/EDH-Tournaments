@@ -21,6 +21,7 @@ export function Faq() {
     [t('landing.faq.scoringQuestion'), t('landing.faq.scoringAnswer')],
     [t('landing.faq.gameQuestion'), t('landing.faq.gameAnswer')],
     [t('landing.faq.shareQuestion'), t('landing.faq.shareAnswer')],
+    [t('landing.faq.screenQuestion'), t('landing.faq.screenAnswer')],
   ];
 
   useGSAP(

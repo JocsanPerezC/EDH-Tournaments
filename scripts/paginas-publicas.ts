@@ -152,9 +152,15 @@ function landingBody(text: Landing, lang: Page['lang']) {
     h(2, sides.title),
     p(sides.description),
     h(3, sides.organizerTitle),
-    list([sides.organizer1, sides.organizer2, sides.organizer3, sides.organizer4]),
+    list([
+      sides.organizer1,
+      sides.organizer2,
+      sides.organizer3,
+      sides.organizer4,
+      sides.organizer5,
+    ]),
     h(3, sides.playerTitle),
-    list([sides.player1, sides.player2, sides.player3]),
+    list([sides.player1, sides.player2, sides.player3, sides.player4]),
     h(2, navigation.faq),
     ...(
       [
@@ -163,6 +169,7 @@ function landingBody(text: Landing, lang: Page['lang']) {
         [faq.scoringQuestion, faq.scoringAnswer],
         [faq.gameQuestion, faq.gameAnswer],
         [faq.shareQuestion, faq.shareAnswer],
+        [faq.screenQuestion, faq.screenAnswer],
       ] as const
     ).flatMap(([question, answer]) => [h(3, question), p(answer)]),
     h(2, cta.title),

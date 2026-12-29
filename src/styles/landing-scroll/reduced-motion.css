@@ -149,89 +149,33 @@ html.reduce-motion .intro__final .landing-actions {
     margin-top: 0.8rem;
   }
   .night__visual {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
   }
-  .night__tables {
-    gap: 0.6rem;
-  }
-  .night-table {
-    padding: 0.55rem;
-  }
-  .night-table h4 {
-    font-size: var(--app-text-sm);
-  }
-  .night-table h4 span {
-    font-size: var(--app-text-2xs);
-  }
-  .night-table ul {
-    grid-template-columns: 1fr;
-    gap: 0.3rem;
-    margin-top: 0.4rem;
-  }
-  .night-chip {
-    gap: 0.3rem;
-    padding: 0.2rem 0.3rem;
-    font-size: var(--app-text-xs);
-  }
-  .night-chip__badge {
-    top: calc(50% - 0.55rem);
-    right: 0.25rem;
-    padding: 0.05rem 0.3rem;
+  /* Una mesa a lo ancho: su letra sale del alto que deja libre el texto. */
+  .night-board {
+    font-size: clamp(0.66rem, calc((100svh - 21rem) / 21), 1rem);
   }
   .night-token {
     width: 1.3rem;
     height: 1.3rem;
   }
   .night-standings {
-    padding: 0.6rem;
-  }
-  .night-standings__title {
-    margin-bottom: 0.3rem;
-    padding-bottom: 0.35rem;
-    font-size: var(--app-text-2xs);
+    padding: 0.8rem;
   }
   .night-standings__body {
-    --row: 1.95rem;
-    grid-template-columns: 1rem minmax(0, 1fr);
-    gap: 0.25rem;
-  }
-  .night-standings__positions li {
-    font-size: var(--app-text-xs);
-  }
-  .night-standings__rows li {
-    gap: 0.3rem;
-  }
-  .night-standings__rows strong {
-    font-size: var(--app-text-xs);
-  }
-  .night-standings__rows output {
-    font-size: var(--app-text-sm);
+    --row: 2.1rem;
   }
   .pod-planner__tables {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem;
   }
-  .pod-planner__table {
-    padding: 0.7rem 0.6rem 0.75rem;
-  }
-  .pod-planner__table ul {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-  .sides-player {
-    grid-template-areas:
-      'qr deck'
-      'qr life';
-    gap: 0.6rem;
+  .sides-scene {
     padding: 0.75rem;
   }
-  .sides-player__qr svg {
-    width: 5.5rem;
-    height: 5.5rem;
-  }
-  .sides-player__seat {
-    left: 1.25rem;
+  .sides-tv {
+    width: 100%;
+    padding: 0.5rem 0.6rem 0.7rem;
   }
 }
 /* Pantallas anchas pero bajas: los asientos van a las esquinas para no tapar el titular. */
@@ -260,6 +204,21 @@ html.reduce-motion .intro__final .landing-actions {
     right: 7%;
     bottom: 12%;
     transform: rotate(-2deg);
+  }
+}
+/* Celulares bajos: el número del paso y filas más bajas, para que entre todo sin quedar tapado. */
+@media (max-width: 640px) and (max-height: 640px) {
+  .night-step b {
+    display: none;
+  }
+  .night-standings {
+    padding: 0.6rem 0.8rem;
+  }
+  .night-standings__body {
+    --row: 1.8rem;
+  }
+  .night-standings__rows .card-art {
+    width: 1.1rem;
   }
 }
 @media (max-width: 560px) {

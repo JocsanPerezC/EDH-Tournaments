@@ -38,6 +38,7 @@ export function StatCard({
   corner,
   note,
   crown,
+  lazy,
 }: {
   name: string;
   heading?: 'h2' | 'h3';
@@ -49,6 +50,8 @@ export function StatCard({
   corner: ReactNode;
   note: string;
   crown?: boolean;
+  /** Lejos del inicio de la página: el arte se pide al acercarse. */
+  lazy?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -62,7 +65,7 @@ export function StatCard({
           <Heading>{name}</Heading>
           {commander && <ColorPips colors={commander.colors} symbols />}
         </header>
-        <CardArt image={commander?.image} alt={commander?.name} eager />
+        <CardArt image={commander?.image} alt={commander?.name} eager={!lazy} />
         <p className="stat-card__bar">{type}</p>
         <div className="stat-card__rules">
           <ul>

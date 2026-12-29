@@ -1,29 +1,33 @@
 import { useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Skull } from 'lucide-react';
+import { CardArt } from '@/components/decks/CardArt';
+import { SeatCard, TableSeats } from '@/components/tournament/TableSeats';
+import type { PlayerDeck } from '@/domain/types';
 import { LandingActions } from '@/features/landing/components/LandingActions';
 import { gsap, motionQuery, useGSAP } from '@/lib/appearance/gsap';
+import { atraxa, kinnan, krenko, meren, urDragon, yuriko } from '@/lib/decks/sampleCommanders';
 
-type Player = { name: string; color: string; points: number; kills: number };
+/** Sin mazo, su carta es el reverso con la inicial: así se ve quien no tiene cuenta. */
+type Player = { name: string; deck?: PlayerDeck; points: number; won?: boolean };
 
 const tables: Player[][] = [
   [
-    { name: 'Lina', color: 'blue', points: 5, kills: 2 },
-    { name: 'Marco', color: 'green', points: 2, kills: 1 },
-    { name: 'Sofía', color: 'violet', points: 1, kills: 0 },
-    { name: 'Tomás', color: 'red', points: 2, kills: 2 },
+    { name: 'Lina', deck: atraxa, points: 5, won: true },
+    { name: 'Marco', deck: krenko, points: 2 },
+    { name: 'Sofía', deck: yuriko, points: 1 },
+    { name: 'Tomás', points: 2 },
   ],
   [
-    { name: 'Ana', color: 'yellow', points: 4, kills: 1 },
-    { name: 'Diego', color: 'blue', points: 1, kills: 1 },
-    { name: 'Elena', color: 'red', points: 5, kills: 1 },
-    { name: 'Pablo', color: 'green', points: 0, kills: 0 },
+    { name: 'Ana', points: 3 },
+    { name: 'Diego', deck: meren, points: 1 },
+    { name: 'Elena', deck: urDragon, points: 4, won: true },
+    { name: 'Pablo', deck: kinnan, points: 0 },
   ],
 ];
 
 const players = tables.flat();
 const alphabetical = [...players].sort((a, b) => a.name.localeCompare(b.name));
-const finalOrder = [...players].sort((a, b) => b.points - a.points || b.kills - a.kills);
+const finalOrder = [...players].sort((a, b) => b.points - a.points);
 
 export function NightScroll() {
   const { t } = useTranslation();
@@ -36,15 +40,17 @@ export function NightScroll() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery(), () => {
+      mm.add({ motion: motionQuery(), narrow: '(max-width: 640px)' }, (context) => {
+        const { motion, narrow } = context.conditions as { motion: boolean; narrow: boolean };
+        if (!motion) return;
         const q = gsap.utils.selector(sectionRef);
         const stepEls = q('.night-step');
         const rows = q('.night-standings__rows li') as HTMLElement[];
         gsap.set(stepEls.slice(1), { autoAlpha: 0, y: 36 });
 
-        // Las fichas caen mientras la sección entra: al llegar por "Cómo funciona" ya están en la mesa.
+        // Las cartas caen mientras la sección entra: al llegar por "Cómo funciona" ya están en la mesa.
         gsap.fromTo(
-          '.night-chip',
+          '.night-board li',
           { y: '-40vh', rotation: () => gsap.utils.random(-30, 30), autoAlpha: 0 },
           {
             y: 0,
@@ -83,12 +89,38 @@ export function NightScroll() {
         tl.to({}, { duration: 0.3 });
         changeStep(0, 0.3);
         tl.fromTo(
-          '.night-chip__badge',
-          { scale: 0, autoAlpha: 0 },
-          { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.4)', stagger: 0.06 },
+          '.night-board .is-loss .card-art',
+          { rotation: 0 },
+          { rotation: 90, duration: 0.35, stagger: 0.05 },
           0.6,
-        ).to('.night-table', { backgroundColor: '#d9f6e7', duration: 0.4 }, 0.6);
+        )
+          .fromTo(
+            '.night-board .is-win .card-art',
+            { outlineColor: 'rgba(245, 200, 76, 0)' },
+            { outlineColor: 'rgba(245, 200, 76, 1)', duration: 0.3 },
+            0.7,
+          )
+          .fromTo(
+            '.night-board .is-win .table-board__name',
+            { backgroundColor: '#fffdf7' },
+            { backgroundColor: '#ffe08a', duration: 0.3 },
+            0.7,
+          )
+          .fromTo(
+            ['.night-board__points', '.night-board .table-board__center'],
+            { scale: 0, autoAlpha: 0 },
+            { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.4)', stagger: 0.04 },
+            0.8,
+          );
         changeStep(1, 1.4);
+        // En celular no caben juntas: la clasificación toma el lugar de la mesa.
+        if (narrow)
+          tl.to('.night__tables', { autoAlpha: 0, y: -24, duration: 0.2 }, 1.4).fromTo(
+            '.night-standings',
+            { autoAlpha: 0, y: 24 },
+            { autoAlpha: 1, y: 0, duration: 0.2 },
+            1.55,
+          );
         tl.to(
           rows,
           {
@@ -144,26 +176,32 @@ export function NightScroll() {
           <div className="night__visual" role="img" aria-label={t('landing.night.visualLabel')}>
             <div className="night__tables">
               {tables.map((table, index) => (
-                <div className="game-table night-table" key={index}>
-                  <h4>
-                    {t('landing.night.table', { number: index + 1 })}{' '}
-                    <span>{t('landing.night.players', { count: table.length })}</span>
-                  </h4>
-                  <ul>
-                    {table.map((player) => (
-                      <li className="night-chip" key={player.name}>
-                        <span className={`night-token night-token--${player.color}`}>
-                          {player.name[0]}
-                        </span>
-                        <strong>{player.name}</strong>
-                        <em className="night-chip__badge">
-                          +{player.points}
-                          <Skull aria-hidden="true" />
-                          {player.kills}
-                        </em>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="night-table" key={index}>
+                  <h4>{t('landing.night.table', { number: index + 1 })}</h4>
+                  <TableSeats
+                    className="night-board"
+                    seats={table.map(({ name, deck, points, won }) => ({
+                      id: name,
+                      outcome: won ? 'win' : 'loss',
+                      content: (
+                        <>
+                          <SeatCard
+                            name={name}
+                            player={{ id: name, name, active: true, tieBreaker: 0, deck }}
+                          >
+                            <em className="night-board__points">+{points}</em>
+                          </SeatCard>
+                          <span className="table-board__name">
+                            <span>{name}</span>
+                          </span>
+                        </>
+                      ),
+                    }))}
+                  >
+                    <strong>
+                      {t('landing.night.won', { name: table.find((player) => player.won)?.name })}
+                    </strong>
+                  </TableSeats>
                 </div>
               ))}
             </div>
@@ -184,9 +222,7 @@ export function NightScroll() {
                         data-shift={finalIndex - index}
                         style={{ '--final': finalIndex } as CSSProperties}
                       >
-                        <span className={`night-token night-token--${player.color}`}>
-                          {player.name[0]}
-                        </span>
+                        <CardArt image={player.deck?.commanderImage} />
                         <strong>{player.name}</strong>
                         <output data-value={player.points}>{player.points}</output>
                       </li>

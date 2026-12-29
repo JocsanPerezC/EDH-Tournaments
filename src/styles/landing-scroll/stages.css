@@ -106,6 +106,15 @@
     order: 0;
   }
 }
+/* En celular hay lugar para una mesa; la clasificación aparece en su sitio al final. */
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .night__visual > * {
+    grid-area: 1 / 1;
+  }
+  html:not(.reduce-motion) .night-table + .night-table {
+    display: none;
+  }
+}
 /* En pantallas bajas queda solo la flecha, para que no choque con el aviso de los asientos. */
 @media (max-height: 720px) {
   .intro__hint {

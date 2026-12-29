@@ -85,59 +85,53 @@
   display: grid;
   gap: 1rem;
 }
-.night-table {
-  overflow: visible;
+.night-table h4 {
+  margin: 0;
+  font-size: var(--app-text-md);
+  font-weight: 700;
+  line-height: 1.2;
 }
-.night-table h4 span {
-  color: var(--ink-soft);
-  font-weight: 600;
+/* La mesa de la app: aquí su letra sale del alto de la pantalla, para que quepan dos. */
+.night-board {
+  max-width: none;
+  margin-top: 0.4rem;
+  font-size: clamp(0.62rem, 1.7svh, 0.92rem);
 }
-.night-table ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin: 0.7rem 0 0;
-  padding: 0;
-  list-style: none;
+.night-board .card-art {
+  transition: none; /* La mueve el scroll. */
 }
-.night-chip {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.45rem;
-  border: 1.5px solid #183b2d;
-  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
-  background: var(--card);
-  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.12);
-  font-size: var(--app-text-sm);
+.night-board .is-loss .table-board__card {
+  height: calc(var(--card) * 1.05);
 }
-.night-chip strong,
+.night-board .table-board__center {
+  font-size: 1.2em;
+}
+.night-board__points {
+  position: absolute;
+  top: -0.35em;
+  left: -0.7em;
+  padding: 0.1em 0.45em;
+  border: 2px solid #111;
+  border-radius: var(--app-radius-pill);
+  background: #fffdf7;
+  color: #111;
+  font-size: 0.95em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.night-standings__rows .card-art {
+  width: 1.35rem;
+  flex: none;
+  aspect-ratio: 5 / 7;
+  border: 1.5px solid #111;
+  border-radius: 0.2rem;
+}
 .night-standings__rows strong {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.night-chip__badge {
-  position: absolute;
-  top: -0.65rem;
-  right: -0.35rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--app-radius-pill);
-  background: var(--foreground);
-  color: #fff;
-  font-size: var(--app-text-2xs);
-  font-style: normal;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.night-chip__badge svg {
-  margin-left: 0.2rem;
 }
 .night-token {
   display: grid;

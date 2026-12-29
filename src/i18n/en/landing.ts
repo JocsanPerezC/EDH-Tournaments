@@ -17,9 +17,10 @@ export const landing = {
   concept: {
     title: 'From “who is with who?” to ready standings.',
     step1Title: 'Deal the table',
-    step1Description: 'Build pods of 3 to 5 players without playing human Tetris.',
+    step1Description: 'Tables of 3 to 5, and everyone sits down with their commander.',
     step2Title: 'Write down the battle',
-    step2Description: 'Points, kills, and results before anyone remembers them differently.',
+    step2Description:
+      'Tap the winner’s card and write down points and kills before anyone remembers them differently.',
     step3Title: 'See the board',
     step3Description: 'Standings arrange themselves. Magic, but the useful kind.',
   },
@@ -46,23 +47,31 @@ export const landing = {
     description: 'Organizers run the tournament. Players take their story with them.',
     organizerTitle: 'If you organize',
     organizer1: 'Your rules: casual, cEDH, or that house rule with way too many exceptions.',
-    organizer2: 'Withdrawals and late arrivals, without breaking the round.',
-    organizer3: 'The next round in one tap, with new tables.',
+    organizer2:
+      'The next round in one tap, with new tables that survive withdrawals and late arrivals.',
+    organizer3: 'A big screen for the store’s TV: tables, timer, and standings.',
     organizer4: 'A public link so nobody has to ask who is winning.',
+    organizer5: 'Events with several dates and a page for your venue.',
     playerTitle: 'If you play',
     player1: 'With your account, join with a code or a QR from your phone.',
-    player2: 'Your history, your win rate, and stats for every tournament.',
-    player3: 'Your Moxfield or Archidekt decks and a life counter for the table.',
-    chatLabel: 'Example chat: someone asks who is winning and gets the standings link.',
+    player2: 'Search your name and see which table is yours.',
+    player3: 'Your player card: win rate, commanders, and the way you win.',
+    player4: 'Your Moxfield or Archidekt decks and a life counter for the table.',
+    organizerLabel:
+      'Example of what organizers use: the tables on a TV, a ticket with a code and QR, and a chat where someone asks who is winning and gets the standings link.',
     chatQuestion: 'Who is winning?',
     chatLinkTitle: 'Saturday Commander',
     chatLinkMeta: 'Standings · round 2 of 3',
     chatReply: 'Got it, no more questions.',
-    playerLabel: 'Example player account: QR code to join, tournament deck, and life counter.',
-    qrCaption: 'Scan and take a seat',
+    playerLabel:
+      'Example player account: their card with commander and stats, their table number, and the life counter.',
+    ticketCode: 'Invitation code',
     you: 'You',
-    deck: 'Tournament deck',
+    cardWins: 'The way you win',
+    cardWinsText: 'Commander damage in 5 of 9 wins.',
+    seat: 'Your table',
     life: 'Life',
+    deck: 'Tournament deck',
   },
   feedback: {
     open: 'Another question or an idea?',
@@ -100,6 +109,9 @@ export const landing = {
     shareQuestion: 'How do I share the standings?',
     shareAnswer:
       'Every public tournament has a read-only link. Send it to the group and skip the blurry notebook photos.',
+    screenQuestion: 'Can I show it on the store’s TV?',
+    screenAnswer:
+      'Yes. From the round you open the big screen on a TV or projector: tables, timer, and standings, and it updates on its own. The invitation can fill the screen too, so everyone can scan the QR.',
   },
   cta: {
     title: 'When is the next table?',
@@ -223,7 +235,9 @@ export const landing = {
     features: [
       'Pods of 3 to 5 players that avoid repeat opponents and keep scores close.',
       'House rules: kills, first blood, win method, bracket and tags.',
-      'Public view with the tables and standings for each round.',
+      'Public view with the tables, the standings and a search to find yours.',
+      'Big screen for a TV or projector that updates on its own.',
+      'Events with several dates and pages for venues.',
       'Invitations with a link, code and QR.',
       'Stats for the tournament, the organizer and each player.',
       'Life counter for the table.',
@@ -273,9 +287,8 @@ export const landing = {
   },
   night: {
     table: 'Table {{number}}',
-    players_one: '{{count}} player',
-    players_other: '{{count}} players',
+    won: '{{name}} won',
     standingsTitle: 'Round 1 · Standings',
-    visualLabel: 'Example round with two tables and its standings',
+    visualLabel: 'Example round with two tables, their commanders’ cards and the standings',
   },
 };
