@@ -63,13 +63,6 @@
   .auth-welcome__form > p {
     font-size: 0.9375rem;
   }
-  .auth-welcome__names {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-  .auth-welcome__names #nickname-help {
-    margin-top: -0.75rem;
-  }
   .auth-welcome .auth-consent > label {
     font-size: 0.875rem;
   }

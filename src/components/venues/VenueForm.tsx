@@ -165,7 +165,7 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
           onChange={(value) => patch({ isPublic: value === 'public' })}
         />
       )}
-      <div className="venue-form__row venue-form__row--place">
+      <div className="venue-form__row">
         <div className="venue-field">
           <label htmlFor={id + '-country'}>{t('app.venues.form.country')}</label>
           <SearchSelect

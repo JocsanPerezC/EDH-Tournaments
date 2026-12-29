@@ -36,8 +36,8 @@ export function TrialSetup({
           </p>
         )}
         <form className="mt-6 space-y-4" onSubmit={onCreate}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold sm:col-span-2">
+          <div className="grid gap-4">
+            <label className="text-sm font-semibold">
               {t('landing.trial.tournamentName')}
               <input
                 autoFocus

@@ -107,7 +107,7 @@ export function FieldsSection() {
       titleKey="app.showcase.fields"
       sources={['.app-field · src/styles/app-tools.css', 'FormLimits · src/app/FormLimits.tsx']}
     >
-      <form className="grid gap-4 md:grid-cols-2" onSubmit={submitForm}>
+      <form className="grid gap-4" onSubmit={submitForm}>
         <label className="text-sm font-semibold">
           {t('app.common.name')}
           <input
@@ -148,7 +148,7 @@ export function FieldsSection() {
           {t('app.showcase.disabled')}
           <input className="app-field" disabled defaultValue={t('app.showcase.namePlaceholder')} />
         </label>
-        <label className="text-sm font-semibold md:col-span-2">
+        <label className="text-sm font-semibold">
           {t('app.showcase.limits')}
           <input
             className="app-field"

@@ -243,12 +243,12 @@ export function UserProfileModal({
             {errors.avatar && <p className="app-field-error">{i18n.t(errors.avatar)}</p>}
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           {textField('displayName', i18n.t('app.common.name'), user.displayName)}
           {textField('nickname', i18n.t('app.common.nickname'), user.nickname)}
         </div>
         {textField('email', i18n.t('app.common.email'), user.email, 'email')}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           {textField('password', i18n.t('app.admin.profile.newPassword'), '', 'password')}
           <label className="block text-sm font-medium">
             {i18n.t('app.admin.accounts.role')}

@@ -32,7 +32,7 @@ export function EventScheduleFields({
         <CalendarDays aria-hidden size={20} />
         {t('app.eventFields.schedule')}
       </legend>
-      <div className="event-form__grid event-form__grid--when">
+      <div className="event-form__grid">
         {input('startsOn', t('app.eventFields.startsOn'), {
           required: true,
           type: 'date',

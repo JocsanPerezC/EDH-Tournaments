@@ -17,7 +17,7 @@ export function TrialSettings({
     <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <form className={panel}>
         <h2 className="text-xl font-bold">{t('landing.trial.settingsTitle')}</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4">
           <label className="text-sm font-semibold">
             {t('landing.trial.tournamentName')}
             <input disabled defaultValue={tournament.name} className={field} />

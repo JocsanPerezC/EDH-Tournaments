@@ -61,11 +61,10 @@
 }
 .auth-welcome__names {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem 1rem;
+  gap: 1rem;
 }
 .auth-welcome__names #nickname-help {
-  grid-column: 1 / -1;
+  margin-top: -0.75rem;
 }
 .auth-welcome label[for] {
   font-size: 0.875rem;

@@ -37,9 +37,6 @@
   .toast-viewport {
     max-width: 100%;
   }
-  .settings-desk__fields {
-    grid-template-columns: 1fr;
-  }
   .standings-podium {
     gap: 0.4rem;
   }
