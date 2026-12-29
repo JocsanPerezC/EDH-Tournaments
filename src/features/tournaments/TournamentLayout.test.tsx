@@ -1,0 +1,51 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { TournamentLayout } from '@/features/tournaments/TournamentLayout';
+import { showcaseTournament } from '@/features/showcase/fixtures/tournaments';
+import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
+import i18n from '@/i18n';
+
+const base = '/tournaments/' + showcaseTournament.id;
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output>{pathname + search}</output>;
+}
+const open = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[base + path]}>
+      <ShowcaseAuthProvider>
+        <ShowcaseTournamentProvider>
+          <Routes>
+            <Route path="/tournaments/:id/*" element={<TournamentLayout />} />
+          </Routes>
+          <Address />
+        </ShowcaseTournamentProvider>
+      </ShowcaseAuthProvider>
+    </MemoryRouter>,
+  );
+const tab = (name: string) => screen.getByRole('tab', { name });
+const address = () => document.querySelector('output')?.textContent;
+
+describe('Clasificación de un torneo', () => {
+  beforeAll(() => i18n.changeLanguage('es'));
+  afterEach(cleanup);
+
+  it('abre en la tabla y cambia a las estadísticas', () => {
+    const { container } = open('/standings');
+    expect(tab('Tabla')).toHaveAttribute('aria-selected', 'true');
+    expect(container.querySelector('.standings-board')).not.toBeNull();
+    fireEvent.click(tab('Estadísticas'));
+    expect(address()).toBe(base + '/standings?view=statistics');
+    expect(container.querySelector('.battle-ledger')).not.toBeNull();
+    expect(container.querySelector('.standings-board')).toBeNull();
+    fireEvent.click(tab('Tabla'));
+    expect(address()).toBe(base + '/standings');
+  });
+
+  it('el enlace viejo de estadísticas abre su pestaña', () => {
+    open('/statistics');
+    expect(address()).toBe(base + '/standings?view=statistics');
+    expect(tab('Estadísticas')).toHaveAttribute('aria-selected', 'true');
+  });
+});

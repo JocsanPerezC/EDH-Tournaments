@@ -249,6 +249,7 @@ export const openTournament = {
     unsavedLeave: 'Cambiar de ronda',
     syncError: 'Hay cambios que no se guardaron en el servidor: {{message}}',
     syncReload: 'Recargar datos',
+    standingsTable: 'Tabla',
     standingsInfo: {
       button: 'Cómo se calcula la clasificación',
       title: 'Cómo se calcula la clasificación',

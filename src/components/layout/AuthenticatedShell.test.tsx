@@ -82,7 +82,7 @@ describe('Navegación de quien organiza', () => {
       nav: 'app.shell.tournamentNavigation',
       back: '/dashboard/tournaments',
       base: '/tournaments/t1',
-      paths: ['', '/players', '/rounds', '/standings', '/statistics', '/settings'],
+      paths: ['', '/players', '/rounds', '/standings', '/settings'],
     },
   ])(
     'dentro de $base, volver va en el sidebar y en celular arriba, fuera de la barra',

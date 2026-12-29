@@ -7,12 +7,11 @@ import { useEventState } from '@/features/tournaments/useEventState';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { Notice } from '@/components/feedback/Notice';
 import { Button } from '@/components/ui/button';
-import { Standings } from '@/features/tournaments/components/Standings';
 import i18n from '@/i18n';
 
 import { Layout } from '@/components/layout/Layout';
 import { Overview } from '@/features/tournaments/Overview';
-import { Statistics } from '@/features/tournaments/Statistics';
+import { StandingsPage } from '@/features/tournaments/StandingsPage';
 import { Players } from '@/features/tournaments/Players';
 import { Rounds } from '@/features/tournaments/Rounds';
 import { Settings } from '@/features/tournaments/Settings';
@@ -84,8 +83,9 @@ export function TournamentLayout() {
         <Route index element={<Overview />} />
         <Route path="players" element={<Players />} />
         <Route path="rounds" element={<Rounds />} />
-        <Route path="standings" element={<Standings />} />
-        <Route path="statistics" element={<Statistics />} />
+        <Route path="standings" element={<StandingsPage />} />
+        {/* Las estadísticas eran una sección aparte: los enlaces viejos siguen funcionando. */}
+        <Route path="statistics" element={<Navigate to="../standings?view=statistics" replace />} />
         <Route path="settings" element={<Settings />} />
       </Routes>
     </Layout>

@@ -249,12 +249,6 @@ export function AuthenticatedShell({
           icon: Trophy,
         },
         {
-          to: `/tournaments/${tournament.id}/statistics`,
-          label: t('app.shell.statistics'),
-          compactLabel: t('app.shell.statisticsShort'),
-          icon: BarChart3,
-        },
-        {
           to: `/tournaments/${tournament.id}/settings`,
           label: t('app.shell.settingsShort'),
           icon: Settings,
@@ -363,7 +357,7 @@ export function AuthenticatedShell({
         ) : (
           <nav
             aria-label={inside ? insideLabel : t('app.shell.mobileNavigation')}
-            className={`app-mobile-nav${tournament ? ' is-tournament-navigation' : ''}`}
+            className="app-mobile-nav"
           >
             {mobileItems.map((item, index) => (
               <Fragment key={item.to}>

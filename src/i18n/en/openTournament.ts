@@ -239,6 +239,7 @@ export const openTournament = {
     unsavedLeave: 'Switch round',
     syncError: "Some changes weren't saved to the server: {{message}}",
     syncReload: 'Reload data',
+    standingsTable: 'Table',
     standingsInfo: {
       button: 'How the standings are calculated',
       title: 'How the standings are calculated',
