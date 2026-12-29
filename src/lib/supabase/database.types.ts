@@ -135,48 +135,6 @@ export type Database = {
           },
         ];
       };
-      feedback: {
-        Row: {
-          created_at: string;
-          email: string | null;
-          id: number;
-          kind: string;
-          message: string;
-          name: string | null;
-          profile_id: string | null;
-          resolved_at: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          email?: string | null;
-          id?: never;
-          kind: string;
-          message: string;
-          name?: string | null;
-          profile_id?: string | null;
-          resolved_at?: string | null;
-        };
-        Update: {
-          created_at?: string;
-          email?: string | null;
-          id?: never;
-          kind?: string;
-          message?: string;
-          name?: string | null;
-          profile_id?: string | null;
-          resolved_at?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'feedback_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       decks: {
         Row: {
           color_identity: string;
@@ -307,7 +265,7 @@ export type Database = {
           starts_on: string;
           status: string;
           target?: number | null;
-          tie_breakers: string[];
+          tie_breakers?: string[];
           time_zone: string;
           tracks_first_blood: boolean;
           tracks_kills: boolean;
@@ -412,6 +370,91 @@ export type Database = {
           {
             foreignKeyName: 'failed_login_attempts_account_id_fkey';
             columns: ['account_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      feedback: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          id: number;
+          kind: string;
+          message: string;
+          name: string | null;
+          profile_id: string | null;
+          resolved_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          id?: never;
+          kind: string;
+          message: string;
+          name?: string | null;
+          profile_id?: string | null;
+          resolved_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          id?: never;
+          kind?: string;
+          message?: string;
+          name?: string | null;
+          profile_id?: string | null;
+          resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      friendships: {
+        Row: {
+          created_at: string;
+          receiver_id: string;
+          requester_id: string;
+          responded_at: string | null;
+          status: string;
+          withdrawn: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          receiver_id: string;
+          requester_id: string;
+          responded_at?: string | null;
+          status?: string;
+          withdrawn?: boolean;
+        };
+        Update: {
+          created_at?: string;
+          receiver_id?: string;
+          requester_id?: string;
+          responded_at?: string | null;
+          status?: string;
+          withdrawn?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_receiver_id_fkey';
+            columns: ['receiver_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_requester_id_fkey';
+            columns: ['requester_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -1103,7 +1146,12 @@ export type Database = {
         Returns: undefined;
       };
       admin_update_event: {
-        Args: { event_id: string; information: string; name: string; price: string };
+        Args: {
+          event_id: string;
+          information: string;
+          name: string;
+          price: string;
+        };
         Returns: undefined;
       };
       answer_friend_request: {
@@ -1115,12 +1163,11 @@ export type Database = {
         Args: { base: string; exclude_id?: string };
         Returns: string;
       };
-      cancel_friend_request: { Args: { p_nickname: string }; Returns: boolean };
       cancel_event_date: {
         Args: { event_date: string; event_id: string };
         Returns: undefined;
       };
-      delete_event: { Args: { event_id: string }; Returns: undefined };
+      cancel_friend_request: { Args: { p_nickname: string }; Returns: boolean };
       complete_expired_rounds: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -1133,15 +1180,23 @@ export type Database = {
         Args: { next_role: Database['public']['Enums']['app_role'] };
         Returns: undefined;
       };
-      count_friend_requests: { Args: Record<PropertyKey, never>; Returns: number };
+      count_friend_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       create_or_rotate_tournament_join_link: {
         Args: { p_tournament_id: string };
         Returns: string;
       };
+      delete_event: { Args: { event_id: string }; Returns: undefined };
       delete_tournament: { Args: { tournament_id: string }; Returns: undefined };
       finalize_idle_tournaments: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      friend_relation: {
+        Args: { p_other: string; p_viewer: string };
+        Returns: string;
       };
       generate_tournament_join_code: {
         Args: Record<PropertyKey, never>;
@@ -1157,6 +1212,8 @@ export type Database = {
           tournament_id: string;
         }[];
       };
+      get_my_events: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_player_statistics: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1210,14 +1267,6 @@ export type Database = {
           tournament_id: string;
         }[];
       };
-      get_my_events: { Args: Record<PropertyKey, never>; Returns: Json };
-      get_my_table_statistics: { Args: Record<PropertyKey, never>; Returns: Json };
-      get_my_tournament_table: { Args: { p_tournament_id: string }; Returns: Json };
-      get_table_reports: { Args: { p_tournament_id: string }; Returns: Json };
-      review_table_report: {
-        Args: { p_pod_id: string; p_reported_at: string; p_status: string };
-        Returns: boolean;
-      };
       get_my_player_win_methods: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1244,11 +1293,19 @@ export type Database = {
           tournament_name: string;
         }[];
       };
-      get_my_friends: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_table_statistics: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      get_my_tournament_table: {
+        Args: { p_tournament_id: string };
+        Returns: Json;
+      };
       get_player_card: { Args: { p_nickname: string }; Returns: Json };
       get_public_profile: { Args: { p_nickname: string }; Returns: Json };
       get_public_tournament: { Args: { slug: string }; Returns: Json };
       get_public_venue: { Args: { venue_id: string }; Returns: Json };
+      get_table_reports: { Args: { p_tournament_id: string }; Returns: Json };
       get_tournament_join_code: {
         Args: { p_tournament_id: string };
         Returns: string;
@@ -1257,6 +1314,7 @@ export type Database = {
         Args: { p_tournament_id: string };
         Returns: string;
       };
+      is_active_player: { Args: { p_id: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_nickname_available: { Args: { candidate: string }; Returns: boolean };
       is_organizer: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1267,10 +1325,25 @@ export type Database = {
         Returns: Json;
       };
       list_events: { Args: Record<PropertyKey, never>; Returns: Json };
-      list_public_tournaments: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_public_tournaments: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       list_public_venues: { Args: Record<PropertyKey, never>; Returns: Json };
       list_venue_areas: { Args: { country: string }; Returns: Json };
       masked_ip: { Args: { ip: string }; Returns: string };
+      purge_login_records: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      record_legal_consent: {
+        Args: {
+          accepted_privacy_version: string;
+          accepted_terms_version: string;
+        };
+        Returns: undefined;
+      };
+      remove_friend: { Args: { p_nickname: string }; Returns: boolean };
       report_app_error: {
         Args: {
           p_browser?: string;
@@ -1282,28 +1355,31 @@ export type Database = {
         };
         Returns: undefined;
       };
-      record_legal_consent: {
-        Args: {
-          accepted_privacy_version: string;
-          accepted_terms_version: string;
-        };
-        Returns: undefined;
+      require_player: { Args: Record<PropertyKey, never>; Returns: string };
+      review_table_report: {
+        Args: { p_pod_id: string; p_reported_at: string; p_status: string };
+        Returns: boolean;
       };
-      remove_friend: { Args: { p_nickname: string }; Returns: boolean };
       revoke_tournament_join_link: {
         Args: { p_tournament_id: string };
         Returns: undefined;
       };
       save_event: { Args: { payload: Json }; Returns: string };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
-      set_tournament_image: {
-        Args: { tournament_id: string; path: string | null };
-        Returns: string | null;
+      scrub_error_text: {
+        Args: { max_length: number; value: string };
+        Returns: string;
       };
-      set_tournament_winners_image: {
-        Args: { tournament_id: string; path: string | null };
-        Returns: string | null;
+      send_feedback: {
+        Args: {
+          p_email?: string;
+          p_kind: string;
+          p_message: string;
+          p_name?: string;
+        };
+        Returns: undefined;
       };
+      send_friend_request: { Args: { p_nickname: string }; Returns: string };
       send_table_report: {
         Args: {
           p_finished_at?: string;
@@ -1313,14 +1389,9 @@ export type Database = {
         };
         Returns: string;
       };
-      send_feedback: {
-        Args: { p_email?: string; p_kind: string; p_message: string; p_name?: string };
-        Returns: undefined;
-      };
-      send_friend_request: { Args: { p_nickname: string }; Returns: string };
       set_event_image: {
-        Args: { event_id: string; path: string | null };
-        Returns: string | null;
+        Args: { event_id: string; path: string };
+        Returns: string;
       };
       set_my_tournament_deck: {
         Args: { p_deck_id: string; p_tournament_id: string };
@@ -1332,6 +1403,14 @@ export type Database = {
           target_profile_id: string;
         };
         Returns: undefined;
+      };
+      set_tournament_image: {
+        Args: { path: string; tournament_id: string };
+        Returns: string;
+      };
+      set_tournament_winners_image: {
+        Args: { path: string; tournament_id: string };
+        Returns: string;
       };
       tournament_deck_locked: {
         Args: { p_tournament_id: string };

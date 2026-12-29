@@ -105,7 +105,11 @@ export async function setEventImage(id: string, image: Blob | null) {
   const db = await loadSupabase();
   if (!db) return setDemoEventImage(id, image ? await dataUrl(image) : undefined);
   await replaceImage(db, 'event-images', id, image, async (path) => {
-    const { data, error } = await db.rpc('set_event_image', { event_id: id, path });
+    const { data, error } = await db.rpc('set_event_image', {
+      event_id: id,
+      // La función acepta `null` para quitarla; los tipos generados no lo indican.
+      path: path as string,
+    });
     if (error) throw error;
     return data;
   });

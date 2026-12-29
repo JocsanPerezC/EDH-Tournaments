@@ -174,7 +174,11 @@ export async function setTournamentImage(id: string, image: Blob | null) {
   const db = await loadSupabase();
   if (!db) return image ? dataUrl(image) : undefined;
   const path = await replaceImage(db, 'tournament-images', id, image, async (next) => {
-    const { data, error } = await db.rpc('set_tournament_image', { tournament_id: id, path: next });
+    const { data, error } = await db.rpc('set_tournament_image', {
+      tournament_id: id,
+      // La función acepta `null` para quitarla; los tipos generados no lo indican.
+      path: next as string,
+    });
     if (error) throw error;
     return data;
   });
@@ -188,7 +192,8 @@ export async function setWinnersImage(id: string, image: Blob | null) {
   const path = await replaceImage(db, 'tournament-images', id, image, async (next) => {
     const { data, error } = await db.rpc('set_tournament_winners_image', {
       tournament_id: id,
-      path: next,
+      // La función acepta `null` para quitarla; los tipos generados no lo indican.
+      path: next as string,
     });
     if (error) throw error;
     return data;
