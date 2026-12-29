@@ -1,11 +1,13 @@
 import { standings } from '@/domain/scoring';
+import type { TieBreaker } from '@/domain/tieBreakers';
 import { eventStatus, type EventSeries } from '@/domain/events';
 import type { Player, Standing, Tournament } from '@/domain/types';
 
 /** Reutiliza el cálculo por mesa y los desempates del torneo. Para la fuerza de
  * rivales se usan sus puntos en toda la serie. Los ids de inscripción cambian
- * en cada jornada, por lo que se agrupan por cuenta, nunca por apodo. */
-export function eventStandings(editions: Tournament[]) {
+ * en cada jornada, por lo que se agrupan por cuenta, nunca por apodo. El orden de
+ * desempate es el del evento; cada jornada conserva el suyo para decidir su ganador. */
+export function eventStandings(editions: Tournament[], tieBreakers?: TieBreaker[]) {
   const played = editions
     .filter((t) => t.status === 'finalizado' && t.rounds.some((r) => r.status === 'completada'))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -50,9 +52,10 @@ export function eventStandings(editions: Tournament[]) {
         rounds,
         tracksKills,
         tracksFirstBlood,
+        tieBreakers,
       })
     : [];
-  return { rows, points, winners, tracksKills, tracksFirstBlood, played };
+  return { rows, points, winners, tracksKills, tracksFirstBlood, tieBreakers, played };
 }
 
 /** Puntos de una persona en una fecha: `undefined` si no se ha jugado y `null` si faltó. */
@@ -97,6 +100,7 @@ export type PlayerEventSource = Pick<
   /** Identificador de la cuenta en los torneos de este evento. */
   me: string;
   tournaments: Tournament[];
+  tieBreakers?: TieBreaker[];
 };
 
 export type PlayerEvent = Pick<PlayerEventSource, 'id' | 'name' | 'format'> & {
@@ -111,8 +115,8 @@ export type PlayerEvent = Pick<PlayerEventSource, 'id' | 'name' | 'format'> & {
 /** Puesto, puntos y fechas de una cuenta en cada evento; primero los que siguen en curso. */
 export function playerEvents(sources: PlayerEventSource[]): PlayerEvent[] {
   return sources
-    .flatMap(({ me, tournaments, ...event }): PlayerEvent[] => {
-      const { rows, points, played } = eventStandings(tournaments);
+    .flatMap(({ me, tournaments, tieBreakers, ...event }): PlayerEvent[] => {
+      const { rows, points, played } = eventStandings(tournaments, tieBreakers);
       const standing = rows.find((row) => row.player.id === me);
       // Se inscribió, pero todavía no jugó ninguna mesa.
       if (!standing) return [];

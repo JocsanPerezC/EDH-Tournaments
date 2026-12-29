@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
+import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
 import type { eventStandings } from '@/domain/eventStandings';
@@ -30,18 +31,22 @@ export function EventResults({
         </section>
       )}
       <section className="app-panel events-section">
-        <h2>{t('app.events.standings')}</h2>
+        <h2>
+          {t('app.events.standings')}
+          <StandingsInfo rules={results} />
+        </h2>
         {rows.length ? (
           <StandingsTable
             rows={rows}
             tracksKills={tracksKills}
             tracksFirstBlood={tracksFirstBlood}
+            tieBreakers={results.tieBreakers}
           />
         ) : (
           <p>{t('app.events.noResults')}</p>
         )}
       </section>
-      {rows.length > 0 && <StandingsHelp tracksKills={tracksKills} />}
+      {rows.length > 0 && <StandingsHelp />}
       {commanders.length > 0 && (
         <section className="app-panel events-section">
           <h2>{t('app.events.commanders')}</h2>

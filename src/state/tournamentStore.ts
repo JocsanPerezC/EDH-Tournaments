@@ -15,6 +15,7 @@ export type CreateInput = Pick<
   | 'winMethods'
   | 'maxBracket'
   | 'ruleTags'
+  | 'tieBreakers'
   | 'companionUrl'
 > &
   Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {

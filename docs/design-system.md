@@ -94,6 +94,7 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - `TableSeats` es una mesa rectangular vista desde arriba, como se juega: dos personas por lado y, si son cinco, una en la punta. Las cartas van sobre el fieltro y los nombres en el borde de su lado; quien ganó lleva contorno dorado. Sobre ella están `TableBoard` (récords), `PodBoard` (una mesa con lo que se sabe de ella), `PodEntryBoard` (por llenar: tocar una carta es tocar su nombre en la lista, que lleva los campos de verdad; nadie cambia de asiento mientras se anota) y el borrador (`DraftPodCard`). Sus medidas van en `em`. En `PodBoard` el nombre va completo, aunque ocupe dos líneas, y `SeatCard` suma la foto, o la inicial si la carta está boca abajo.
 - `StandingsPodium` pone corona a quien quedó de primero solo cuando ya hay ganador (`hasWinners`); la imagen para compartir también.
 - En Clasificación, el organizador tiene un solo botón «⋯» (`StandingsActions`): compartirla, abrir la vista pública y agregar, cambiar o quitar la foto de los ganadores.
+- Toda clasificación lleva al lado la «i» de `StandingsInfo`, que explica cómo se ordena con los desempates de ese torneo o evento. En `StandingsTable`, esas columnas van en el orden elegido y las que solo informan, después.
 - En Amigos cada quien es la carta de su comandante más jugado (`FriendCard`). Donde solo se conoce el nombre del comandante, el arte sale de `useCommanderArt`.
 - «Mesas con cartas» (Configuración → Preferencias, el menú de la ronda o el botón de la vista pública) cambia las mesas de Rondas y de la vista pública por listas (`PodSummary`). Se guarda en el navegador (`src/lib/appearance/tableCards.ts`); la pantalla grande siempre lleva cartas. Un cambio en las mesas tiene que servir en las dos formas. En la pantalla grande, al pasar de un grupo de mesas a otro las cartas se juntan y se reparten las siguientes; sin movimiento si el sistema pide reducirlo.
 - `TournamentDuel` es el Inicio del jugador: en celular va primero el número de mesa. Sobre el fieltro, la acción principal va en amarillo.
@@ -125,10 +126,13 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - Las estadísticas del torneo y del organizador reutilizan las notas de `src/styles/battle-ledger/`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`. Hasta tres récords van en grande junto a la carta de la figura (`recordLayout`) y el resto en notas pequeñas, sin arte.
 
 - Muestra primero lo que casi todos necesitan. Lo que ya trae un valor razonable va plegado en «Más opciones», con un resumen de esos valores (`EventMoreOptions`); los casos raros van en el menú «⋯». Si un campo plegado tiene un error, se despliega.
+- En todo formulario o configuración, cada campo va en su propia línea, también en computadora. Las opciones de un mismo campo (días, brackets, visibilidad) sí comparten fila.
 - No uses `<select>`: la lista del navegador no se puede diseñar. En un formulario va `Select` (`src/components/ui/Select.tsx`), en un filtro `FilterSelect` y, si la lista es larga, `SearchSelect`.
-- Con dos o tres opciones, muéstralas en vez de esconderlas en una lista: la visibilidad usa `VisibilityChoice`.
+- Con dos o tres opciones, muéstralas en vez de esconderlas en una lista: `SegmentedChoice` (la forma de victoria) y, para la visibilidad, `VisibilityChoice`.
 - Agregar algo desde un campo (una sede) es un botón de ícono a su derecha (`.field-with-action`), con `aria-label` y `title`.
 - Un grupo de opciones de sí o no se elige con etiquetas (`RuleChip` en `HouseRulesFields`), no con una columna de interruptores. La encendida lleva una marca, no solo color.
+- Un orden que se elige es una lista corta numerada con flechas y «x» (`TieBreakerField`): solo lo que se usa, y lo demás en «Agregar». Sin arrastrar, que en el celular pelea con el desplazamiento y no sirve con teclado.
+- Crear y configurar un torneo comparten medidas con el formulario de eventos: etiquetas en `--app-text-md` a 600, campos de 16 px y títulos de sección en `--app-title-sm`.
 - No escribas una explicación que repita lo que ya se ve. Una ayuda ocupa una línea; el estado normal (por ejemplo, «Activo») no lleva etiqueta, solo la excepción.
 
 ## Diseño responsive y accesible

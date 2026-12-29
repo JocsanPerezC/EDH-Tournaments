@@ -124,6 +124,8 @@ describe('standings', () => {
       winRate: 50,
       kills: 2,
       opponentStrength: 4,
+      averageWinTime: 60_000,
+      firstBloods: 1,
     };
     const better = (change: Partial<typeof base>) =>
       compareStandings({ ...base, ...change }, base) < 0;
@@ -137,6 +139,34 @@ describe('standings', () => {
     expect(better({ kills: 3, opponentStrength: 0 })).toBe(true);
     expect(better({ opponentStrength: 5 })).toBe(true);
     expect(compareStandings(base, { ...base })).toBe(0);
+    // El tiempo y la primera sangre no desempatan si no se eligen.
+    expect(compareStandings({ ...base, averageWinTime: 1, firstBloods: 9 }, base)).toBe(0);
+  });
+
+  it('desempata en el orden elegido, siempre después de puntos, récord y win rate', () => {
+    const base = {
+      points: 6,
+      wins: 1,
+      draws: 0,
+      losses: 1,
+      winRate: 50,
+      kills: 2,
+      opponentStrength: 4,
+      averageWinTime: 60_000 as number | undefined,
+      firstBloods: 1,
+    };
+    const order = ['time', 'firstBlood', 'opponents', 'kills'] as const;
+    const better = (change: Partial<typeof base>) =>
+      compareStandings({ ...base, ...change }, base, order) < 0;
+
+    expect(better({ winRate: 60, averageWinTime: 90_000 })).toBe(true);
+    expect(better({ averageWinTime: 59_000, firstBloods: 0, opponentStrength: 0 })).toBe(true);
+    expect(better({ firstBloods: 2, opponentStrength: 0, kills: 0 })).toBe(true);
+    expect(better({ opponentStrength: 5, kills: 0 })).toBe(true);
+    // Quien no ganó ninguna mesa con tiempo queda detrás; menos de un segundo no cuenta.
+    expect(better({ averageWinTime: undefined, kills: 5 })).toBe(false);
+    expect(compareStandings({ ...base, averageWinTime: 60_900 }, base, order)).toBe(0);
+    expect(compareStandings({ ...base, kills: 9 }, base, [])).toBe(0);
   });
 
   it('omite kills de los totales y desempates cuando el torneo no las registra', () => {

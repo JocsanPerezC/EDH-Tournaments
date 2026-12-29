@@ -9,6 +9,7 @@ import {
 import { removeDemoEdition } from '@/data/demoEvents';
 import { DEFAULT_FORMAT } from '@/domain/formats';
 import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
+import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
 import { cleanRuleTags } from '@/domain/tournamentRules';
 import { uid, type Tournament } from '@/domain/types';
 import { enabledWinMethods } from '@/domain/winMethods';
@@ -67,6 +68,9 @@ export function tournamentActions(
         // Lo mismo con el bracket y las etiquetas: solo si se eligieron.
         ...(input.maxBracket ? { maxBracket: input.maxBracket } : {}),
         ...(input.ruleTags?.length ? { ruleTags: cleanRuleTags(input.ruleTags) } : {}),
+        ...(input.tieBreakers && !isDefaultTieBreakers(input.tieBreakers)
+          ? { tieBreakers: cleanTieBreakers(input.tieBreakers) }
+          : {}),
         ...(input.companionUrl ? { companionUrl: input.companionUrl } : {}),
         status: 'activo',
         publicSlug: uid().replaceAll('-', ''),

@@ -116,6 +116,31 @@ describe('Eventos', () => {
     }
   });
 
+  it('el torneo del día nace con el desempate del evento y luego conserva el suyo', async () => {
+    const id = await save(owner, { tieBreakers: ['time', 'kills'] });
+    const read = async () => {
+      const [{ event }] = await db.as<{
+        event: { tieBreakers: string[]; tournaments: { tieBreakers: string[] }[] };
+      }>(owner, 'select get_event($1) as event', [id]);
+      return [event.tieBreakers, event.tournaments[0].tieBreakers];
+    };
+    expect(await read()).toEqual([
+      ['time', 'kills'],
+      ['time', 'kills'],
+    ]);
+    // Una versión anterior de la app no lo envía: se conserva.
+    await save(owner, { id, tieBreakers: undefined });
+    expect((await read())[0]).toEqual(['time', 'kills']);
+    await save(owner, { id, tieBreakers: [] });
+    expect(await read()).toEqual([[], ['time', 'kills']]);
+    await expect(save(owner, { id, tieBreakers: ['otro'] })).rejects.toThrow(
+      'events_tie_breakers_check',
+    );
+    const old = await save(owner, { tieBreakers: undefined });
+    const [saved] = await db.admin('select tie_breakers from events where id = $1', [old]);
+    expect(saved).toEqual({ tie_breakers: ['kills', 'opponents'] });
+  });
+
   it('solo quien organiza puede editarlo, cancelar fechas o eliminarlo', async () => {
     const id = await save(owner);
     for (const account of [other, player]) {

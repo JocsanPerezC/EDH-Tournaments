@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { standings } from '@/domain/scoring';
+import { TIE_BREAKERS } from '@/domain/tieBreakers';
 import type { Tournament } from '@/domain/types';
 import { createDatabase } from './database.ts';
 
@@ -280,10 +281,21 @@ describe('Clasificación', () => {
     for (let seat = 0; seat < 8; seat += 1) accounts.push(await db.account('player'));
     const organizers = [await db.account('organizer'), await db.account('organizer')];
     const expected = new Map<string, Tournament>();
+    const startedAt = '2026-12-01T20:00:00.000Z';
 
-    for (let index = 0; index < 16; index += 1) {
+    for (let index = 0; index < 20; index += 1) {
       const id = randomUUID();
       const tracksKills = index % 4 !== 0;
+      const tracksFirstBlood = index % 3 !== 0;
+      // Los primeros, con el orden de siempre; los demás, con unos cuantos criterios al azar.
+      const tieBreakers =
+        index < 4
+          ? undefined
+          : [...TIE_BREAKERS]
+              .map((item) => ({ item, order: random(1000) }))
+              .sort((a, b) => a.order - b.order)
+              .map(({ item }) => item)
+              .slice(0, random(5));
       const players = accounts.map((account, tieBreaker) => ({
         id: randomUUID(),
         account,
@@ -300,16 +312,24 @@ describe('Clasificación', () => {
           id: randomUUID(),
           number,
           status: 'completada',
+          startedAt,
           pods: [seats.slice(0, 4), seats.slice(4)].map((playerIds, table) => {
             const draw = random(4) === 0;
+            const first = random(5);
+            const minutes = random(4);
             return {
               id: randomUUID(),
               number: table + 1,
               playerIds,
+              // A veces sin tiempo; casi siempre iguales, para que también empaten.
+              finishedAt: minutes
+                ? new Date(Date.parse(startedAt) + minutes * 60_000 + random(900)).toISOString()
+                : undefined,
               results: playerIds.map((playerId, seat) => ({
                 playerId,
                 points: random(3),
                 kills: random(2),
+                firstBlood: seat === first,
                 outcome: draw ? 'draw' : seat === 0 ? 'win' : 'loss',
               })),
             };
@@ -320,10 +340,12 @@ describe('Clasificación', () => {
         round.pods.map((pod) => ({ ...pod, round: round.id })),
       );
       await db.admin(
-        `insert into tournaments(id, owner_id, name, format, planned_rounds, status, tracks_kills)
-         values ($1, $2, 'Prueba', 'Commander', 3, 'activo', $3)`,
-        [id, organizers[index % 2], tracksKills],
+        `insert into tournaments(id, owner_id, name, format, planned_rounds, status, tracks_kills, tracks_first_blood)
+         values ($1, $2, 'Prueba', 'Commander', 3, 'activo', $3, $4)`,
+        [id, organizers[index % 2], tracksKills, tracksFirstBlood],
       );
+      if (tieBreakers)
+        await db.admin('update tournaments set tie_breakers = $2 where id = $1', [id, tieBreakers]);
       await db.admin(
         `insert into players(id, tournament_id, name, profile_id)
          select p.id, $1, 'x', p.account from jsonb_to_recordset($2) as p(id uuid, account uuid)`,
@@ -331,30 +353,38 @@ describe('Clasificación', () => {
       );
       await db.admin(
         `insert into rounds(id, tournament_id, number, status, seed, started_at)
-         select r.id, $1, r.number, 'completada', 1, now()
-         from jsonb_to_recordset($2) as r(id uuid, number int)`,
+         select r.id, $1, r.number, 'completada', 1, r."startedAt"
+         from jsonb_to_recordset($2) as r(id uuid, number int, "startedAt" timestamptz)`,
         [id, JSON.stringify(rounds)],
       );
       await db.admin(
-        `insert into pods(id, round_id, number)
-         select p.id, p.round, p.number from jsonb_to_recordset($1) as p(id uuid, round uuid, number int)`,
+        `insert into pods(id, round_id, number, finished_at)
+         select p.id, p.round, p.number, p."finishedAt"
+         from jsonb_to_recordset($1) as p(id uuid, round uuid, number int, "finishedAt" timestamptz)`,
         [JSON.stringify(pods)],
       );
       const results = JSON.stringify(
         pods.flatMap((pod) => pod.results.map((result) => ({ ...result, pod: pod.id }))),
       );
       const columns = `from jsonb_to_recordset($1)
-        as r(pod uuid, "playerId" uuid, points int, kills int, outcome pod_result_outcome)`;
+        as r(pod uuid, "playerId" uuid, points int, kills int, "firstBlood" boolean, outcome pod_result_outcome)`;
       await db.admin(
         `insert into pod_players(pod_id, player_id) select r.pod, r."playerId" ${columns}`,
         [results],
       );
       await db.admin(
-        `insert into pod_results(pod_id, player_id, points, kills, outcome)
-         select r.pod, r."playerId", r.points, r.kills, r.outcome ${columns}`,
+        `insert into pod_results(pod_id, player_id, points, kills, first_blood, outcome)
+         select r.pod, r."playerId", r.points, r.kills, r."firstBlood", r.outcome ${columns}`,
         [results],
       );
-      expected.set(id, { id, players, rounds, tracksKills } as unknown as Tournament);
+      expected.set(id, {
+        id,
+        players,
+        rounds,
+        tracksKills,
+        tracksFirstBlood,
+        tieBreakers,
+      } as unknown as Tournament);
     }
 
     for (const [seat, account] of accounts.entries()) {
@@ -378,6 +408,52 @@ describe('Clasificación', () => {
         });
       }
     }
+  });
+});
+
+describe('Orden de desempate', () => {
+  beforeAll(async () => {
+    owner = await db.account('organizer');
+  });
+  const read = async (slug: string) =>
+    (
+      await db.as<{ t: { tieBreakers: string[] } }>(null, 'select get_public_tournament($1) as t', [
+        slug,
+      ])
+    )[0].t.tieBreakers;
+  const change = (account: string, id: string, tieBreakers: string[]) =>
+    db.as(account, 'update tournaments set tie_breakers = $2 where id = $1 returning id', [
+      id,
+      tieBreakers,
+    ]);
+
+  it('nace con el orden de siempre, lo cambia quien organiza y sale en la página pública', async () => {
+    const { id, public_slug } = await createTournament();
+    expect(await read(public_slug)).toEqual(['kills', 'opponents']);
+    for (const account of [other, player]) expect(await change(account, id, [])).toEqual([]);
+    await change(owner, id, ['time', 'firstBlood']);
+    expect(await read(public_slug)).toEqual(['time', 'firstBlood']);
+    await change(owner, id, []);
+    expect(await read(public_slug)).toEqual([]);
+    await expect(change(owner, id, ['otro'])).rejects.toThrow('tournaments_tie_breakers_check');
+  });
+
+  it('una versión anterior de la app no lo borra al guardar', async () => {
+    const { id, public_slug } = await createTournament();
+    await change(owner, id, ['time']);
+    const snapshot = {
+      id,
+      name: 'Prueba',
+      format: 'Commander',
+      plannedRounds: 3,
+      status: 'activo',
+    };
+    const save = (value: object) =>
+      db.as(owner, 'select save_tournament_snapshot($1)', [JSON.stringify(value)]);
+    await save(snapshot);
+    expect(await read(public_slug)).toEqual(['time']);
+    await save({ ...snapshot, tieBreakers: ['opponents', 'time'] });
+    expect(await read(public_slug)).toEqual(['opponents', 'time']);
   });
 });
 

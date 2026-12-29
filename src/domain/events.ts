@@ -1,3 +1,4 @@
+import { NEW_TIE_BREAKERS } from '@/domain/tieBreakers';
 import type { Tournament } from '@/domain/types';
 import { WIN_METHODS } from '@/domain/winMethods';
 
@@ -16,6 +17,7 @@ export type EventDraft = Required<
     | 'winMethods'
     | 'maxBracket'
     | 'ruleTags'
+    | 'tieBreakers'
   >
 > & {
   id?: string;
@@ -92,6 +94,7 @@ export function newEventDraft(): EventDraft {
     winMethods: [...WIN_METHODS],
     maxBracket: null,
     ruleTags: [],
+    tieBreakers: [...NEW_TIE_BREAKERS],
     venueId: '',
     venuePublic: false,
     naming: 'date',

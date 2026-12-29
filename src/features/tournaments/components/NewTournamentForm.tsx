@@ -26,6 +26,7 @@ import {
 } from '@/components/tournament/TournamentSizeFields';
 import { TournamentVisibilityField } from '@/features/tournaments/components/TournamentVisibilityField';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { activeTieBreakers, cleanTieBreakers, NEW_TIE_BREAKERS } from '@/domain/tieBreakers';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import i18n from '@/i18n';
 
@@ -49,6 +50,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
     tracksFirstBlood: source?.tracksFirstBlood === true,
     tracksWinMethod: source?.tracksWinMethod === true,
     winMethods: enabledWinMethods(source?.winMethods),
+    tieBreakers: source ? cleanTieBreakers(source.tieBreakers) : [...NEW_TIE_BREAKERS],
     maxBracket: isBracket(source?.maxBracket) ? source.maxBracket : null,
     ruleTags: cleanRuleTags(source?.ruleTags),
   });
@@ -78,9 +80,13 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const chosen = [
     listed && i18n.t('app.eventFields.public'),
     image && i18n.t('app.createTournament.photo'),
-    tracksKills && i18n.t('app.common.kills'),
-    tracksFirstBlood && i18n.t('app.common.firstBlood'),
     tracksWinMethod && i18n.t('app.winMethods.title'),
+    i18n.t('app.tieBreakers.summary', {
+      names:
+        activeTieBreakers(rules)
+          .map((item) => i18n.t(`app.tieBreakers.names.${item}`))
+          .join(', ') || i18n.t('app.tieBreakers.shared'),
+    }),
     ...rules.ruleTags.map((tag) => i18n.t(`app.tournamentRules.${tag}`)),
     rules.maxBracket &&
       i18n.t('app.tournamentRules.upTo', {
@@ -122,6 +128,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         tracksFirstBlood,
         tracksWinMethod,
         winMethods: rules.winMethods,
+        tieBreakers: rules.tieBreakers,
         maxBracket: rules.maxBracket,
         ruleTags: rules.ruleTags,
         companionUrl,
@@ -193,7 +200,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             className="new-tournament-form__section"
             aria-labelledby="tournament-setup-title"
           >
-            <h2 id="tournament-setup-title">{i18n.t('app.createTournament.configuration')}</h2>
+            <h2 id="tournament-setup-title">{i18n.t('app.tournament.settingsSize')}</h2>
             <TournamentSizeFields value={size} onChange={setSize} />
           </section>
 

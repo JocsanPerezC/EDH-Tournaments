@@ -106,6 +106,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20270102120000_errores_de_la_app`               | Errores de la app en Administración.    |
 | `20270116120000_resultados_de_mesa`              | Resultados enviados desde Life Counter. |
 | `20270117120000_foto_de_los_ganadores`           | Foto de los ganadores.                  |
+| `20270118120000_orden_de_desempate`              | Desempate elegido por torneo y evento.  |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -126,6 +127,8 @@ Para Amigos, ejecuta `20270115120000_amigos.sql` antes de publicar la versión q
 Para recibir los resultados que envían las mesas desde Life Counter, ejecuta `20270116120000_resultados_de_mesa.sql`. Hasta entonces Rondas funciona igual, sin el aviso «Por confirmar» ([decisión 0020](decisions/0020-resultados-enviados-por-la-mesa.md)).
 
 Para la foto de los ganadores, ejecuta `20270117120000_foto_de_los_ganadores.sql` y vuelve a desplegar `admin-users`, que la borra con la cuenta. Hasta entonces, Clasificación no ofrece agregarla.
+
+Para elegir el desempate, ejecuta `20270118120000_orden_de_desempate.sql` antes de publicar la versión que lo ofrece. Los torneos y eventos que existen siguen con kills y fuerza de oponentes. Es obligatoria: los torneos nuevos arrancan desempatando por tiempo de victoria y, sin ella, crearlos da error ([decisión 0021](decisions/0021-orden-de-desempate.md)).
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

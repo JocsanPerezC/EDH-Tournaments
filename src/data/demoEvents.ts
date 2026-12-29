@@ -188,6 +188,7 @@ function buildEdition(
     winMethods,
     maxBracket,
     ruleTags,
+    tieBreakers,
   } = event;
   return {
     id: uid(),
@@ -208,6 +209,7 @@ function buildEdition(
     winMethods,
     maxBracket,
     ruleTags,
+    tieBreakers,
     isPublic: event.visibility === 'public',
     publicSlug: uid().replaceAll('-', ''),
     status: 'activo',

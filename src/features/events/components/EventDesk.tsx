@@ -39,7 +39,10 @@ export function EventDesk({
 }) {
   const { t } = useTranslation();
   const format = useEventDate();
-  const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
+  const results = useMemo(
+    () => eventStandings(event.tournaments, event.tieBreakers),
+    [event.tournaments, event.tieBreakers],
+  );
   return (
     <>
       {!sidebar && (

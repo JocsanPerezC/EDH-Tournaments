@@ -82,10 +82,7 @@ export const openTournament = {
     playerActivated: 'Jugador activado.',
     results: 'Resultados',
     opponentStrength: 'Fuerza de oponentes',
-    opponentHelp:
-      'Promedio de los puntos totales de las personas contra quienes jugaste. Es el último desempate, después de victorias, empates, derrotas, win rate y kills.',
-    opponentHelpWithoutKills:
-      'Promedio de los puntos totales de las personas contra quienes jugaste. Es el último desempate, después de victorias, empates, derrotas y win rate.',
+    opponentHelp: 'Promedio de los puntos totales de las personas contra quienes jugaste.',
     image: 'Foto del torneo (opcional)',
     imageEventHelp: 'Si no eliges una, se usa la imagen del evento.',
     imageSaved: 'Foto guardada.',
@@ -114,8 +111,7 @@ export const openTournament = {
     finishHelp:
       'Finalizar bloquea las ediciones. Puede reabrirse mediante confirmación. Si no lo finalizas, se cierra solo 24 horas después de terminar la última ronda planificada.',
     averageWinTime: 'Victoria prom.',
-    averageWinTimeHelp:
-      'Tiempo promedio de las mesas que ganó, desde el inicio de la ronda. Es informativo: no cambia la posición.',
+    averageWinTimeHelp: 'Tiempo promedio de las mesas que ganó, desde el inicio de la ronda.',
     finishedIn: 'Terminó a los {{time}}',
     record: 'Récord',
     recordHelp: 'Victorias, derrotas y empates, en ese orden.',
@@ -263,6 +259,8 @@ export const openTournament = {
       winRate: 'Mejor win rate: (victorias + empates × 0,5) ÷ partidas con resultado.',
       kills: 'Más kills.',
       opponents: 'Mayor promedio de puntos de los rivales que enfrentó.',
+      time: 'Menor tiempo promedio en las mesas que ganó.',
+      firstBlood: 'Más veces con la primera sangre.',
       shared: 'Si dos personas empatan en todo, comparten el puesto.',
       outcomes:
         'Victorias, empates y derrotas solo cuentan en las mesas donde todos tienen su resultado elegido.',

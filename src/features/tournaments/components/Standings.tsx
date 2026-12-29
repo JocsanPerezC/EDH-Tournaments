@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
+import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { hasWinners } from '@/domain/types';
 import { StandingsActions } from '@/features/tournaments/components/StandingsActions';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
-import { primary } from '@/components/ui/classes';
 import i18n from '@/i18n';
 
 export function Standings() {
@@ -22,7 +19,6 @@ export function Standings() {
   const tracksFirstBlood = tournament?.tracksFirstBlood === true;
   const previousRanks = useRef(new Map<string, number>());
   const [movedRankIds, setMovedRankIds] = useState<string[]>([]);
-  const [showInfo, setShowInfo] = useState(false);
   const movedRanksTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const nextRanks = new Map(rows.map((row) => [row.player.id, row.rank]));
@@ -51,44 +47,10 @@ export function Standings() {
         <header>
           <h2>
             {i18n.t('app.tournament.standings')}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="app-help"
-              aria-label={i18n.t('app.tournament.standingsInfo.button')}
-              aria-haspopup="dialog"
-              title={i18n.t('app.tournament.standingsInfo.button')}
-              onClick={() => setShowInfo(true)}
-            >
-              <Info aria-hidden />
-            </Button>
+            {tournament && <StandingsInfo rules={tournament} />}
           </h2>
           {tournament && <StandingsActions tournament={tournament} rows={rows} />}
         </header>
-        {showInfo && (
-          <Modal
-            title={i18n.t('app.tournament.standingsInfo.title')}
-            description={i18n.t('app.tournament.standingsInfo.description')}
-            onClose={() => setShowInfo(false)}
-          >
-            <ol className="list-decimal space-y-3 pl-5 text-sm leading-6 text-muted-foreground">
-              {(['points', 'results', 'winRate', 'kills', 'opponents', 'shared'] as const)
-                .filter((step) => tracksKills || step !== 'kills')
-                .map((step) => (
-                  <li key={step}>{i18n.t(`app.tournament.standingsInfo.${step}`)}</li>
-                ))}
-            </ol>
-            <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              {i18n.t('app.tournament.standingsInfo.outcomes')}
-            </p>
-            <div className="mt-5 flex justify-end">
-              <Button className={primary} onClick={() => setShowInfo(false)}>
-                {i18n.t('app.tournament.standingsInfo.close')}
-              </Button>
-            </div>
-          </Modal>
-        )}
         {tournament && <WinnersPhoto tournament={tournament} />}
         {rows.length > 0 && (
           <StandingsPodium
@@ -102,10 +64,11 @@ export function Standings() {
           rows={rows}
           tracksKills={tracksKills}
           tracksFirstBlood={tracksFirstBlood}
+          tieBreakers={tournament?.tieBreakers}
           movedRankIds={movedRankIds}
         />
       </section>
-      {rows.length > 0 && <StandingsHelp tracksKills={tracksKills} />}
+      {rows.length > 0 && <StandingsHelp />}
     </>
   );
 }

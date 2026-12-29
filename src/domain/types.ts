@@ -1,3 +1,4 @@
+import type { TieBreaker } from '@/domain/tieBreakers';
 import type { Bracket, RuleTag } from '@/domain/tournamentRules';
 import type { WinMethod } from '@/domain/winMethods';
 
@@ -85,7 +86,7 @@ export interface Tournament {
   companionUrl?: string;
   /** El de su evento, para cuando no tiene uno propio (`null` sin evento). Solo en las páginas públicas. */
   eventCompanionUrl?: string | null;
-  /** Registra kills y las usa como desempate. */
+  /** Registra kills, que también pueden desempatar. */
   tracksKills?: boolean;
   /** Permite marcar una sola primera sangre por mesa. */
   tracksFirstBlood?: boolean;
@@ -98,6 +99,11 @@ export interface Tournament {
    * tiene la columna.
    */
   maxBracket?: Bracket | null;
+  /**
+   * Desempate elegido, en orden (`activeTieBreakers` dice cuáles cuentan). Sin definir: la base
+   * aún no tiene la columna.
+   */
+  tieBreakers?: TieBreaker[];
   /** Etiquetas informativas (proxies, banlist, mulligan) de la página del torneo. */
   ruleTags?: RuleTag[];
   players: Player[];
@@ -128,7 +134,7 @@ export interface Standing {
   draws: number;
   winRate: number;
   opponentStrength: number;
-  /** Duración promedio (ms) de las mesas que ganó con tiempo registrado. Solo informativo. */
+  /** Duración promedio (ms) de las mesas que ganó con tiempo registrado. Desempata si el torneo lo eligió. */
   averageWinTime?: number;
 }
 

@@ -9,6 +9,7 @@ import {
 import type { Json } from '@/lib/supabase/database.types';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
+import { cleanTieBreakers } from '@/domain/tieBreakers';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 type Row = Record<string, unknown>;
@@ -59,6 +60,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
     // También sin definir mientras falte la migración del enlace.
     companionUrl: row.companion_url === undefined ? undefined : String(row.companion_url),
     ruleTags: Array.isArray(row.rule_tags) ? cleanRuleTags(row.rule_tags) : undefined,
+    tieBreakers: Array.isArray(row.tie_breakers) ? cleanTieBreakers(row.tie_breakers) : undefined,
     createdAt: String(row.created_at),
     ...imageUrls(db, row.image_path, (row.event as Row | null)?.image_path, row.winners_image_path),
     players: asArray(row.players).map((p) => ({
@@ -114,10 +116,11 @@ const winMethodColumns = (t: Tournament) =>
     ? {}
     : { tracks_win_method: t.tracksWinMethod, win_methods: enabledWinMethods(t.winMethods) };
 
-/** Bracket y etiquetas: se envían solo si el torneo ya los conoce (ver winMethodColumns). */
+/** Bracket, etiquetas y desempate: se envían solo si el torneo ya los conoce (ver winMethodColumns). */
 const tournamentRuleColumns = (t: Tournament) => ({
   ...(t.maxBracket === undefined ? {} : { max_bracket: t.maxBracket }),
   ...(t.ruleTags === undefined ? {} : { rule_tags: cleanRuleTags(t.ruleTags) }),
+  ...(t.tieBreakers === undefined ? {} : { tie_breakers: cleanTieBreakers(t.tieBreakers) }),
 });
 
 /** Enlace de Companion: se envía solo si el torneo ya lo conoce (ver winMethodColumns). */

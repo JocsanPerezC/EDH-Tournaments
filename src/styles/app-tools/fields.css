@@ -29,20 +29,20 @@
   font-weight: 600;
   line-height: 1.35;
 }
-/* Quién ve algo (VisibilityChoice): las opciones en una sola fila. */
-.visibility-choice {
+/* Dos o tres opciones a la vista (SegmentedChoice), en una sola fila. */
+.segmented-choice {
   min-width: 0;
   margin: 0;
   border: 0;
   padding: 0;
 }
-.visibility-choice legend {
+.segmented-choice legend {
   padding: 0;
   color: var(--foreground);
   font-size: var(--app-text-md);
   font-weight: 600;
 }
-.visibility-choice__options {
+.segmented-choice__options {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -53,7 +53,7 @@
   padding: 0.2rem;
   background: var(--paper);
 }
-.visibility-choice__options label {
+.segmented-choice__options label {
   display: flex;
   min-height: 2.15rem;
   align-items: center;
@@ -67,33 +67,33 @@
   font-weight: 600;
   line-height: 1.15;
 }
-.visibility-choice__options label:hover {
+.segmented-choice__options label:hover {
   background: var(--secondary);
 }
-.visibility-choice__options label.is-selected {
+.segmented-choice__options label.is-selected {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-.visibility-choice__options svg {
+.segmented-choice__options svg {
   flex: none;
 }
 /* Tres opciones en un celular angosto: sin íconos, para que ninguna palabra se parta. */
 @media (max-width: 360px) {
-  .visibility-choice__options label:first-child:nth-last-child(3),
-  .visibility-choice__options label:first-child:nth-last-child(3) ~ label {
+  .segmented-choice__options label:first-child:nth-last-child(3),
+  .segmented-choice__options label:first-child:nth-last-child(3) ~ label {
     padding-inline: 0;
     text-align: center;
   }
-  .visibility-choice__options label:first-child:nth-last-child(3) svg,
-  .visibility-choice__options label:first-child:nth-last-child(3) ~ label svg {
+  .segmented-choice__options label:first-child:nth-last-child(3) svg,
+  .segmented-choice__options label:first-child:nth-last-child(3) ~ label svg {
     display: none;
   }
 }
-.visibility-choice__options label:has(input:focus-visible) {
+.segmented-choice__options label:has(input:focus-visible) {
   outline: 3px solid rgba(61, 90, 251, 0.28);
   outline-offset: 1px;
 }
-.visibility-choice:disabled label {
+.segmented-choice:disabled label {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -114,15 +114,22 @@
   display: grid;
   gap: 1rem;
 }
-.new-tournament-form__details {
-  grid-template-columns: 1fr;
-}
 .new-tournament-form__details > label,
-.size-fields__stepper > label,
+.size-fields__stepper > label {
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
 .new-tournament-form__section h2 {
   color: var(--foreground);
-  font-size: 0.9rem;
+  font-size: var(--app-title-sm);
   font-weight: 700;
+}
+/* Como en el formulario de eventos: 16 px, para que el celular no acerque la pantalla al escribir. */
+:is(.new-tournament-form, .settings-desk) .app-field {
+  min-height: 2.7rem;
+  font-size: var(--app-title-sm);
+  font-weight: 400;
 }
 .new-tournament-form__section {
   padding-top: 1.35rem;
@@ -139,7 +146,6 @@
   line-height: 1.45;
 }
 .size-fields__steppers {
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   margin-top: 0.75rem;
 }
 .size-fields__stepper > label {
@@ -182,9 +188,6 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(61, 90, 251, 0.14);
 }
-.size-fields {
-  max-width: 40rem;
-}
 .size-fields__footer {
   display: flex;
   flex-wrap: wrap;
@@ -225,7 +228,6 @@
 }
 .new-tournament-form__switches {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 1rem;
 }
@@ -300,9 +302,6 @@
   }
 }
 @media (max-width: 620px) {
-  .new-tournament-form__switches {
-    grid-template-columns: 1fr;
-  }
   .new-tournament-form__actions .app-button {
     min-height: 2.75rem;
     flex: 1 1 0;

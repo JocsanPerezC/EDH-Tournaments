@@ -73,7 +73,7 @@ export const eventFields = {
   venue: 'Store or venue',
   address: 'Address (optional)',
   useHere: 'Use my location',
-  tournament: 'Tournament rules',
+  tournament: 'Each tournament',
   create: 'Create event',
   until: {
     forever: 'Indefinite',

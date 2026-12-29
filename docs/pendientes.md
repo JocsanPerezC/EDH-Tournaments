@@ -16,6 +16,7 @@
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
 - [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
 - [x] Reglas de la casa: etiquetas para kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).
+- [x] Desempate a elección por torneo y por evento: kills, fuerza de oponentes, tiempo de victoria y primera sangre, en el orden que se quiera (ver `docs/decisions/0021-orden-de-desempate.md`).
 - [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
 - [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.

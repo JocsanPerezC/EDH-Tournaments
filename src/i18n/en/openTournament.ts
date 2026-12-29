@@ -72,10 +72,7 @@ export const openTournament = {
     playerActivated: 'Player activated.',
     results: 'Results',
     opponentStrength: 'Opponent strength',
-    opponentHelp:
-      'Average total points of the people you played against. It is the last tiebreaker, after wins, draws, losses, win rate and kills.',
-    opponentHelpWithoutKills:
-      'Average total points of the people you played against. It is the last tiebreaker, after wins, draws, losses, and win rate.',
+    opponentHelp: 'Average total points of the people you played against.',
     image: 'Tournament photo (optional)',
     imageEventHelp: 'If you don’t choose one, the event image is used.',
     imageSaved: 'Photo saved.',
@@ -104,8 +101,7 @@ export const openTournament = {
     finishHelp:
       'Finishing locks edits. It can be reopened after confirmation. If you do not finish it, it closes automatically 24 hours after the last planned round ends.',
     averageWinTime: 'Avg. win',
-    averageWinTimeHelp:
-      'Average time of the tables this player won, from the start of the round. For information only: it does not change the position.',
+    averageWinTimeHelp: 'Average time of the tables this player won, from the start of the round.',
     finishedIn: 'Finished at {{time}}',
     record: 'Record',
     recordHelp: 'Wins, losses and draws, in that order.',
@@ -253,6 +249,8 @@ export const openTournament = {
       winRate: 'Better win rate: (wins + draws × 0.5) ÷ games with a result.',
       kills: 'More kills.',
       opponents: 'Higher average points of the opponents faced.',
+      time: 'Lower average time at the tables they won.',
+      firstBlood: 'More first bloods.',
       shared: 'If two people are tied on everything, they share the place.',
       outcomes:
         'Wins, draws, and losses only count at tables where everyone has a result selected.',

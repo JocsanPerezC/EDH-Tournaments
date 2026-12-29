@@ -3,6 +3,7 @@ import { ChevronDown, Info } from 'lucide-react';
 import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { ParticipantName } from '@/components/player/PlayerLink';
 import { Avatar } from '@/components/ui/Avatar';
+import { activeTieBreakers, isTracked, TIE_BREAKERS, type TieBreaker } from '@/domain/tieBreakers';
 import { formatDuration } from '@/domain/timing';
 import type { Standing } from '@/domain/types';
 import i18n from '@/i18n';
@@ -52,14 +53,33 @@ function Heading({ label, help }: { label: string; help?: string }) {
 const percent = (value: number) => `${Math.round(value)}%`;
 const record = (row: Standing) => `${row.wins}-${row.losses}-${row.draws}`;
 
+const tieValues: Record<TieBreaker, (row: Standing) => string> = {
+  kills: (row) => String(row.kills),
+  opponents: (row) => row.opponentStrength.toFixed(1),
+  time: (row) => (row.averageWinTime === undefined ? '—' : formatDuration(row.averageWinTime)),
+  firstBlood: (row) => String(row.firstBloods),
+};
+const tieLabels = {
+  kills: 'app.common.kills',
+  opponents: 'app.tournament.opponentStrength',
+  time: 'app.tournament.averageWinTime',
+  firstBlood: 'app.common.firstBlood',
+} as const;
+const tieHelps = {
+  opponents: 'app.tournament.opponentHelp',
+  time: 'app.tournament.averageWinTimeHelp',
+} as const;
+
 /**
- * Tabla de clasificación de la app y de la vista pública. En celular quedan puesto, jugador y
+ * Tabla de clasificación de la app y de la vista pública. Las columnas que desempatan van en el
+ * orden elegido y las que solo informan, después. En celular quedan puesto, jugador y
  * puntos; el resto se abre por jugador.
  */
 export function StandingsTable({
   rows,
   tracksKills,
   tracksFirstBlood,
+  tieBreakers,
   movedRankIds = [],
   youId,
   className = '',
@@ -67,6 +87,8 @@ export function StandingsTable({
   rows: Standing[];
   tracksKills: boolean;
   tracksFirstBlood: boolean;
+  /** Desempate del torneo o del evento; sin él, el orden de siempre. */
+  tieBreakers?: readonly TieBreaker[];
   movedRankIds?: string[];
   /** Jugador con sesión: su fila se marca con "Tú". */
   youId?: string;
@@ -74,27 +96,27 @@ export function StandingsTable({
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const baseId = useId();
-  const opponentHelp = i18n.t(
-    tracksKills ? 'app.tournament.opponentHelp' : 'app.tournament.opponentHelpWithoutKills',
-  );
+  const rules = { tracksKills, tracksFirstBlood, tieBreakers };
+  const used = activeTieBreakers(rules);
+  const tieColumns = [
+    ...used,
+    ...TIE_BREAKERS.filter((item) => isTracked(item, rules) && !used.includes(item)),
+  ];
   // Columnas que en celular pasan al detalle de cada jugador. El récord ya va junto al nombre.
-  const extras = (row: Standing) =>
-    [
-      [i18n.t('app.common.winRate'), percent(row.winRate)],
-      tracksKills ? [i18n.t('app.common.kills'), String(row.kills)] : undefined,
-      tracksFirstBlood ? [i18n.t('app.common.firstBlood'), String(row.firstBloods)] : undefined,
-      [i18n.t('app.tournament.opponentStrength'), row.opponentStrength.toFixed(1)],
-      [
-        i18n.t('app.tournament.averageWinTime'),
-        row.averageWinTime !== undefined ? formatDuration(row.averageWinTime) : '—',
-      ],
-      [i18n.t('app.tournament.rounds'), String(row.roundsPlayed)],
-    ].filter((item): item is [string, string] => Boolean(item));
-  // #, jugador, puntos, récord, win rate, fuerza, victoria prom., rondas y el botón de detalle.
-  const columnCount = 9 + (tracksKills ? 1 : 0) + (tracksFirstBlood ? 1 : 0);
-  const extra = (content: ReactNode) => <td className="standings-table__extra">{content}</td>;
-  const extraHead = (content: ReactNode) => (
-    <th className="standings-table__extra" scope="col">
+  const extras = (row: Standing) => [
+    [i18n.t('app.common.winRate'), percent(row.winRate)],
+    ...tieColumns.map((item) => [i18n.t(tieLabels[item]), tieValues[item](row)]),
+    [i18n.t('app.tournament.rounds'), String(row.roundsPlayed)],
+  ];
+  // #, jugador, puntos, récord, win rate, rondas y el botón de detalle, más las de desempate.
+  const columnCount = 7 + tieColumns.length;
+  const extra = (content: ReactNode, key?: string) => (
+    <td key={key} className="standings-table__extra">
+      {content}
+    </td>
+  );
+  const extraHead = (content: ReactNode, key?: string) => (
+    <th key={key} className="standings-table__extra" scope="col">
       {content}
     </th>
   );
@@ -118,16 +140,16 @@ export function StandingsTable({
                 help={i18n.t('app.common.winRateHelp')}
               />,
             )}
-            {tracksKills && extraHead(i18n.t('app.common.kills'))}
-            {tracksFirstBlood && extraHead(i18n.t('app.common.firstBlood'))}
-            {extraHead(
-              <Heading label={i18n.t('app.tournament.opponentStrength')} help={opponentHelp} />,
-            )}
-            {extraHead(
-              <Heading
-                label={i18n.t('app.tournament.averageWinTime')}
-                help={i18n.t('app.tournament.averageWinTimeHelp')}
-              />,
+            {tieColumns.map((item) =>
+              extraHead(
+                <Heading
+                  label={i18n.t(tieLabels[item])}
+                  help={
+                    item === 'opponents' || item === 'time' ? i18n.t(tieHelps[item]) : undefined
+                  }
+                />,
+                item,
+              ),
             )}
             {extraHead(i18n.t('app.tournament.rounds'))}
             <th scope="col" className="standings-table__toggle">
@@ -179,12 +201,7 @@ export function StandingsTable({
                   </td>
                   {extra(record(row))}
                   {extra(percent(row.winRate))}
-                  {tracksKills && extra(row.kills)}
-                  {tracksFirstBlood && extra(row.firstBloods)}
-                  {extra(row.opponentStrength.toFixed(1))}
-                  {extra(
-                    row.averageWinTime !== undefined ? formatDuration(row.averageWinTime) : '—',
-                  )}
+                  {tieColumns.map((item) => extra(tieValues[item](row), item))}
                   {extra(row.roundsPlayed)}
                   <td className="standings-table__toggle">
                     <button

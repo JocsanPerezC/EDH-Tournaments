@@ -45,7 +45,10 @@ export function EventBoard({
   const dates = upcomingDates(event, limit + 1 + event.activeDates.length).filter(
     (d) => !event.activeDates.includes(d),
   );
-  const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
+  const results = useMemo(
+    () => eventStandings(event.tournaments, event.tieBreakers),
+    [event.tournaments, event.tieBreakers],
+  );
   const progress = useProgress(event);
   const link = eventLink(event);
   const openTab = (key: string) => {

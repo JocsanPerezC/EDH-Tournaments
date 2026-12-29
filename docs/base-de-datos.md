@@ -57,6 +57,8 @@ Todas tienen RLS activada.
 
 En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la publica en Explorar y en la página de su sede; `listed` nace en `false` y las jornadas de un evento no la usan.
 
+`tie_breakers`, en `tournaments` y en `events`, es el orden de los desempates después de puntos, récord y win rate (`kills`, `opponents`, `time`, `firstBlood`); una jornada nace con el de su evento ([decisión 0021](decisions/0021-orden-de-desempate.md)).
+
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
 `hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
@@ -109,7 +111,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | Errores               | `report_app_error` (anon)                                                                                                                                                                                               |
 | Comentarios           | `send_feedback` (anon)                                                                                                                                                                                                  |
 
-Lo interno de eventos (calendario, resúmenes, auditoría) vive en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
+Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los desempates (`tie_key`, `table_milliseconds`) viven en el esquema `event_internal`, fuera de la API. `account_id_for_email` solo la usa la Edge Function.
 
 ### Edge Function `admin-users`
 

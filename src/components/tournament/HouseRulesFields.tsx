@@ -1,7 +1,10 @@
-import { useId } from 'react';
-import { Check, Droplets, Swords, Trophy, type LucideIcon } from 'lucide-react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { Check, CircleOff, Droplets, Swords, Trophy, X, type LucideIcon } from 'lucide-react';
 import { WIN_METHODS, type WinMethod } from '@/domain/winMethods';
 import { BRACKETS, RULE_TAGS, type Bracket, type RuleTag } from '@/domain/tournamentRules';
+import { SegmentedChoice } from '@/components/ui/SegmentedChoice';
+import { TieBreakerField } from '@/components/tournament/TieBreakerField';
+import type { TieBreaker } from '@/domain/tieBreakers';
 import { winMethodIcons } from '@/components/tournament/winMethodIcons';
 import { ruleTagIcons } from '@/components/tournament/ruleTagIcons';
 import i18n from '@/i18n';
@@ -11,6 +14,7 @@ export type HouseRules = {
   tracksFirstBlood: boolean;
   tracksWinMethod: boolean;
   winMethods: WinMethod[];
+  tieBreakers: TieBreaker[];
   /** Informativas: se muestran en la página del torneo. `null`: sin límite de bracket. */
   maxBracket: Bracket | null;
   ruleTags: RuleTag[];
@@ -43,23 +47,51 @@ function RuleChip({
   );
 }
 
+/** Lo que un torneo anterior puede anotar sin desempatar por ello. */
+const recordable = {
+  kills: { icon: Swords, label: 'app.common.kills', rule: 'tracksKills' },
+  firstBlood: { icon: Droplets, label: 'app.common.firstBlood', rule: 'tracksFirstBlood' },
+} as const;
+type Recordable = keyof typeof recordable;
+
 /**
- * Reglas de la casa como etiquetas: lo que se anota en cada mesa además de los puntos y, debajo,
- * las informativas de la página del torneo. Lo usan nuevo torneo, configuración, eventos y el
- * modo prueba.
+ * Reglas de la casa: con qué se desempata, qué más se anota y, debajo, las informativas de la
+ * página del torneo. Kills y primera sangre se anotan al agregarlas al desempate; la forma de
+ * victoria va aparte porque solo se anota. Lo usan nuevo torneo, configuración,
+ * eventos y el modo prueba.
  */
 export function HouseRulesFields({
   value,
   onChange,
   showTournamentRules = true,
+  tieBreakersLocked,
+  tieBreakersNote,
 }: {
   value: HouseRules;
   onChange: (next: HouseRules) => void;
   /** Sin página pública (modo prueba), el bracket y las etiquetas no tienen dónde verse. */
   showTournamentRules?: boolean;
+  /** Por qué ya no se puede cambiar el desempate. */
+  tieBreakersLocked?: string;
+  tieBreakersNote?: string;
 }) {
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const nextFocus = useRef<string>(undefined);
   const set = (patch: Partial<HouseRules>) => onChange({ ...value, ...patch });
+  const recorded = (Object.keys(recordable) as Recordable[]).filter(
+    (item) => value[recordable[item].rule] && !value.tieBreakers.includes(item),
+  );
+  const stopRecording = (item: Recordable) => {
+    nextFocus.current = `add-${item}`;
+    set({ [recordable[item].rule]: false });
+  };
+  // La fila quitada desaparece: el foco pasa al botón que la agrega al desempate.
+  useLayoutEffect(() => {
+    if (nextFocus.current)
+      root.current?.querySelector<HTMLElement>(`[data-focus="${nextFocus.current}"]`)?.focus();
+    nextFocus.current = undefined;
+  });
 
   // Siempre queda al menos una forma: sin ninguna, la regla no tendría sentido.
   const toggleMethod = (method: WinMethod, on: boolean) => {
@@ -74,30 +106,66 @@ export function HouseRulesFields({
     });
 
   return (
-    <div className="house-rules">
-      <fieldset>
-        <legend>{i18n.t('app.houseRules.record')}</legend>
-        <div className="win-method-chips">
-          <RuleChip
-            icon={Swords}
-            label={i18n.t('app.common.kills')}
-            checked={value.tracksKills}
-            onChange={(tracksKills) => set({ tracksKills })}
-          />
-          <RuleChip
-            icon={Droplets}
-            label={i18n.t('app.common.firstBlood')}
-            checked={value.tracksFirstBlood}
-            onChange={(tracksFirstBlood) => set({ tracksFirstBlood })}
-          />
-          <RuleChip
-            icon={Trophy}
-            label={i18n.t('app.winMethods.title')}
-            checked={value.tracksWinMethod}
-            onChange={(tracksWinMethod) => set({ tracksWinMethod })}
-          />
-        </div>
-      </fieldset>
+    <div className="house-rules" ref={root}>
+      <TieBreakerField
+        value={value.tieBreakers}
+        tracksKills={value.tracksKills}
+        tracksFirstBlood={value.tracksFirstBlood}
+        locked={tieBreakersLocked}
+        note={tieBreakersNote}
+        onChange={(tieBreakers, change) =>
+          set({
+            tieBreakers,
+            ...(change?.item === 'kills' && { tracksKills: change.used }),
+            ...(change?.item === 'firstBlood' && { tracksFirstBlood: change.used }),
+          })
+        }
+      />
+      {recorded.length > 0 && (
+        <fieldset className="tie-breakers">
+          <legend>{i18n.t('app.houseRules.record')}</legend>
+          <ul>
+            {recorded.map((item) => {
+              const { icon: Icon, label } = recordable[item];
+              const remove = i18n.t('app.tieBreakers.remove', {
+                name: i18n.t(label).toLocaleLowerCase(i18n.language),
+              });
+              return (
+                <li key={item}>
+                  <Icon aria-hidden />
+                  <span>
+                    <strong>{i18n.t(label)}</strong>
+                    <small>{i18n.t('app.houseRules.recordOnly')}</small>
+                  </span>
+                  <span className="tie-breakers__actions">
+                    <button
+                      type="button"
+                      className="is-danger"
+                      aria-label={remove}
+                      title={remove}
+                      onClick={() => stopRecording(item)}
+                    >
+                      <X aria-hidden />
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      )}
+      <SegmentedChoice
+        legend={i18n.t('app.winMethods.title')}
+        options={[
+          { value: 'off', label: i18n.t('app.houseRules.winMethodOff'), icon: CircleOff },
+          { value: 'on', label: i18n.t('app.houseRules.winMethodOn'), icon: Trophy },
+        ]}
+        value={value.tracksWinMethod ? 'on' : 'off'}
+        hint={i18n.t(
+          `app.houseRules.${value.tracksWinMethod ? 'winMethodOnHint' : 'winMethodOffHint'}`,
+        )}
+        onChange={(next) => set({ tracksWinMethod: next === 'on' })}
+      />
       {value.tracksWinMethod && (
         <fieldset className="house-rules__detail">
           <legend>{i18n.t('app.winMethods.options')}</legend>

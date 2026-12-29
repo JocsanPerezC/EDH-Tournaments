@@ -26,22 +26,33 @@
 }
 .settings-desk__section h3,
 .settings-desk__closing h3,
-.settings-desk__rules legend {
+.settings-desk__rules > legend {
   padding: 0;
   color: var(--foreground);
-  font-size: 0.9rem;
+  font-size: var(--app-title-sm);
   font-weight: 700;
+}
+/* Flotado: así el borde de la sección pasa por encima, como en las demás. */
+.settings-desk__rules > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.65rem;
+}
+.settings-desk__rules > .house-rules {
+  clear: both;
 }
 .settings-desk__fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1rem;
   margin-top: 0.65rem;
 }
-.settings-desk__fields label {
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-  font-weight: 700;
+.settings-desk__fields + .tournament-venue {
+  margin-block: 1rem 0;
+}
+.settings-desk__fields > label {
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 600;
 }
 .tournament-rule__copy {
   display: flex;

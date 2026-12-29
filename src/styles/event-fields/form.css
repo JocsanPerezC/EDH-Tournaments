@@ -56,13 +56,6 @@
 .event-form .app-field-error {
   display: block;
 }
-.event-form__grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-}
-/* Fecha y hora son cortas: van juntas. */
-.event-form__grid--when {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 /* Los siete días caben en una fila hasta en un celular de 320 px. */
 .event-form__days {
   display: grid;
@@ -161,4 +154,8 @@
 /* Dentro de «Más opciones» los grupos son secundarios: título más chico que las secciones. */
 .event-more > fieldset > legend {
   font-size: var(--app-title-sm);
+}
+/* El título va flotado: las reglas empiezan debajo. */
+.event-more .house-rules {
+  clear: both;
 }

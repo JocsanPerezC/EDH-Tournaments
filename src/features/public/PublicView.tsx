@@ -30,6 +30,7 @@ import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
+import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
@@ -312,7 +313,10 @@ export function PublicView() {
             (rows.length > 0 ? (
               <>
                 <section className="public-podium" aria-labelledby="public-standings-title">
-                  <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+                  <h2 id="public-standings-title">
+                    {i18n.t('app.public.standings')}
+                    <StandingsInfo rules={tournament} />
+                  </h2>
                   <WinnersPhoto tournament={tournament} />
                   <StandingsPodium
                     rows={rows}
@@ -323,11 +327,12 @@ export function PublicView() {
                     rows={rows}
                     tracksKills={tracksKills}
                     tracksFirstBlood={tracksFirstBlood}
+                    tieBreakers={tournament.tieBreakers}
                     youId={youId}
                     className="public-podium__standings"
                   />
                 </section>
-                <StandingsHelp tracksKills={tracksKills} />
+                <StandingsHelp />
               </>
             ) : (
               <section className="app-empty-state">

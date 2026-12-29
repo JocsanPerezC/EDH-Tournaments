@@ -21,6 +21,8 @@ import {
   type TournamentSize,
 } from '@/components/tournament/TournamentSizeFields';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
+import { hasStarted } from '@/domain/events';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 import { Current } from '@/features/tournaments/currentTournament';
@@ -50,6 +52,7 @@ export function Settings() {
     tracksFirstBlood: tournament.tracksFirstBlood === true,
     tracksWinMethod: tournament.tracksWinMethod === true,
     winMethods: enabledWinMethods(tournament.winMethods),
+    tieBreakers: cleanTieBreakers(tournament.tieBreakers),
     maxBracket: isBracket(tournament.maxBracket) ? tournament.maxBracket : null,
     ruleTags: cleanRuleTags(tournament.ruleTags),
   });
@@ -98,6 +101,9 @@ export function Settings() {
       tournament.maxBracket !== undefined ||
       tournament.ruleTags !== undefined
         ? { maxBracket: rules.maxBracket, ruleTags: rules.ruleTags }
+        : {}),
+      ...(!isDefaultTieBreakers(rules.tieBreakers) || tournament.tieBreakers !== undefined
+        ? { tieBreakers: rules.tieBreakers }
         : {}),
       ...(companionUrl || tournament.companionUrl !== undefined ? { companionUrl } : {}),
       isPublic: tournament.eventId ? tournament.isPublic : true,
@@ -173,8 +179,14 @@ export function Settings() {
             />
           </section>
           <fieldset className="settings-desk__rules" disabled={tournament.status === 'finalizado'}>
-            <legend className="sr-only">{i18n.t('app.createTournament.gameRules')}</legend>
-            <HouseRulesFields value={rules} onChange={setRules} />
+            <legend>{i18n.t('app.createTournament.gameRules')}</legend>
+            <HouseRulesFields
+              value={rules}
+              onChange={setRules}
+              tieBreakersLocked={
+                hasStarted(tournament) ? i18n.t('app.tieBreakers.locked') : undefined
+              }
+            />
           </fieldset>
           <div className="settings-desk__actions">
             <Button disabled={tournament.status === 'finalizado'} className={primary}>

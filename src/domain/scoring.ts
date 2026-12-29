@@ -1,3 +1,4 @@
+import { activeTieBreakers, DEFAULT_TIE_BREAKERS, type TieBreaker } from '@/domain/tieBreakers';
 import { podDuration } from '@/domain/timing';
 import type { Pod, Standing, Tournament } from '@/domain/types';
 
@@ -89,7 +90,8 @@ export function standings(tournament: Tournament): Standing[] {
     const decidedRounds = row.wins + row.losses + row.draws;
     row.winRate = decidedRounds ? ((row.wins + row.draws * 0.5) / decidedRounds) * 100 : 0;
   }
-  const compare = (a: RankedValues, b: RankedValues) => compareStandings(a, b, tracksKills);
+  const tieBreakers = activeTieBreakers(tournament);
+  const compare = (a: RankedValues, b: RankedValues) => compareStandings(a, b, tieBreakers);
   rows.sort((a, b) => compare(a, b) || a.player.tieBreaker - b.player.tieBreaker);
   // Quien empata en todos los criterios comparte el puesto (1, 2, 2, 4).
   const ranked: Standing[] = [];
@@ -105,23 +107,48 @@ export function standings(tournament: Tournament): Standing[] {
 
 type RankedValues = Pick<
   Standing,
-  'points' | 'wins' | 'draws' | 'losses' | 'winRate' | 'kills' | 'opponentStrength'
+  | 'points'
+  | 'wins'
+  | 'draws'
+  | 'losses'
+  | 'winRate'
+  | 'kills'
+  | 'opponentStrength'
+  | 'averageWinTime'
+  | 'firstBloods'
 >;
 
+/** Segundos enteros, como se muestran. Quien no ganó ninguna mesa con tiempo queda de último. */
+const winSeconds = ({ averageWinTime }: RankedValues) =>
+  averageWinTime === undefined ? Number.MAX_SAFE_INTEGER : Math.floor(averageWinTime / 1000);
+
+/** Cada criterio: negativo si `a` va antes que `b`. */
+const tieBreakerOrder: Record<TieBreaker, (a: RankedValues, b: RankedValues) => number> = {
+  kills: (a, b) => b.kills - a.kills,
+  opponents: (a, b) => {
+    const strength = b.opponentStrength - a.opponentStrength;
+    return Math.abs(strength) < 1e-9 ? 0 : strength;
+  },
+  time: (a, b) => winSeconds(a) - winSeconds(b),
+  firstBlood: (a, b) => b.firstBloods - a.firstBloods,
+};
+
 /**
- * Criterios de la clasificación, en orden: puntos, victorias, empates, menos derrotas,
- * win rate, kills y promedio de puntos de los rivales. Devuelve 0 si empatan en todo.
- * Las funciones de estadísticas de Supabase replican este mismo orden.
+ * Criterios de la clasificación, en orden: puntos, victorias, empates, menos derrotas, win rate y
+ * los desempates que eligió el torneo. Devuelve 0 si empatan en todo. Las funciones de estadísticas
+ * de Supabase replican este mismo orden con `event_internal.tie_key`.
  */
-export function compareStandings(a: RankedValues, b: RankedValues, tracksKills = true) {
-  const strength = b.opponentStrength - a.opponentStrength;
+export function compareStandings(
+  a: RankedValues,
+  b: RankedValues,
+  tieBreakers: readonly TieBreaker[] = DEFAULT_TIE_BREAKERS,
+) {
   return (
     b.points - a.points ||
     b.wins - a.wins ||
     b.draws - a.draws ||
     a.losses - b.losses ||
     b.winRate - a.winRate ||
-    (tracksKills ? b.kills - a.kills : 0) ||
-    (Math.abs(strength) < 1e-9 ? 0 : strength)
+    tieBreakers.reduce((order, item) => order || tieBreakerOrder[item](a, b), 0)
   );
 }

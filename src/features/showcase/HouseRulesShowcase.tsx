@@ -31,6 +31,7 @@ export function HouseRulesSection() {
     tracksFirstBlood: true,
     tracksWinMethod: true,
     winMethods: [...WIN_METHODS],
+    tieBreakers: ['time', 'kills'],
     maxBracket: 3,
     ruleTags: ['banlist', 'mulligan'],
   });

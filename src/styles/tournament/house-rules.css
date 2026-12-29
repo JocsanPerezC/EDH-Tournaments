@@ -89,6 +89,134 @@
 .rule-chip.is-selected svg {
   color: var(--accent);
 }
+/* Orden de desempate: lo fijo arriba y una fila por criterio, con sus flechas. */
+.house-rules .segmented-choice__options {
+  clear: both;
+  margin-top: 0;
+}
+/* Las formas de victoria van pegadas a su selector. */
+.house-rules .segmented-choice + .house-rules__detail {
+  margin-top: -0.55rem;
+}
+.tie-breakers :is(ol, ul) {
+  display: grid;
+  clear: both;
+  gap: 0.45rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tie-breakers ul {
+  margin-top: 0;
+}
+.tie-breakers li,
+.tie-breakers .tie-breakers__fixed {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.4rem 0.75rem;
+}
+.tie-breakers li {
+  border: 1.5px solid var(--border-strong);
+  padding-right: 0.3rem;
+  background: var(--paper);
+}
+.tie-breakers .tie-breakers__fixed {
+  clear: both;
+  margin: 0;
+  background: var(--secondary);
+}
+.tie-breakers li > svg,
+.tie-breakers__fixed svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  color: var(--accent);
+}
+.tie-breakers__fixed svg {
+  color: var(--muted-foreground);
+}
+.tie-breakers li > b {
+  width: 0.7rem;
+  flex: none;
+  color: var(--accent);
+  font-size: var(--app-title-sm);
+}
+.tie-breakers strong {
+  display: block;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  line-height: 1.2;
+}
+.tie-breakers small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.tie-breakers__actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+.tie-breakers__actions button {
+  display: grid;
+  width: 2.4rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.tie-breakers__actions button:hover {
+  background: var(--secondary);
+}
+.tie-breakers__actions button.is-danger {
+  color: var(--danger-text);
+}
+.tie-breakers__actions button[aria-disabled='true'] {
+  background: transparent;
+  color: var(--border-strong);
+  cursor: default;
+}
+.tie-breakers__actions button:focus-visible,
+.tie-breakers__add:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.tie-breakers__actions svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* En un celular angosto el nombre va antes que el ícono: así no se parte en varias líneas. */
+@media (max-width: 400px) {
+  .tie-breakers li:has(button) {
+    gap: 0.4rem;
+    padding-inline: 0.6rem 0.2rem;
+  }
+  .tie-breakers ol li:has(button) > svg {
+    display: none;
+  }
+  .tie-breakers__actions button {
+    width: 2.2rem;
+  }
+}
+.tie-breakers .win-method-chips {
+  margin-top: 0.6rem;
+}
+.tie-breakers__add {
+  border-style: dashed;
+}
+.tie-breakers__add svg {
+  color: var(--accent);
+}
+fieldset:disabled .tie-breakers__actions,
+fieldset:disabled .tie-breakers .win-method-chips {
+  display: none;
+}
 .win-method-field {
   min-width: 0;
   margin: 0.9rem 0 0;

@@ -3,6 +3,7 @@ import { FormatSelect } from '@/components/tournament/FormatSelect';
 import { HouseRulesFields } from '@/components/tournament/HouseRulesFields';
 import { TournamentSizeFields } from '@/components/tournament/TournamentSizeFields';
 import { editionName } from '@/domain/events';
+import { cleanTieBreakers } from '@/domain/tieBreakers';
 import type { EventDraftErrors } from '@/features/events/eventDraftErrors';
 import type { EventFormTools } from '@/features/events/eventFormTools';
 import { MoreOptions } from '@/components/ui/MoreOptions';
@@ -144,16 +145,21 @@ export function EventMoreOptions({
             })
           }
         />
+      </fieldset>
+      <fieldset disabled={busy}>
+        <legend>{t('app.createTournament.gameRules')}</legend>
         <HouseRulesFields
           value={{
             tracksKills,
             tracksFirstBlood,
             tracksWinMethod,
             winMethods,
+            tieBreakers: cleanTieBreakers(draft.tieBreakers),
             maxBracket,
             ruleTags,
           }}
           onChange={patch}
+          tieBreakersNote={draft.id && t('app.tieBreakers.eventNote')}
         />
       </fieldset>
     </MoreOptions>

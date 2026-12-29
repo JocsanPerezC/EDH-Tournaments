@@ -273,6 +273,7 @@ export type Database = {
           starts_on: string;
           status: string;
           target: number | null;
+          tie_breakers: string[];
           time_zone: string;
           tracks_first_blood: boolean;
           tracks_kills: boolean;
@@ -306,6 +307,7 @@ export type Database = {
           starts_on: string;
           status: string;
           target?: number | null;
+          tie_breakers: string[];
           time_zone: string;
           tracks_first_blood: boolean;
           tracks_kills: boolean;
@@ -338,6 +340,7 @@ export type Database = {
           starts_on?: string;
           status?: string;
           target?: number | null;
+          tie_breakers?: string[];
           time_zone?: string;
           tracks_first_blood?: boolean;
           tracks_kills?: boolean;
@@ -876,6 +879,7 @@ export type Database = {
           public_slug: string;
           rule_tags: string[];
           status: Database['public']['Enums']['tournament_status'];
+          tie_breakers: string[];
           tracks_first_blood: boolean;
           tracks_kills: boolean;
           tracks_win_method: boolean;
@@ -906,6 +910,7 @@ export type Database = {
           public_slug?: string;
           rule_tags?: string[];
           status?: Database['public']['Enums']['tournament_status'];
+          tie_breakers?: string[];
           tracks_first_blood?: boolean;
           tracks_kills?: boolean;
           tracks_win_method?: boolean;
@@ -935,6 +940,7 @@ export type Database = {
           public_slug?: string;
           rule_tags?: string[];
           status?: Database['public']['Enums']['tournament_status'];
+          tie_breakers?: string[];
           tracks_first_blood?: boolean;
           tracks_kills?: boolean;
           tracks_win_method?: boolean;

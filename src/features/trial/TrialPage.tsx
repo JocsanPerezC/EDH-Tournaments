@@ -14,6 +14,7 @@ import { pairingErrorMessage } from '@/state/tournamentMessages';
 import { podSaveError, preparePodForSave } from '@/domain/podSave';
 import { standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
+import { NEW_TIE_BREAKERS } from '@/domain/tieBreakers';
 import { WIN_METHODS } from '@/domain/winMethods';
 
 type TrialTab = 'overview' | 'players' | 'rounds' | 'standings' | 'statistics' | 'settings';
@@ -30,6 +31,7 @@ export function TrialPage() {
     tracksFirstBlood: false,
     tracksWinMethod: false,
     winMethods: [...WIN_METHODS],
+    tieBreakers: [...NEW_TIE_BREAKERS],
     maxBracket: null,
     ruleTags: [],
   });
@@ -80,6 +82,7 @@ export function TrialPage() {
       tracksFirstBlood: rules.tracksFirstBlood,
       tracksWinMethod: rules.tracksWinMethod,
       winMethods: rules.winMethods,
+      tieBreakers: rules.tieBreakers,
       players: [],
       rounds: [],
       createdAt: new Date().toISOString(),
