@@ -93,7 +93,6 @@ export const showcase = {
     partial: 'Partial',
     complete: 'Complete',
     editable: 'Editable',
-    trialDuplicate: 'Trial mode uses its own round editor instead of PodCard and OutcomeButtons.',
     openQr: 'Open QR modal (no camera)',
     statistics: 'Statistics',
     player: 'Player: friends, profile and settings',

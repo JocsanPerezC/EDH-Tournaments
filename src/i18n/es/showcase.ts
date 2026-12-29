@@ -94,8 +94,6 @@ export const showcase = {
     partial: 'Parcial',
     complete: 'Completo',
     editable: 'Editable',
-    trialDuplicate:
-      'El modo prueba usa su propio editor de rondas en lugar de PodCard y OutcomeButtons.',
     openQr: 'Abrir modal QR (sin cámara)',
     statistics: 'Estadísticas',
     player: 'Jugador: amigos, perfil y configuración',

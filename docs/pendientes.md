@@ -19,7 +19,7 @@
 - [x] Desempate a elección por torneo y por evento: kills, fuerza de oponentes, tiempo de victoria y primera sangre, en el orden que se quiera (ver `docs/decisions/0021-orden-de-desempate.md`).
 - [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
-- [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.
+- [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria. Arranca con un torneo de ejemplo armado y muestra lo que se abre con una cuenta.
 - [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
 - [x] Perfil público por apodo (`/u/:apodo`), fase 1: opcional y privado por defecto; estadísticas, historial y comandantes de torneos públicos (ver `docs/decisions/0007-perfil-publico.md`).
 - [x] Amigos (fase 2): solicitudes por apodo, aceptar o rechazar, lista de amigos con buscador, aviso de solicitudes pendientes, ficha del jugador desde el torneo y visibilidad «Mis amigos» (ver `docs/decisions/0019-amigos.md`).

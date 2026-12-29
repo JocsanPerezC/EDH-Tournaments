@@ -13,7 +13,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
-import { RoundAction } from '@/features/tournaments/components/RoundAction';
+import { RoundAction } from '@/components/tournament/RoundAction';
 import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
 import { RoundSheetHead } from '@/features/tournaments/components/RoundSheetHead';
 import { RoundSwitcher } from '@/features/tournaments/components/RoundSwitcher';

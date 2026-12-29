@@ -85,8 +85,8 @@ export function MetricsSection() {
         </Variant>
         <Variant label="Metric · trial">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Metric label={t('landing.trial.activePlayers')} value={7} icon={Users} />
-            <Metric label={t('landing.trial.rounds')} value="2/3" />
+            <Metric label={t('landing.trial.sampleGames')} value={24} icon={Users} />
+            <Metric label={t('app.tournament.rounds')} value="2/3" />
           </div>
         </Variant>
         <Variant label="Metric · admin">

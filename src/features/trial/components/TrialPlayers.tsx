@@ -1,108 +1,134 @@
 import { useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { Pencil, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
+import { Avatar } from '@/components/ui/Avatar';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
-import { field, panel, primary } from '@/components/ui/classes';
-import type { Tournament } from '@/domain/types';
+import { field, primary } from '@/components/ui/classes';
+import type { Player, Tournament } from '@/domain/types';
+import { AccountPrompt } from '@/features/trial/components/AccountPrompt';
+import { TrialGroup } from '@/features/trial/components/TrialGroup';
+import { TRIAL_LIMITS } from '@/features/trial/trialTournament';
 
-/** Pestaña Jugadores: búsqueda y alta de varios jugadores a la vez (uno por línea). */
+/** Sección Jugadores: la misma lista de un torneo real, con los nombres que se quieran poner. */
 export function TrialPlayers({
   tournament,
-  onAddPlayers,
+  onRename,
+  onNewGroup,
 }: {
   tournament: Tournament;
-  /** Devuelve si se agregó alguno: entonces se cierra el formulario. */
-  onAddPlayers: (names: string[]) => boolean;
+  /** Devuelve el motivo si el nombre no sirve. */
+  onRename: (playerId: string, name: string) => string | undefined;
+  /** Empieza la prueba de nuevo con otras personas. */
+  onNewGroup: (names: string[]) => void;
 }) {
   const { t } = useTranslation();
-  const [adding, setAdding] = useState(false);
-  const [playerSearch, setPlayerSearch] = useState('');
-  const locked = tournament.status === 'finalizado';
-  const filteredPlayers = tournament.players.filter((player) =>
-    player.name.toLocaleLowerCase().includes(playerSearch.trim().toLocaleLowerCase()),
-  );
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [editing, setEditing] = useState<Player>();
+  const [error, setError] = useState<string>();
+  const [grouping, setGrouping] = useState(false);
+  const closeEditor = () => {
+    setEditing(undefined);
+    setError(undefined);
+  };
+  const rename = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const names = String(new FormData(form).get('names'))
-      .split('\n')
-      .map((name) => name.trim())
-      .filter(Boolean);
-    if (!onAddPlayers(names)) return;
-    form.reset();
-    setAdding(false);
+    if (!editing) return;
+    const reason = onRename(editing.id, String(new FormData(event.currentTarget).get('name')));
+    if (reason) setError(reason);
+    else closeEditor();
   };
   return (
-    <section className={panel}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="players-ledger">
+      <header>
         <div>
-          <h2 className="text-xl font-bold">{t('landing.trial.tabs.players')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('landing.trial.playerCount', {
-              count: tournament.players.length,
-              max: tournament.maxPlayers,
-            })}
-          </p>
+          <p>{t('app.tournament.activeCount', { count: tournament.players.length })}</p>
+          <h2>{t('app.tournament.players')}</h2>
         </div>
-        <button disabled={locked} onClick={() => setAdding(true)} className={primary}>
-          <Plus size={16} />
-          {t('landing.trial.addPlayers')}
-        </button>
-      </div>
-      <label className="mt-5 block">
-        <span className="sr-only">{t('app.tournament.searchPlayers')}</span>
-        <input
-          type="search"
-          value={playerSearch}
-          onChange={(event) => setPlayerSearch(event.target.value)}
-          placeholder={t('app.tournament.searchPlayers')}
-          className={`${field} mt-0 max-w-md`}
-        />
-      </label>
-      <div className="mt-4 max-h-[32rem] space-y-2 overflow-y-auto pr-1">
-        {filteredPlayers.map((player) => (
-          <div
-            key={player.id}
-            className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3"
-          >
-            <span className="font-semibold">{player.name}</span>
-            <span className="text-xs font-bold text-primary-strong">
-              {t('landing.trial.active')}
-            </span>
-          </div>
-        ))}
-        {!filteredPlayers.length && (
-          <p className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
-            {playerSearch ? t('app.tournament.noPlayersFound') : t('landing.trial.noPlayers')}
-          </p>
-        )}
-      </div>
-      {adding && (
-        <Modal
-          title={t('landing.trial.addPlayers')}
-          description={t('landing.trial.addPlayersDescription')}
-          onClose={() => setAdding(false)}
+        <Button
+          type="button"
+          className={primary}
+          aria-haspopup="dialog"
+          onClick={() => setGrouping(true)}
         >
-          <form className="space-y-4" onSubmit={submit}>
-            <textarea
-              required
-              name="names"
-              rows={7}
-              className={`${field} mt-0 resize-y`}
-              placeholder={t('landing.trial.playersPlaceholder')}
-            />
+          <Users size={16} aria-hidden />
+          {t('landing.trial.group.action')}
+        </Button>
+      </header>
+      <div className="players-ledger__sheet">
+        <div className="players-ledger__list trial-players__list">
+          {tournament.players.map((player) => (
+            <article key={player.id} className="player-slip">
+              <Avatar name={player.name} className="player-slip__avatar" />
+              <div>
+                <strong>{player.name}</strong>
+                <PlayerDeckTag deck={player.deck} />
+              </div>
+              <ActionMenu
+                label={t('app.common.optionsFor', { name: player.name })}
+                className="app-button app-button--icon app-button--quiet"
+                actions={[
+                  {
+                    label: t('app.common.edit'),
+                    icon: Pencil,
+                    onSelect: () => setEditing(player),
+                  },
+                ]}
+              />
+            </article>
+          ))}
+        </div>
+        <div className="trial-players__limit">
+          <AccountPrompt>
+            {t('landing.trial.playersLocked', { count: TRIAL_LIMITS.players })}
+          </AccountPrompt>
+        </div>
+      </div>
+      {editing && (
+        <Modal
+          title={t('app.tournament.editPlayer')}
+          description={t('app.tournament.updatePlayer')}
+          onClose={closeEditor}
+        >
+          <form className="space-y-4" noValidate onSubmit={rename}>
+            <label className="block text-sm">
+              {t('app.common.name')}
+              <input
+                autoFocus
+                name="name"
+                defaultValue={editing.name}
+                className={field}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'trial-player-error' : undefined}
+                onInput={() => setError(undefined)}
+              />
+            </label>
+            {error && (
+              <p id="trial-player-error" className="app-field-error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="flex justify-end gap-3">
-              <Button type="button" variant="outline" onClick={() => setAdding(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="app-button app-button--secondary"
+                onClick={closeEditor}
+              >
                 {t('app.common.cancel')}
               </Button>
-              <button className={primary}>
-                <Plus size={16} />
-                {t('landing.trial.addPlayers')}
-              </button>
+              <Button className={primary}>{t('app.common.save')}</Button>
             </div>
           </form>
         </Modal>
+      )}
+      {grouping && (
+        <TrialGroup
+          names={tournament.players.map((player) => player.name)}
+          onClose={() => setGrouping(false)}
+          onSubmit={onNewGroup}
+        />
       )}
     </section>
   );

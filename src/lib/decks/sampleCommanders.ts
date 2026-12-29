@@ -1,6 +1,6 @@
 import type { PlayerDeck } from '@/domain/types';
 
-/** Comandantes reales para los ejemplos de la portada y del muestrario. */
+/** Comandantes reales para los ejemplos de la portada, del modo prueba y del muestrario. */
 const deck = (commander: string, colors: string, art: string): PlayerDeck => ({
   name: commander,
   url: '',
@@ -38,4 +38,14 @@ export const yuriko = deck(
   "Yuriko, the Tiger's Shadow",
   'UB',
   'f/e/fe9be3e0-076c-4703-9750-2a6b0a178bc9.jpg?1791803568',
+);
+export const edgar = deck(
+  'Edgar Markov',
+  'WBR',
+  'a/5/a577ba08-0aa8-45be-aa83-d5078770127c.jpg?1783908078',
+);
+export const muldrotha = deck(
+  'Muldrotha, the Gravetide',
+  'UBG',
+  '7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538',
 );

@@ -1,6 +1,5 @@
 /* Herramientas internas: la misma hoja de mesa, con más densidad para trabajar. */
-.app-shell-header__actions,
-.trial-header__actions {
+.app-shell-header__actions {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -31,30 +30,6 @@
 }
 .app-shell-header__link--admin {
   color: var(--violet);
-}
-.trial-header__short-label {
-  display: none;
-}
-
-@media (max-width: 560px) {
-  .trial-header .app-shell-header__bar {
-    gap: 0.45rem;
-  }
-  .trial-header .app-shell-header__brand span {
-    display: none;
-  }
-  .trial-header__actions {
-    gap: 0.25rem;
-  }
-  .trial-header__actions > button {
-    padding-inline: 0.5rem;
-  }
-  .trial-header__full-label {
-    display: none;
-  }
-  .trial-header__short-label {
-    display: inline;
-  }
 }
 .app-button {
   display: inline-flex;

@@ -1,0 +1,445 @@
+/* Modo prueba (/trial): las piezas del torneo real, más lo que invita a crear una cuenta. */
+.trial-page {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 6rem 1rem 6.5rem;
+}
+/* La barra del landing, alineada con el contenido. */
+.trial-header {
+  max-width: 70rem;
+}
+.trial-header__exit {
+  height: 2.25rem;
+  padding-inline: 0.8rem;
+  font-size: 0.82rem;
+}
+.trial-tag {
+  display: inline-block;
+  border: 1.5px solid #111;
+  border-radius: var(--app-radius-pill);
+  padding: 0.12rem 0.65rem 0.18rem;
+  background: #ffe08a;
+  color: #111;
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.trial-masthead {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.trial-masthead::after {
+  content: none;
+}
+.trial-masthead > div {
+  min-width: min(100%, 15rem);
+  flex: 1;
+}
+.trial-masthead h1 {
+  margin-top: 0.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.trial-masthead small {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.trial-lead {
+  color: var(--ink-soft);
+}
+.trial-nav__lock {
+  opacity: 0.75;
+}
+.rounds-deck__header > .trial-round__title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.trial-round__title > * {
+  width: auto;
+  flex: none;
+}
+.trial-round__title h2 {
+  margin-right: 0.3rem;
+}
+.round-sheet__help.trial-round__help {
+  margin-top: 0;
+  font-size: var(--app-text-md);
+}
+
+/* La lista cabe entera: nunca pasa de ocho. */
+.players-ledger__list.trial-players__list {
+  max-height: none;
+  margin-top: 0;
+  padding-right: 0;
+}
+.trial-players__limit {
+  margin-top: 1rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--accent-soft);
+}
+.account-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.account-prompt p {
+  max-width: 32rem;
+  font-size: var(--app-title-md);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.trial-players__limit .account-prompt p {
+  max-width: 38rem;
+  font-size: var(--app-title-sm);
+  font-weight: 600;
+}
+.standings-board > .account-prompt {
+  margin-top: 1.5rem;
+  border-top: 1.5px solid var(--border);
+  padding-block: 1.25rem 0.35rem;
+}
+
+/* Contenido borroso con la invitación encima. */
+.trial-locked {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 0.85rem 0.35rem;
+}
+.trial-locked > * {
+  min-width: 0;
+  grid-area: 1 / 1;
+}
+.trial-locked__content {
+  max-height: 24rem;
+  overflow: hidden;
+  opacity: 0.4;
+  filter: blur(6px);
+  user-select: none;
+}
+.trial-locked > .account-prompt {
+  z-index: 1;
+  min-height: 13rem;
+  justify-content: center;
+  padding: 1rem;
+}
+.trial-statistics {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.25rem;
+}
+.trial-statistics > div > h3 {
+  margin: 1.5rem 0 0.75rem;
+  font-weight: 700;
+}
+.trial-share {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.trial-share li {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  padding: 0.85rem;
+  background: var(--card);
+}
+.trial-share h3 {
+  margin-top: 0.8rem;
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
+.trial-share p {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+}
+.trial-share__drawing {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  height: 10.5rem;
+  place-items: center;
+  border-radius: var(--app-radius-sm);
+  background: var(--secondary);
+}
+.trial-share__lock {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2px solid #111;
+  border-radius: 50%;
+  padding: 0.38rem;
+  background: #ffe08a;
+  color: #111;
+}
+.trial-share__qr {
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 2px solid #111;
+  border-radius: 0.65rem;
+  padding: 0.6rem;
+  background: #fff;
+  color: #111;
+}
+.trial-share i {
+  display: block;
+  height: 1.9rem;
+  border: 2px solid #111;
+  border-radius: 0.5rem;
+  background: #1f7a57;
+}
+.trial-share b {
+  display: block;
+  height: 0.55rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--border-strong);
+}
+.trial-share b:first-child {
+  width: 70%;
+  background: var(--accent);
+}
+.trial-share__phone {
+  display: grid;
+  width: 6.5rem;
+  height: 8.5rem;
+  align-content: start;
+  align-self: end;
+  gap: 0.55rem;
+  border: 3px solid var(--foreground);
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+  padding: 0.85rem 0.6rem 0;
+  background: var(--paper);
+}
+.trial-share__screen {
+  display: grid;
+  width: 11rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  border: 3px solid var(--foreground);
+  border-radius: 0.65rem;
+  padding: 0.75rem;
+  background: #17130f;
+}
+
+/* Cierre: la carta de quien ganó sobre el fieltro y, al lado, la invitación. */
+.trial-finish {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.trial-finish__winner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  background: #1f7a57;
+  box-shadow: inset 0 0 0 7px #17603f;
+  color: #fff9e6;
+  text-align: center;
+}
+.trial-finish__crown {
+  width: 5.75rem;
+  height: 3.4rem;
+  margin-bottom: -0.4rem;
+  overflow: visible;
+  fill: #f5c84c;
+  stroke: #111;
+  stroke-linejoin: round;
+  stroke-width: 2.8;
+  transform: rotate(-7deg);
+}
+.trial-finish__crown path:last-child {
+  fill: none;
+}
+.trial-finish__cards {
+  display: flex;
+  max-width: 100%;
+  justify-content: center;
+  gap: 0.9rem;
+}
+.trial-finish__cards .card-art {
+  width: 11rem;
+  min-width: 0;
+  aspect-ratio: 5 / 7;
+  border: 4px solid #111;
+  border-radius: 0.9rem;
+  outline: 5px solid #f5c84c;
+}
+.trial-finish__cards:not([data-count='1']) .card-art {
+  width: 7.5rem;
+}
+.trial-finish__winner h2 {
+  margin-top: 1.35rem;
+  font-size: var(--app-title-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.trial-finish__winner p {
+  margin-top: 0.35rem;
+}
+.trial-finish__next {
+  display: grid;
+  align-content: center;
+  gap: 1.1rem;
+  padding: 2rem;
+}
+.trial-finish__next h3 {
+  font-size: var(--app-title-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.trial-finish__next ul {
+  display: grid;
+  gap: 0.65rem;
+}
+.trial-finish__next li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.trial-finish__next li svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  padding: 0.25rem;
+  background: var(--primary);
+  color: #111;
+  stroke-width: 3.5;
+}
+.trial-finish__actions,
+.trial-finish__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.trial-finish__links {
+  gap: 0 1.25rem;
+}
+.trial-finish__links button {
+  min-height: 2.75rem;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+}
+
+/* En computadora la barra de la app se vuelve pestañas, como las de la clasificación. */
+@media (min-width: 1024px) {
+  .trial-page {
+    padding-bottom: 3rem;
+  }
+  .trial-nav {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1.1rem;
+  }
+  .trial-nav .app-sidebar__link {
+    width: auto;
+    gap: 0.45rem;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 0.5rem 0.8rem;
+    font-size: var(--app-title-sm);
+    font-weight: 600;
+  }
+  .trial-nav .app-sidebar__link:hover {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    transform: none;
+  }
+  .trial-nav .app-sidebar__link.is-active {
+    border-bottom-color: currentColor;
+    background: none;
+    box-shadow: none;
+    color: var(--accent-text);
+  }
+  .trial-nav .app-sidebar__link svg {
+    color: inherit;
+  }
+  .trial-nav .trial-nav__lock {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+}
+@media (max-width: 1023px) {
+  .trial-nav .app-sidebar__link {
+    position: relative;
+  }
+  .app-mobile-nav.trial-nav .trial-nav__lock {
+    position: absolute;
+    top: 0.3rem;
+    left: calc(50% + 0.65rem);
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+@media (max-width: 760px) {
+  .trial-page {
+    padding-inline: 0.85rem;
+  }
+  .trial-header {
+    width: calc(100% - 1.7rem);
+  }
+  .trial-statistics,
+  .trial-share,
+  .trial-finish {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trial-finish__next {
+    padding: 1.35rem 1.1rem;
+  }
+  /* Tres números en una fila: sin ícono caben hasta en un celular angosto. */
+  .trial-statistics .overview-board__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .trial-statistics .app-stat-pill {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+    text-align: center;
+  }
+  .trial-statistics .app-stat-pill > span {
+    display: none;
+  }
+}
+
+/* En los celulares más angostos queda solo el logo: el nombre no cabe junto a «Salir». */
+@media (max-width: 23.5rem) {
+  .trial-header .landing-header__brand-name {
+    display: none;
+  }
+  .trial-header .landing-header__bar {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+  .trial-header .landing-header__actions {
+    gap: 0.25rem;
+  }
+  .trial-header .trial-header__exit,
+  .trial-header .landing-account {
+    padding-inline: 0.5rem;
+  }
+}

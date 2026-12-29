@@ -1,320 +1,183 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccountLock } from '@/features/trial/components/AccountLock';
-import { TrialOverview } from '@/features/trial/components/TrialOverview';
+import { Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { showToast } from '@/components/ui/toast';
+import { pendingPods, podSaveError, preparePodForSave } from '@/domain/podSave';
+import { normalizeName, type Pod, type Tournament } from '@/domain/types';
+import { TrialCustomize } from '@/features/trial/components/TrialCustomize';
+import { TrialFinish } from '@/features/trial/components/TrialFinish';
+import { TrialNav, type TrialTab } from '@/features/trial/components/TrialNav';
 import { TrialPlayers } from '@/features/trial/components/TrialPlayers';
 import { TrialRounds } from '@/features/trial/components/TrialRounds';
-import { TrialSettings } from '@/features/trial/components/TrialSettings';
-import { TrialSetup } from '@/features/trial/components/TrialSetup';
+import { TrialShare } from '@/features/trial/components/TrialShare';
 import { TrialShell } from '@/features/trial/components/TrialShell';
 import { TrialStandings } from '@/features/trial/components/TrialStandings';
-import type { HouseRules } from '@/components/tournament/HouseRulesFields';
-import { makePairings } from '@/domain/pairing';
+import { TrialStatistics } from '@/features/trial/components/TrialStatistics';
+import { addRound, createTrial, namesFrom } from '@/features/trial/trialTournament';
 import { pairingErrorMessage } from '@/state/tournamentMessages';
-import { podSaveError, preparePodForSave } from '@/domain/podSave';
-import { standings } from '@/domain/scoring';
-import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
-import { NEW_TIE_BREAKERS } from '@/domain/tieBreakers';
-import { WIN_METHODS } from '@/domain/winMethods';
 
-type TrialTab = 'overview' | 'players' | 'rounds' | 'standings' | 'statistics' | 'settings';
-
-/** Torneo de prueba sin cuenta: vive solo en memoria y muestra las pestañas de un torneo real. */
+/**
+ * Torneo de prueba sin cuenta: arranca armado, vive solo en memoria y tiene las mesas de uno real.
+ * Lo que pide cuenta se ve con candado, para saber qué hay detrás.
+ */
 export function TrialPage() {
   const { t } = useTranslation();
-  const [tournament, setTournament] = useState<Tournament>();
-  const [tab, setTab] = useState<TrialTab>('overview');
-  const [message, setMessage] = useState('');
-  // Reglas de la casa del torneo de prueba: arranca con kills, como antes.
-  const [rules, setRules] = useState<HouseRules>({
-    tracksKills: true,
-    tracksFirstBlood: false,
-    tracksWinMethod: false,
-    winMethods: [...WIN_METHODS],
-    tieBreakers: [...NEW_TIE_BREAKERS],
-    maxBracket: null,
-    ruleTags: [],
-  });
+  const newTrial = () =>
+    createTrial(t('landing.trial.sampleName'), namesFrom(t('landing.trial.samplePlayers')));
+  const [tournament, setTournament] = useState<Tournament>(newTrial);
+  const [view, setView] = useState<TrialTab | 'finish'>('rounds');
+  const [customizing, setCustomizing] = useState(false);
 
-  const updateTournament = (change: (current: Tournament) => void) => {
-    setTournament((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
-      change(next);
-      return next;
-    });
+  const show = (next: TrialTab | 'finish') => {
+    setView(next);
+    window.scrollTo(0, 0);
   };
+  const updateRound = (roundId: string, change: Partial<Tournament['rounds'][number]>) =>
+    setTournament((current) => ({
+      ...current,
+      rounds: current.rounds.map((round) =>
+        round.id === roundId ? { ...round, ...change } : round,
+      ),
+    }));
 
-  function createTournament(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const plannedRounds = Number(values.get('rounds'));
-    const maxPlayers = Number(values.get('maxPlayers'));
-    const maxTables = Number(values.get('maxTables'));
-    const name = String(values.get('name')).trim();
-
-    if (
-      !name ||
-      !Number.isInteger(plannedRounds) ||
-      plannedRounds < 1 ||
-      !Number.isInteger(maxPlayers) ||
-      maxPlayers < 3 ||
-      !Number.isInteger(maxTables) ||
-      maxTables < 1
-    ) {
-      setMessage(t('landing.trial.invalidSetup'));
-      return;
-    }
-
-    setTournament({
-      id: uid(),
-      ownerId: 'trial',
-      name,
-      format: String(values.get('format')).trim() || 'Commander',
-      information: '',
-      plannedRounds,
-      status: 'activo',
-      isPublic: false,
-      publicSlug: '',
-      maxPlayers,
-      maxTables,
-      tracksKills: rules.tracksKills,
-      tracksFirstBlood: rules.tracksFirstBlood,
-      tracksWinMethod: rules.tracksWinMethod,
-      winMethods: rules.winMethods,
-      tieBreakers: rules.tieBreakers,
-      players: [],
-      rounds: [],
-      createdAt: new Date().toISOString(),
-    });
-    setMessage('');
+  /** Empieza de nuevo con el mismo nombre y las mismas reglas. */
+  function restart(names = tournament.players.map((player) => player.name)) {
+    setTournament(createTrial(tournament.name, names, tournament));
+    show('rounds');
   }
 
-  function addPlayers(names: string[]) {
-    if (!tournament) return false;
-    const known = new Set(tournament.players.map((player) => normalizeName(player.name)));
-    const playersToAdd: string[] = [];
-    let duplicate = false;
-    let full = false;
-
-    for (const name of names) {
-      if (known.has(normalizeName(name))) {
-        duplicate = true;
-        continue;
-      }
-      if (tournament.players.length + playersToAdd.length >= tournament.maxPlayers) {
-        full = true;
-        break;
-      }
-      known.add(normalizeName(name));
-      playersToAdd.push(name);
-    }
-
-    if (playersToAdd.length) {
-      updateTournament((current) => {
-        playersToAdd.forEach((name) =>
-          current.players.push({
-            id: uid(),
-            name,
-            active: true,
-            tieBreaker: current.players.length + 1,
-          }),
-        );
-      });
-    }
-    setMessage(
-      full
-        ? t('landing.trial.playerLimit', { count: tournament.maxPlayers })
-        : playersToAdd.length
-          ? t('landing.trial.playersAdded', { count: playersToAdd.length })
-          : duplicate
-            ? t('landing.trial.duplicatePlayer')
-            : t('landing.trial.enterPlayer'),
-    );
-    return playersToAdd.length > 0;
+  /** Cambia un nombre; devuelve el motivo si no se puede. */
+  function renamePlayer(playerId: string, name: string) {
+    const clean = name.trim();
+    if (!clean) return t('app.tournament.errors.nameRequired');
+    if (
+      tournament.players.some(
+        (player) => player.id !== playerId && normalizeName(player.name) === normalizeName(clean),
+      )
+    )
+      return t('app.tournament.errors.nameTaken');
+    setTournament((current) => ({
+      ...current,
+      players: current.players.map((player) =>
+        player.id === playerId ? { ...player, name: clean } : player,
+      ),
+    }));
+    showToast(t('app.tournament.playerUpdated'));
+    return undefined;
   }
 
   function generateRound() {
-    if (!tournament) return;
-    if (tournament.status === 'finalizado') return setMessage(t('landing.trial.finishedReadOnly'));
-    if (tournament.rounds.some((round) => round.status !== 'completada'))
-      return setMessage(t('landing.trial.completeCurrentRound'));
-    if (tournament.rounds.length >= tournament.plannedRounds)
-      return setMessage(t('landing.trial.allRoundsGenerated'));
-    const players = tournament.players.filter((player) => player.active);
-    if (players.length < 3) return setMessage(t('landing.trial.minimumPlayers'));
-
-    const seed = Math.floor(Math.random() * 2 ** 31);
-    const points = Object.fromEntries(
-      standings(tournament).map((row) => [row.player.id, row.points]),
-    );
-    let pods: string[][];
     try {
-      pods = makePairings(players, tournament.rounds, points, seed, tournament.maxTables);
+      setTournament(addRound(tournament));
+      showToast(t('app.tournament.roundGenerated'));
     } catch (reason) {
-      // Por ejemplo, más jugadores de los que caben en las mesas configuradas.
-      return setMessage(pairingErrorMessage(reason));
+      showToast(pairingErrorMessage(reason), true);
     }
-    updateTournament((current) => {
-      current.rounds.push({
-        id: uid(),
-        number: current.rounds.length + 1,
-        status: 'borrador',
-        seed,
-        pods: pods.map((playerIds, index) => ({ id: uid(), number: index + 1, playerIds })),
-      });
-    });
-    setMessage(t('landing.trial.roundGenerated'));
   }
 
   function startRound(roundId: string) {
-    updateTournament((current) => {
-      const round = current.rounds.find((item) => item.id === roundId);
-      if (round) {
-        round.status = 'activa';
-        round.startedAt = new Date().toISOString();
-      }
-    });
-    setMessage(t('landing.trial.roundStarted'));
+    updateRound(roundId, { status: 'activa', startedAt: new Date().toISOString() });
+    showToast(t('app.tournament.roundStarted'));
   }
 
   /** Guarda una mesa con la misma validación y preparación que el torneo real. */
   function savePod(roundId: string, pod: Pod) {
-    if (!tournament) return undefined;
     const reason = podSaveError(tournament, pod);
     if (reason) return t(`app.messages.${reason}`);
+    setTournament((current) => ({
+      ...current,
+      rounds: current.rounds.map((round) =>
+        round.id === roundId
+          ? {
+              ...round,
+              pods: round.pods.map((item) =>
+                item.id === pod.id ? preparePodForSave(current, pod) : item,
+              ),
+            }
+          : round,
+      ),
+    }));
     const round = tournament.rounds.find((item) => item.id === roundId);
-    updateTournament((current) => {
-      const target = current.rounds.find((item) => item.id === roundId);
-      const index = target?.pods.findIndex((item) => item.id === pod.id) ?? -1;
-      if (target && index >= 0) target.pods[index] = preparePodForSave(current, pod);
-    });
     return t('app.tournament.resultSaved', { round: round?.number, table: pod.number });
   }
 
   function completeRound(roundId: string) {
-    if (!tournament) return;
     const round = tournament.rounds.find((item) => item.id === roundId);
     if (!round) return;
-    const reason = round.pods.map((pod) => podSaveError(tournament, pod)).find(Boolean);
-    if (reason)
-      return setMessage(
-        t(
-          reason === 'outcomeRequired'
-            ? 'landing.trial.completeOutcomes'
-            : 'landing.trial.completeResults',
-        ),
-      );
-
-    updateTournament((current) => {
-      const currentRound = current.rounds.find((item) => item.id === roundId);
-      if (currentRound) {
-        currentRound.status = 'completada';
-        currentRound.endedAt = new Date().toISOString();
-      }
-    });
-    setMessage(t('landing.trial.roundCompleted'));
+    const pending = pendingPods(tournament, round.pods).length;
+    if (pending) return showToast(t('landing.trial.pendingTables', { count: pending }), true);
+    updateRound(roundId, { status: 'completada', endedAt: new Date().toISOString() });
+    // La última ronda cierra la prueba: no hay nada más que jugar.
+    if (round.number >= tournament.plannedRounds)
+      return setTournament((current) => ({ ...current, status: 'finalizado' }));
+    showToast(t('app.tournament.roundCompleted'));
   }
-
-  function finishTournament() {
-    if (!tournament) return;
-    if (tournament.rounds.some((round) => round.status !== 'completada'))
-      return setMessage(t('landing.trial.finishIncomplete'));
-    updateTournament((current) => {
-      current.status = 'finalizado';
-    });
-    setMessage(t('landing.trial.tournamentFinished'));
-  }
-
-  if (!tournament) {
-    return (
-      <TrialShell>
-        <TrialSetup
-          message={message}
-          rules={rules}
-          onRulesChange={setRules}
-          onCreate={createTournament}
-        />
-      </TrialShell>
-    );
-  }
-
-  const locked = tournament.status === 'finalizado';
-  const tabs: { id: TrialTab; label: string }[] = [
-    { id: 'overview', label: t('landing.trial.tabs.overview') },
-    { id: 'players', label: t('landing.trial.tabs.players') },
-    { id: 'rounds', label: t('landing.trial.tabs.rounds') },
-    { id: 'standings', label: t('landing.trial.tabs.standings') },
-    { id: 'statistics', label: t('landing.trial.tabs.statistics') },
-    { id: 'settings', label: t('landing.trial.tabs.settings') },
-  ];
 
   return (
     <TrialShell>
-      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-24">
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <main className="trial-page">
+        <header className="tournament-masthead trial-masthead">
           <div>
-            <p className="text-xs font-bold tracking-[.15em] text-accent">
-              {t('landing.trial.eyebrow')}
-            </p>
-            <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{tournament.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{tournament.format}</p>
+            <span className="trial-tag">{t('landing.trial.tag')}</span>
+            <h1>{tournament.name}</h1>
+            <small>
+              {t('landing.trial.summary', {
+                format: tournament.format,
+                count: tournament.players.length,
+              })}
+            </small>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${locked ? 'bg-violet-soft text-violet' : 'bg-success-soft text-primary-strong'}`}
+          <Button
+            type="button"
+            variant="outline"
+            className="app-button app-button--secondary"
+            aria-haspopup="dialog"
+            onClick={() => setCustomizing(true)}
           >
-            {locked ? t('landing.trial.finished') : t('landing.trial.active')}
-          </span>
-        </div>
-        <p className="mb-5 rounded-xl border border-dashed border-border bg-secondary/50 px-4 py-3 text-sm font-semibold text-muted-foreground">
-          {t('landing.trial.reloadWarning')}
-        </p>
-        <nav
-          aria-label={t('landing.trial.navigation')}
-          className="mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-1"
-        >
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold transition-colors ${tab === item.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-        {message && (
-          <p
-            role="status"
-            className="mb-5 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-muted-foreground"
-          >
-            {message}
-          </p>
+            <Pencil size={16} aria-hidden />
+            {t('landing.trial.customize')}
+          </Button>
+        </header>
+        <TrialNav value={view} onChange={show} />
+        {view === 'players' && (
+          <TrialPlayers tournament={tournament} onRename={renamePlayer} onNewGroup={restart} />
         )}
-
-        {tab === 'overview' && <TrialOverview tournament={tournament} />}
-        {tab === 'players' && <TrialPlayers tournament={tournament} onAddPlayers={addPlayers} />}
-        {tab === 'rounds' && (
+        {view === 'rounds' && (
           <TrialRounds
             tournament={tournament}
             onGenerate={generateRound}
             onStart={startRound}
             onComplete={completeRound}
             onSavePod={savePod}
+            onStandings={() => show('standings')}
+            onFinish={() => show('finish')}
           />
         )}
-        {tab === 'standings' && <TrialStandings tournament={tournament} />}
-        {tab === 'statistics' && (
-          <AccountLock
-            title={t('landing.trial.statisticsTitle')}
-            description={t('landing.trial.statisticsLocked')}
-          />
+        {view === 'standings' && (
+          <TrialStandings tournament={tournament} onRounds={() => show('rounds')} />
         )}
-        {tab === 'settings' && (
-          <TrialSettings tournament={tournament} onFinish={finishTournament} />
+        {view === 'statistics' && <TrialStatistics player={tournament.players[0]} />}
+        {view === 'share' && <TrialShare />}
+        {view === 'finish' && (
+          <TrialFinish
+            tournament={tournament}
+            onStandings={() => show('standings')}
+            onRestart={() => restart()}
+          />
         )}
       </main>
+      {customizing && (
+        <TrialCustomize
+          tournament={tournament}
+          onClose={() => setCustomizing(false)}
+          onSave={(change) => {
+            setTournament((current) => ({ ...current, ...change }));
+            setCustomizing(false);
+            showToast(t('landing.trial.customized'));
+          }}
+        />
+      )}
     </TrialShell>
   );
 }

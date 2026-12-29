@@ -13,7 +13,7 @@ import {
   StatisticsSkeleton,
   TicketGridSkeleton,
 } from '@/components/feedback/Skeleton';
-import { AccountLock } from '@/features/trial/components/AccountLock';
+import { AccountPrompt } from '@/features/trial/components/AccountPrompt';
 import { EmptyMark } from '@/components/tournament/BattleGlyphs';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 
@@ -31,7 +31,7 @@ export function FeedbackSection() {
         'Modal · src/components/ui/modal.tsx',
         'showToast · src/components/ui/toast.ts',
         'EmptyMark · src/components/tournament/BattleGlyphs.tsx',
-        'AccountLock · src/features/trial/components/AccountLock.tsx',
+        'AccountPrompt · src/features/trial/components/AccountPrompt.tsx',
         'Skeleton · src/components/feedback/Skeleton.tsx',
         'RouteLoading · src/components/feedback/RouteLoading.tsx',
       ]}
@@ -144,11 +144,8 @@ export function FeedbackSection() {
       <Variant label="PlayerRecordSkeleton">
         <PlayerRecordSkeleton label={t('app.common.loading')} />
       </Variant>
-      <Variant label="AccountLock" source="src/features/trial/components/AccountLock.tsx">
-        <AccountLock
-          title={t('landing.trial.statisticsTitle')}
-          description={t('landing.trial.statisticsLocked')}
-        />
+      <Variant label="AccountPrompt" source="src/features/trial/components/AccountPrompt.tsx">
+        <AccountPrompt>{t('landing.trial.statisticsLocked')}</AccountPrompt>
       </Variant>
       {modal === 'modal' && (
         <Modal

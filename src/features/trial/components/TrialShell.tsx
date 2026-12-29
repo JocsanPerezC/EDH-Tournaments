@@ -5,39 +5,35 @@ import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { ToastViewport } from '@/components/ui/ToastViewport';
 
-/** Cabecera del modo prueba (salir, crear cuenta, idioma) y avisos. */
+/** La barra del landing con las acciones de la prueba (idioma, salir, crear cuenta) y avisos. */
 export function TrialShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
   return (
     <div className="min-h-screen">
-      <header className="app-header app-shell-header trial-header">
-        <div className="app-shell-header__bar mx-auto max-w-6xl">
-          <Link to="/" className="app-shell-header__brand">
+      <header className="landing-header trial-header">
+        <div className="landing-header__bar">
+          <Link to="/" className="landing-header__brand" aria-label="EDH Tournaments">
             <img src="/edh-tournaments-icon.svg" alt="" />
-            EDH <span>Tournaments</span>
+            <span className="landing-header__brand-name">
+              EDH <span>Tournaments</span>
+            </span>
           </Link>
-          <div className="trial-header__actions">
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="app-button--danger trial-header__exit"
-            >
-              <Link to="/">
-                <span className="trial-header__full-label">{t('landing.trial.exit')}</span>
-                <span className="trial-header__short-label">{t('landing.trial.exitShort')}</span>
-              </Link>
+          <div className="landing-header__actions">
+            <LanguageSelector compact />
+            <Button asChild variant="outline" className="trial-header__exit app-button--danger">
+              <Link to="/">{t('landing.trial.exit')}</Link>
             </Button>
-            <Button asChild size="sm" className="trial-header__account">
+            <Button asChild className="landing-account">
               <Link to="/register">
-                <span className="trial-header__full-label">{t('landing.trial.createAccount')}</span>
-                <span className="trial-header__short-label">
-                  {t('landing.trial.createAccountShort')}
+                <span className="landing-account__full">
+                  {t('landing.trial.createAccountFree')}
+                </span>
+                <span className="landing-account__short">
+                  {t('landing.navigation.createAccount')}
                 </span>
               </Link>
             </Button>
-            <LanguageSelector />
           </div>
         </div>
       </header>
