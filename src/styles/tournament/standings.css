@@ -49,7 +49,7 @@
 .standings-podium__place--3 {
   --medal: var(--medal-bronze);
   margin-top: 2.25rem;
-  background: var(--danger-soft-strong);
+  background: var(--medal-bronze-soft);
 }
 .standings-podium__photo {
   position: relative;

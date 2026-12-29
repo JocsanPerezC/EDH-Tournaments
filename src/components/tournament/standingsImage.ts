@@ -25,7 +25,7 @@ const AVATAR = 62;
 const DROP = [0, 40, 40];
 /** Columna de cada tarjeta: segundo, primero y tercero. */
 const COLUMN = [1, 0, 2];
-const MEDALS = [COLOR.winner, '#f0c35a', '#d8d3c4', '#d39a6a'];
+const MEDALS = [COLOR.winner, '#f0c35a', '#d8d3c4', '#cd8544'];
 
 export type StandingsImageTexts = {
   name: string;
