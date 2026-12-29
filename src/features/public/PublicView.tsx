@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
@@ -7,8 +7,18 @@ import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import { tournamentCompanion } from '@/domain/companion';
-import { tournamentImage, type Tournament } from '@/domain/types';
-import { CalendarDays, Hourglass, Info, MapPin, Projector, SearchX } from 'lucide-react';
+import { hasWinners, tournamentImage, type Tournament } from '@/domain/types';
+import {
+  BarChart3,
+  CalendarDays,
+  ClipboardList,
+  Hourglass,
+  Info,
+  MapPin,
+  Projector,
+  SearchX,
+  Trophy,
+} from 'lucide-react';
 import { foreignCountry } from '@/domain/countries';
 import { venueArea } from '@/domain/venues';
 import { tournamentStatistics } from '@/domain/statistics';
@@ -24,6 +34,7 @@ import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
+import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { primary } from '@/components/ui/classes';
 import { canCloseTab } from '@/lib/appTab';
@@ -37,7 +48,8 @@ import { PublicViewSkeleton } from '@/features/public/components/PublicViewSkele
 
 export function PublicView() {
   const { slug } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const panelId = useId();
   const location = useLocation();
   const { user, isPlayer } = useAuth();
   const [tournament, setTournament] = useState<Tournament>();
@@ -116,11 +128,13 @@ export function PublicView() {
         : tournament.status === 'finalizado'
           ? 'standings'
           : 'round';
-  const publicPath = (targetView: typeof view, roundId = round?.id) => {
+  const viewParams = (targetView: typeof view, roundId = round?.id) => {
     const params = new URLSearchParams({ view: targetView });
     if (roundId) params.set('round', roundId);
-    return `/t/${tournament.publicSlug}?${params.toString()}`;
+    return params;
   };
+  const publicPath = (targetView: typeof view, roundId = round?.id) =>
+    `/t/${tournament.publicSlug}?${viewParams(targetView, roundId)}`;
   if (viewParam === 'screen')
     return (
       <PublicScreen
@@ -254,86 +268,86 @@ export function PublicView() {
             </div>
           </section>
         )}
-        <nav className="public-scoreboard__view-nav" aria-label={i18n.t('app.public.sections')}>
-          {(
-            [
-              ['round', i18n.t('app.public.currentRound')],
-              ['standings', i18n.t('app.public.standings')],
-              ['statistics', i18n.t('app.public.statistics')],
-            ] as const
-          ).map(([targetView, label]) => (
-            <Link
-              key={targetView}
-              to={publicPath(targetView)}
-              state={location.state}
-              className={view === targetView ? 'is-current' : undefined}
-              aria-current={view === targetView ? 'page' : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        {view === 'round' && tournament.rounds.length > 1 && (
-          <nav className="public-round-picker" aria-label={i18n.t('app.public.rounds')}>
-            {tournament.rounds.map((item) => (
-              <Link
-                key={item.id}
-                to={publicPath('round', item.id)}
-                state={location.state}
-                className={item.id === round?.id ? 'is-current' : undefined}
-                aria-current={item.id === round?.id ? 'page' : undefined}
-              >
-                {i18n.t('app.common.round', { number: item.number })}
-              </Link>
-            ))}
-          </nav>
-        )}
-        {view === 'round' &&
-          (round ? (
-            <PublicRound key={round.id} tournament={tournament} round={round} youId={youId} />
-          ) : (
-            <section className="app-empty-state">
-              <span aria-hidden>
-                <Hourglass />
-              </span>
-              <p>{i18n.t('app.public.firstRound')}</p>
-            </section>
-          ))}
-        {view === 'standings' &&
-          (rows.length > 0 ? (
-            <>
-              <section className="public-podium" aria-labelledby="public-standings-title">
-                <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
-                <WinnersPhoto tournament={tournament} />
-                <StandingsPodium rows={rows} tracksKills={tracksKills} />
-                <StandingsTable
-                  rows={rows}
-                  tracksKills={tracksKills}
-                  tracksFirstBlood={tracksFirstBlood}
-                  youId={youId}
-                  className="public-podium__standings"
-                />
+        <TabList
+          id={panelId}
+          label={i18n.t('app.public.sections')}
+          value={view}
+          onChange={(key) =>
+            setSearchParams(viewParams(key), { replace: true, state: location.state })
+          }
+          tabs={[
+            { key: 'round', label: i18n.t('app.public.currentRound'), icon: ClipboardList },
+            { key: 'standings', label: i18n.t('app.public.standings'), icon: Trophy },
+            { key: 'statistics', label: i18n.t('app.public.statistics'), icon: BarChart3 },
+          ]}
+        />
+        <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${view}`}>
+          {view === 'round' && tournament.rounds.length > 1 && (
+            <nav className="public-round-picker" aria-label={i18n.t('app.public.rounds')}>
+              {tournament.rounds.map((item) => (
+                <Link
+                  key={item.id}
+                  to={publicPath('round', item.id)}
+                  state={location.state}
+                  className={item.id === round?.id ? 'is-current' : undefined}
+                  aria-current={item.id === round?.id ? 'page' : undefined}
+                >
+                  {i18n.t('app.common.round', { number: item.number })}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {view === 'round' &&
+            (round ? (
+              <PublicRound key={round.id} tournament={tournament} round={round} youId={youId} />
+            ) : (
+              <section className="app-empty-state">
+                <span aria-hidden>
+                  <Hourglass />
+                </span>
+                <p>{i18n.t('app.public.firstRound')}</p>
               </section>
-              <StandingsHelp tracksKills={tracksKills} />
-            </>
-          ) : (
-            <section className="app-empty-state">
-              <span aria-hidden>
-                <Hourglass />
-              </span>
-              <p>{i18n.t('app.public.firstRound')}</p>
+            ))}
+          {view === 'standings' &&
+            (rows.length > 0 ? (
+              <>
+                <section className="public-podium" aria-labelledby="public-standings-title">
+                  <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+                  <WinnersPhoto tournament={tournament} />
+                  <StandingsPodium
+                    rows={rows}
+                    tracksKills={tracksKills}
+                    crowned={hasWinners(tournament)}
+                  />
+                  <StandingsTable
+                    rows={rows}
+                    tracksKills={tracksKills}
+                    tracksFirstBlood={tracksFirstBlood}
+                    youId={youId}
+                    className="public-podium__standings"
+                  />
+                </section>
+                <StandingsHelp tracksKills={tracksKills} />
+              </>
+            ) : (
+              <section className="app-empty-state">
+                <span aria-hidden>
+                  <Hourglass />
+                </span>
+                <p>{i18n.t('app.public.firstRound')}</p>
+              </section>
+            ))}
+          {view === 'statistics' && (
+            <section className="public-scoreboard__statistics">
+              <BattleLedger
+                statistics={tournamentStatistics(tournament)}
+                winMethods={winMethodStatistics(tournament)}
+                tracksKills={tracksKills}
+                tracksFirstBlood={tracksFirstBlood}
+              />
             </section>
-          ))}
-        {view === 'statistics' && (
-          <section className="public-scoreboard__statistics">
-            <BattleLedger
-              statistics={tournamentStatistics(tournament)}
-              winMethods={winMethodStatistics(tournament)}
-              tracksKills={tracksKills}
-              tracksFirstBlood={tracksFirstBlood}
-            />
-          </section>
-        )}
+          )}
+        </div>
       </div>
       {venueOpen && tournament.venueId && (
         <VenueModal

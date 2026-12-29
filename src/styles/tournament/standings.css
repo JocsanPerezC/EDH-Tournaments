@@ -54,6 +54,27 @@
 .standings-podium__photo {
   position: relative;
 }
+.standings-podium__crown {
+  position: absolute;
+  z-index: 1;
+  top: -1.75rem;
+  left: 50%;
+  width: 3.6rem;
+  height: 2.1rem;
+  overflow: visible;
+  fill: var(--medal-gold);
+  stroke: var(--foreground);
+  stroke-linejoin: round;
+  stroke-width: 2.8;
+  transform: translateX(-50%) rotate(-7deg);
+}
+.standings-podium__crown path:last-child {
+  fill: none;
+}
+/* La corona necesita aire sobre la foto. */
+.standings-podium__photo:has(.standings-podium__crown) {
+  margin-top: 1.4rem;
+}
 .standings-podium__rank {
   position: absolute;
   right: -0.55rem;

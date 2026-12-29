@@ -58,6 +58,11 @@
     height: 1.5rem;
     font-size: 1rem;
   }
+  .standings-podium__crown {
+    top: -1.35rem;
+    width: 2.7rem;
+    height: 1.6rem;
+  }
   .standings-podium__avatar {
     width: 2.9rem;
     height: 2.9rem;

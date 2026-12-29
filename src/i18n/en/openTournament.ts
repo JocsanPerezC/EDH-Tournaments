@@ -85,8 +85,8 @@ export const openTournament = {
     imageNotIncluded: 'The photo couldn’t be included.',
     winnersPhoto: 'Winners’ photo',
     winnersPhotoAdd: 'Add a photo of the winners',
-    winnersPhotoChange: 'Change',
-    winnersPhotoRemove: 'Remove',
+    winnersPhotoChange: 'Change photo',
+    winnersPhotoRemove: 'Remove photo',
     winnersPhotoHelp: 'Ask everyone in it for permission: anyone with the link can see it.',
     winnersPhotoAlt: 'View the full photo of the {{name}} winners',
     settingsTitle: 'Tournament settings',
@@ -185,6 +185,7 @@ export const openTournament = {
     finalStandings: 'Final standings',
     shareLink: 'Tournament link',
     shareStandings: 'Standings image',
+    shareStandingsAction: 'Share the standings',
     shareStandingsHelp:
       'Ready for WhatsApp or social media, with the podium and the points so far.',
     shareStandingsAlt: 'Image with the standings of {{name}}',

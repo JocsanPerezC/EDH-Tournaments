@@ -150,29 +150,7 @@
   font-size: var(--app-text-sm);
   line-height: 1.45;
 }
-.public-scoreboard__view-nav {
-  display: flex;
-  gap: 0.45rem;
+.public-scoreboard .tab-list {
   margin-top: 1rem;
-  overflow-x: auto;
-  padding: 0.15rem 0.1rem 0.35rem;
-  scrollbar-width: thin;
-}
-.public-scoreboard__view-nav a {
-  flex: 0 0 auto;
-  min-height: 2.5rem;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 0.7rem 0.3rem 0.7rem 0.3rem;
-  padding: 0.55rem 0.8rem;
-  background: var(--paper);
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-  font-weight: 700;
-  text-decoration: none;
-}
-.public-scoreboard__view-nav a:hover,
-.public-scoreboard__view-nav a.is-current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--foreground);
+  border-bottom: 1px solid var(--border-strong);
 }

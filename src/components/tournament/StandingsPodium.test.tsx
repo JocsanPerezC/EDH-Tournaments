@@ -6,6 +6,20 @@ import { showcaseStandings } from '@/features/showcase/fixtures/tournaments';
 
 afterEach(cleanup);
 
+it('corona al primer puesto solo cuando ya hay ganador', () => {
+  const podium = (crowned: boolean) => (
+    <MemoryRouter>
+      <StandingsPodium rows={showcaseStandings} tracksKills crowned={crowned} />
+    </MemoryRouter>
+  );
+  const { container, rerender } = render(podium(false));
+  expect(container.querySelector('.standings-podium__crown')).toBeNull();
+  rerender(podium(true));
+  const [first, ...others] = screen.getAllByRole('listitem');
+  expect(first.querySelector('.standings-podium__crown')).not.toBeNull();
+  others.forEach((place) => expect(place.querySelector('.standings-podium__crown')).toBeNull());
+});
+
 it('lee los puestos en orden aunque el ganador se vea al centro', () => {
   render(
     <MemoryRouter>

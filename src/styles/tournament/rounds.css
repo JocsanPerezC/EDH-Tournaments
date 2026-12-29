@@ -26,7 +26,7 @@
 .standings-board > header h2 .app-help:hover {
   background: var(--accent-tint);
 }
-/* El título a la izquierda y las acciones (foto y compartir) a la derecha, siempre en una fila. */
+/* El título a la izquierda y el menú de acciones a la derecha, siempre en una fila. */
 .standings-board > header {
   display: flex;
   align-items: center;

@@ -1,5 +1,6 @@
 import type { Standing } from '@/domain/types';
 import { ParticipantName } from '@/components/player/PlayerLink';
+import { Crown } from '@/components/tournament/BattleGlyphs';
 import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
@@ -10,10 +11,13 @@ import i18n from '@/i18n';
 export function StandingsPodium({
   rows,
   tracksKills,
+  crowned = false,
   movedRankIds = [],
 }: {
   rows: Standing[];
   tracksKills: boolean;
+  /** Ya hay ganador: el primer puesto lleva corona. Si empatan, la llevan todos. */
+  crowned?: boolean;
   movedRankIds?: string[];
 }) {
   return (
@@ -26,6 +30,7 @@ export function StandingsPodium({
           key={row.player.id}
         >
           <span className="standings-podium__photo">
+            {crowned && row.rank === 1 && <Crown className="standings-podium__crown" />}
             <Avatar
               name={row.player.name}
               src={row.player.avatarUrl}

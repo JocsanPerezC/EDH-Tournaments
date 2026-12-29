@@ -135,7 +135,7 @@ describe('El recorrido de quien juega', () => {
 
     // «Volver» regresa a donde se abrió el torneo, también después de cambiar de pestaña.
     await press(row);
-    await press(await screen.findByRole('link', { name: t('app.tournament.standings') }, wait));
+    await press(await screen.findByRole('tab', { name: t('app.tournament.standings') }, wait));
     expect(
       screen.getByRole('link', { name: t('app.common.backTo', { place: t('app.shell.history') }) }),
     ).toHaveAttribute('href', '/perfil?view=history');

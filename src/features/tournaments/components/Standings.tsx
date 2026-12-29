@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
-import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
-import { WinnersPhotoField } from '@/features/tournaments/components/WinnersPhotoField';
+import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
+import { hasWinners } from '@/domain/types';
+import { StandingsActions } from '@/features/tournaments/components/StandingsActions';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { primary } from '@/components/ui/classes';
@@ -63,14 +64,7 @@ export function Standings() {
               <Info aria-hidden />
             </Button>
           </h2>
-          {tournament && (
-            <div className="standings-board__actions">
-              {rows.length > 0 && !tournament.winnersImageUrl && (
-                <WinnersPhotoField tournament={tournament} />
-              )}
-              <ShareStandings tournament={tournament} rows={rows} />
-            </div>
-          )}
+          {tournament && <StandingsActions tournament={tournament} rows={rows} />}
         </header>
         {showInfo && (
           <Modal
@@ -95,9 +89,14 @@ export function Standings() {
             </div>
           </Modal>
         )}
-        {tournament?.winnersImageUrl && <WinnersPhotoField tournament={tournament} />}
+        {tournament && <WinnersPhoto tournament={tournament} />}
         {rows.length > 0 && (
-          <StandingsPodium rows={rows} tracksKills={tracksKills} movedRankIds={movedRankIds} />
+          <StandingsPodium
+            rows={rows}
+            tracksKills={tracksKills}
+            crowned={Boolean(tournament && hasWinners(tournament))}
+            movedRankIds={movedRankIds}
+          />
         )}
         <StandingsTable
           rows={rows}

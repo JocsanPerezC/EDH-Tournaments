@@ -25,6 +25,8 @@ const AVATAR = 62;
 const DROP = [0, 40, 40];
 /** Columna de cada tarjeta: segundo, primero y tercero. */
 const COLUMN = [1, 0, 2];
+/** La misma corona de `BattleGlyphs`, en su cuadro de 72 × 42. */
+const CROWN = 'M8 8 22 22 36 5l14 17L64 8l-5 27H13L8 8Z M14 39h44';
 const MEDALS = [COLOR.winner, '#f0c35a', '#d8d3c4', '#cd8544'];
 
 export type StandingsImageTexts = {
@@ -33,6 +35,8 @@ export type StandingsImageTexts = {
   status: string;
   points: (count: number) => string;
   more: (count: number) => string;
+  /** Ya hay ganador: el primer puesto lleva corona. */
+  crowned: boolean;
   /** Enlace del torneo si es público; si no, solo el nombre de la app. */
   site: string;
 };
@@ -144,6 +148,22 @@ export async function drawStandingsImage(
         color: COLOR.text,
         align: 'center',
       });
+
+    if (texts.crowned && row.rank === 1) {
+      const crown = new Path2D(CROWN);
+      context.save();
+      context.translate(center, avatarY - AVATAR - 18);
+      context.rotate((-7 * Math.PI) / 180);
+      context.scale(1.7, 1.7);
+      context.translate(-36, -21);
+      context.lineJoin = 'round';
+      context.lineWidth = 2.8;
+      context.strokeStyle = COLOR.winnerText;
+      context.fillStyle = medal;
+      context.fill(crown);
+      context.stroke(crown);
+      context.restore();
+    }
 
     context.fillStyle = medal;
     context.beginPath();

@@ -105,7 +105,14 @@ describe('El recorrido de quien organiza', () => {
     const best = Math.max(...winners.map((name) => winners.filter((n) => n === name).length));
     expect(within(first).getByText(String(best * 3), { selector: 'strong' })).toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: t('app.common.shareImage') })).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: t('app.common.optionsFor', { name: t('app.tournament.standings') }),
+      }),
+    );
+    expect(
+      screen.getByRole('button', { name: t('app.tournament.shareStandingsAction') }),
+    ).toBeInTheDocument();
 
     // Las rondas anteriores se pueden volver a ver y ya no se genera otra.
     visit(`/tournaments/${id}/rounds`);

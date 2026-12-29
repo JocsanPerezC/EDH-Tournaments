@@ -6,7 +6,7 @@ import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStat
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
-import { WinnersPhotoField } from '@/features/tournaments/components/WinnersPhotoField';
+import { StandingsActions } from '@/features/tournaments/components/StandingsActions';
 import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
 import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { PodCard } from '@/components/tournament/PodCard';
@@ -290,12 +290,13 @@ export function TournamentSection() {
             tournament={{ ...showcaseTournament, imageUrl: '/og-image.png' }}
           />
         </Variant>
-        <Variant label="WinnersPhotoField">
+        <Variant label="StandingsActions">
           <div className="grid gap-4">
             {[undefined, '/og-image.png'].map((winnersImageUrl) => (
-              <WinnersPhotoField
+              <StandingsActions
                 key={winnersImageUrl ?? 'none'}
                 tournament={{ ...showcaseTournament, status: 'finalizado', winnersImageUrl }}
+                rows={showcaseStandings}
               />
             ))}
           </div>

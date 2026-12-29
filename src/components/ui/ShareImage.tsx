@@ -67,7 +67,8 @@ export function ShareImage({
   );
 }
 
-function ShareImageDialog({
+/** La imagen y cómo enviarla o guardarla, para abrirla desde un botón o un menú. */
+export function ShareImageDialog({
   draw,
   help,
   alt,
