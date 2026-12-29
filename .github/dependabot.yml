@@ -16,6 +16,10 @@ updates:
       menores:
         update-types: [minor, patch]
       # Las versiones mayores pueden romper algo: una por pull request.
+    ignore:
+      # Sus versiones siguen a las de Node: la mayor se sube a mano, al cambiar de Node.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
