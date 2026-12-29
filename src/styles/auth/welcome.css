@@ -172,21 +172,6 @@ html.dark .auth-welcome {
     auto,
     480px 480px;
 }
-.auth-welcome__back {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.5rem;
-  color: var(--auth-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.auth-welcome__back:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .auth-welcome__content {
   display: flex;
   width: 100%;

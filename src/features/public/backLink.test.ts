@@ -6,13 +6,13 @@ const visitor = { signedIn: false, playedAndFinished: false };
 
 describe('Volver desde la página de un torneo', () => {
   it.each([
-    ['/s/sede-1', 'app.public.backToVenue'],
-    ['/e/evento-1?view=results', 'app.public.backToEvent'],
-    ['/eventos/evento-1', 'app.public.backToEvent'],
-    ['/eventos?tab=tournaments', 'app.public.backToExplore'],
-    ['/perfil?view=history', 'app.public.backToHistory'],
-    ['/u/Luna', 'app.public.backToProfile'],
-    ['/estadisticas', 'app.public.backToStatistics'],
+    ['/s/sede-1', 'app.public.venue'],
+    ['/e/evento-1?view=results', 'app.public.event'],
+    ['/eventos/evento-1', 'app.public.event'],
+    ['/eventos?tab=tournaments', 'app.events.explore'],
+    ['/perfil?view=history', 'app.shell.history'],
+    ['/u/Luna', 'app.shell.profile'],
+    ['/estadisticas', 'app.shell.statistics'],
   ])('regresa a %s, aunque haya jugado el torneo', (from, label) => {
     expect(backLink({ from }, player)).toEqual({ to: from, label });
     expect(backLink({ from }, visitor)).toEqual({ to: from, label });

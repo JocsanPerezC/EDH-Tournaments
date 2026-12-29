@@ -34,6 +34,7 @@ export const common = {
     home: 'Go home',
   },
   common: {
+    backTo: 'Back to {{place}}',
     cancel: 'Cancel',
     save: 'Save',
     delete: 'Delete',
@@ -126,7 +127,6 @@ export const common = {
     settings: 'Settings',
     administration: 'Administration',
     signOut: 'Sign out',
-    backToTournaments: 'Back to my tournaments',
     overview: 'Overview',
     players: 'Players',
     rounds: 'Rounds',

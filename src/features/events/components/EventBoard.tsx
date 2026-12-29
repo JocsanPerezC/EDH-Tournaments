@@ -29,12 +29,10 @@ export function EventBoard({
   event,
   busy = false,
   onReload,
-  back,
 }: {
   event: EventDetail;
   busy?: boolean;
   onReload?: () => void;
-  back?: { to: string; label: string };
 }) {
   const { t } = useTranslation();
   const format = useEventDate();
@@ -63,7 +61,6 @@ export function EventBoard({
       <div className="event-top">
         <EventHero
           event={event}
-          back={back}
           status={<EventState state={eventStatus(event)} />}
           actions={
             <>

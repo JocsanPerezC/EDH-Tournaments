@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Compass, MapPinned, Plus, X } from 'lucide-react';
+import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
+import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { listPublicVenues } from '@/data/venueRepository';
@@ -205,9 +206,7 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
       ? { to: '/eventos', label: t(isPlayer ? 'app.events.explore' : 'app.events.mine') }
       : detail?.canManage && (configured ? user : true)
         ? { to: '/eventos/' + id, label: t('app.events.managing') }
-        : undefined;
-  // La portada del evento ya trae el enlace de vuelta y sus acciones.
-  const showsEvent = Boolean(detail) && !loading && !failure;
+        : { to: user ? '/dashboard' : '/', label: t('app.shell.home') };
   // «Ver como jugador» abre la página pública en su propia pestaña, sin el menú de quien organiza.
   const preview = mode === 'public' && !isPlayer && (user || !configured) && canCloseTab();
 
@@ -215,6 +214,8 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
   const editing = section === 'editar' && detail && !loading;
   // Quien organiza ve el menú del evento en cuanto entra, mientras se carga.
   const inside = mode === 'manage' && id && !creating && !failure;
+  // Dentro del evento propio, volver ya lo pone el menú de la app; en la demo no hay menú.
+  const top = id && !preview && !(inside && configured) ? backLink : undefined;
   return (
     <Layout
       event={inside ? { id, name: detail?.name } : undefined}
@@ -241,26 +242,11 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
         </div>
       ) : (
         <div className="events-page">
-          {preview && (
-            <button
-              type="button"
-              className="public-scoreboard__back"
-              onClick={() => window.close()}
-            >
-              <X size={16} aria-hidden />
-              {t('app.public.closeTab')}
-            </button>
-          )}
-          {!showsEvent && (
+          {preview && <CloseTabButton />}
+          {(!id || top || failure) && (
             <header className="events-heading">
               {id ? (
-                backLink &&
-                !preview &&
-                !(inside && configured) && (
-                  <Link className="events-link" to={backLink.to}>
-                    ← {backLink.label}
-                  </Link>
-                )
+                top && <BackLink {...top} />
               ) : (
                 <h1>
                   {mode === 'manage' ? <CalendarDays aria-hidden /> : <Compass aria-hidden />}
@@ -319,12 +305,7 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
               onDelete={remove}
             />
           ) : detail ? (
-            <EventBoard
-              event={detail}
-              busy={busy}
-              onReload={() => void reload()}
-              back={preview ? undefined : backLink}
-            />
+            <EventBoard event={detail} busy={busy} onReload={() => void reload()} />
           ) : (
             events &&
             (mode === 'explore' ? (

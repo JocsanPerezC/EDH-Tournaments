@@ -39,12 +39,12 @@ describe('Vista pública de un evento propio', () => {
     expect(close).toHaveBeenCalledOnce();
     await screen.findByRole('heading', { level: 1, name: showcaseEventDetail.name });
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Administrar' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Volver a Administrar' })).toBeNull();
   });
 
   it('si se entró por el enlace, conserva el menú y el de volver', async () => {
     open();
-    expect(await screen.findByRole('link', { name: 'Administrar' })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'Volver a Administrar' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Cerrar pestaña' })).toBeNull();
   });
 });

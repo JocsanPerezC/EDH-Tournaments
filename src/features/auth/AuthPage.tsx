@@ -1,11 +1,12 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { BackLink } from '@/components/layout/BackLink';
 import { useAuth } from '@/state/AuthContext';
 import {
   invitationReturnPath,
   savedInvitationReturnPath,
 } from '@/lib/account/invitationReturnPath';
-import { ArrowLeft, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
 import {
@@ -204,11 +205,13 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
               : undefined
           }
         >
-          {!recovery && !reset && (
-            <Link to="/" className="auth-welcome__back">
-              <ArrowLeft size={18} aria-hidden />
-              {i18n.t('landing.about.back')}
-            </Link>
+          {recovery || reset ? (
+            <BackLink
+              to={`/login?next=${encodeURIComponent(returnPath)}`}
+              label={i18n.t('app.auth.signIn')}
+            />
+          ) : (
+            <BackLink to="/" label={i18n.t('app.shell.home')} />
           )}
           <div className={!recovery && !reset ? 'auth-welcome__content' : 'contents'}>
             <div
@@ -358,16 +361,6 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                         : i18n.t(register ? 'app.auth.createAccount' : 'app.auth.signIn')}
                 </Button>
               </form>
-              {(recovery || reset) && (
-                <div className="mt-5 text-center">
-                  <Link
-                    className="text-sm text-accent underline"
-                    to={`/login?next=${encodeURIComponent(returnPath)}`}
-                  >
-                    {i18n.t('app.auth.backToLogin')}
-                  </Link>
-                </div>
-              )}
             </div>
             {!recovery && !reset && (
               <div className="auth-welcome__switch">

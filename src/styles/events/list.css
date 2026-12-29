@@ -12,6 +12,10 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Volver trae su propio espacio, igual en toda la app: se descuenta el de la página. */
+.events-page > :is(.back-link, .events-heading:has(> .back-link)) {
+  margin-bottom: -0.75rem;
+}
 .events-page--form {
   width: min(100%, 52rem);
   margin-inline: auto;

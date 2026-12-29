@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
+import { BackLink } from '@/components/layout/BackLink';
 import { loadMyData, type MyData } from '@/data/accountExportRepository';
 import { useAuth } from '@/state/AuthContext';
 import { ColorPips } from '@/components/decks/ColorPips';
@@ -36,10 +37,7 @@ export function MyDataPage() {
   return (
     <main className="my-data">
       <div className="my-data__toolbar">
-        <Link to="/configuracion" className="public-scoreboard__back">
-          <ArrowLeft size={16} aria-hidden />
-          {t('app.myData.back')}
-        </Link>
+        <BackLink to="/configuracion" label={t('app.settings.title')} />
         <Button
           type="button"
           className="app-button app-button--primary"

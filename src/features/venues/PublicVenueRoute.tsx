@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
+import { BackLink } from '@/components/layout/BackLink';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
@@ -53,15 +53,12 @@ function VenueProfile({ id }: { id: string }) {
   return (
     <div className="events-page">
       <header className="events-heading">
-        <Link
-          className="events-link"
+        <BackLink
           to={isPlayer ? '/eventos?tab=venues' : organizer ? '/sedes' : '/'}
-        >
-          <ArrowLeft size={16} aria-hidden />
-          {t(
-            isPlayer ? 'app.events.explore' : organizer ? 'app.venues.title' : 'app.public.goHome',
+          label={t(
+            isPlayer ? 'app.events.explore' : organizer ? 'app.venues.title' : 'app.shell.home',
           )}
-        </Link>
+        />
         {/* La sede se carga al entrar: el botón solo sale para reintentar si algo falló. */}
         {failure && (
           <RefreshButton

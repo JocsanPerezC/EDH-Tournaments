@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Copy, ExternalLink, Store, Swords, Users } from 'lucide-react';
+import { Check, Copy, ExternalLink, Store, Swords, Users } from 'lucide-react';
+import { BackLink } from '@/components/layout/BackLink';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { copyWithToast } from '@/components/ui/clipboard';
 import { ToastViewport } from '@/components/ui/ToastViewport';
@@ -57,10 +58,10 @@ export function AboutPage() {
         <LanguageSelector />
       </header>
       <main className="about-page">
-        <Link to={fromSettings ? '/configuracion/ayuda' : '/'} className="about-page__back">
-          <ArrowLeft size={16} aria-hidden />
-          {t(fromSettings ? 'landing.about.backToSettings' : 'landing.about.back')}
-        </Link>
+        <BackLink
+          to={fromSettings ? '/configuracion/ayuda' : '/'}
+          label={t(fromSettings ? 'app.settings.title' : 'app.shell.home')}
+        />
         <section className="about-page__intro" aria-labelledby="about-title">
           <h1 id="about-title">{t('landing.about.title')}</h1>
           <p className="about-page__lead">{t('landing.about.lead')}</p>

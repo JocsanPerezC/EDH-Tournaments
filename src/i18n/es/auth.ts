@@ -264,7 +264,6 @@ export const auth = {
   myData: {
     title: 'Mis datos en EDH Tournaments',
     generated: 'Generado el {{date}}',
-    back: 'Volver a Configuración',
     print: 'Guardar como PDF',
     failed: 'No se pudieron cargar tus datos. Recarga la página para intentarlo de nuevo.',
     footer:

@@ -179,6 +179,6 @@ describe('Configuración del evento', () => {
 it('en la demo, sin sidebar, las secciones están en la página', () => {
   desk('estadisticas', {}, false);
   const nav = screen.getByRole('navigation', { name: 'Navegación del evento' });
-  expect(within(nav).getAllByRole('link')).toHaveLength(6);
+  expect(within(nav).getAllByRole('link')).toHaveLength(5);
   expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeVisible();
 });

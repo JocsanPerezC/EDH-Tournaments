@@ -142,8 +142,7 @@ button.app-sidebar__link {
 .app-sidebar__link.is-accent:not(.is-active, .is-compact) svg {
   color: var(--primary-foreground);
 }
-.app-mobile-nav,
-.authenticated-shell__main > .app-section-back {
+.app-mobile-nav {
   display: none;
 }
 @media (max-width: 1023px) {
@@ -155,12 +154,6 @@ button.app-sidebar__link {
   }
   .authenticated-shell__main {
     padding: 1.25rem 1rem calc(5.25rem + env(safe-area-inset-bottom));
-  }
-  /* Volver, arriba de la página; en computadora es la primera opción del sidebar. */
-  .authenticated-shell__main > .app-section-back {
-    display: flex;
-    width: fit-content;
-    margin: -0.5rem 0 0.25rem;
   }
   /* Barra inferior pegada al borde, de lado a lado; deja espacio para la barra de gestos. */
   .app-mobile-nav {

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
 import type { EventSeries } from '@/domain/events';
 
 const tones = ['sky', 'violet', 'mint', 'butter', 'rose'] as const;
@@ -15,12 +13,10 @@ const formatTone = (format: string) =>
 /** Portada del evento: su cartel de fondo, o una generada con el formato, y su nombre al pie. */
 export function EventHero({
   event,
-  back,
   actions,
   status,
 }: {
   event: EventSeries;
-  back?: { to: string; label: string };
   actions: ReactNode;
   status: ReactNode;
 }) {
@@ -38,12 +34,6 @@ export function EventHero({
           </div>
         )}
         <div className="event-hero__bar">
-          {back && (
-            <Link className="app-button app-button--secondary" to={back.to}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              {back.label}
-            </Link>
-          )}
           <div className="event-hero__actions">{actions}</div>
         </div>
       </div>

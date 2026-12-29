@@ -1,9 +1,4 @@
 /* El evento visto por quien lo organiza: encabezado de cada sección, fechas, líderes y ajustes. */
-/* «Cerrar pestaña», fuera de la portada, como en la vista pública de un torneo. */
-.events-page > .public-scoreboard__back {
-  justify-self: start;
-  margin-bottom: -0.5rem;
-}
 /* Con la misma altura que Compartir, a su lado. */
 .event-hero__preview {
   min-height: 2.75rem;

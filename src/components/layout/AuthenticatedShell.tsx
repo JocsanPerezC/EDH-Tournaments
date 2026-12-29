@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   BarChart3,
   CalendarDays,
   CalendarPlus,
@@ -21,6 +20,7 @@ import {
 import { Fragment, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackLink, type BackTarget } from '@/components/layout/BackLink';
 import { useAuth } from '@/state/AuthContext';
 import { AccountMenu } from '@/components/layout/AccountMenu';
 import { eventNavigation } from '@/components/layout/eventNavigation';
@@ -226,11 +226,6 @@ export function AuthenticatedShell({
   const tournamentItems: NavigationItem[] = tournament
     ? [
         {
-          to: isAdmin ? '/dashboard' : '/dashboard/tournaments',
-          label: t('app.shell.backToTournaments'),
-          icon: ArrowLeft,
-        },
-        {
           to: `/tournaments/${tournament.id}`,
           label: t('app.shell.overview'),
           icon: LayoutDashboard,
@@ -272,12 +267,14 @@ export function AuthenticatedShell({
               ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
               : [item],
           );
-  // Dentro de un torneo o de un evento, la primera opción es volver: en celular va arriba de la
-  // página y la barra lleva solo las secciones.
-  const [back, ...sections] = tournament ? tournamentItems : eventItems;
+  const back: BackTarget | undefined = tournament
+    ? isAdmin
+      ? { to: '/dashboard', label: t('app.shell.home') }
+      : { to: '/dashboard/tournaments', label: t('app.shell.myTournaments') }
+    : event && { to: '/eventos', label: t('app.events.mine') };
   // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
   const mobileItems = inside
-    ? sections
+    ? sidebarItems
     : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
   // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
   const canCreate = !inside && !isAdmin && !isPlayer;
@@ -343,10 +340,9 @@ export function AuthenticatedShell({
       <div className="authenticated-shell__column">
         <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>
           {back && (
-            <Link to={back.to} className="public-scoreboard__back app-section-back">
-              <back.icon size={16} aria-hidden="true" />
-              {back.label}
-            </Link>
+            <div>
+              <BackLink {...back} />
+            </div>
           )}
           {children}
         </main>

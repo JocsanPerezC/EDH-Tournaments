@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Link2 } from 'lucide-react';
+import { Link2 } from 'lucide-react';
+import { BackLink } from '@/components/layout/BackLink';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
 import { profileStatistics } from '@/domain/publicProfile';
 import { TournamentHistory } from '@/features/player/components/PlayerHistory';
@@ -21,6 +22,7 @@ import { useAuth } from '@/state/AuthContext';
 export function PublicProfilePage() {
   const { nickname = '' } = useParams();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [profile, setProfile] = useState<PublicProfile>();
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading');
 
@@ -47,6 +49,9 @@ export function PublicProfilePage() {
         <div className="app-empty-state">
           <span aria-hidden>?</span>
           <p>{t('app.publicProfile.missing')}</p>
+          <Link to={user ? '/dashboard' : '/'} className="app-button app-button--secondary">
+            {t(user ? 'app.public.back' : 'app.public.goHome')}
+          </Link>
         </div>
       </main>
     );
@@ -79,10 +84,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
 
   return (
     <div className="player-statistics public-profile">
-      <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
-        <ArrowLeft size={16} aria-hidden />
-        {t(user ? 'app.public.back' : 'app.public.goHome')}
-      </Link>
+      <BackLink to={user ? '/dashboard' : '/'} label={t('app.shell.home')} />
       <header className="public-scoreboard__masthead public-profile__masthead">
         <p>{t('app.publicProfile.eyebrow')}</p>
         <div className="public-profile__identity">

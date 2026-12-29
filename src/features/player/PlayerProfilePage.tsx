@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, CircleHelp, LockKeyhole, UserMinus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { CircleHelp, LockKeyhole, UserMinus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BackLink } from '@/components/layout/BackLink';
 import type { PlayerCardData } from '@/data/friendsRepository';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { PlayerRecordSkeleton } from '@/components/feedback/Skeleton';
@@ -24,10 +24,7 @@ export function PlayerProfilePage({ nickname }: { nickname: string }) {
   const { card, failed, reload } = usePlayerCard(nickname);
   return (
     <div className="player-statistics public-profile player-profile">
-      <Link to="/amigos" className="public-scoreboard__back">
-        <ArrowLeft size={16} aria-hidden />
-        {t('app.friends.title')}
-      </Link>
+      <BackLink to="/amigos" label={t('app.friends.title')} />
       {card ? (
         <PlayerProfileView card={card} onChange={reload} />
       ) : failed || card === null ? (

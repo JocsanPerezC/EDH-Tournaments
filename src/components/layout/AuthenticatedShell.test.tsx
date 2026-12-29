@@ -85,14 +85,14 @@ describe('Navegación de quien organiza', () => {
       paths: ['', '/players', '/rounds', '/standings', '/settings'],
     },
   ])(
-    'dentro de $base, volver va en el sidebar y en celular arriba, fuera de la barra',
+    'dentro de $base, volver va arriba de la página; el sidebar y la barra, solo secciones',
     ({ props, nav, back, base, paths }) => {
       show(props);
       const hrefs = (root: Element) =>
         [...root.querySelectorAll('a')].map((link) => link.getAttribute('href'));
       const [sidebar, bar] = screen.getAllByRole('navigation', { name: t(nav) }).map(hrefs);
       const sections = paths.map((path) => base + path);
-      expect(sidebar).toEqual([back, ...sections]);
+      expect(sidebar).toEqual(sections);
       expect(bar).toEqual(sections);
       expect(hrefs(screen.getByRole('main'))).toEqual([back]);
       expect(screen.getByText('Sábados')).toBeInTheDocument();

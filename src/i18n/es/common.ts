@@ -36,6 +36,7 @@ export const common = {
     home: 'Ir al inicio',
   },
   common: {
+    backTo: 'Volver a {{place}}',
     cancel: 'Cancelar',
     save: 'Guardar',
     delete: 'Eliminar',
@@ -128,7 +129,6 @@ export const common = {
     settings: 'Configuración',
     administration: 'Administración',
     signOut: 'Cerrar sesión',
-    backToTournaments: 'Volver a mis torneos',
     overview: 'Resumen',
     players: 'Jugadores',
     rounds: 'Rondas',

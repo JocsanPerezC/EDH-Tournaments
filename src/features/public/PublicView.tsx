@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
+import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
@@ -7,16 +8,7 @@ import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import { tournamentCompanion } from '@/domain/companion';
 import { tournamentImage, type Tournament } from '@/domain/types';
-import {
-  ArrowLeft,
-  CalendarDays,
-  Hourglass,
-  Info,
-  MapPin,
-  Projector,
-  SearchX,
-  X,
-} from 'lucide-react';
+import { CalendarDays, Hourglass, Info, MapPin, Projector, SearchX } from 'lucide-react';
 import { foreignCountry } from '@/domain/countries';
 import { venueArea } from '@/domain/venues';
 import { tournamentStatistics } from '@/domain/statistics';
@@ -168,19 +160,9 @@ export function PublicView() {
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
         <div className="public-scoreboard__toolbar">
           {canCloseTab() && !location.state ? (
-            <button
-              type="button"
-              className="public-scoreboard__back"
-              onClick={() => window.close()}
-            >
-              <X size={16} aria-hidden />
-              {i18n.t('app.public.closeTab')}
-            </button>
+            <CloseTabButton />
           ) : (
-            <Link to={back.to} className="public-scoreboard__back">
-              <ArrowLeft size={16} aria-hidden />
-              {i18n.t(back.label)}
-            </Link>
+            <BackLink to={back.to} label={i18n.t(back.label)} />
           )}
           <div className="public-scoreboard__refresh">
             {loadedAt && (

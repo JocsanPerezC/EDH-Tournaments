@@ -125,7 +125,7 @@ describe('Volver o cerrar la pestaña', () => {
     open({});
     fireEvent.click(await screen.findByRole('button', { name: 'Cerrar pestaña' }));
     expect(close).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('link', { name: 'Ir al inicio' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Volver a Inicio' })).toBeNull();
   });
 
   it('en la pantalla grande abierta aparte, la X también la cierra', async () => {
@@ -136,7 +136,7 @@ describe('Volver o cerrar la pestaña', () => {
 
   it('si se entró por el enlace, sigue el de volver', async () => {
     open({});
-    expect(await screen.findByRole('link', { name: 'Ir al inicio' })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'Volver a Inicio' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Cerrar pestaña' })).toBeNull();
   });
 });

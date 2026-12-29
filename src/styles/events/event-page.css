@@ -92,9 +92,6 @@ html.dark .event-hero__art.is-generated::before {
 .event-hero__actions > * {
   pointer-events: auto;
 }
-.event-hero__bar > .app-button {
-  min-height: 2.75rem;
-}
 .event-hero__actions {
   margin-left: auto;
 }

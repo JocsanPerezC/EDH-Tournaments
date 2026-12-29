@@ -136,10 +136,9 @@ describe('El recorrido de quien juega', () => {
     // «Volver» regresa a donde se abrió el torneo, también después de cambiar de pestaña.
     await press(row);
     await press(await screen.findByRole('link', { name: t('app.tournament.standings') }, wait));
-    expect(screen.getByRole('link', { name: t('app.public.backToHistory') })).toHaveAttribute(
-      'href',
-      '/perfil?view=history',
-    );
+    expect(
+      screen.getByRole('link', { name: t('app.common.backTo', { place: t('app.shell.history') }) }),
+    ).toHaveAttribute('href', '/perfil?view=history');
   }, 40_000);
 
   it('escribe el código a mano: avisa si no sirve y ofrece elegir mazo al entrar', async () => {

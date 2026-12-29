@@ -42,22 +42,6 @@
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
-.public-scoreboard__back {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  min-height: 2.75rem;
-  margin-bottom: 0.25rem;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--foreground);
-  font-size: var(--app-text-sm);
-  font-weight: 700;
-  text-decoration: none;
-}
-.public-scoreboard__back:hover {
-  color: var(--accent);
-}
 /* Volver a la izquierda; hora de la última carga y «Actualizar» a la derecha. */
 .public-scoreboard__toolbar {
   display: flex;
@@ -67,7 +51,7 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
 }
-.public-scoreboard__toolbar .public-scoreboard__back {
+.public-scoreboard__toolbar .back-link {
   margin-bottom: 0;
 }
 .public-scoreboard__refresh {

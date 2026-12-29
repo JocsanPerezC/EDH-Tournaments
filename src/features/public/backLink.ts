@@ -1,11 +1,11 @@
-/** Páginas con enlaces a un torneo y cómo se llama volver a cada una. */
+/** Páginas con enlaces a un torneo y cómo se llama cada una. */
 const places: [path: RegExp, label: string][] = [
-  [/^\/s\//, 'app.public.backToVenue'],
-  [/^\/(e|eventos)\//, 'app.public.backToEvent'],
-  [/^\/eventos/, 'app.public.backToExplore'],
-  [/^\/perfil/, 'app.public.backToHistory'],
-  [/^\/u\//, 'app.public.backToProfile'],
-  [/^\/estadisticas/, 'app.public.backToStatistics'],
+  [/^\/s\//, 'app.public.venue'],
+  [/^\/(e|eventos)\//, 'app.public.event'],
+  [/^\/eventos/, 'app.events.explore'],
+  [/^\/perfil/, 'app.shell.history'],
+  [/^\/u\//, 'app.shell.profile'],
+  [/^\/estadisticas/, 'app.shell.statistics'],
 ];
 
 type Viewer = { signedIn: boolean; playedAndFinished: boolean };
@@ -19,10 +19,8 @@ export function backLink(state: unknown, { signedIn, playedAndFinished }: Viewer
   if (typeof from === 'string') {
     const label = places.find(([path]) => path.test(from))?.[1];
     if (label) return { to: from, label };
-    if (signedIn) return { to: '/dashboard', label: 'app.public.back' };
+    if (signedIn) return { to: '/dashboard', label: 'app.shell.home' };
   }
-  if (playedAndFinished) return { to: '/perfil?view=history', label: 'app.public.backToHistory' };
-  return signedIn
-    ? { to: '/dashboard', label: 'app.public.back' }
-    : { to: '/', label: 'app.public.goHome' };
+  if (playedAndFinished) return { to: '/perfil?view=history', label: 'app.shell.history' };
+  return { to: signedIn ? '/dashboard' : '/', label: 'app.shell.home' };
 }
