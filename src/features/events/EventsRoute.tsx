@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Compass, MapPinned, Plus } from 'lucide-react';
+import { CalendarDays, Compass, MapPinned, Plus, X } from 'lucide-react';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { listPublicVenues } from '@/data/venueRepository';
@@ -14,6 +14,7 @@ import { Layout } from '@/components/layout/Layout';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
+import { canCloseTab } from '@/lib/appTab';
 import { showToast } from '@/components/ui/toast';
 import {
   cancelEventDate,
@@ -207,13 +208,19 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
         : undefined;
   // La portada del evento ya trae el enlace de vuelta y sus acciones.
   const showsEvent = Boolean(detail) && !loading && !failure;
+  // «Ver como jugador» abre la página pública en su propia pestaña, sin el menú de quien organiza.
+  const preview = mode === 'public' && !isPlayer && (user || !configured) && canCloseTab();
 
   // Un fallo al volver a cargar no descarta lo que se está editando.
   const editing = section === 'editar' && detail && !loading;
   // Quien organiza ve el menú del evento en cuanto entra, mientras se carga.
   const inside = mode === 'manage' && id && !creating && !failure;
   return (
-    <Layout event={inside ? { id, name: detail?.name } : undefined}>
+    <Layout
+      event={inside ? { id, name: detail?.name } : undefined}
+      hideNavigation={Boolean(preview)}
+      showHeader={!preview}
+    >
       {creating || editing ? (
         <div className="events-page events-page--form">
           <h1>{t(creating ? 'app.eventFields.create' : 'app.events.edit')}</h1>
@@ -234,10 +241,22 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
         </div>
       ) : (
         <div className="events-page">
+          {preview && (
+            <button
+              type="button"
+              className="public-scoreboard__back"
+              onClick={() => window.close()}
+            >
+              <X size={16} aria-hidden />
+              {t('app.public.closeTab')}
+            </button>
+          )}
           {!showsEvent && (
             <header className="events-heading">
               {id ? (
-                backLink && (
+                backLink &&
+                !preview &&
+                !(inside && configured) && (
                   <Link className="events-link" to={backLink.to}>
                     ← {backLink.label}
                   </Link>
@@ -300,7 +319,12 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
               onDelete={remove}
             />
           ) : detail ? (
-            <EventBoard event={detail} busy={busy} onReload={() => void reload()} back={backLink} />
+            <EventBoard
+              event={detail}
+              busy={busy}
+              onReload={() => void reload()}
+              back={preview ? undefined : backLink}
+            />
           ) : (
             events &&
             (mode === 'explore' ? (

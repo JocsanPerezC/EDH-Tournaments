@@ -1,11 +1,24 @@
-import { CalendarDays, LayoutDashboard, BarChart3, Settings, Trophy } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  LayoutDashboard,
+  BarChart3,
+  Settings,
+  Trophy,
+} from 'lucide-react';
 import type { NavigationItem } from '@/components/layout/AuthenticatedShell';
 import i18n from '@/i18n';
 
-/** Secciones de un evento para quien lo organiza: el sidebar, la barra de celular y la demo. */
+/** Menú de un evento para quien lo organiza; la primera opción es volver. */
 export function eventNavigation(id: string): NavigationItem[] {
   const base = `/eventos/${id}`;
   return [
+    {
+      to: '/eventos',
+      label: i18n.t('app.events.mine'),
+      icon: ArrowLeft,
+      end: true,
+    },
     { to: base, label: i18n.t('app.shell.overview'), icon: LayoutDashboard, end: true },
     { to: `${base}/fechas`, label: i18n.t('app.events.dates'), icon: CalendarDays },
     {

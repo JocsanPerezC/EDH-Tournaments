@@ -61,6 +61,14 @@ describe('Resumen del evento para quien organiza', () => {
     );
   });
 
+  it('abre la vista del jugador en otra pestaña, que se puede cerrar', () => {
+    desk();
+    const preview = screen.getByRole('link', { name: 'Ver como jugador' });
+    expect(preview).toHaveAttribute('href', '/e/' + showcaseEventDetail.id);
+    expect(preview).toHaveAttribute('target', '_blank');
+    expect(preview).toHaveAttribute('rel', 'opener');
+  });
+
   it('sin torneos jugados no inventa una tabla', () => {
     desk(undefined, { tournaments: [], completed: 0 });
     expect(screen.queryByRole('heading', { name: 'Van ganando' })).toBeNull();
@@ -171,6 +179,6 @@ describe('Configuración del evento', () => {
 it('en la demo, sin sidebar, las secciones están en la página', () => {
   desk('estadisticas', {}, false);
   const nav = screen.getByRole('navigation', { name: 'Navegación del evento' });
-  expect(within(nav).getAllByRole('link')).toHaveLength(5);
+  expect(within(nav).getAllByRole('link')).toHaveLength(6);
   expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeVisible();
 });

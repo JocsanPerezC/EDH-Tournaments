@@ -228,7 +228,6 @@ export function AuthenticatedShell({
         {
           to: isAdmin ? '/dashboard' : '/dashboard/tournaments',
           label: t('app.shell.backToTournaments'),
-          compactLabel: t('app.shell.tournamentsShort'),
           icon: ArrowLeft,
         },
         {
@@ -271,7 +270,7 @@ export function AuthenticatedShell({
   const sidebarItems = tournament
     ? tournamentItems
     : event
-      ? [{ to: '/eventos', label: t('app.events.mine'), icon: ArrowLeft, end: true }, ...eventItems]
+      ? eventItems
       : globalItems
           .filter((item) => item.to !== generalSettingsItem.to)
           .flatMap((item) =>
@@ -279,13 +278,13 @@ export function AuthenticatedShell({
               ? [item, { to: '/sedes', label: t('app.venues.title'), icon: MapPinned }]
               : [item],
           );
+  // Dentro de un torneo o de un evento, la primera opción es volver: en celular va arriba de la
+  // página y la barra lleva solo las secciones.
+  const [back, ...sections] = tournament ? tournamentItems : eventItems;
   // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
-  // La de un evento no lleva «Mis eventos»: vuelve desde arriba de la página y sus secciones caben.
-  const mobileItems = tournament
-    ? tournamentItems
-    : event
-      ? eventItems
-      : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
+  const mobileItems = inside
+    ? sections
+    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.apart);
   // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
   const canCreate = !inside && !isAdmin && !isPlayer;
   const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;
@@ -348,7 +347,15 @@ export function AuthenticatedShell({
         <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
       </aside>
       <div className="authenticated-shell__column">
-        <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>{children}</main>
+        <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>
+          {back && (
+            <Link to={back.to} className="public-scoreboard__back app-section-back">
+              <back.icon size={16} aria-hidden="true" />
+              {back.label}
+            </Link>
+          )}
+          {children}
+        </main>
       </div>
       <div className="app-mobile-account-wrap">
         {sidebarSections?.renderMobile && !inside ? (

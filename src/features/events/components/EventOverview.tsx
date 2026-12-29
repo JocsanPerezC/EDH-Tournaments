@@ -18,14 +18,12 @@ export function EventOverview({
   results,
   busy,
   format,
-  back,
   onChange,
 }: {
   event: EventDetail;
   results: ReturnType<typeof eventStandings>;
   busy: boolean;
   format: (date: string) => string;
-  back: { to: string; label: string; narrowOnly?: boolean };
   onChange: (draft: EventDraft) => Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -40,7 +38,6 @@ export function EventOverview({
       <div className="event-top">
         <EventHero
           event={event}
-          back={back}
           status={
             <>
               <EventState state={state} />
@@ -54,6 +51,9 @@ export function EventOverview({
                 <Link
                   className="app-button app-button--secondary event-hero__preview"
                   to={'/e/' + event.id}
+                  target="_blank"
+                  // Página propia: así la pestaña nueva puede ofrecer «Cerrar pestaña».
+                  rel="opener"
                   aria-label={t('app.events.preview')}
                   title={t('app.events.preview')}
                 >

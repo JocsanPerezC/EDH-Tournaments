@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
 import { NavigationLink } from '@/components/layout/AuthenticatedShell';
 import { eventNavigation } from '@/components/layout/eventNavigation';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
@@ -42,8 +40,6 @@ export function EventDesk({
   const { t } = useTranslation();
   const format = useEventDate();
   const results = useMemo(() => eventStandings(event.tournaments), [event.tournaments]);
-  // En computadora, volver está en el sidebar.
-  const back = { to: '/eventos', label: t('app.events.mine'), narrowOnly: sidebar };
   return (
     <>
       {!sidebar && (
@@ -54,18 +50,9 @@ export function EventDesk({
         </nav>
       )}
       {!section ? (
-        <EventOverview {...{ event, results, busy, format, back, onChange }} />
+        <EventOverview {...{ event, results, busy, format, onChange }} />
       ) : (
         <>
-          <Link
-            className={
-              'app-button app-button--secondary event-back' + (sidebar ? ' is-narrow-only' : '')
-            }
-            to={back.to}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            {back.label}
-          </Link>
           <header className="event-section-header">
             <div>
               <p>{event.name}</p>

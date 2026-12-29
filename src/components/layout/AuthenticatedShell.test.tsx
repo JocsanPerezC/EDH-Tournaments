@@ -69,19 +69,36 @@ describe('Navegación de quien organiza', () => {
     expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
   });
 
-  it('dentro de un evento muestra sus secciones, y en celular caben todas', () => {
-    show({ event: { id: 'e1', name: 'Sábados' } });
-    const [sidebar, bar] = screen
-      .getAllByRole('navigation', { name: t('app.shell.eventNavigation') })
-      .map((nav) => [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href')));
-    const sections = ['', '/fechas', '/clasificacion', '/estadisticas', '/configuracion'].map(
-      (path) => '/eventos/e1' + path,
-    );
-    expect(sidebar).toEqual(['/eventos', ...sections]);
-    expect(bar).toEqual(sections);
-    expect(screen.getByText('Sábados')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
-  });
+  it.each([
+    {
+      props: { event: { id: 'e1', name: 'Sábados' } },
+      nav: 'app.shell.eventNavigation',
+      back: '/eventos',
+      base: '/eventos/e1',
+      paths: ['', '/fechas', '/clasificacion', '/estadisticas', '/configuracion'],
+    },
+    {
+      props: { tournament: { id: 't1', name: 'Sábados' } },
+      nav: 'app.shell.tournamentNavigation',
+      back: '/dashboard/tournaments',
+      base: '/tournaments/t1',
+      paths: ['', '/players', '/rounds', '/standings', '/statistics', '/settings'],
+    },
+  ])(
+    'dentro de $base, volver va en el sidebar y en celular arriba, fuera de la barra',
+    ({ props, nav, back, base, paths }) => {
+      show(props);
+      const hrefs = (root: Element) =>
+        [...root.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+      const [sidebar, bar] = screen.getAllByRole('navigation', { name: t(nav) }).map(hrefs);
+      const sections = paths.map((path) => base + path);
+      expect(sidebar).toEqual([back, ...sections]);
+      expect(bar).toEqual(sections);
+      expect(hrefs(screen.getByRole('main'))).toEqual([back]);
+      expect(screen.getByText('Sábados')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
+    },
+  );
 
   it('abre la guía desde el menú de la cuenta', () => {
     show();

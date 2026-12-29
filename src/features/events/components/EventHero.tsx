@@ -20,8 +20,7 @@ export function EventHero({
   status,
 }: {
   event: EventSeries;
-  /** `narrowOnly`: en computadora ya está en el sidebar. */
-  back?: { to: string; label: string; narrowOnly?: boolean };
+  back?: { to: string; label: string };
   actions: ReactNode;
   status: ReactNode;
 }) {
@@ -40,12 +39,7 @@ export function EventHero({
         )}
         <div className="event-hero__bar">
           {back && (
-            <Link
-              className={
-                'app-button app-button--secondary' + (back.narrowOnly ? ' is-narrow-only' : '')
-              }
-              to={back.to}
-            >
+            <Link className="app-button app-button--secondary" to={back.to}>
               <ArrowLeft size={16} aria-hidden="true" />
               {back.label}
             </Link>
