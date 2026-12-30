@@ -13,7 +13,6 @@ import type { Venue } from '@/domain/venues';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
 import { Layout } from '@/components/layout/Layout';
-import { PageLine } from '@/components/layout/PageLine';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
@@ -88,7 +87,6 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
   const synced = useRef(false);
   const navigate = useNavigate();
   const creating = mode === 'manage' && id === 'nuevo';
-  const settings = '/eventos/' + id + '/configuracion';
   const [version, setVersion] = useState(0);
   const [events, setEvents] = useState<EventSeries[]>();
   const [venues, setVenues] = useState<Venue[]>();
@@ -159,8 +157,9 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
     setVersion((v) => v + 1);
   }
 
+  /** Dice si se guardó. Vuelve a cargar sin quitar la pantalla, para no perder lo que se escribe. */
   async function change(draft: EventDraft, date?: string, image?: ImageChange) {
-    if (busy) return;
+    if (busy) return false;
     setBusy(true);
     try {
       if (date && id) await cancelEventDate(id, date, tournaments);
@@ -174,16 +173,19 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
         if (creating) {
           await refreshTournaments();
           navigate('/eventos/' + saved, { replace: true });
-          return;
+          return true;
         }
-        if (section === 'editar') navigate(settings, { replace: true });
       }
-      await reload();
+      setFailure('');
+      await refreshTournaments();
+      setVersion((v) => v + 1);
+      return true;
     } catch (error) {
       showToast(
         t(errorKey(error, date ? 'app.events.cancelFailed' : 'app.events.saveFailed')),
         true,
       );
+      return false;
     } finally {
       setBusy(false);
     }
@@ -213,10 +215,8 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
   // «Ver como jugador» abre la página pública en su propia pestaña, sin el menú de quien organiza.
   const preview = mode === 'public' && !isPlayer && (user || !configured) && canCloseTab();
 
-  // Un fallo al volver a cargar no descarta lo que se está editando.
-  const editing = section === 'editar' && detail && !loading;
   // Quien organiza ve el menú del evento en cuanto entra, mientras se carga.
-  const inside = mode === 'manage' && id && !creating && !failure;
+  const inside = mode === 'manage' && id && !creating && (!failure || detail);
   // Dentro del evento propio, volver ya lo pone el menú de la app; en la demo no hay menú.
   const top = id && !preview && !(inside && configured) ? backLink : undefined;
   return (
@@ -225,35 +225,21 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
       hideNavigation={Boolean(preview)}
       showHeader={!preview}
     >
-      {creating || editing ? (
-        <div className="events-page">
-          {editing && (
-            <PageLine
-              title={
-                <h1>
-                  {t('app.shell.settings')}
-                  <span className="sr-only">: {t('app.events.edit')}</span>
-                </h1>
-              }
-            />
-          )}
-          <div className="events-page events-page--form">
-            {creating && <h1>{t('app.eventFields.create')}</h1>}
-            {!creating && <p>{t('app.events.editHelp')}</p>}
-            <VenueDirectory>
-              {({ venues, canPublish, update }) => (
-                <EventForm
-                  initial={detail}
-                  canPublish={canPublish}
-                  venues={venues}
-                  onVenueAdded={update}
-                  onCancel={() => navigate(creating ? '/eventos' : settings)}
-                  busy={busy}
-                  onSave={(draft, image) => change(draft, undefined, image)}
-                />
-              )}
-            </VenueDirectory>
-          </div>
+      {creating ? (
+        <div className="events-page events-page--form">
+          <h1>{t('app.eventFields.create')}</h1>
+          <VenueDirectory>
+            {({ venues, canPublish, update }) => (
+              <EventForm
+                canPublish={canPublish}
+                venues={venues}
+                onVenueAdded={update}
+                onCancel={() => navigate('/eventos')}
+                busy={busy}
+                onSave={(draft, image) => change(draft, undefined, image)}
+              />
+            )}
+          </VenueDirectory>
         </div>
       ) : (
         <div className="events-page">
@@ -304,16 +290,18 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
             </header>
           )}
           {!configured && <p className="events-note">{t('app.events.demo')}</p>}
-          {failure ? (
+          {failure && (
             <p role="alert" className="app-inline-error">
               {t(failure)}
             </p>
-          ) : loading || !followsReady ? (
+          )}
+          {/* Un fallo al volver a cargar no quita lo que ya se ve. */}
+          {failure && !detail ? null : loading || !followsReady ? (
             <Loading />
           ) : detail && mode === 'manage' ? (
             <EventDesk
               event={detail}
-              section={section === 'editar' ? undefined : section}
+              section={section}
               busy={busy}
               sidebar={configured}
               onChange={change}

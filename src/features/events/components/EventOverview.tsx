@@ -24,7 +24,7 @@ export function EventOverview({
   results: ReturnType<typeof eventStandings>;
   busy: boolean;
   format: (date: string) => string;
-  onChange: (draft: EventDraft) => Promise<void>;
+  onChange: (draft: EventDraft) => Promise<unknown>;
 }) {
   const { t } = useTranslation();
   const link = eventLink(event);

@@ -5,6 +5,7 @@ import { eventNavigation } from '@/components/layout/eventNavigation';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 import { eventStandings } from '@/domain/eventStandings';
 import type { EventDetail, EventDraft } from '@/domain/events';
+import type { ImageChange } from '@/components/ui/ImageField';
 import { EventDates } from '@/features/events/components/EventDates';
 import { EventLine } from '@/features/events/components/EventLine';
 import { EventOverview } from '@/features/events/components/EventOverview';
@@ -31,11 +32,12 @@ export function EventDesk({
   onDelete,
 }: {
   event: EventDetail;
-  section?: Exclude<EventSection, 'editar'>;
+  section?: EventSection;
   busy: boolean;
   /** Sin sidebar (en la demo), las secciones van arriba de la página. */
   sidebar?: boolean;
-  onChange: (draft: EventDraft, date?: string) => Promise<void>;
+  /** Resuelve a `true` si se guardó. */
+  onChange: (draft: EventDraft, date?: string, image?: ImageChange) => Promise<boolean>;
   onDelete: () => Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -75,7 +77,7 @@ export function EventDesk({
             </div>
           )}
           {section === 'configuracion' && (
-            <EventSettings {...{ event, busy, format, onChange, onDelete }} />
+            <EventSettings {...{ event, busy, onChange, onDelete }} />
           )}
         </>
       )}

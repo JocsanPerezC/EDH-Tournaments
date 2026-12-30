@@ -1,18 +1,21 @@
+import { useState } from 'react';
 import {
   ExternalLink,
   GalleryHorizontalEnd,
+  Info,
   List,
   Projector,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import { ActionMenu } from '@/components/ui/ActionMenu';
+import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 import type { Tournament } from '@/domain/types';
+import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
 import i18n from '@/i18n';
 import { openAppTab } from '@/lib/appTab';
 import { setTableCardsSetting, useTableCards } from '@/lib/appearance/tableCards';
 
-/** «⋯» de la ronda abierta. La acción principal es `RoundAction`. */
+/** «⋯» de la ronda abierta; sin rondas, solo explica cómo se generan. La acción principal es `RoundAction`. */
 export function RoundMenu({
   round,
   publicSlug,
@@ -20,7 +23,7 @@ export function RoundMenu({
   onReopen,
   onDelete,
 }: {
-  round: Tournament['rounds'][number];
+  round?: Tournament['rounds'][number];
   publicSlug: string;
   canReopen: boolean;
   onReopen: () => void;
@@ -28,46 +31,55 @@ export function RoundMenu({
   onDelete?: () => void;
 }) {
   const cards = useTableCards();
+  const [explaining, setExplaining] = useState(false);
+  const actions: MenuAction[] = [];
+  if (round)
+    actions.push(
+      {
+        label: i18n.t('app.tournament.openPublicView'),
+        icon: ExternalLink,
+        onSelect: () => openAppTab(`/t/${publicSlug}?round=${round.id}`),
+      },
+      {
+        label: i18n.t('app.public.screen'),
+        icon: Projector,
+        onSelect: () => openAppTab(`/t/${publicSlug}?view=screen`),
+      },
+      {
+        label: i18n.t(cards ? 'app.tournament.viewAsList' : 'app.tournament.viewAsCards'),
+        icon: cards ? List : GalleryHorizontalEnd,
+        onSelect: () => setTableCardsSetting(!cards),
+      },
+    );
+  actions.push({
+    label: i18n.t('app.tournament.roundGenerationInfo.button'),
+    icon: Info,
+    onSelect: () => setExplaining(true),
+  });
+  if (canReopen)
+    actions.push({
+      label: i18n.t('app.tournament.reopenRound'),
+      icon: RotateCcw,
+      onSelect: onReopen,
+    });
+  if (round && onDelete)
+    actions.push({
+      label: i18n.t('app.tournament.deleteRoundNumber', { number: round.number }),
+      icon: Trash2,
+      danger: true,
+      onSelect: onDelete,
+    });
   return (
-    <ActionMenu
-      label={i18n.t('app.tournament.roundOptions', { number: round.number })}
-      className="app-button app-button--secondary app-button--icon"
-      actions={[
-        {
-          label: i18n.t('app.tournament.openPublicView'),
-          icon: ExternalLink,
-          onSelect: () => openAppTab(`/t/${publicSlug}?round=${round.id}`),
-        },
-        {
-          label: i18n.t('app.public.screen'),
-          icon: Projector,
-          onSelect: () => openAppTab(`/t/${publicSlug}?view=screen`),
-        },
-        {
-          label: i18n.t(cards ? 'app.tournament.viewAsList' : 'app.tournament.viewAsCards'),
-          icon: cards ? List : GalleryHorizontalEnd,
-          onSelect: () => setTableCardsSetting(!cards),
-        },
-        ...(canReopen
-          ? [
-              {
-                label: i18n.t('app.tournament.reopenRound'),
-                icon: RotateCcw,
-                onSelect: onReopen,
-              },
-            ]
-          : []),
-        ...(onDelete
-          ? [
-              {
-                label: i18n.t('app.tournament.deleteRoundNumber', { number: round.number }),
-                icon: Trash2,
-                danger: true,
-                onSelect: onDelete,
-              },
-            ]
-          : []),
-      ]}
-    />
+    <>
+      <ActionMenu
+        label={
+          round
+            ? i18n.t('app.tournament.roundOptions', { number: round.number })
+            : i18n.t('app.common.optionsFor', { name: i18n.t('app.shell.rounds') })
+        }
+        actions={actions}
+      />
+      {explaining && <RoundGenerationInfo onClose={() => setExplaining(false)} />}
+    </>
   );
 }

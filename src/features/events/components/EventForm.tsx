@@ -30,8 +30,10 @@ type Props = {
   canPublish?: boolean;
   onVenueAdded?: (venue: Venue) => void;
   busy: boolean;
-  onSave: (draft: EventDraft, image?: ImageChange) => Promise<void>;
-  onCancel: () => void;
+  /** Resuelve a `true` si se guardó. */
+  onSave: (draft: EventDraft, image?: ImageChange) => Promise<unknown>;
+  /** Sin él no hay «Cancelar»: en Ajustes el formulario es la pantalla. */
+  onCancel?: () => void;
 };
 
 /** Campos que viven en «Más opciones»: si uno falla, se despliega. */
@@ -92,7 +94,7 @@ export function EventForm({
         {errors[key]}
       </span>
     );
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (savingDisabled || addingVenue) return;
     setSubmitted(true);
@@ -105,7 +107,7 @@ export function EventForm({
       );
       return;
     }
-    void onSave(
+    const saved = await onSave(
       {
         ...draft,
         language,
@@ -122,6 +124,7 @@ export function EventForm({
       },
       image,
     );
+    if (saved === true) setImage(undefined);
   }
 
   function input(
@@ -157,7 +160,7 @@ export function EventForm({
 
   return (
     <>
-      <form className="app-panel event-form" noValidate onSubmit={submit}>
+      <form className="app-panel event-form" noValidate onSubmit={(e) => void submit(e)}>
         <fieldset disabled={busy}>
           <legend>
             <Trophy aria-hidden size={20} />
@@ -203,22 +206,24 @@ export function EventForm({
           onImageChange={setImage}
         />
         <div className="event-form__actions">
-          <Button
-            type="button"
-            className="app-button app-button--secondary"
-            variant="outline"
-            disabled={busy}
-            onClick={onCancel}
-          >
-            {t('app.common.cancel')}
-          </Button>
+          {onCancel && (
+            <Button
+              type="button"
+              className="app-button app-button--secondary"
+              variant="outline"
+              disabled={busy}
+              onClick={onCancel}
+            >
+              {t('app.common.cancel')}
+            </Button>
+          )}
           <Button
             type="submit"
             className={primary}
             disabled={savingDisabled}
             aria-busy={savingDisabled}
           >
-            {initial ? t('app.common.save') : t('app.eventFields.create')}
+            {initial ? t('app.tournament.saveChanges') : t('app.eventFields.create')}
           </Button>
         </div>
       </form>

@@ -41,7 +41,6 @@
 /* La lista cabe entera: nunca pasa de ocho. */
 .players-ledger__list.trial-players__list {
   max-height: none;
-  margin-top: 0;
   padding-right: 0;
 }
 .trial-players__limit {

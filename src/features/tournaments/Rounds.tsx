@@ -5,18 +5,15 @@ import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { reportState, type TableReport } from '@/domain/tableReport';
 import { useEffect, useRef, useState } from 'react';
-import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useTableReports } from '@/features/tournaments/useTableReports';
 import { supabaseConfigured } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { RoundAction } from '@/components/tournament/RoundAction';
 import { RoundPath } from '@/components/tournament/RoundPath';
-import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
 import { RoundMenu } from '@/features/tournaments/components/RoundMenu';
 import { RoundNote } from '@/features/tournaments/components/RoundNote';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
@@ -51,7 +48,6 @@ export function Rounds() {
   const [draggedPlayer, setDraggedPlayer] = useState<string>();
   const [dropTargetPod, setDropTargetPod] = useState<string>();
   const [movingPlayer, setMovingPlayer] = useState<string>();
-  const [showRoundGenerationInfo, setShowRoundGenerationInfo] = useState(false);
   const [generation, setGeneration] = useState<ActionFeedbackState>('idle');
   const roundGenerationTimer = useRef<number | undefined>(undefined);
   const [roundStatusFeedback, setRoundStatusFeedback] = useState<string>();
@@ -206,30 +202,17 @@ export function Rounds() {
                 }}
               />
             )}
-            <Button
-              type="button"
-              variant="outline"
-              className="app-button app-button--secondary app-button--icon"
-              aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
-              aria-haspopup="dialog"
-              title={i18n.t('app.tournament.roundGenerationInfo.button')}
-              onClick={() => setShowRoundGenerationInfo(true)}
-            >
-              <Info size={18} aria-hidden />
-            </Button>
-            {selectedRound && (
-              <RoundMenu
-                round={selectedRound}
-                publicSlug={tournament.publicSlug}
-                canReopen={canReopen}
-                onReopen={() => setRoundToReopen(selectedRound)}
-                onDelete={
-                  selectedRound.id === last?.id && !finished
-                    ? () => setDeletingLast(true)
-                    : undefined
-                }
-              />
-            )}
+            <RoundMenu
+              round={selectedRound}
+              publicSlug={tournament.publicSlug}
+              canReopen={canReopen}
+              onReopen={() => setRoundToReopen(selectedRound)}
+              onDelete={
+                selectedRound && selectedRound.id === last?.id && !finished
+                  ? () => setDeletingLast(true)
+                  : undefined
+              }
+            />
           </div>
         </div>
       </div>
@@ -300,9 +283,6 @@ export function Rounds() {
         </article>
       ) : (
         <div className="app-empty-state">{i18n.t('app.tournament.noRounds')}</div>
-      )}
-      {showRoundGenerationInfo && (
-        <RoundGenerationInfo onClose={() => setShowRoundGenerationInfo(false)} />
       )}
       {deletingLast && last && (
         <ConfirmModal

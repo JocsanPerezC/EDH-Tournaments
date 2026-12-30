@@ -89,12 +89,14 @@ Una misma cosa se ve igual en toda la app. Antes de diseñar algo, búscalo aqu�
 | Compartir                                        | Verde, solo su icono                       | `ShareButton`                                     |
 | Cualquier otra acción                            | Blanco con borde, con texto                | `app-button--secondary`                           |
 | Editar o corregir                                | Blanco con borde, solo el lápiz            | `app-button--secondary app-button--icon`          |
-| Actualizar, «ⓘ», «⋯»                             | Blanco con borde, solo su icono            | `RefreshButton`, `ActionMenu`, `app-button--icon` |
+| Actualizar y «⋯»                                 | Blanco con borde, solo su icono            | `RefreshButton`, `ActionMenu`, `app-button--icon` |
 | «⋯» dentro de una fila o tabla                   | Sin borde                                  | `app-button--quiet`                               |
 | Abrir una fila                                   | Solo la flecha «›», y se toca toda la fila | `.event-date__go`                                 |
 | Terminar, quitar o eliminar                      | Rojo suave, con texto                      | `app-button--danger`                              |
 | Ir a otra pantalla desde un título o un texto    | Enlace azul subrayado                      | `.events-link`                                    |
 
+- Una explicación (cómo se generan las rondas, cómo se calcula la clasificación) va dentro del «⋯» de su pantalla, no en un «ⓘ» suelto.
+- Los botones de una lista van en una sola fila, a la derecha, con «Actualizar» al final. Cuántos hay va dentro de la tarjeta, junto al buscador.
 - El color dice qué hace el botón, no en qué pantalla está: la misma acción lleva el mismo botón en todas.
 - Un botón de solo icono lleva `aria-label` y `title`, y el icono a 18 px; con texto, a 16 px.
 
@@ -123,7 +125,7 @@ Una misma cosa se ve igual en toda la app. Antes de diseñar algo, búscalo aqu�
 - Lo demás va debajo, en tarjetas (`app-panel`). Un torneo o una sede llevan primero su presentación (`PageCover`): la foto con sus datos y, en celular, etiquetas y enlaces a todo el ancho. En un jugador, uno mismo u otra persona (`PlayerCover`), la foto grande con sus números al lado y, al final, la acción. Las pestañas de una página (`.page-tabs`) van sobre el fondo, encima de lo que cambian.
 - Volver, el título y los botones van en una sola línea: la flecha antes del título, sin otro icono, y a la derecha los botones (`side` de `PageLine`); en celular, uno con texto (`<span>`) queda solo con su icono.
 - La franja se pinta con `border-image` hacia los lados: no uses `100vw`, que crea deslizamiento horizontal.
-- Lo que avanza por pasos es un **camino** (`src/styles/step-path.css`): `RoundPath` para las rondas y `SeasonPath` para las fechas de un evento. Los colores significan lo mismo en toda la app: verde con ✓, terminado (en un evento, con la foto de quien ganó); amarillo, lo de ahora; punteado, lo que falta; gris con ✕, lo que no se jugó. Con más de cuatro rondas solo la abierta (o, en el Resumen, la que va) lleva su nombre. Cada paso es una ficha: la que se puede abrir es un botón blanco con sombra, la abierta va en azul como lo elegido en el menú, y la que falta, punteada y sin sombra. «ⓘ» (cómo se generan las rondas) va siempre junto a «⋯».
+- Lo que avanza por pasos es un **camino** (`src/styles/step-path.css`): `RoundPath` para las rondas y `SeasonPath` para las fechas de un evento. Los colores significan lo mismo en toda la app: verde con ✓, terminado (en un evento, con la foto de quien ganó); amarillo, lo de ahora; punteado, lo que falta; gris con ✕, lo que no se jugó. Con más de cuatro rondas solo la abierta (o, en el Resumen, la que va) lleva su nombre. Cada paso es una ficha: la que se puede abrir es un botón blanco con sombra, la abierta va en azul como lo elegido en el menú, y la que falta, punteada y sin sombra.
 
 ### Cartas
 
@@ -176,6 +178,7 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - Agregar algo desde un campo (una sede) es un botón de ícono a su derecha (`.field-with-action`), con `aria-label` y `title`.
 - Un grupo de opciones de sí o no se elige con etiquetas (`RuleChip` en `HouseRulesFields`), no con una columna de interruptores. La encendida lleva una marca, no solo color.
 - Un orden que se elige es una lista corta numerada con flechas y «x» (`TieBreakerField`): solo lo que se usa, y lo demás en «Agregar». Sin arrastrar, que en el celular pelea con el desplazamiento y no sirve con teclado.
+- Los Ajustes de un torneo y de un evento se cambian ahí mismo y se guardan con «Guardar cambios»: sin una vista previa con lápiz. Debajo, aparte, van las acciones que terminan o eliminan.
 - Crear y configurar un torneo comparten medidas con el formulario de eventos: etiquetas en `--app-text-md` a 600, campos de 16 px y títulos de sección en `--app-title-sm`.
 - No escribas una explicación que repita lo que ya se ve. Una ayuda ocupa una línea; el estado normal (por ejemplo, «Activo») no lleva etiqueta, solo la excepción.
 

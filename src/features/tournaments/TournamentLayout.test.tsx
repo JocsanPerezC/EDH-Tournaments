@@ -68,6 +68,18 @@ describe('Resumen de un torneo', () => {
   });
 });
 
+describe('Rondas de un torneo', () => {
+  beforeAll(() => i18n.changeLanguage('es'));
+  afterEach(cleanup);
+
+  it('el menú explica cómo se generan', () => {
+    open('/rounds');
+    fireEvent.click(screen.getByRole('button', { name: /^Opciones de la ronda/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cómo se generan las rondas' }));
+    expect(screen.getByRole('dialog', { name: 'Cómo se generan las rondas' })).toBeVisible();
+  });
+});
+
 describe('Clasificación de un torneo', () => {
   beforeAll(() => i18n.changeLanguage('es'));
   afterEach(cleanup);

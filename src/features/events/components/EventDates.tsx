@@ -37,7 +37,7 @@ export function EventDates({
   results: ReturnType<typeof eventStandings>;
   busy: boolean;
   format: (date: string) => string;
-  onCancel?: (date: string) => Promise<void>;
+  onCancel?: (date: string) => Promise<unknown>;
 }) {
   const { t, i18n } = useTranslation();
   const [limit, setLimit] = useState(PAGE);

@@ -1,94 +1,52 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Flag, Pause, Pencil, Play, Trash2 } from 'lucide-react';
+import { Flag, Pause, Play, Trash2 } from 'lucide-react';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { Button } from '@/components/ui/button';
+import type { ImageChange } from '@/components/ui/ImageField';
+import { showToast } from '@/components/ui/toast';
+import { VenueDirectory } from '@/components/venues/VenueDirectory';
 import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events';
-import { isBracket } from '@/domain/tournamentRules';
-import { useSchedule } from '@/features/events/eventProgress';
+import { EventForm } from '@/features/events/components/EventForm';
 
-/** Datos del evento y lo que cambia su programación: pausarlo, finalizarlo o eliminarlo. */
+/** Ajustes del evento, como los de un torneo: el formulario y, aparte, pausar, finalizar y eliminar. */
 export function EventSettings({
   event,
   busy,
-  format,
   onChange,
   onDelete,
 }: {
   event: EventDetail;
   busy: boolean;
-  format: (date: string) => string;
-  onChange: (draft: EventDraft) => Promise<void>;
+  onChange: (draft: EventDraft, date?: string, image?: ImageChange) => Promise<boolean>;
   onDelete: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState<'end' | 'remove'>();
-  const { days, frequency } = useSchedule(event);
   const state = eventStatus(event);
   const ended = event.status === 'ended';
-  const bracket = isBracket(event.maxBracket) ? event.maxBracket : undefined;
-  const list = (...parts: (string | false | null | undefined)[]) =>
-    parts.filter(Boolean).join(' · ');
-  const facts: [label: string, value: string][] = [
-    [t('app.common.name'), event.name],
-    [
-      t('app.createTournament.format'),
-      list(
-        event.format,
-        bracket &&
-          t('app.tournamentRules.upTo', {
-            bracket,
-            name: t(`app.tournamentRules.names.${bracket}`),
-          }),
-      ),
-    ],
-    [
-      t('app.events.eachTournament'),
-      list(
-        t('app.events.capacity', { count: event.plannedRounds, players: event.maxPlayers }),
-        event.price,
-      ),
-    ],
-    [
-      t('app.events.when'),
-      list(
-        frequency,
-        days,
-        event.startTime,
-        event.target !== null && t('app.events.tournamentCount', { count: event.target }),
-        event.endsOn && t('app.events.until', { date: format(event.endsOn) }),
-      ),
-    ],
-    [t('app.eventFields.venue'), [event.venue, event.canton].filter(Boolean).join(', ')],
-    [t('app.eventFields.visibility'), t('app.eventFields.' + event.visibility)],
-    [t('app.events.naming'), t('app.events.names.' + (event.naming ?? 'date'))],
-  ];
+  async function save(draft: EventDraft, image?: ImageChange) {
+    // El estado se cambia abajo: el formulario puede tener el de antes de pausar.
+    const saved = await onChange({ ...draft, status: event.status }, undefined, image);
+    if (saved) showToast(t('app.tournament.settingsSaved'));
+    return saved;
+  }
   return (
-    <div className="event-columns">
-      <section className="app-panel events-section">
-        <div className="events-heading">
-          <h2>{t('app.eventFields.details')}</h2>
-          <Link
-            className="app-button app-button--secondary app-button--icon"
-            to={'/eventos/' + event.id + '/editar'}
-            aria-label={t('app.events.edit')}
-            title={t('app.events.edit')}
-          >
-            <Pencil size={18} aria-hidden="true" />
-          </Link>
-        </div>
-        <dl className="event-facts">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="events-note">{t('app.events.editHelp')}</p>
-      </section>
-      <div className="events-section">
+    <div className="events-section event-settings">
+      <p className="events-note">{t('app.events.editHelp')}</p>
+      <VenueDirectory>
+        {({ venues, canPublish, update }) => (
+          <EventForm
+            initial={event}
+            canPublish={canPublish}
+            venues={venues}
+            onVenueAdded={update}
+            busy={busy}
+            onSave={save}
+          />
+        )}
+      </VenueDirectory>
+      <div className="event-columns">
         {!ended && (
           <section className="app-panel events-section">
             <h2>{t('app.events.scheduling')}</h2>

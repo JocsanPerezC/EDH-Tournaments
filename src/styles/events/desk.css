@@ -198,26 +198,9 @@
   color: var(--gold-text);
 }
 
-/* Configuración */
-.event-facts > div {
-  display: grid;
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
-  gap: 0.15rem 1rem;
-  padding-block: 0.75rem;
-}
-.event-facts > div + div {
-  border-top: 1px solid var(--border);
-}
-.event-facts dt {
-  color: var(--ink-soft);
-}
-.event-facts dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.event-facts dd::first-letter {
-  text-transform: uppercase;
+/* Ajustes: el formulario ocupa el ancho, como en un torneo. */
+.event-settings .event-form {
+  width: 100%;
 }
 .event-action {
   display: grid;
@@ -234,10 +217,6 @@
   border-top: 1px solid var(--border);
   padding-top: 1rem;
 }
-.event-columns .events-heading {
-  flex-wrap: nowrap;
-}
-.event-columns .events-heading > .app-button,
 .event-columns .events-section > .app-button,
 .event-action .app-button {
   min-height: 2.75rem;
@@ -246,10 +225,5 @@
   /* En celular, quién va ganando importa antes que los datos del evento. */
   .event-top > .event-leaders {
     order: -1;
-  }
-}
-@media (max-width: 640px) {
-  .event-facts > div {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

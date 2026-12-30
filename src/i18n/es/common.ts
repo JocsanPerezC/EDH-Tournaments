@@ -39,6 +39,7 @@ export const common = {
     backTo: 'Volver a {{place}}',
     cancel: 'Cancelar',
     save: 'Guardar',
+    add: 'Agregar',
     delete: 'Eliminar',
     edit: 'Editar',
     previous: 'Anterior',

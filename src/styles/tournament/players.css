@@ -1,8 +1,7 @@
 .players-ledger > header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-end;
+  gap: 0.6rem;
   margin-bottom: 1rem;
 }
 .players-ledger__sheet {
@@ -12,9 +11,23 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
+/* Buscar y, a la derecha, cuántos hay. */
+.players-ledger__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.players-ledger__top > strong {
+  flex: none;
+}
 .players-ledger__search {
-  display: block;
+  min-width: 0;
   max-width: 26rem;
+  flex: 1;
+}
+.players-ledger__search .app-field {
+  margin-top: 0;
 }
 .players-ledger__list {
   display: grid;

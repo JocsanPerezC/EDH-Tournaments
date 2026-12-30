@@ -105,43 +105,37 @@ export function Players() {
   return (
     <section className="players-ledger">
       <header>
-        <div className="flex items-center gap-3">
-          <h2>
-            {i18n.t('app.tournament.activeCount', {
-              count: tournament.players.filter((player) => player.active).length,
-            })}
-          </h2>
-          <RefreshButton refreshing={refreshing} onClick={() => void refreshPlayers()} />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(!tournament.eventId || supabaseConfigured) && (
-            <Button
-              type="button"
-              variant="outline"
-              // En un torneo de evento no se agregan jugadores a mano: invitar es la acción principal.
-              className={
-                tournament.eventId && tournament.status !== 'finalizado'
-                  ? primary
-                  : 'app-button app-button--secondary'
-              }
-              aria-haspopup="dialog"
-              onClick={() => setInviting(true)}
-            >
-              <UserPlus size={16} aria-hidden />
-              {i18n.t('app.joinLink.title')}
-            </Button>
-          )}
-          {!tournament.eventId && (
-            <Button
-              disabled={tournament.status === 'finalizado'}
-              className={primary}
-              onClick={() => setAdding(true)}
-            >
-              <Plus size={16} aria-hidden />
-              {i18n.t('app.tournament.addPlayers')}
-            </Button>
-          )}
-        </div>
+        {(!tournament.eventId || supabaseConfigured) && (
+          <Button
+            type="button"
+            variant="outline"
+            // En un torneo de evento no se agregan jugadores a mano: invitar es la acción principal.
+            className={
+              tournament.eventId && tournament.status !== 'finalizado'
+                ? primary
+                : 'app-button app-button--secondary'
+            }
+            // El título de la pantalla ya dice «Jugadores».
+            aria-label={i18n.t('app.joinLink.title')}
+            aria-haspopup="dialog"
+            onClick={() => setInviting(true)}
+          >
+            <UserPlus size={16} aria-hidden />
+            {i18n.t('app.joinLink.invite')}
+          </Button>
+        )}
+        {!tournament.eventId && (
+          <Button
+            disabled={tournament.status === 'finalizado'}
+            className={primary}
+            aria-label={i18n.t('app.tournament.addPlayers')}
+            onClick={() => setAdding(true)}
+          >
+            <Plus size={16} aria-hidden />
+            {i18n.t('app.common.add')}
+          </Button>
+        )}
+        <RefreshButton refreshing={refreshing} onClick={() => void refreshPlayers()} />
       </header>
       {tournament.eventId && (
         <p className="events-note">
@@ -153,16 +147,23 @@ export function Players() {
       )}
       <div className="players-ledger__sheet">
         {message.text && <Notice key={message.id}>{message.text}</Notice>}
-        <label className="players-ledger__search">
-          <span className="sr-only">{i18n.t('app.tournament.searchPlayers')}</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={i18n.t('app.tournament.searchPlayers')}
-            className={field}
-          />
-        </label>
+        <div className="players-ledger__top">
+          <label className="players-ledger__search">
+            <span className="sr-only">{i18n.t('app.tournament.searchPlayers')}</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={i18n.t('app.tournament.searchPlayers')}
+              className={field}
+            />
+          </label>
+          <strong>
+            {i18n.t('app.tournament.activeCount', {
+              count: tournament.players.filter((player) => player.active).length,
+            })}
+          </strong>
+        </div>
         <div className="players-ledger__list">
           {filteredPlayers.map((player) => (
             <article

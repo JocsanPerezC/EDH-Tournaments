@@ -24,7 +24,6 @@ export function eventNavigation(id: string): NavigationItem[] {
       to: `${base}/configuracion`,
       label: i18n.t('app.shell.settings'),
       icon: Settings,
-      also: [`${base}/editar`],
     },
   ];
 }

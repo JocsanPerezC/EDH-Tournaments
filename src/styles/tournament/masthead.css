@@ -7,8 +7,7 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
-.overview-board > header > p,
-.players-ledger > header p {
+.overview-board > header > p {
   margin: 0;
   color: var(--accent);
   font-size: var(--app-text-2xs);
@@ -17,8 +16,7 @@
   text-transform: uppercase;
 }
 .overview-board > header h2,
-.settings-desk h2,
-.players-ledger h2 {
+.settings-desk h2 {
   margin: 0.25rem 0 0;
   font-size: var(--app-title-lg);
 }

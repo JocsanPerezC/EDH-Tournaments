@@ -6,7 +6,12 @@ import { EventDesk } from '@/features/events/components/EventDesk';
 import { showcaseEventDetail } from '@/features/showcase/fixtures/events';
 import i18n from '@/i18n';
 
-const onChange = vi.fn(() => Promise.resolve());
+vi.mock('@/data/venueRepository', async (original) => ({
+  ...(await original<object>()),
+  listVenues: async () => ({ canPublish: false, venues: null }),
+}));
+
+const onChange = vi.fn(() => Promise.resolve(true));
 const onDelete = vi.fn(() => Promise.resolve());
 const desk = (
   section?: Parameters<typeof EventDesk>[0]['section'],
@@ -184,14 +189,23 @@ describe('Ajustes del evento', () => {
     expect(onDelete).toHaveBeenCalled();
   });
 
-  it('pausa el evento y lleva al formulario para editarlo', () => {
+  it('se editan ahí mismo, sin cambiar el estado del evento', async () => {
+    desk('configuracion', { status: 'paused' });
+    fireEvent.change(await screen.findByLabelText('Nombre del evento'), {
+      target: { value: 'Liga nueva' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Liga nueva', status: 'paused' }),
+      undefined,
+      undefined,
+    );
+  });
+
+  it('pausa el evento', () => {
     desk('configuracion');
     fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ status: 'paused' }));
-    expect(screen.getByRole('link', { name: 'Editar evento' })).toHaveAttribute(
-      'href',
-      `/eventos/${showcaseEventDetail.id}/editar`,
-    );
   });
 });
 

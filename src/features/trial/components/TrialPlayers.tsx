@@ -42,10 +42,6 @@ export function TrialPlayers({
   return (
     <section className="players-ledger">
       <header>
-        <div>
-          <p>{t('app.tournament.activeCount', { count: tournament.players.length })}</p>
-          <h2>{t('app.tournament.players')}</h2>
-        </div>
         <Button
           type="button"
           className={primary}
@@ -57,6 +53,9 @@ export function TrialPlayers({
         </Button>
       </header>
       <div className="players-ledger__sheet">
+        <div className="players-ledger__top">
+          <strong>{t('app.tournament.activeCount', { count: tournament.players.length })}</strong>
+        </div>
         <div className="players-ledger__list trial-players__list">
           {tournament.players.map((player) => (
             <article key={player.id} className="player-slip">

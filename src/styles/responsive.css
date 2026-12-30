@@ -9,16 +9,14 @@
     grid-template-columns: 1fr;
   }
   .dashboard-board__header,
-  .players-ledger > header {
-    align-items: flex-start;
-    flex-direction: column;
+  .players-ledger > header > .app-button:not(.app-button--icon) {
+    flex: 1;
   }
   .home__header.dashboard-board__header {
     align-items: center;
     flex-direction: row;
   }
-  .dashboard-board__header > .app-button,
-  .players-ledger > header > .app-button {
+  .dashboard-board__header > .app-button {
     width: 100%;
   }
   .overview-board__metrics {

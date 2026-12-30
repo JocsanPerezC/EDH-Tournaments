@@ -188,6 +188,7 @@ export const tournaments = {
   },
   joinLink: {
     title: 'Invitar jugadores',
+    invite: 'Invitar',
     none: 'Este torneo no tiene un código activo.',
     create: 'Crear código',
     created: 'Código de invitación creado.',

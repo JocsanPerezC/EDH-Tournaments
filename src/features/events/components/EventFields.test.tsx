@@ -42,7 +42,7 @@ describe('EventForm', () => {
     fireEvent.change(field('target'), { target: { value: '8' } });
     fireEvent.click(field('frequency'));
     fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.monthly') }));
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
         id: sample.id,
@@ -68,7 +68,7 @@ describe('EventForm', () => {
       />,
     );
     const link = screen.getByLabelText(i18n.t('app.companion.label'));
-    const submit = () => fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    const submit = () => fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     fireEvent.change(link, { target: { value: 'https://ejemplo.com' } });
     submit();
     expect(screen.getByText(i18n.t('app.companion.error'))).toBeVisible();
@@ -103,7 +103,7 @@ describe('EventForm', () => {
     fireEvent.keyDown(zone, { key: 'Enter' });
     expect(zone).toHaveValue('America/Mexico City');
     expect(onSave).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(onSave.mock.calls[0][0]).toMatchObject({
       timeZone: 'America/Mexico_City',
       language: i18n.language.startsWith('en') ? 'en' : 'es',
@@ -127,7 +127,7 @@ describe('EventForm', () => {
       });
     fireEvent.click(button()!);
     expect(button()).toBeNull();
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(onSave.mock.calls[0][0]).toMatchObject({ timeZone: 'Europe/Madrid', country: 'ES' });
   });
 
@@ -139,7 +139,7 @@ describe('EventForm', () => {
     fireEvent.click(field('duration'));
     fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.until.date') }));
     fireEvent.change(field('endsOn'), { target: { value: '2000-01-01' } });
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(screen.getByText(i18n.t('app.eventFields.endError'))).toBeVisible();
     expect(screen.getByText(i18n.t('app.venues.required'))).toBeVisible();
     expect(onSave).not.toHaveBeenCalled();
@@ -188,7 +188,7 @@ describe('EventForm', () => {
     expect(field('venue')).toHaveTextContent(venue.name);
     fireEvent.click(field('venue'));
     fireEvent.click(screen.getByRole('option', { name: /La mesa/ }));
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ ...eventLocation(other), name: sample.name }),
       undefined,
@@ -218,7 +218,7 @@ describe('EventForm', () => {
       />,
     );
     expect(field('venue')).toHaveValue(venue.name);
-    fireEvent.click(screen.getByText(i18n.t('app.common.save')));
+    fireEvent.click(screen.getByText(i18n.t('app.tournament.saveChanges')));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ venue: venue.name, province: venue.province }),
       undefined,

@@ -58,7 +58,7 @@ export function EventsSection() {
               event={showcaseEventDetail}
               section={section}
               busy={false}
-              onChange={() => Promise.resolve()}
+              onChange={() => Promise.resolve(true)}
               onDelete={() => Promise.resolve()}
             />
           </div>
