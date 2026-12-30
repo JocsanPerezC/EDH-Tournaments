@@ -4,9 +4,10 @@ import { lastOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { reportState, type TableReport } from '@/domain/tableReport';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useTableReports } from '@/features/tournaments/useTableReports';
+import { dealRound } from '@/lib/appearance/screenMotion';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
@@ -98,9 +99,22 @@ export function Rounds() {
       else delete next[podId];
       return next;
     });
+  const sheet = useRef<HTMLElement>(null);
+  /** La ronda desde la que se pasó a otra con un toque: solo entonces se reparten las mesas. */
+  const roundBefore = useRef<number | undefined>(undefined);
+  const showRound = (roundId?: string) => {
+    if (roundId !== selectedRound?.id) roundBefore.current = selectedRound?.number;
+    setSelectedRoundId(roundId);
+  };
+  useLayoutEffect(() => {
+    if (sheet.current && selectedRound && roundBefore.current !== undefined)
+      dealRound(sheet.current, selectedRound.number > roundBefore.current);
+    roundBefore.current = undefined;
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- Solo al cambiar de ronda.
+  }, [selectedRound?.id]);
   const openRound = (roundId: string) => {
     if (unsavedTables.length) setRoundToOpen(roundId);
-    else setSelectedRoundId(roundId);
+    else showRound(roundId);
   };
 
   // Recargar o cerrar la pestaña también los perdería: el navegador pregunta antes.
@@ -219,6 +233,7 @@ export function Rounds() {
       {message && <Notice error={message.error}>{message.text}</Notice>}
       {selectedRound ? (
         <article
+          ref={sheet}
           className={`round-sheet ${
             generation === 'success' && selectedRound.id === last?.id
               ? 'round-sheet--generated'
@@ -330,7 +345,7 @@ export function Rounds() {
           destructive
           onClose={() => setRoundToOpen(undefined)}
           onConfirm={() => {
-            setSelectedRoundId(roundToOpen);
+            showRound(roundToOpen);
             setDirtyPods({});
             setRoundToOpen(undefined);
           }}

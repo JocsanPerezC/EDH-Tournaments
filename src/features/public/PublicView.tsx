@@ -315,6 +315,7 @@ export function PublicView() {
                     rows={rows}
                     tracksKills={tracksKills}
                     crowned={hasWinners(tournament)}
+                    tournamentId={tournament.id}
                   />
                   <StandingsTable
                     rows={rows}

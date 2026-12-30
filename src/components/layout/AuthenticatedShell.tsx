@@ -14,30 +14,18 @@ import {
   Swords,
   Trophy,
   Users,
-  type LucideIcon,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackLink, type BackTarget } from '@/components/layout/BackLink';
 import { useAuth } from '@/state/AuthContext';
 import { AccountMenu } from '@/components/layout/AccountMenu';
+import { ShuffleLoader } from '@/components/feedback/ShuffleLoader';
+import { NavigationLink, type NavigationItem } from '@/components/layout/NavigationLink';
+import { PendingScreen, useScreenChange } from '@/components/layout/useScreenChange';
 import { eventNavigation } from '@/components/layout/eventNavigation';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
-
-export type NavigationItem = {
-  to: string;
-  label: string;
-  compactLabel?: string;
-  icon: LucideIcon;
-  /** La acción destacada del rol: una por menú. */
-  accent?: boolean;
-  /** Solo va en el sidebar: en celular está en el menú de la cuenta. */
-  sidebarOnly?: boolean;
-  /** Otras rutas que también marcan esta opción como activa. */
-  also?: string[];
-  end?: boolean;
-};
 
 /** Opción que abre un menú en vez de llevar a una pantalla. */
 export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> & {
@@ -63,37 +51,6 @@ export type SidebarSections = {
   /** Barra inferior de celular (un `nav.app-mobile-nav`) que reemplaza la global. */
   renderMobile?: () => React.ReactNode;
 };
-
-export function NavigationLink({
-  item,
-  compact = false,
-  collapsed = false,
-}: {
-  item: NavigationItem;
-  compact?: boolean;
-  collapsed?: boolean;
-}) {
-  const location = useLocation();
-  const inSection = item.also?.some((path) => location.pathname.startsWith(path));
-  const pointsToCurrentAnchor =
-    item.to.includes('#') && `${location.pathname}${location.hash}` === item.to;
-  return (
-    <NavLink
-      to={item.to}
-      end={item.end}
-      aria-label={collapsed || compact ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
-      className={({ isActive }) =>
-        `app-sidebar__link${pointsToCurrentAnchor || inSection || (!item.to.includes('#') && isActive && !(item.to === '/dashboard' && location.hash)) ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`
-      }
-    >
-      <item.icon aria-hidden="true" />
-      <span aria-hidden={collapsed || undefined}>
-        {compact ? (item.compactLabel ?? item.label) : item.label}
-      </span>
-    </NavLink>
-  );
-}
 
 function NavigationMenuButton({
   item,
@@ -145,6 +102,7 @@ export function AuthenticatedShell({
   const { t } = useTranslation();
   const { isAdmin, isPlayer } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { main, pending, watch } = useScreenChange(immersive);
 
   const generalSettingsItem: NavigationItem = {
     to: '/configuracion',
@@ -276,90 +234,101 @@ export function AuthenticatedShell({
   const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;
 
   return (
-    <div
-      className={`authenticated-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}${immersive ? ' is-immersive' : ''}`}
-    >
-      <aside className="app-sidebar">
-        <div className="app-sidebar__header">
-          <Link
-            to={isAdmin ? '/admin' : '/dashboard'}
-            className="app-sidebar__brand"
-            aria-label="EDH Tournaments"
-            title={sidebarCollapsed ? 'EDH Tournaments' : undefined}
-          >
-            <img src="/edh-tournaments-icon.svg" alt="" />
-            <span aria-hidden={sidebarCollapsed || undefined}>
-              EDH <b>Tournaments</b>
-            </span>
-          </Link>
-          <button
-            type="button"
-            className="app-sidebar__toggle"
-            aria-label={t(
-              sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
-            )}
-            aria-pressed={sidebarCollapsed}
-            title={t(
-              sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
-            )}
-            onClick={() => setSidebarCollapsed((value) => !value)}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen aria-hidden="true" />
+    <PendingScreen value={pending}>
+      <div
+        {...watch}
+        className={`authenticated-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}${immersive ? ' is-immersive' : ''}`}
+      >
+        <aside className="app-sidebar">
+          <div className="app-sidebar__header">
+            <Link
+              to={isAdmin ? '/admin' : '/dashboard'}
+              className="app-sidebar__brand"
+              aria-label="EDH Tournaments"
+              title={sidebarCollapsed ? 'EDH Tournaments' : undefined}
+            >
+              <img src="/edh-tournaments-icon.svg" alt="" />
+              <span aria-hidden={sidebarCollapsed || undefined}>
+                EDH <b>Tournaments</b>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className="app-sidebar__toggle"
+              aria-label={t(
+                sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
+              )}
+              aria-pressed={sidebarCollapsed}
+              title={t(
+                sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
+              )}
+              onClick={() => setSidebarCollapsed((value) => !value)}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen aria-hidden="true" />
+              ) : (
+                <PanelLeftClose aria-hidden="true" />
+              )}
+            </button>
+          </div>
+          <div className="app-sidebar__nav-wrap">
+            {inside && <p className="app-sidebar__context-name">{inside.name || '\u00a0'}</p>}
+            {sidebarSections && !inside ? (
+              <>
+                <p className="app-sidebar__context-name">{sidebarSections.title}</p>
+                {sidebarSections.render(sidebarCollapsed)}
+              </>
             ) : (
-              <PanelLeftClose aria-hidden="true" />
+              <nav
+                aria-label={inside ? insideLabel : t('app.shell.navigation')}
+                className="app-sidebar__nav"
+              >
+                {canCreate && <NavigationMenuButton item={create} collapsed={sidebarCollapsed} />}
+                {sidebarItems.map((item) => (
+                  <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
+                ))}
+              </nav>
             )}
-          </button>
+          </div>
+          <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
+        </aside>
+        <div className="authenticated-shell__column">
+          {pending && (
+            <div className="authenticated-shell__wait">
+              <ShuffleLoader />
+            </div>
+          )}
+          <main
+            ref={main}
+            className={`authenticated-shell__main${wide ? ' is-wide' : ''}${pending ? ' is-leaving' : ''}`}
+          >
+            {back && (
+              <div>
+                <BackLink {...back} />
+              </div>
+            )}
+            {children}
+          </main>
         </div>
-        <div className="app-sidebar__nav-wrap">
-          {inside && <p className="app-sidebar__context-name">{inside.name || '\u00a0'}</p>}
-          {sidebarSections && !inside ? (
-            <>
-              <p className="app-sidebar__context-name">{sidebarSections.title}</p>
-              {sidebarSections.render(sidebarCollapsed)}
-            </>
+        <div className="app-mobile-account-wrap">
+          {sidebarSections?.renderMobile && !inside ? (
+            sidebarSections.renderMobile()
           ) : (
             <nav
-              aria-label={inside ? insideLabel : t('app.shell.navigation')}
-              className="app-sidebar__nav"
+              aria-label={inside ? insideLabel : t('app.shell.mobileNavigation')}
+              className="app-mobile-nav"
             >
-              {canCreate && <NavigationMenuButton item={create} collapsed={sidebarCollapsed} />}
-              {sidebarItems.map((item) => (
-                <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
+              {mobileItems.map((item, index) => (
+                <Fragment key={item.to}>
+                  {index === middle && <NavigationMenuButton item={create} compact />}
+                  <NavigationLink item={item} compact />
+                </Fragment>
               ))}
+              {!inside && <AccountMenu placement="bar" />}
             </nav>
           )}
         </div>
-        <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
-      </aside>
-      <div className="authenticated-shell__column">
-        <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>
-          {back && (
-            <div>
-              <BackLink {...back} />
-            </div>
-          )}
-          {children}
-        </main>
       </div>
-      <div className="app-mobile-account-wrap">
-        {sidebarSections?.renderMobile && !inside ? (
-          sidebarSections.renderMobile()
-        ) : (
-          <nav
-            aria-label={inside ? insideLabel : t('app.shell.mobileNavigation')}
-            className="app-mobile-nav"
-          >
-            {mobileItems.map((item, index) => (
-              <Fragment key={item.to}>
-                {index === middle && <NavigationMenuButton item={create} compact />}
-                <NavigationLink item={item} compact />
-              </Fragment>
-            ))}
-            {!inside && <AccountMenu placement="bar" />}
-          </nav>
-        )}
-      </div>
-    </div>
+    </PendingScreen>
   );
 }

@@ -48,6 +48,7 @@ export function Standings() {
             rows={rows}
             tracksKills={tracksKills}
             crowned={Boolean(tournament && hasWinners(tournament))}
+            tournamentId={tournament?.id}
             movedRankIds={movedRankIds}
           />
         )}

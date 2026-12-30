@@ -79,9 +79,11 @@
 }
 .app-sidebar__nav {
   display: grid;
+  isolation: isolate;
   gap: 0.28rem;
 }
 .app-sidebar__link {
+  position: relative;
   display: flex;
   min-height: 2.65rem;
   align-items: center;
@@ -108,9 +110,24 @@
   transform: translateX(2px);
 }
 .app-sidebar__link.is-active {
+  transform: none;
   background: var(--accent-soft);
   color: var(--foreground);
   box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+/* La marca es una pieza aparte: se desliza desde la opción anterior (`slideMark`). */
+.app-sidebar__mark {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  pointer-events: none;
+}
+.app-sidebar__link:has(> .app-sidebar__mark) {
+  background: transparent;
+  box-shadow: none;
 }
 .app-sidebar__link.is-active svg {
   color: var(--accent);
@@ -211,6 +228,9 @@ button.app-sidebar__link {
     background: transparent;
     box-shadow: none;
     color: var(--foreground);
+  }
+  .app-mobile-nav .is-accent .app-sidebar__mark {
+    opacity: 0;
   }
   .app-mobile-nav .app-sidebar__link.is-accent svg {
     width: 3.1rem;

@@ -6,6 +6,7 @@ import { clearReturnPath, savedReturnPath } from '@/lib/account/returnPath';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
 import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
 import { RouteLoading } from '@/components/feedback/RouteLoading';
+import { usePreloadScreens } from '@/app/usePreloadScreens';
 
 // Cada pantalla se descarga al visitarla; así quien abre un enlace público o el
 // dashboard no descarga el landing (y GSAP), ni el landing el marco de la app.
@@ -92,6 +93,7 @@ const AdminRoute = lazyNamed(() => import('@/features/admin/AdminRoute'), 'Admin
 
 export function AppRouter() {
   useTranslation();
+  usePreloadScreens();
   const { pathname, search } = useLocation();
   /** La página con la que se abrió la app en esta pestaña. */
   const [arrival] = useState(pathname);

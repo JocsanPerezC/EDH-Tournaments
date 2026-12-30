@@ -1,5 +1,5 @@
 import { CalendarDays, LayoutDashboard, BarChart3, Settings, Trophy } from 'lucide-react';
-import type { NavigationItem } from '@/components/layout/AuthenticatedShell';
+import type { NavigationItem } from '@/components/layout/NavigationLink';
 import i18n from '@/i18n';
 
 /** Secciones de un evento para quien lo organiza. */

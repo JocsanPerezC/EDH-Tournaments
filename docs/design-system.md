@@ -151,7 +151,20 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - Reutiliza `Button`, `Modal`, `LanguageSelector` y las clases compartidas, como `.app-button`, antes de crear equivalentes.
 - Usa azul para navegación, selección e información breve, no para competir con la acción primaria.
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
-- Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.
+- Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion` y «Reducir animaciones» (`prefersReducedMotion()`).
+- El movimiento de las pantallas vive en `src/lib/appearance/screenMotion.ts` y responde siempre a un toque: lo que aparece sale del punto que se tocó.
+
+  | Momento                         | Qué se mueve                                                          | Duración                     |
+  | ------------------------------- | --------------------------------------------------------------------- | ---------------------------- |
+  | Tocar el menú                   | La marca azul se desliza a la opción, antes de que cargue la pantalla | 260 ms                       |
+  | Cambiar de pantalla             | Se reparten hasta seis tarjetas; el menú queda quieto                 | 230 ms, 35 ms entre cada una |
+  | La pantalla tarda más de 300 ms | Se barajan unas cartas (`ShuffleLoader`)                              | Hasta que llega              |
+  | Pasar de una ronda a otra       | Cada jugador sale del centro de su mesa                               | 300 ms, 50 ms entre cada uno |
+  | Abrir una ventana (`Modal`)     | Sale del botón que la abre                                            | 260 ms                       |
+  | Ver al ganador del torneo       | Sube el podio y cae la corona, una vez por torneo en cada visita      | 1,3 s                        |
+
+  No se anima al anotar resultados, dentro de los formularios, en el contador de vidas, al buscar o filtrar, ni al volver con Atrás. Una pantalla nueva no necesita nada: sus tarjetas se reparten solas si tienen borde y esquinas redondeadas.
+
 - Con sesión, en computadora no hay cabecera: la marca, la navegación y la cuenta (`AccountMenu`, al pie) están en el sidebar. En celular tampoco: la navegación va en la barra inferior, con la cuenta como última opción, que abre el mismo menú.
 - Cada rol tiene una acción destacada (`accent`) en la navegación: «Unirse» para quien juega y «Crear» (menú con Torneo y Evento) para quien organiza. En la barra de celular sale en el centro como una ficha redonda verde; en el sidebar es un botón verde, siempre de primero. «Mis sedes» no va en el sidebar: se abre desde Mis eventos y desde el menú de la cuenta. No la repitas en los encabezados en celular (`is-wide-only`); en una pantalla vacía sí (`is-narrow-only`). La guía del organizador se abre desde el menú de la cuenta.
 - Unirse a un torneo (`JoinTicket`) es una entrada: arriba la mesa con una silla libre, a la que el jugador se acerca con cada letra del código; en medio, el código en casillas (`JoinCodeForm`, un solo campo); y tras el corte, el talón para escanear el QR.

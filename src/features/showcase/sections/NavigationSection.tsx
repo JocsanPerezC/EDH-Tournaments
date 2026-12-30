@@ -1,7 +1,8 @@
 import type { Tournament } from '@/domain/types';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, ShieldCheck, Trophy, Users } from 'lucide-react';
-import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
+import { AuthenticatedShell } from '@/components/layout/AuthenticatedShell';
+import { NavigationLink } from '@/components/layout/NavigationLink';
 import { Header } from '@/components/layout/PublicHeader';
 import { Dashboard } from '@/features/dashboard/Dashboard';
 import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';

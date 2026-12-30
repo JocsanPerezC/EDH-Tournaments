@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { openFromTap } from '@/lib/appearance/screenMotion';
 
 type ModalProps = {
   title: string;
@@ -15,6 +16,7 @@ type ModalProps = {
 export function Modal({ title, description, children, onClose, dialogClassName }: ModalProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   // La función de cierre puede cambiar en cada render (por ejemplo, al escribir dentro del modal):
@@ -23,6 +25,8 @@ export function Modal({ title, description, children, onClose, dialogClassName }
   useEffect(() => {
     closeRef.current = onClose;
   });
+
+  useLayoutEffect(() => openFromTap(dialogRef.current!, veilRef.current!), []);
 
   useEffect(() => {
     const previousFocus =
@@ -69,6 +73,7 @@ export function Modal({ title, description, children, onClose, dialogClassName }
   // quedaría recortado a ese contenedor en vez de cubrir toda la pantalla.
   return createPortal(
     <div
+      ref={veilRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
       role="presentation"
       onMouseDown={onClose}

@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
+import { ShuffleLoader } from '@/components/feedback/ShuffleLoader';
 import {
   FocusCardSkeleton,
   ListSkeleton,
@@ -34,6 +35,7 @@ export function FeedbackSection() {
         'AccountPrompt · src/features/trial/components/AccountPrompt.tsx',
         'Skeleton · src/components/feedback/Skeleton.tsx',
         'RouteLoading · src/components/feedback/RouteLoading.tsx',
+        'ShuffleLoader · src/components/feedback/ShuffleLoader.tsx',
       ]}
     >
       <Variant label="showToast · Notice">
@@ -121,7 +123,10 @@ export function FeedbackSection() {
           <EmptyMark message={t('app.showcase.emptyState')} />
         </Variant>
       </div>
-      <Variant label=".app-loading-note · RouteLoading">
+      <Variant label="ShuffleLoader · RouteLoading">
+        <ShuffleLoader />
+      </Variant>
+      <Variant label=".app-loading-note">
         <div className="app-loading-note">
           <i aria-hidden="true" />
           <span>{t('app.common.loading')}</span>

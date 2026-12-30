@@ -33,6 +33,7 @@ export function TrialStandings({
               rows={rows}
               tracksKills={tournament.tracksKills !== false}
               crowned={hasWinners(tournament)}
+              tournamentId={tournament.id}
             />
             <div className="trial-locked">
               <div className="trial-locked__content" aria-hidden="true" inert>

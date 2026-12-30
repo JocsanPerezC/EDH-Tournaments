@@ -14,3 +14,20 @@ export function reloadForStaleChunk(): boolean {
   window.location.reload();
   return true;
 }
+
+let background = 0;
+
+/** Descarga algo que nadie está esperando; si falla, devuelve `false` y la página no se recarga. */
+export async function inBackground(load: () => Promise<unknown>): Promise<boolean> {
+  background++;
+  try {
+    await load();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    background--;
+  }
+}
+
+export const loadingInBackground = () => background > 0;

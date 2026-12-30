@@ -4,18 +4,20 @@ import '@fontsource-variable/fredoka';
 import '@/index.css';
 import '@/i18n';
 import App from '@/app/App';
-import { reloadForStaleChunk } from '@/lib/chunkReload';
+import { loadingInBackground, reloadForStaleChunk } from '@/lib/chunkReload';
 import { watchErrors } from '@/lib/errors/report';
 import { applyMotionSetting } from '@/lib/appearance/motion';
+import { watchTaps } from '@/lib/appearance/screenMotion';
 
 // "Reducir animaciones" de Ajustes, antes del primer dibujo.
 applyMotionSetting();
+watchTaps();
 
 watchErrors();
 
 // Fallos al precargar dependencias de un chunk (ver también lazyNamed en AppRouter).
 window.addEventListener('vite:preloadError', (event) => {
-  if (reloadForStaleChunk()) event.preventDefault();
+  if (!loadingInBackground() && reloadForStaleChunk()) event.preventDefault();
 });
 
 const root = document.getElementById('root')!;

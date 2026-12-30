@@ -1,7 +1,28 @@
 .authenticated-shell__column {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
+}
+/* Si la pantalla que se tocó tarda, la de ahora se apaga y se barajan unas cartas encima. */
+.authenticated-shell__main {
+  transition: opacity 160ms ease-out;
+}
+.authenticated-shell__main.is-leaving {
+  opacity: 0;
+  transition-delay: 300ms;
+}
+.authenticated-shell__wait {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  opacity: 0;
+  animation: app-route-loading-in 160ms ease-out 300ms forwards;
+  pointer-events: none;
+}
+.authenticated-shell__wait > * {
+  position: sticky;
+  top: 38vh;
 }
 /* La cuenta: foto, apodo, rol y su menú. */
 .app-account {

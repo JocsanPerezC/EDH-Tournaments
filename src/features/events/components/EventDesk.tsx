@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavigationLink } from '@/components/layout/AuthenticatedShell';
+import { NavigationLink } from '@/components/layout/NavigationLink';
 import { eventNavigation } from '@/components/layout/eventNavigation';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 import { eventStandings } from '@/domain/eventStandings';

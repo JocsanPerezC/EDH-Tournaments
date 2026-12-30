@@ -1,8 +1,10 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { Standing } from '@/domain/types';
 import { ParticipantName } from '@/components/player/PlayerLink';
 import { Crown } from '@/components/tournament/BattleGlyphs';
 import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
+import { raisePodium } from '@/lib/appearance/screenMotion';
 
 /**
  * Los tres primeros, con el ganador al centro; lo usan Clasificación y la vista pública. El orden
@@ -12,16 +14,23 @@ export function StandingsPodium({
   rows,
   tracksKills,
   crowned = false,
+  tournamentId,
   movedRankIds = [],
 }: {
   rows: Standing[];
   tracksKills: boolean;
   /** Ya hay ganador: el primer puesto lleva corona. Si empatan, la llevan todos. */
   crowned?: boolean;
+  /** Con él, el podio sube la primera vez que se ve al ganador. */
+  tournamentId?: string;
   movedRankIds?: string[];
 }) {
+  const podium = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    if (crowned && tournamentId) raisePodium(podium.current!, tournamentId);
+  }, [crowned, tournamentId]);
   return (
-    <ol className="standings-podium">
+    <ol className="standings-podium" ref={podium}>
       {rows.slice(0, 3).map((row) => (
         <li
           className={`standings-podium__place standings-podium__place--${row.rank} ${
