@@ -13,9 +13,9 @@ export function PageLine({
   className = '',
 }: {
   image?: ReactNode;
-  /** El nombre, dentro de su encabezado (`h1`) o de un párrafo si el `h1` es la sección. */
+  /** El nombre, dentro de su `h1`. */
   title: ReactNode;
-  /** Datos cortos junto al nombre. */
+  /** Solo donde no hay flecha de volver (la prueba): con ella, nada va debajo del nombre. */
   children?: ReactNode;
   /** Estado o acciones, a la derecha. */
   side?: ReactNode;

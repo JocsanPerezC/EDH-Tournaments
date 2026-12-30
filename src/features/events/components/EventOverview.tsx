@@ -34,17 +34,7 @@ export function EventOverview({
   const leaders = results.rows.slice(0, 3);
   return (
     <>
-      <EventLine
-        event={event}
-        status={
-          <>
-            {state !== 'active' && <EventState state={state} />}
-            {event.visibility !== 'public' && (
-              <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
-            )}
-          </>
-        }
-      >
+      <EventLine event={event}>
         {event.visibility !== 'private' && (
           <Link
             className="app-button app-button--secondary event-preview"
@@ -61,7 +51,12 @@ export function EventOverview({
         )}
         {link && <ShareButton {...link} />}
       </EventLine>
-      <EventCover event={event} />
+      <EventCover event={event}>
+        {state !== 'active' && <EventState state={state} />}
+        {event.visibility !== 'public' && (
+          <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
+        )}
+      </EventCover>
       <SeasonPath event={event} results={results} managing format={format} />
       <EventMoment
         event={event}

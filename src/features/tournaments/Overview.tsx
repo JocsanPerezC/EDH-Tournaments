@@ -13,22 +13,46 @@ import { finishedAt } from '@/domain/tournamentDates';
 import type { Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 
+import { useEventState } from '@/features/tournaments/useEventState';
 import { Current } from '@/features/tournaments/currentTournament';
 import { PublicLinkPanel } from '@/features/tournaments/components/PublicLinkPanel';
 import { field, primary } from '@/components/ui/classes';
 
 export function Overview() {
-  return <OverviewBoard tournament={Current()} />;
+  const tournament = Current();
+  const event = useEventState(tournament.eventId);
+  return <OverviewBoard tournament={tournament} eventTarget={event?.target} />;
 }
 
 /**
  * Resumen del torneo: arriba qué toca hacer (o el campeón, si terminó) y unas cifras; debajo la
  * información del torneo y el enlace de la vista pública. Exportado para el muestrario.
  */
-export function OverviewBoard({ tournament }: { tournament: Tournament }) {
+export function OverviewBoard({
+  tournament,
+  eventTarget,
+}: {
+  tournament: Tournament;
+  /** Torneos que tendrá el evento al que pertenece, si tiene un total. */
+  eventTarget?: number | null;
+}) {
   const finished = tournament.status === 'finalizado';
   const step = finished ? undefined : nextStep(tournament);
+  const { eventNumber } = tournament;
   const stats = [
+    { key: 'format', value: tournament.format, label: i18n.t('app.tournament.format') },
+    ...(eventNumber
+      ? [
+          {
+            key: 'edition',
+            value:
+              eventTarget && eventNumber <= eventTarget
+                ? `${eventNumber}/${eventTarget}`
+                : eventNumber,
+            label: i18n.t('app.tournament.eventDate'),
+          },
+        ]
+      : []),
     {
       key: 'players',
       value: tournament.players.filter((player) => player.active).length,

@@ -15,6 +15,15 @@
   display: grid;
   gap: 0.2rem;
 }
+.event-facts-line__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.15rem;
+}
+.event-facts-line__tags:empty {
+  display: none;
+}
 .event-place {
   border-top: 1px solid var(--border);
   padding-top: 1rem;
@@ -57,9 +66,6 @@
 }
 .event-moment__text > :is(.seats-bar, .join-code) {
   max-width: 26rem;
-}
-.event-moment .events-link {
-  gap: 0.2rem;
 }
 .event-moment :is(.app-button, .events-actions) {
   min-height: 2.75rem;

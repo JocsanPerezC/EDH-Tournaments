@@ -70,8 +70,13 @@ export function EventDates({
     if (managing) return '/tournaments/' + tournament.id + page;
     return supabaseConfigured && tournament.isPublic ? '/t/' + tournament.publicSlug : undefined;
   };
-  const name = (stop: SeasonDate) =>
-    stop.number ? t('app.events.edition', { number: stop.number }) : format(stop.date);
+  const name = ({ number, date, tournament }: SeasonDate) => {
+    const short = number ? t('app.events.edition', { number }) : format(date);
+    // Un torneo al que le cambiaron el nombre lo muestra; los demás repetirían el del evento.
+    return tournament && !tournament.name.startsWith(event.name)
+      ? short + ' · ' + tournament.name
+      : short;
+  };
 
   const upcoming = (stop: SeasonDate) => {
     const { date, state, tournament } = stop;

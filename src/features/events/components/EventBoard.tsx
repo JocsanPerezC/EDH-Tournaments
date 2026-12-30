@@ -49,7 +49,7 @@ export function EventBoard({
   };
   return (
     <>
-      <EventLine event={event} status={state !== 'active' && <EventState state={state} />}>
+      <EventLine event={event}>
         {onReload && <RefreshButton disabled={busy} onClick={onReload} />}
         {results.rows.length > 0 ? (
           <SharePoints event={event} results={results} link={link} />
@@ -57,7 +57,7 @@ export function EventBoard({
           link && <ShareButton {...link} />
         )}
       </EventLine>
-      <EventCover event={event} />
+      <EventCover event={event}>{state !== 'active' && <EventState state={state} />}</EventCover>
       <SeasonPath event={event} results={results} managing={false} format={format} />
       <div className="page-zone page-zone--tabs">
         <TabList

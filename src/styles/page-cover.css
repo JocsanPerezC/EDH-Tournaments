@@ -128,10 +128,6 @@
   }
 }
 @media (max-width: 760px) {
-  /* Las etiquetas del estado bajan al margen; los datos sin foto las siguen. */
-  .events-page > .page-line:has(.events-state) + .page-cover:not(.player-cover) {
-    padding-left: 0;
-  }
   .page-zone.page-cover {
     gap: 0.75rem 0.9rem;
   }

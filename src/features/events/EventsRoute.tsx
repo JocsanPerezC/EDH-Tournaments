@@ -13,6 +13,7 @@ import type { Venue } from '@/domain/venues';
 import { useAuth } from '@/state/AuthContext';
 import { useTournaments } from '@/state/TournamentContext';
 import { Layout } from '@/components/layout/Layout';
+import { PageLine } from '@/components/layout/PageLine';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
@@ -29,7 +30,6 @@ import {
 import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import type { ImageChange } from '@/components/ui/ImageField';
-import { EventLine } from '@/features/events/components/EventLine';
 import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { EventCards } from '@/features/events/components/EventCards';
@@ -227,7 +227,7 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
     >
       {creating || editing ? (
         <div className="events-page">
-          {editing && <EventLine event={detail} section={t('app.events.edit')} />}
+          {editing && <PageLine title={<h1>{t('app.events.edit')}</h1>} />}
           <div className="events-page events-page--form">
             {creating && <h1>{t('app.eventFields.create')}</h1>}
             {!creating && <p>{t('app.events.editHelp')}</p>}

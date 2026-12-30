@@ -45,7 +45,7 @@
   color: var(--ink-soft);
   font-size: var(--app-title-sm);
 }
-.page-line .page-line__text > :is(h1:not(.page-line__section), .page-line__name) {
+.page-line .page-line__text > h1 {
   min-width: 0;
   margin: 0;
   color: var(--foreground);
@@ -53,13 +53,6 @@
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
-}
-.page-line .page-line__text > .page-line__section {
-  margin: 0;
-  color: var(--foreground);
-  font-size: inherit;
-  font-weight: 600;
-  line-height: inherit;
 }
 .page-line__side {
   display: flex;
@@ -245,7 +238,7 @@
     margin-bottom: 1rem;
     padding: 0.8rem 0 0.9rem;
   }
-  .page-line .page-line__text > :is(h1:not(.page-line__section), .page-line__name) {
+  .page-line .page-line__text > h1 {
     font-size: 1.35rem;
   }
 }

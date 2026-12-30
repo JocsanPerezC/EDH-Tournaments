@@ -1,10 +1,18 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageCover, PageCoverImage } from '@/components/layout/PageCover';
 import type { EventSeries } from '@/domain/events';
 import { useEventDate, useSchedule } from '@/features/events/eventProgress';
 
 /** Lo fijo del evento, dicho una sola vez: el cartel, cuándo se juega y cómo es cada torneo. */
-export function EventCover({ event }: { event: EventSeries }) {
+export function EventCover({
+  event,
+  children,
+}: {
+  event: EventSeries;
+  /** El estado o la visibilidad, solo si no son los normales. */
+  children?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const format = useEventDate();
   const { days, frequency } = useSchedule(event);
@@ -21,6 +29,7 @@ export function EventCover({ event }: { event: EventSeries }) {
       }
     >
       <div className="event-facts-line">
+        <div className="event-facts-line__tags">{children}</div>
         <strong className="events-weekdays">
           {when} · {event.startTime}
         </strong>

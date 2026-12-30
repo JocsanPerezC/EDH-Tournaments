@@ -3,8 +3,6 @@ import { CalendarDays } from 'lucide-react';
 import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Badge } from '@/components/ui/Badge';
-import { useEventState } from '@/features/tournaments/useEventState';
-import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { Notice } from '@/components/feedback/Notice';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
@@ -22,7 +20,6 @@ export function TournamentLayout() {
   const tournament = useTournament(id);
   const { ready, remoteError, refreshTournaments } = useTournaments();
   const { isAdmin, isSuperAdmin, isPlayer, loading } = useAuth();
-  const eventState = useEventState(tournament?.eventId);
   if (loading || !ready)
     return (
       <Layout wide>
@@ -44,24 +41,24 @@ export function TournamentLayout() {
     );
   return (
     <Layout wide tournament={{ id: tournament.id, name: tournament.name }}>
-      <PageLine title={<h1>{tournament.name}</h1>} side={<Badge>{tournament.status}</Badge>}>
-        <span>{tournament.format}</span>
-        {tournament.eventId && (
+      <PageLine
+        title={<h1>{tournament.name}</h1>}
+        side={
           <>
-            <EditionNumber
-              number={tournament.eventNumber}
-              total={eventState?.target}
-              name={tournament.name}
-            />
-            {!isAdmin && (
-              <Link className="events-link" to={'/eventos/' + tournament.eventId}>
+            <Badge>{tournament.status}</Badge>
+            {tournament.eventId && !isAdmin && (
+              <Link
+                className="app-button app-button--secondary"
+                to={'/eventos/' + tournament.eventId}
+                title={i18n.t('app.events.backToEvent')}
+              >
                 <CalendarDays size={16} aria-hidden />
-                {i18n.t('app.events.backToEvent')}
+                <span>{i18n.t('app.events.backToEvent')}</span>
               </Link>
             )}
           </>
-        )}
-      </PageLine>
+        }
+      />
       {/* Fijo, no un aviso que se va: algo no llegó a Supabase y el organizador debe saberlo. */}
       {remoteError && (
         <div className="app-inline-error tournament-sync-error" role="alert">

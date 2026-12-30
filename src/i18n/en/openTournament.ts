@@ -8,6 +8,8 @@ export const openTournament = {
     settings: 'Settings',
     notFound: 'Tournament not found.',
     activePlayers: 'Active players',
+    format: 'Format',
+    eventDate: 'Event matchday',
     activeCount: '{{count}} active',
     tablesWithResults: 'Tables with results',
     roundsProgress: '{{done}} of {{total}} rounds completed',

@@ -47,6 +47,15 @@ describe('Resumen del evento para quien organiza', () => {
     );
   });
 
+  it('con dos torneos abiertos dice de qué fecha es cada uno', () => {
+    const open = (tournament: typeof first) => ({ ...tournament, status: 'activo' as const });
+    desk(undefined, { tournaments: [open(first), open(second)] });
+    expect(screen.getAllByText(/^Fecha \d/).length).toBeGreaterThanOrEqual(2);
+    cleanup();
+    desk(undefined, { tournaments: [first, open(second)] });
+    expect(screen.queryByText(/^Fecha \d+ de/)).toBeNull();
+  });
+
   it('muestra los tres primeros y lleva a la clasificación', () => {
     desk();
     const leading = panel('Van ganando');
@@ -132,6 +141,11 @@ describe('Fechas del evento', () => {
     ).toMatch(/^\/tournaments\/.+\/standings$/);
   });
 
+  it('muestra el nombre propio de un torneo renombrado', () => {
+    desk('fechas', { tournaments: [{ ...first, name: 'Especial de Navidad' }, second] });
+    expect(panel('Anteriores').getByText(/ · Especial de Navidad/)).toBeVisible();
+  });
+
   it('una fecha futura cancelada sigue en las próximas, sin botón', () => {
     desk('fechas', { exceptions: [{ date: '2999-01-05', status: 'cancelled', players: 0 }] });
     const row = panel('Próximas').getAllByRole('listitem').at(-1)!;
@@ -185,5 +199,5 @@ it('en la demo, sin sidebar, las secciones están en la página', () => {
   desk('estadisticas', {}, false);
   const nav = screen.getByRole('navigation', { name: 'Navegación del evento' });
   expect(within(nav).getAllByRole('link')).toHaveLength(5);
-  expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeVisible();
+  expect(screen.getByRole('heading', { name: /: Estadísticas$/, level: 1 })).toBeVisible();
 });

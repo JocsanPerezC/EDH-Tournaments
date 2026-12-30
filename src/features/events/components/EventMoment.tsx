@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
+import { Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
@@ -30,11 +31,14 @@ function OpenEdition({
   edition,
   managing,
   format,
+  numbered,
 }: {
   event: EventDetail;
   edition: Tournament;
   managing: boolean;
   format: (date: string) => string;
+  /** Con varios torneos abiertos, dice de qué fecha es cada uno. */
+  numbered: boolean;
 }) {
   const { t } = useTranslation();
   const started = hasStarted(edition);
@@ -47,6 +51,7 @@ function OpenEdition({
     <div className="event-moment__edition">
       <div className="event-moment__text">
         <h2>{t('app.events.' + (started ? 'playing' : today ? 'today' : 'current'))}</h2>
+        {numbered && <EditionNumber number={edition.eventNumber} total={event.target} />}
         {started ? (
           <strong className="event-moment__big">
             {t('app.events.round', {
@@ -81,9 +86,9 @@ function OpenEdition({
                 {t('app.organizerDashboard.invitations')}
               </Link>
             )}
-            <Link className="events-link" to={'/tournaments/' + edition.id}>
+            <Link className={secondary} to={'/tournaments/' + edition.id}>
+              <Trophy size={16} aria-hidden="true" />
               {t('app.events.play')}
-              <ChevronRight size={15} aria-hidden="true" />
             </Link>
           </>
         ) : (
@@ -151,7 +156,11 @@ export function EventMoment({
     return (
       <section className="event-moment is-open">
         {open.map((edition) => (
-          <OpenEdition key={edition.id} {...{ event, edition, managing, format }} />
+          <OpenEdition
+            key={edition.id}
+            {...{ event, edition, managing, format }}
+            numbered={open.length > 1}
+          />
         ))}
       </section>
     );
