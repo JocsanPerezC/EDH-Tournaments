@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { AddFriendModal } from '@/features/friends/components/AddFriendModal';
 import { FriendsBoard } from '@/features/friends/components/FriendsBoard';
 import { LatestList } from '@/features/player/components/LatestList';
+import { profileStatistics } from '@/domain/publicProfile';
 import { PlayerProfileView } from '@/features/player/PlayerProfilePage';
 import {
   ProfileDecks,
@@ -123,6 +124,7 @@ export function PlayerSection() {
             nickname={showcasePublicProfile.nickname}
             memberSince={showcasePublicProfile.memberSince}
             visibility="friends"
+            totals={profileStatistics(showcasePublicProfile.history)}
             statistics={<ProfileStatistics profile={showcasePublicProfile} />}
             history={<ProfileHistory profile={showcasePublicProfile} />}
             decks={<ProfileDecks profile={showcasePublicProfile} />}

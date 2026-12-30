@@ -1,8 +1,8 @@
 /* Perfil público (/u/:apodo): la misma página que la vista pública del torneo. */
 .public-profile__avatar {
   display: grid;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 6rem;
+  height: 6rem;
   flex: none;
   place-items: center;
   overflow: hidden;
@@ -10,7 +10,7 @@
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 1.3rem;
+  font-size: 2.2rem;
   font-weight: 700;
   box-shadow: var(--app-shadow-sm);
 }
@@ -19,17 +19,75 @@
   height: 100%;
   object-fit: cover;
 }
+/* Un jugador: la foto grande con sus números al lado; las acciones, al final. */
+.page-zone.page-cover.player-cover {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 0.75rem 0 1.1rem;
+}
+.player-cover__text {
+  display: grid;
+  gap: 0.5rem;
+}
+.player-cover :is(.player-cover__text p, .player-cover__note) {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.player-cover__text dl {
+  display: flex;
+  gap: 0.5rem 2.5rem;
+  margin: 0;
+}
+.player-cover__text dl > div {
+  display: flex;
+  flex-direction: column-reverse; /* La cifra arriba, aunque en el HTML vaya primero la etiqueta. */
+}
+.player-cover__text dt {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  line-height: 1.3;
+}
+.player-cover__text dd {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.player-cover__note {
+  grid-column: 1 / -1;
+}
+.player-cover__note a {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.player-cover__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
 @media (max-width: 760px) {
-  /* Del alto de un botón: cabe en la línea del nombre. */
-  .public-profile__avatar {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.1rem;
+  .page-zone.page-cover.player-cover {
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  /* Agregar o responder una solicitud lleva texto: va debajo, para no apretar el apodo. */
-  .page-line__side:has(> .friend-actions) {
-    order: 3;
-    flex-basis: 100%;
+  .player-cover > .public-profile__avatar {
+    width: 5.25rem;
+    height: 5.25rem;
+    font-size: 2rem;
+  }
+  .player-cover__text dl {
+    justify-content: space-between;
+    max-width: 17rem;
+    gap: 0.5rem;
+  }
+  .player-cover__actions {
+    grid-column: 1 / -1;
+  }
+  .player-cover__actions > .app-button {
+    flex: 1;
   }
 }
 .public-profile .player-record,

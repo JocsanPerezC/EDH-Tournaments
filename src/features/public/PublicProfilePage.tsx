@@ -3,13 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Link2 } from 'lucide-react';
 import { BackLink } from '@/components/layout/BackLink';
-import { PageLine } from '@/components/layout/PageLine';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
 import { profileStatistics } from '@/domain/publicProfile';
 import { TournamentHistory } from '@/features/player/components/PlayerHistory';
+import { PlayerCover } from '@/features/player/components/PlayerProfile';
 import { StatisticsLedger } from '@/features/player/components/StatisticsLedger';
 import { PlayerRecordSkeleton } from '@/components/feedback/Skeleton';
-import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { copyLinkWithToast } from '@/components/ui/clipboard';
 import { ToastViewport } from '@/components/ui/ToastViewport';
@@ -77,6 +76,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   const since = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(
     new Date(profile.memberSince),
   );
+  const totals = profileStatistics(profile.history);
   const copyLink = () =>
     copyLinkWithToast(
       publicAppUrl(`/u/${encodeURIComponent(profile.nickname)}`),
@@ -86,15 +86,11 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   return (
     <div className="player-statistics public-profile">
       <BackLink to={user ? '/dashboard' : '/'} label={t('app.shell.home')} />
-      <PageLine
-        image={
-          <Avatar
-            name={profile.nickname}
-            src={profile.avatarUrl}
-            className="public-profile__avatar"
-          />
-        }
-        title={<h1>{profile.nickname}</h1>}
+      <PlayerCover
+        nickname={profile.nickname}
+        avatarUrl={profile.avatarUrl}
+        since={t('app.publicProfile.since', { date: since })}
+        totals={totals}
         side={
           <Button
             type="button"
@@ -106,15 +102,12 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
             <span>{t('app.publicProfile.copyLink')}</span>
           </Button>
         }
-      >
-        <span>{t('app.publicProfile.eyebrow')}</span>
-        <span>{t('app.publicProfile.since', { date: since })}</span>
-      </PageLine>
+      />
 
       <StatisticsLedger
         voice="public"
         name={profile.nickname}
-        statistics={profileStatistics(profile.history)}
+        statistics={totals}
         history={profile.history}
         recent={profile.recent}
         winTimes={profile.winTimes}

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import type { PublicProfile } from '@/data/publicProfileRepository';
 import { DeckCard } from '@/components/decks/DeckCard';
 import { useDeckFilters } from '@/components/decks/useDeckFilters';
-import { useMemberSince } from '@/components/player/useMemberSince';
 import { PageLine } from '@/components/layout/PageLine';
 import { Avatar } from '@/components/ui/Avatar';
 import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
@@ -18,31 +17,60 @@ import { deckSource } from '@/lib/decks/deckValidation';
 const VIEWS = ['statistics', 'history', 'decks'] as const;
 type View = (typeof VIEWS)[number];
 
-/** Foto, apodo y alta de un jugador, con sus acciones a la derecha. */
-export function PlayerMasthead({
+/**
+ * Un jugador, igual en la página propia y en la de los demás: el apodo en la línea de arriba y,
+ * debajo, la foto con sus números al lado. Lo que se hace con esa persona (agregarla, responderle)
+ * va al final.
+ */
+export function PlayerCover({
   nickname,
   avatarUrl,
-  memberSince,
+  since,
+  totals,
   note,
+  side,
   children,
 }: {
   nickname: string;
   avatarUrl?: string;
-  memberSince?: string;
-  /** Una línea más bajo el apodo. */
+  /** Desde cuándo está, ya escrito. */
+  since?: string;
+  /** Falta mientras carga, si es privado o si no juega: queda la foto con la fecha. */
+  totals?: Record<'tournamentsPlayed' | 'wins' | 'podiums', number>;
+  /** Una línea más, debajo de la foto. */
   note?: ReactNode;
+  /** Botones de icono, en la línea del apodo. */
+  side?: ReactNode;
   children?: ReactNode;
 }) {
-  const since = useMemberSince();
+  const { t } = useTranslation();
+  const figures = totals && [
+    [t('app.playerHistory.tournaments'), totals.tournamentsPlayed],
+    [t('app.playerStatistics.wins'), totals.wins],
+    [t('app.playerStatistics.podiums'), totals.podiums],
+  ];
   return (
-    <PageLine
-      image={<Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />}
-      title={<h1>{nickname}</h1>}
-      side={children}
-    >
-      {memberSince && <span>{since(memberSince)}</span>}
-      {note && <p className="profile-seen">{note}</p>}
-    </PageLine>
+    <>
+      <PageLine title={<h1>{nickname}</h1>} side={side} />
+      <div className="page-zone page-cover player-cover">
+        <Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />
+        <div className="player-cover__text">
+          {since && <p>{since}</p>}
+          {figures && (
+            <dl>
+              {figures.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {note && <p className="player-cover__note">{note}</p>}
+        {children && <div className="player-cover__actions">{children}</div>}
+      </div>
+    </>
   );
 }
 

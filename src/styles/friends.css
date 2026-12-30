@@ -474,22 +474,6 @@
 .player-panel > :is(.player-history, .deck-grid, .app-empty-state, .app-inline-error) {
   margin-top: 0;
 }
-.profile-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-.profile-seen {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-}
-.profile-seen a {
-  color: var(--accent-text);
-  font-weight: 700;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .friend-card,

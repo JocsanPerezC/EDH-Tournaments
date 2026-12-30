@@ -178,7 +178,6 @@ export const statistics = {
   playerStatistics: {
     winMethods: 'How you win',
     title: 'My statistics',
-    tournamentsPlayed: 'Tournaments played',
     roundsPlayed: 'Rounds played',
     wins: 'Wins',
     losses: 'Losses',
@@ -225,7 +224,6 @@ export const statistics = {
   },
   publicProfile: {
     missing: 'This profile does not exist or is private.',
-    eyebrow: 'Player profile',
     since: 'Playing since {{date}}',
     copyLink: 'Copy link',
     linkCopied: 'Profile link copied.',

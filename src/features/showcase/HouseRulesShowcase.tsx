@@ -13,6 +13,7 @@ import {
   showcaseTournament,
 } from '@/features/showcase/fixtures/tournaments';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
+import { PageCover } from '@/components/layout/PageCover';
 import { PageLine } from '@/components/layout/PageLine';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 
@@ -92,10 +93,10 @@ export function HouseRulesSection() {
           </div>
         </div>
         <Variant label={t('app.showcase.tournamentRulesPreview')}>
-          <PageLine className="public-line" title={<h1>{showcaseTournament.name}</h1>}>
+          <PageLine title={<h1>{showcaseTournament.name}</h1>} />
+          <PageCover more={<TournamentRuleTags tournament={rules} />}>
             <span>{showcaseTournament.format}</span>
-            <TournamentRuleTags tournament={rules} />
-          </PageLine>
+          </PageCover>
         </Variant>
       </ShowcaseSection>
     </ShowcaseTournamentProvider>

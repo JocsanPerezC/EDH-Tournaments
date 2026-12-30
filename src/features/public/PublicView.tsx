@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
+import { PageCover, PageCoverImage } from '@/components/layout/PageCover';
 import { PageLine } from '@/components/layout/PageLine';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
@@ -59,8 +60,7 @@ export function PublicView() {
   const [loading, setLoading] = useState(true);
   // Nombre con el que el jugador con sesión está inscrito, para marcar su fila y su mesa.
   const [youName, setYouName] = useState<string>();
-  // Hora de la última carga. La vista no se actualiza sola: el botón «Actualizar» la recarga.
-  const [loadedAt, setLoadedAt] = useState<Date>();
+  // La vista no se actualiza sola: el botón «Actualizar» la recarga.
   const [refreshing, setRefreshing] = useState(false);
   const [venueOpen, setVenueOpen] = useState(false);
   useEffect(() => {
@@ -69,7 +69,6 @@ export function PublicView() {
       .then((data) => {
         if (!active) return;
         setTournament(data);
-        setLoadedAt(new Date());
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -82,7 +81,6 @@ export function PublicView() {
     setRefreshing(true);
     try {
       setTournament(await loadPublicTournament(slug ?? ''));
-      setLoadedAt(new Date());
     } catch {
       // Sin conexión: se queda lo que ya estaba en pantalla.
     } finally {
@@ -166,7 +164,7 @@ export function PublicView() {
           })
         : i18n.t('app.public.finished')
       : tournament.rounds.length
-        ? i18n.t('app.public.inProgress', {
+        ? i18n.t('app.public.roundOf', {
             round: tournament.rounds.length,
             total: tournament.plannedRounds,
           })
@@ -180,17 +178,6 @@ export function PublicView() {
           <BackLink to={back.to} label={i18n.t(back.label)} />
         )}
         <PageLine
-          className="public-line"
-          image={
-            image && (
-              <a className="public-line__image" href={image} target="_blank" rel="noreferrer">
-                <img
-                  src={image}
-                  alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })}
-                />
-              </a>
-            )
-          }
           title={<h1>{tournament.name}</h1>}
           side={
             <>
@@ -210,71 +197,75 @@ export function PublicView() {
               )}
             </>
           }
+        />
+        <PageCover
+          image={
+            image && (
+              <PageCoverImage
+                src={image}
+                alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })}
+              />
+            )
+          }
+          more={
+            <>
+              <TournamentRuleTags tournament={tournament} />
+              {(tournament.eventId || tournament.venueId || tournamentCompanion(tournament)) && (
+                <div className="page-cover__links">
+                  {tournament.eventId && (
+                    <Link className="events-link" to={'/e/' + tournament.eventId}>
+                      <CalendarDays size={16} aria-hidden />
+                      {i18n.t('app.events.backToEvent')}
+                    </Link>
+                  )}
+                  {tournament.venueId && (
+                    <Link
+                      className="events-link"
+                      to={'/s/' + tournament.venueId}
+                      aria-haspopup="dialog"
+                      onClick={(event) => {
+                        // Con Ctrl o el botón central sigue abriendo su página en otra pestaña.
+                        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                        event.preventDefault();
+                        setVenueOpen(true);
+                      }}
+                    >
+                      <MapPin size={16} aria-hidden />
+                      {/* Sin 20270108120000 la base solo manda el enlace, sin el nombre. */}
+                      {tournament.venuePlace ? (
+                        <>
+                          <span className="sr-only">{i18n.t('app.venues.where')}: </span>
+                          {tournament.venuePlace.name} ·{' '}
+                          {venueArea(
+                            tournament.venuePlace,
+                            foreignCountry(tournament.venuePlace, i18n.language),
+                          )}
+                        </>
+                      ) : (
+                        i18n.t('app.venues.profile')
+                      )}
+                    </Link>
+                  )}
+                  <CompanionLink url={tournamentCompanion(tournament)} />
+                </div>
+              )}
+              {tournament.information && (
+                <section className="page-cover__note">
+                  <Info size={18} aria-hidden />
+                  <div>
+                    <h2>{i18n.t('app.tournament.information')}</h2>
+                    <p>{tournament.information}</p>
+                  </div>
+                </section>
+              )}
+            </>
+          }
         >
           <EditionNumber number={tournament.eventNumber} name={tournament.name} />
           <span>
             {tournament.format} · <strong>{status}</strong>
           </span>
-          {loadedAt && (
-            <span className="page-line__time" aria-live="polite">
-              {i18n.t('app.public.updatedAt', {
-                time: loadedAt.toLocaleTimeString(i18n.language, {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                }),
-              })}
-            </span>
-          )}
-          <TournamentRuleTags tournament={tournament} />
-          {(tournament.eventId || tournament.venueId || tournamentCompanion(tournament)) && (
-            <div className="public-line__links">
-              {tournament.eventId && (
-                <Link className="events-link" to={'/e/' + tournament.eventId}>
-                  <CalendarDays size={16} aria-hidden />
-                  {i18n.t('app.events.backToEvent')}
-                </Link>
-              )}
-              {tournament.venueId && (
-                <Link
-                  className="events-link"
-                  to={'/s/' + tournament.venueId}
-                  aria-haspopup="dialog"
-                  onClick={(event) => {
-                    // Con Ctrl o el botón central sigue abriendo su página en otra pestaña.
-                    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-                    event.preventDefault();
-                    setVenueOpen(true);
-                  }}
-                >
-                  <MapPin size={16} aria-hidden />
-                  {/* Sin 20270108120000 la base solo manda el enlace, sin el nombre. */}
-                  {tournament.venuePlace ? (
-                    <>
-                      <span className="sr-only">{i18n.t('app.venues.where')}: </span>
-                      {tournament.venuePlace.name} ·{' '}
-                      {venueArea(
-                        tournament.venuePlace,
-                        foreignCountry(tournament.venuePlace, i18n.language),
-                      )}
-                    </>
-                  ) : (
-                    i18n.t('app.venues.profile')
-                  )}
-                </Link>
-              )}
-              <CompanionLink url={tournamentCompanion(tournament)} />
-            </div>
-          )}
-          {tournament.information && (
-            <section className="public-line__notice">
-              <Info size={18} aria-hidden />
-              <div>
-                <h2>{i18n.t('app.tournament.information')}</h2>
-                <p>{tournament.information}</p>
-              </div>
-            </section>
-          )}
-        </PageLine>
+        </PageCover>
         <div className="page-zone page-zone--tabs">
           <TabList
             id={panelId}

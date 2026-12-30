@@ -25,12 +25,12 @@
   margin-bottom: 1.25rem;
   padding: 1rem 0 1.1rem;
 }
-/* Si sigue otra zona, se pegan y las separa una línea fina. */
-.page-line:has(
-  + .page-zone,
-  + .rounds-deck > .page-zone:first-child,
-  + .trial-nav + .rounds-deck > .page-zone:first-child
-) {
+/* Si sigue otra zona, se pegan y las separa una línea fina (salvo la presentación: page-cover). */
+.page-line:not(:has(+ .page-cover)):has(
+    + .page-zone,
+    + .rounds-deck > .page-zone:first-child,
+    + .trial-nav + .rounds-deck > .page-zone:first-child
+  ) {
   --strip-line: 1.5px;
   --strip-color: var(--border);
   margin-bottom: var(--strip-join, 0);
@@ -66,12 +66,6 @@
   flex: none;
   align-items: center;
   gap: 0.5rem;
-}
-.page-line__time {
-  color: var(--ink-soft);
-  font-size: var(--app-text-sm);
-  line-height: 1.2;
-  text-wrap: balance;
 }
 /* La primera línea mide lo mismo que un botón: el nombre queda a la altura de volver. */
 .page-line .page-line__text > :first-child {
@@ -212,7 +206,7 @@
   .page-line .page-line__text {
     display: contents;
   }
-  .page-line:not(:has(> .public-line__image)) .page-line__text > :first-child {
+  .page-line .page-line__text > :first-child {
     flex: 1 1 0;
   }
   /* Un botón con icono y texto queda solo con su icono, para dejarle sitio al nombre. */

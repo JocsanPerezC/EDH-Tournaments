@@ -1,14 +1,15 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Pencil } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
+import { useMemberSince } from '@/components/player/useMemberSince';
 import { ShareButton } from '@/components/ui/ShareButton';
 import type { ProfileVisibility } from '@/domain/publicProfile';
 import { DecksPanel } from '@/features/decks/DecksPanel';
 import { OwnRecord } from '@/features/player/components/OwnRecord';
-import { PlayerMasthead, PlayerTabs } from '@/features/player/components/PlayerProfile';
+import { PlayerCover, PlayerTabs } from '@/features/player/components/PlayerProfile';
 import { usePlayerRecord } from '@/features/player/usePlayerRecord';
 import { OrganizerHistory } from '@/features/profile/components/OrganizerHistory';
 import { OrganizerStatistics } from '@/features/profile/components/OrganizerStatistics';
@@ -41,6 +42,7 @@ function OwnProfile() {
       avatarUrl={avatarUrl}
       memberSince={user?.created_at}
       visibility={visibility}
+      totals={record?.statistics}
       statistics={
         <OwnRecord view="statistics" nickname={nickname} record={record} onRetry={retry} />
       }
@@ -75,6 +77,7 @@ export function OwnProfileView({
   avatarUrl,
   memberSince,
   visibility,
+  totals,
   statistics,
   history,
   decks,
@@ -84,18 +87,22 @@ export function OwnProfileView({
   memberSince?: string;
   /** Quién puede verla; falta mientras carga y en la de quien organiza, que no se comparte. */
   visibility?: ProfileVisibility;
+  /** Sus números, si juega. */
+  totals?: ComponentProps<typeof PlayerCover>['totals'];
   statistics: ReactNode;
   history: ReactNode;
   /** Solo los tiene quien juega. */
   decks?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const since = useMemberSince();
   return (
     <div className="player-statistics public-profile player-profile">
-      <PlayerMasthead
+      <PlayerCover
         nickname={nickname}
         avatarUrl={avatarUrl}
-        memberSince={memberSince}
+        since={memberSince && since(memberSince)}
+        totals={totals}
         note={
           visibility && (
             <>
@@ -104,30 +111,31 @@ export function OwnProfileView({
             </>
           )
         }
-      >
-        <div className="profile-actions">
-          <Button
-            asChild
-            variant="outline"
-            className="app-button app-button--secondary app-button--icon"
-          >
-            <Link
-              to="/configuracion/perfil"
-              aria-label={t('app.friends.player.edit')}
-              title={t('app.friends.player.edit')}
+        side={
+          <>
+            <Button
+              asChild
+              variant="outline"
+              className="app-button app-button--secondary app-button--icon"
             >
-              <Pencil size={18} aria-hidden="true" />
-            </Link>
-          </Button>
-          {/* Con «Solo yo», el enlace no le mostraría nada a nadie. */}
-          {visibility && visibility !== 'private' && (
-            <ShareButton
-              title={nickname}
-              url={publicAppUrl(`/u/${encodeURIComponent(nickname)}`)}
-            />
-          )}
-        </div>
-      </PlayerMasthead>
+              <Link
+                to="/configuracion/perfil"
+                aria-label={t('app.friends.player.edit')}
+                title={t('app.friends.player.edit')}
+              >
+                <Pencil size={18} aria-hidden="true" />
+              </Link>
+            </Button>
+            {/* Con «Solo yo», el enlace no le mostraría nada a nadie. */}
+            {visibility && visibility !== 'private' && (
+              <ShareButton
+                title={nickname}
+                url={publicAppUrl(`/u/${encodeURIComponent(nickname)}`)}
+              />
+            )}
+          </>
+        }
+      />
       <PlayerTabs nickname={nickname} statistics={statistics} history={history} decks={decks} />
     </div>
   );

@@ -114,10 +114,6 @@ export function StatisticsLedger({
             label={t('app.playerStatistics.roundsPlayed')}
             value={<CountUp value={statistics.roundsPlayed} />}
           />
-          <Figure
-            label={t('app.playerStatistics.tournamentsPlayed')}
-            value={<CountUp value={statistics.tournamentsPlayed} />}
-          />
         </dl>
 
         {(commanders.length > 0 || voice === 'own') && (

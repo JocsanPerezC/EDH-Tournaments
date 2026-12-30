@@ -7,11 +7,13 @@ import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { PlayerRecordSkeleton } from '@/components/feedback/Skeleton';
 import { FriendActions } from '@/components/player/FriendActions';
 import { useFriendship } from '@/components/player/useFriendship';
+import { useMemberSince } from '@/components/player/useMemberSince';
 import { usePlayerCard } from '@/components/player/usePlayerCard';
 import { ActionMenu } from '@/components/ui/ActionMenu';
+import { profileStatistics } from '@/domain/publicProfile';
 import {
   EmptyPanel,
-  PlayerMasthead,
+  PlayerCover,
   PlayerTabs,
   ProfileDecks,
   ProfileHistory,
@@ -47,32 +49,37 @@ export function PlayerProfileView({
   onChange: () => void;
 }) {
   const { t } = useTranslation();
+  const since = useMemberSince();
   const [removing, setRemoving] = useState(false);
   const { remove } = useFriendship(onChange);
   const { nickname, avatarUrl, memberSince, relation, profile } = card;
   return (
     <>
-      <PlayerMasthead nickname={nickname} avatarUrl={avatarUrl} memberSince={memberSince}>
-        {relation === 'friends' ? (
-          <ActionMenu
-            label={t('app.common.optionsFor', { name: nickname })}
-            actions={[
-              {
-                label: t('app.friends.remove'),
-                icon: UserMinus,
-                danger: true,
-                onSelect: () => setRemoving(true),
-              },
-            ]}
-          />
-        ) : (
-          relation !== 'self' && (
-            <div className="profile-actions friend-actions">
-              <FriendActions nickname={nickname} relation={relation} onChange={onChange} />
-            </div>
+      <PlayerCover
+        nickname={nickname}
+        avatarUrl={avatarUrl}
+        since={since(memberSince)}
+        totals={profile && profileStatistics(profile.history)}
+        side={
+          relation === 'friends' && (
+            <ActionMenu
+              label={t('app.common.optionsFor', { name: nickname })}
+              actions={[
+                {
+                  label: t('app.friends.remove'),
+                  icon: UserMinus,
+                  danger: true,
+                  onSelect: () => setRemoving(true),
+                },
+              ]}
+            />
           )
+        }
+      >
+        {relation !== 'friends' && relation !== 'self' && (
+          <FriendActions nickname={nickname} relation={relation} onChange={onChange} />
         )}
-      </PlayerMasthead>
+      </PlayerCover>
       {profile ? (
         <PlayerTabs
           nickname={nickname}

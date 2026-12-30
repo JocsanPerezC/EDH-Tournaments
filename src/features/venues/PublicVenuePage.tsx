@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Trophy } from 'lucide-react';
+import { PageCover, PageCoverImage } from '@/components/layout/PageCover';
 import { PageLine } from '@/components/layout/PageLine';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { ShareButton } from '@/components/ui/ShareButton';
@@ -64,19 +65,6 @@ export function PublicVenuePage({
   return (
     <article className="events-page venue-profile">
       <PageLine
-        className="public-line"
-        image={
-          venue.imageUrl && (
-            <a
-              className="public-line__image"
-              href={venue.imageUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <img src={venue.imageUrl} alt={t('app.venues.imageAlt', { name: venue.name })} />
-            </a>
-          )
-        }
         title={<h1>{venue.name}</h1>}
         side={
           (follows || supabaseConfigured) && (
@@ -93,12 +81,24 @@ export function PublicVenuePage({
             </>
           )
         }
+      />
+      <PageCover
+        image={
+          venue.imageUrl && (
+            <PageCoverImage
+              src={venue.imageUrl}
+              alt={t('app.venues.imageAlt', { name: venue.name })}
+            />
+          )
+        }
+        more={
+          <div className="page-cover__links">
+            <VenueLinks place={venue} description={venue.name + ', ' + directions} />
+          </div>
+        }
       >
         <span>{address}</span>
-        <div className="public-line__links">
-          <VenueLinks place={venue} description={venue.name + ', ' + directions} />
-        </div>
-      </PageLine>
+      </PageCover>
       {active.length > 0 && (
         <section className="app-panel events-section">
           <h2 className="events-actions">
