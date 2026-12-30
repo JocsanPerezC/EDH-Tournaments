@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Crown, Trophy } from 'lucide-react';
+import { CalendarX, ChevronRight, Crown } from 'lucide-react';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
+import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
+import { ActionMenu } from '@/components/ui/ActionMenu';
 import { Button } from '@/components/ui/button';
 import { attendance } from '@/domain/attendance';
 import type { eventStandings } from '@/domain/eventStandings';
@@ -15,11 +16,16 @@ import {
   type EventDetail,
   type SeasonDate,
 } from '@/domain/events';
+import type { Tournament } from '@/domain/types';
+import { supabaseConfigured } from '@/lib/supabase/client';
 
 const secondary = 'app-button app-button--secondary';
 const PAGE = 6;
 
-/** Todas las fechas del evento: las que vienen, para cancelarlas, y las que ya pasaron. */
+/**
+ * Todas las fechas del evento: las que vienen y las que ya pasaron. `onCancel` solo llega a quien
+ * organiza; los demás van a la vista pública de cada torneo.
+ */
 export function EventDates({
   event,
   results,
@@ -31,7 +37,7 @@ export function EventDates({
   results: ReturnType<typeof eventStandings>;
   busy: boolean;
   format: (date: string) => string;
-  onCancel: (date: string) => Promise<void>;
+  onCancel?: (date: string) => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
   const [limit, setLimit] = useState(PAGE);
@@ -58,11 +64,18 @@ export function EventDates({
     state === 'played' || ((state === 'cancelled' || state === 'missed') && date < today);
   const coming = path.filter((stop) => !isPast(stop) && !hidden.has(stop));
   const previous = path.filter(isPast).reverse();
+  const state = eventStatus(event);
+  const managing = Boolean(onCancel);
+  const link = (tournament: Tournament, page = '') => {
+    if (managing) return '/tournaments/' + tournament.id + page;
+    return supabaseConfigured && tournament.isPublic ? '/t/' + tournament.publicSlug : undefined;
+  };
   const name = (stop: SeasonDate) =>
     stop.number ? t('app.events.edition', { number: stop.number }) : format(stop.date);
 
   const upcoming = (stop: SeasonDate) => {
     const { date, state, tournament } = stop;
+    const to = tournament && link(tournament);
     const dropped = state === 'cancelled' || state === 'missed';
     return (
       <DateRow
@@ -82,24 +95,26 @@ export function EventDates({
           </span>
         }
       >
-        {tournament && (
-          <Link className={secondary} to={'/tournaments/' + tournament.id}>
+        {to && (
+          <PublicTournamentLink className={secondary} to={to}>
             {t('app.events.open')}
-          </Link>
+          </PublicTournamentLink>
         )}
         {/* Una jornada de hoy sin empezar todavía se puede cancelar. */}
-        {!dropped && (!tournament || !hasStarted(tournament)) && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            className={secondary}
-            aria-label={t('app.events.cancelDate') + ' · ' + format(date)}
-            onClick={() => setCancelling(date)}
-          >
-            <span className="event-date__long">{t('app.events.cancelDate')}</span>
-            <span className="event-date__short">{t('app.common.cancel')}</span>
-          </Button>
+        {managing && !dropped && (!tournament || !hasStarted(tournament)) && (
+          <ActionMenu
+            label={t('app.common.optionsFor', { name: format(date) })}
+            className="app-button app-button--quiet app-button--icon"
+            actions={[
+              {
+                label: t('app.events.cancelDate'),
+                icon: CalendarX,
+                danger: true,
+                disabled: busy,
+                onSelect: () => setCancelling(date),
+              },
+            ]}
+          />
         )}
       </DateRow>
     );
@@ -118,6 +133,7 @@ export function EventDates({
         />
       );
     }
+    const to = link(tournament, '/standings');
     const champions = results.winners.get(tournament.id);
     return (
       <DateRow
@@ -137,46 +153,54 @@ export function EventDates({
           </>
         }
       >
-        <Link
-          className={secondary}
-          to={'/tournaments/' + tournament.id + '/standings'}
-          aria-label={t('app.events.seeTournament') + ' · ' + format(date)}
-        >
-          <Trophy size={16} aria-hidden="true" />
-          <span className="event-date__long">{t('app.events.seeTournament')}</span>
-          <span className="event-date__short">{t('app.events.see')}</span>
-        </Link>
+        {to && (
+          <PublicTournamentLink
+            className="event-date__go"
+            to={to}
+            aria-label={t('app.events.seeTournament') + ' · ' + format(date)}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </PublicTournamentLink>
+        )}
       </DateRow>
     );
   };
 
   return (
     <div className="event-columns">
-      <section className="app-panel event-dates">
-        <h2>{t('app.events.upcoming')}</h2>
-        {coming.length > 0 ? (
-          <ul>{coming.map(upcoming)}</ul>
-        ) : (
-          <p>
-            {t(eventStatus(event) === 'paused' ? 'app.events.pausedManage' : 'app.events.noDates')}
-          </p>
-        )}
-        {hidden.size > 0 && (
-          <Button
-            type="button"
-            variant="outline"
-            className={secondary}
-            onClick={() => setLimit((current) => current + PAGE)}
-          >
-            {t('app.events.more')}
-          </Button>
-        )}
-      </section>
+      {(managing || state !== 'ended' || coming.length > 0) && (
+        <section className="app-panel event-dates">
+          <h2>{t('app.events.upcoming')}</h2>
+          {coming.length > 0 ? (
+            <ul>{coming.map(upcoming)}</ul>
+          ) : (
+            <p>
+              {t(
+                state !== 'paused'
+                  ? 'app.events.noDates'
+                  : managing
+                    ? 'app.events.pausedManage'
+                    : 'app.events.pausedHelp',
+              )}
+            </p>
+          )}
+          {hidden.size > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              className={secondary}
+              onClick={() => setLimit((current) => current + PAGE)}
+            >
+              {t('app.events.more')}
+            </Button>
+          )}
+        </section>
+      )}
       <section className="app-panel event-dates">
         <h2>{t('app.events.previous')}</h2>
         {previous.length > 0 ? <ul>{previous.map(past)}</ul> : <p>{t('app.events.noPrevious')}</p>}
       </section>
-      {cancelling && (
+      {cancelling && onCancel && (
         <ConfirmModal
           title={t('app.events.cancelDate')}
           confirmLabel={t('app.events.cancelDate')}

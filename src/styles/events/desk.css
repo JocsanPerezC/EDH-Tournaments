@@ -127,8 +127,32 @@
 .event-date__actions .app-button {
   min-height: 2.75rem;
 }
-.event-date__short {
-  display: none;
+.event-date__actions .event-date__go {
+  display: grid;
+  width: 1.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: var(--ink-soft);
+}
+/* Una fecha jugada se abre tocando cualquier parte de su fila. */
+.event-date:has(.event-date__go) {
+  position: relative;
+}
+.event-date__go::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--app-radius-sm);
+  content: '';
+}
+.event-date__go:hover {
+  color: var(--accent-text);
+}
+.event-date__go:focus-visible {
+  outline: none;
+}
+.event-date__go:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
 }
 
 /* Van ganando */
@@ -138,8 +162,12 @@
   flex-direction: column;
   gap: 0.5rem;
 }
-.event-leaders .events-heading > span {
-  color: var(--ink-soft);
+.event-leaders .events-heading {
+  flex-wrap: nowrap;
+}
+.event-leaders .events-link {
+  flex: none;
+  gap: 0.2rem;
   font-size: var(--app-text-md);
 }
 .event-leaders li {
@@ -163,10 +191,6 @@
 }
 .event-leaders li > b.is-first {
   color: var(--gold-text);
-}
-.event-leaders > .app-button {
-  min-height: 2.75rem;
-  margin-top: auto;
 }
 
 /* Configuración */
@@ -220,13 +244,6 @@
   }
 }
 @media (max-width: 640px) {
-  .event-date__long,
-  .event-date__actions svg {
-    display: none;
-  }
-  .event-date__short {
-    display: inline;
-  }
   .event-facts > div {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -47,7 +47,7 @@ describe('Resumen del evento para quien organiza', () => {
     );
   });
 
-  it('muestra los tres primeros y lleva a las fechas y a la clasificación', () => {
+  it('muestra los tres primeros y lleva a la clasificación', () => {
     desk();
     const leading = panel('Van ganando');
     expect(leading.getAllByRole('listitem')).toHaveLength(3);
@@ -55,10 +55,14 @@ describe('Resumen del evento para quien organiza', () => {
       'href',
       `/eventos/${showcaseEventDetail.id}/clasificacion`,
     );
-    expect(screen.getByRole('link', { name: 'Ver fechas' })).toHaveAttribute(
-      'href',
-      `/eventos/${showcaseEventDetail.id}/fechas`,
-    );
+  });
+
+  it('solo dice el estado y la visibilidad cuando no son los normales', () => {
+    desk(undefined, { status: 'active', visibility: 'public' });
+    expect(screen.queryByText('Público')).toBeNull();
+    cleanup();
+    desk(undefined, { status: 'active', visibility: 'private' });
+    expect(screen.getByText('Privado')).toBeVisible();
   });
 
   it('abre la vista del jugador en otra pestaña, que se puede cerrar', () => {
@@ -86,7 +90,8 @@ describe('Fechas del evento', () => {
     desk('fechas');
     const upcoming = panel('Próximas');
     expect(upcoming.getAllByText('Próxima')).toHaveLength(1);
-    fireEvent.click(upcoming.getAllByRole('button', { name: /^Cancelar fecha/ })[0]);
+    fireEvent.click(upcoming.getAllByRole('button', { name: /^Opciones de/ })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar fecha' }));
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar fecha' }),

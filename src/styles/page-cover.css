@@ -19,10 +19,10 @@
 .page-zone.page-cover:has(+ .page-zone) {
   --strip-line: 1.5px;
   --strip-color: var(--border);
-  margin-bottom: 0;
+  margin-bottom: var(--strip-join, 0);
 }
 .page-zone.page-cover:not(.player-cover, :has(> .page-cover__image)) {
-  padding-top: 0;
+  padding-top: 0.25rem;
 }
 :is(.back-link, :is(div, header):has(> .back-link))
   + .page-line
@@ -121,7 +121,17 @@
   line-height: 1.45;
 }
 
+@media (min-width: 761px) {
+  /* Sin etiquetas ni enlaces al lado, la foto grande dejaría un hueco. */
+  .page-cover:has(> .page-cover__more:empty) .page-cover__image img {
+    width: 5rem;
+  }
+}
 @media (max-width: 760px) {
+  /* Las etiquetas del estado bajan al margen; los datos sin foto las siguen. */
+  .events-page > .page-line:has(.events-state) + .page-cover:not(.player-cover) {
+    padding-left: 0;
+  }
   .page-zone.page-cover {
     gap: 0.75rem 0.9rem;
   }

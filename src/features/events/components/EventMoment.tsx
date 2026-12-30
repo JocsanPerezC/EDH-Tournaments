@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
+import { ChevronRight, Crown, Eye, MapPin, Play, QrCode, Swords, Trophy } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
-import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
 import { StepIcon } from '@/components/tournament/StepIcon';
@@ -46,30 +45,29 @@ function OpenEdition({
   const base = '/tournaments/' + edition.id + '/';
   return (
     <div className="event-moment__edition">
-      <div className="events-heading">
+      <div className="event-moment__text">
         <h2>{t('app.events.' + (started ? 'playing' : today ? 'today' : 'current'))}</h2>
-        <EditionNumber number={edition.eventNumber} total={event.target} />
+        {started ? (
+          <strong className="event-moment__big">
+            {t('app.events.round', {
+              round: Math.max(1, edition.rounds.length),
+              total: edition.plannedRounds,
+            })}
+          </strong>
+        ) : (
+          <>
+            <strong className="event-moment__big">{eventTime(event, edition.eventDate!)}</strong>
+            {!today && <span>{format(edition.eventDate!)}</span>}
+          </>
+        )}
+        {!started && !managing && <Place event={event} />}
+        {started ? (
+          <p>{managing ? stepDescription(step) : t('app.events.players', { count: joined })}</p>
+        ) : (
+          <SeatsBar joined={joined} max={max} />
+        )}
+        {managing && !started && <JoinCode tournamentId={edition.id} />}
       </div>
-      {started ? (
-        <strong className="event-moment__big">
-          {t('app.events.round', {
-            round: Math.max(1, edition.rounds.length),
-            total: edition.plannedRounds,
-          })}
-        </strong>
-      ) : (
-        <>
-          <strong className="event-moment__big">{eventTime(event, edition.eventDate!)}</strong>
-          {!today && <span>{format(edition.eventDate!)}</span>}
-        </>
-      )}
-      <Place event={event} />
-      {started ? (
-        <p>{managing ? stepDescription(step) : t('app.events.players', { count: joined })}</p>
-      ) : (
-        <SeatsBar joined={joined} max={max} />
-      )}
-      {managing && !started && <JoinCode tournamentId={edition.id} />}
       <div className="events-actions">
         {managing ? (
           <>
@@ -83,9 +81,9 @@ function OpenEdition({
                 {t('app.organizerDashboard.invitations')}
               </Link>
             )}
-            <Link className={secondary} to={'/tournaments/' + edition.id}>
-              <Trophy size={16} aria-hidden="true" />
+            <Link className="events-link" to={'/tournaments/' + edition.id}>
               {t('app.events.play')}
+              <ChevronRight size={15} aria-hidden="true" />
             </Link>
           </>
         ) : (
@@ -126,7 +124,7 @@ function Place({ event }: { event: EventDetail }) {
 
 /**
  * Lo que importa ahora del evento: la jornada abierta, la próxima fecha, la pausa o quién ganó.
- * `onResume` solo llega a quien organiza.
+ * `onResume` solo llega a quien organiza, que ya tiene «Ver clasificación» en su resumen.
  */
 export function EventMoment({
   event,
@@ -143,7 +141,7 @@ export function EventMoment({
   busy: boolean;
   format: (date: string) => string;
   onResume?: () => void;
-  onStandings: () => void;
+  onStandings?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
@@ -178,10 +176,12 @@ export function EventMoment({
                 <p>{t('app.events.championPoints', { count: champions[0].points })}</p>
               </div>
             </div>
-            <Button variant="outline" className={secondary} onClick={onStandings}>
-              <Trophy size={16} aria-hidden="true" />
-              {t('app.events.seeStandings')}
-            </Button>
+            {onStandings && (
+              <Button variant="outline" className={secondary} onClick={onStandings}>
+                <Trophy size={16} aria-hidden="true" />
+                {t('app.events.seeStandings')}
+              </Button>
+            )}
           </>
         ) : (
           <p>{t('app.events.overHelp')}</p>
@@ -195,7 +195,6 @@ export function EventMoment({
       <section className="event-moment">
         <h2>{t('app.events.paused')}</h2>
         <p>{t('app.events.' + (managing ? 'pausedManage' : 'pausedHelp'))}</p>
-        <Place event={event} />
         {onResume && (
           <Button className={primary} disabled={busy} onClick={onResume}>
             <Play size={16} aria-hidden="true" />
@@ -224,7 +223,7 @@ export function EventMoment({
           </span>
         </>
       )}
-      <Place event={event} />
+      {next && !managing && <Place event={event} />}
       {next && <p>{t(managing ? 'app.events.opensThatDayManage' : 'app.events.opensThatDay')}</p>}
       {winners?.length ? (
         <span className="event-moment__last">

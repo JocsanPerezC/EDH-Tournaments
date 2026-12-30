@@ -1,13 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, Trophy } from 'lucide-react';
+import { ChevronRight, Eye } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { ShareButton } from '@/components/ui/ShareButton';
 import type { eventStandings } from '@/domain/eventStandings';
 import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events';
 import { EventAbout } from '@/features/events/components/EventAbout';
 import { EventState } from '@/features/events/components/EventCards';
-import { EventHero } from '@/features/events/components/EventHero';
+import { EventCover } from '@/features/events/components/EventCover';
 import { EventLine } from '@/features/events/components/EventLine';
 import { EventMoment } from '@/features/events/components/EventMoment';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
@@ -28,7 +28,6 @@ export function EventOverview({
   onChange: (draft: EventDraft) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const link = eventLink(event);
   const base = '/eventos/' + event.id;
   const state = eventStatus(event);
@@ -39,8 +38,10 @@ export function EventOverview({
         event={event}
         status={
           <>
-            <EventState state={state} />
-            <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
+            {state !== 'active' && <EventState state={state} />}
+            {event.visibility !== 'public' && (
+              <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
+            )}
           </>
         }
       >
@@ -60,32 +61,26 @@ export function EventOverview({
         )}
         {link && <ShareButton {...link} />}
       </EventLine>
-      <SeasonPath
+      <EventCover event={event} />
+      <SeasonPath event={event} results={results} managing format={format} />
+      <EventMoment
         event={event}
         results={results}
         managing
+        busy={busy}
         format={format}
-        datesLink={base + '/fechas'}
+        onResume={() => void onChange({ ...event, status: 'active' })}
       />
-      <div className="event-top">
-        <EventHero event={event} />
-        <EventMoment
-          event={event}
-          results={results}
-          managing
-          busy={busy}
-          format={format}
-          onResume={() => void onChange({ ...event, status: 'active' })}
-          onStandings={() => navigate(base + '/clasificacion')}
-        />
-      </div>
       <div className={leaders.length ? 'event-top' : 'events-section'}>
         <EventAbout event={event} />
         {leaders.length > 0 && (
           <section className="app-panel event-leaders">
             <div className="events-heading">
               <h2>{t('app.events.' + (state === 'ended' ? 'podium' : 'leading'))}</h2>
-              <span>{t('app.events.tournamentCount', { count: results.played.length })}</span>
+              <Link className="events-link" to={base + '/clasificacion'}>
+                {t('app.events.seeStandings')}
+                <ChevronRight size={15} aria-hidden="true" />
+              </Link>
             </div>
             <ol>
               {leaders.map(({ player, rank, points }) => (
@@ -97,10 +92,6 @@ export function EventOverview({
                 </li>
               ))}
             </ol>
-            <Link className="app-button app-button--secondary" to={base + '/clasificacion'}>
-              <Trophy size={16} aria-hidden="true" />
-              {t('app.events.seeStandings')}
-            </Link>
           </section>
         )}
       </div>

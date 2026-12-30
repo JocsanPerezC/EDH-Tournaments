@@ -36,6 +36,35 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+/* Pestañas dentro de otra sección: qué tabla se ve. */
+.tab-switch .tab-list {
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.25rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.25rem;
+  background: var(--paper);
+}
+.tab-switch .tab-list [role='tab'] {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  padding-inline: 1rem;
+}
+.tab-switch .tab-list [aria-selected='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+@media (max-width: 760px) {
+  .tab-switch .tab-list {
+    width: 100%;
+  }
+  .tab-switch .tab-list [role='tab'] {
+    flex: auto;
+    padding-inline: 0.5rem;
+  }
+}
 /* La fecha va dentro del panel «Filtros», con el título de los demás grupos. */
 .event-explorer__date {
   display: block;

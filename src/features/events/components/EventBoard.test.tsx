@@ -24,13 +24,16 @@ describe('Pestañas del evento', () => {
     expect(screen.getByRole('heading', { name: 'Clasificación general' })).toBeVisible();
     fireEvent.keyDown(standings, { key: 'End' });
     expect(history).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: 'Historial de jornadas' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Anteriores' })).toBeVisible();
     fireEvent.keyDown(history, { key: 'ArrowRight' });
     expect(info).toHaveFocus();
   });
 
   it('muestra los puntos de cada fecha y deja vacías las que faltan', () => {
     board('/?tab=standings');
+    expect(screen.queryByRole('region', { name: 'Puntos por fecha' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Por fecha' }));
+    expect(screen.queryByRole('heading', { name: 'Clasificación general' })).toBeNull();
     const table = screen.getByRole('region', { name: 'Puntos por fecha' });
     const headers = within(table).getAllByRole('columnheader');
     expect(headers).toHaveLength((showcaseEventDetail.target ?? 0) + 2);
@@ -43,10 +46,15 @@ describe('Pestañas del evento', () => {
 
   it('abre la pestaña de la URL y no muestra la administración al jugador', () => {
     board('/?tab=history');
-    expect(screen.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Información' }));
-    expect(screen.queryByRole('button', { name: 'Opciones del evento' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Cancelar fecha/ })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Fechas' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Próximas' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Opciones/ })).toBeNull();
+  });
+
+  it('muestra los comandantes más jugados al elegirlos', () => {
+    board('/?tab=standings');
+    fireEvent.click(screen.getByRole('tab', { name: 'Comandantes' }));
+    expect(screen.getByRole('heading', { name: 'Comandantes más jugados' })).toBeVisible();
   });
 });
 

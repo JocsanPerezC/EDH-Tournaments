@@ -10,8 +10,10 @@
   min-width: min(100%, 20rem);
   flex: 1 1 0;
 }
-.season > .events-link {
-  gap: 0.2rem;
+/* Si sigue la fila de pestañas, van pegadas. */
+.events-page > .page-zone.season:has(+ .page-zone--tabs) {
+  --strip-line: 0px;
+  margin-bottom: var(--strip-join);
 }
 .season li.is-off small {
   text-decoration: line-through;
@@ -19,13 +21,6 @@
 @media (max-width: 860px) {
   .event-top {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .event-hero {
-    min-height: 0;
-  }
-  /* El nombre ya está arriba: en celular va primero lo que importa ahora, y después el cartel. */
-  .event-top > .event-moment {
-    order: -1;
   }
 }
 

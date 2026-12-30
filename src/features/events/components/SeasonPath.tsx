@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Check, ChevronRight, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { Avatar } from '@/components/ui/Avatar';
 import type { eventStandings } from '@/domain/eventStandings';
@@ -34,14 +33,11 @@ export function SeasonPath({
   results,
   managing,
   format,
-  datesLink,
 }: {
   event: EventDetail;
   results: ReturnType<typeof eventStandings>;
   managing: boolean;
   format: (date: string) => string;
-  /** La sección con todas las fechas, para quien organiza. */
-  datesLink?: string;
 }) {
   const { t, i18n } = useTranslation();
   const track = useRef<HTMLOListElement>(null);
@@ -122,12 +118,6 @@ export function SeasonPath({
           );
         })}
       </ol>
-      {datesLink && (
-        <Link className="events-link" to={datesLink}>
-          {t('app.events.seeDates')}
-          <ChevronRight size={15} aria-hidden="true" />
-        </Link>
-      )}
     </section>
   );
 }

@@ -1,14 +1,16 @@
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CalendarDays, Swords, Trophy } from 'lucide-react';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
+import { TabList } from '@/components/ui/TabList';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
 import type { eventStandings } from '@/domain/eventStandings';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import type { EventDetail } from '@/domain/events';
 
-/** Clasificación acumulada del evento: puntos por fecha, tabla general y comandantes. */
+/** Clasificación acumulada del evento, una tabla a la vez: general, por fecha o comandantes. */
 export function EventResults({
   event,
   results,
@@ -19,47 +21,74 @@ export function EventResults({
   format: (date: string) => string;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const [view, setView] = useState<'general' | 'dates' | 'commanders'>('general');
   const { played, rows, tracksKills, tracksFirstBlood } = results;
   const { commanders } = useMemo(() => organizerStatistics(played), [played]);
+
+  if (!rows.length)
+    return (
+      <section className="app-panel events-section">
+        <h2>{t('app.events.standings')}</h2>
+        <p>{t('app.events.noResults')}</p>
+      </section>
+    );
+
+  const tabs = [
+    { key: 'general' as const, label: t('app.events.byTotal'), icon: Trophy },
+    { key: 'dates' as const, label: t('app.events.byDate'), icon: CalendarDays },
+    { key: 'commanders' as const, label: t('app.events.byCommander'), icon: Swords },
+  ];
   return (
     <>
-      {rows.length > 0 && (
-        <section className="app-panel events-section">
-          <h2>{t('app.events.pointsByDate')}</h2>
-          <p>{t('app.events.scoring')}</p>
-          <PointsByDate results={results} target={event.target} format={format} />
-        </section>
-      )}
-      <section className="app-panel events-section">
-        <h2>
-          {t('app.events.standings')}
-          <StandingsInfo rules={results} />
-        </h2>
-        {rows.length ? (
-          <StandingsTable
-            rows={rows}
-            tracksKills={tracksKills}
-            tracksFirstBlood={tracksFirstBlood}
-            tieBreakers={results.tieBreakers}
-          />
-        ) : (
-          <p>{t('app.events.noResults')}</p>
+      <div className="tab-switch">
+        <TabList
+          id={id}
+          label={t('app.events.ranking')}
+          value={view}
+          onChange={setView}
+          tabs={commanders.length ? tabs : tabs.slice(0, 2)}
+        />
+      </div>
+      <div id={id} role="tabpanel" aria-labelledby={`${id}-${view}`} className="events-section">
+        {view === 'general' && (
+          <>
+            <section className="app-panel events-section">
+              <h2>
+                {t('app.events.standings')}
+                <StandingsInfo rules={results} />
+              </h2>
+              <StandingsTable
+                rows={rows}
+                tracksKills={tracksKills}
+                tracksFirstBlood={tracksFirstBlood}
+                tieBreakers={results.tieBreakers}
+              />
+            </section>
+            <StandingsHelp />
+          </>
         )}
-      </section>
-      {rows.length > 0 && <StandingsHelp />}
-      {commanders.length > 0 && (
-        <section className="app-panel events-section">
-          <h2>{t('app.events.commanders')}</h2>
-          <ul>
-            {commanders.map((c) => (
-              <li key={c.name} className="events-row">
-                <strong>{c.name}</strong>
-                <span>{t('app.events.players', { count: c.registrations })}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {view === 'dates' && (
+          <section className="app-panel events-section">
+            <h2>{t('app.events.pointsByDate')}</h2>
+            <PointsByDate results={results} target={event.target} format={format} />
+            <p>{t('app.events.scoring')}</p>
+          </section>
+        )}
+        {view === 'commanders' && (
+          <section className="app-panel events-section">
+            <h2>{t('app.events.commanders')}</h2>
+            <ul>
+              {commanders.map((c) => (
+                <li key={c.name} className="events-row">
+                  <strong>{c.name}</strong>
+                  <span>{t('app.events.players', { count: c.registrations })}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </>
   );
 }
