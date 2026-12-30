@@ -119,9 +119,6 @@ export function Settings() {
     <section className="settings-desk">
       <div className="min-w-0">
         <form onSubmit={save} className="settings-desk__form">
-          <header>
-            <h2>{i18n.t('app.tournament.settingsTitle')}</h2>
-          </header>
           {message && <Notice error>{message}</Notice>}
           <section className="settings-desk__section">
             <div className="settings-desk__fields">

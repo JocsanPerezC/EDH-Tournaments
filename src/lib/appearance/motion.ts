@@ -1,5 +1,5 @@
 /**
- * Movimiento reducido: el ajuste del sistema o "Reducir animaciones" en Configuración (se guarda
+ * Movimiento reducido: el ajuste del sistema o "Reducir animaciones" en Ajustes (se guarda
  * en este navegador). Con la opción activa, `html.reduce-motion` apaga las animaciones de CSS
  * (ver responsive.css) y las de JavaScript consultan `prefersReducedMotion()`.
  */

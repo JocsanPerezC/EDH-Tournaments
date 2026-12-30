@@ -15,6 +15,18 @@
   display: grid;
   gap: 0.2rem;
 }
+.event-intro {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.event-intro .page-cover__image {
+  flex: none;
+  align-self: start;
+}
+.event-intro .page-cover__image img {
+  width: 5.5rem;
+}
 .event-facts-line__tags {
   display: flex;
   flex-wrap: wrap;

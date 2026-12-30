@@ -62,7 +62,7 @@ export function SeasonPath({
   };
 
   return (
-    <section className="page-zone season">
+    <section className="app-panel season">
       <h2 className="sr-only">{t('app.events.path')}</h2>
       <ol className="step-path" ref={track}>
         {path.map((stop) => {

@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 
-/**
- * Presentación de un torneo o una sede: la foto con sus datos. Va justo debajo de `PageLine`, que
- * lleva el nombre, dentro de la misma franja.
- */
+/** Presentación de un torneo o una sede, en su tarjeta debajo de `PageLine`: la foto con sus datos. */
 export function PageCover({
   image,
   children,
@@ -16,7 +13,7 @@ export function PageCover({
   more?: ReactNode;
 }) {
   return (
-    <div className="page-zone page-cover">
+    <div className="app-panel page-cover">
       {image}
       <div className="page-cover__text">{children}</div>
       <div className="page-cover__more">{more}</div>

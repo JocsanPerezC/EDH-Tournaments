@@ -126,7 +126,7 @@ export const common = {
     counter: 'Contador',
     profile: 'Perfil',
     account: 'Cuenta',
-    settings: 'Configuración',
+    settings: 'Ajustes',
     administration: 'Administración',
     signOut: 'Cerrar sesión',
     overview: 'Resumen',
@@ -136,7 +136,6 @@ export const common = {
     standingsShort: 'Posiciones',
     statistics: 'Estadísticas',
     statisticsShort: 'Estadísticas',
-    settingsShort: 'Ajustes',
   },
   toast: {
     successTitle: 'Listo',
@@ -144,7 +143,7 @@ export const common = {
     close: 'Cerrar notificación',
   },
   settings: {
-    title: 'Configuración',
+    title: 'Ajustes',
     signedInAs: 'Entraste como',
     viewProfile: 'Ver mi perfil',
     language: {

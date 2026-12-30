@@ -1,4 +1,4 @@
-// Las páginas de Configuración, en un solo chunk: pasar de una a otra no descarga nada.
+// Las páginas de Ajustes, en un solo chunk: pasar de una a otra no descarga nada.
 export { AccessPage } from '@/features/profile/AccessPage';
 export { AppSettingsPage } from '@/features/profile/AppSettingsPage';
 export { HelpPage } from '@/features/profile/HelpPage';

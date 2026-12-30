@@ -9,7 +9,6 @@ import { eventStatus, type EventDetail } from '@/domain/events';
 import { eventStandings } from '@/domain/eventStandings';
 import { EventAbout } from '@/features/events/components/EventAbout';
 import { EventState } from '@/features/events/components/EventCards';
-import { EventCover } from '@/features/events/components/EventCover';
 import { EventDates } from '@/features/events/components/EventDates';
 import { EventLine } from '@/features/events/components/EventLine';
 import { EventMoment } from '@/features/events/components/EventMoment';
@@ -57,9 +56,7 @@ export function EventBoard({
           link && <ShareButton {...link} />
         )}
       </EventLine>
-      <EventCover event={event}>{state !== 'active' && <EventState state={state} />}</EventCover>
-      <SeasonPath event={event} results={results} managing={false} format={format} />
-      <div className="page-zone page-zone--tabs">
+      <div className="page-tabs">
         <TabList
           id={panelId}
           label={event.name}
@@ -88,7 +85,10 @@ export function EventBoard({
               format={format}
               onStandings={() => openTab('standings')}
             />
-            <EventAbout event={event} />
+            <SeasonPath event={event} results={results} managing={false} format={format} />
+            <EventAbout event={event}>
+              {state !== 'active' && <EventState state={state} />}
+            </EventAbout>
           </>
         ) : view === 'history' ? (
           <EventDates {...{ event, results, busy, format }} />

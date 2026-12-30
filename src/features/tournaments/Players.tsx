@@ -105,16 +105,13 @@ export function Players() {
   return (
     <section className="players-ledger">
       <header>
-        <div>
-          <p>
+        <div className="flex items-center gap-3">
+          <h2>
             {i18n.t('app.tournament.activeCount', {
               count: tournament.players.filter((player) => player.active).length,
             })}
-          </p>
-          <div className="flex items-center gap-3">
-            <h2>{i18n.t('app.tournament.players')}</h2>
-            <RefreshButton refreshing={refreshing} onClick={() => void refreshPlayers()} />
-          </div>
+          </h2>
+          <RefreshButton refreshing={refreshing} onClick={() => void refreshPlayers()} />
         </div>
         <div className="flex flex-wrap gap-2">
           {(!tournament.eventId || supabaseConfigured) && (

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Las mesas de una ronda se ven con sus cartas o como lista: "Mesas con cartas" en Configuración o
+ * Las mesas de una ronda se ven con sus cartas o como lista: "Mesas con cartas" en Ajustes o
  * el menú de la ronda. Se guarda en este navegador, como el modo oscuro.
  */
 const STORAGE_KEY = 'torneos-tcg.table-cards';

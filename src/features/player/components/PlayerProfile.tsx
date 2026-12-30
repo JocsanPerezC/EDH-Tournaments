@@ -52,7 +52,7 @@ export function PlayerCover({
   return (
     <>
       <PageLine title={<h1>{nickname}</h1>} side={side} />
-      <div className="page-zone page-cover player-cover">
+      <div className="app-panel page-cover player-cover">
         <Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />
         <div className="player-cover__text">
           {since && <p>{since}</p>}
@@ -96,7 +96,7 @@ export function PlayerTabs({
   ];
   return (
     <>
-      <div className="page-zone page-zone--tabs">
+      <div className="page-tabs">
         <TabList<View>
           id={id}
           label={t('app.friends.player.tabs', { name: nickname })}

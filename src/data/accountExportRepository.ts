@@ -35,7 +35,7 @@ export type MyOrganizedTournament = {
   completedRounds: number;
 };
 
-/** "Mis datos" (Configuración): lo que la cuenta ya puede leer con sus permisos, para leerlo. */
+/** "Mis datos" (Ajustes): lo que la cuenta ya puede leer con sus permisos, para leerlo. */
 export type MyData = {
   generatedAt: string;
   account: {

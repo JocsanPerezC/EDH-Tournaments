@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageCover, PageCoverImage } from '@/components/layout/PageCover';
+import { PageCoverImage } from '@/components/layout/PageCover';
 import type { EventSeries } from '@/domain/events';
 import { useEventDate, useSchedule } from '@/features/events/eventProgress';
 
-/** Lo fijo del evento, dicho una sola vez: el cartel, cuándo se juega y cómo es cada torneo. */
+/** Lo fijo del evento, dicho una sola vez: el cartel, cuándo se juega y cómo es cada torneo. Va dentro de «Sobre el evento». */
 export function EventCover({
   event,
   children,
@@ -18,16 +18,10 @@ export function EventCover({
   const { days, frequency } = useSchedule(event);
   const when = days ? `${days}, ${frequency.toLocaleLowerCase(i18n.language)}` : frequency;
   return (
-    <PageCover
-      image={
-        event.imageUrl && (
-          <PageCoverImage
-            src={event.imageUrl}
-            alt={t('app.events.imageAlt', { name: event.name })}
-          />
-        )
-      }
-    >
+    <div className="event-intro">
+      {event.imageUrl && (
+        <PageCoverImage src={event.imageUrl} alt={t('app.events.imageAlt', { name: event.name })} />
+      )}
       <div className="event-facts-line">
         <div className="event-facts-line__tags">{children}</div>
         <strong className="events-weekdays">
@@ -43,6 +37,6 @@ export function EventCover({
         )}
         {event.endsOn && <span>{t('app.events.until', { date: format(event.endsOn) })}</span>}
       </div>
-    </PageCover>
+    </div>
   );
 }

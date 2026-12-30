@@ -137,7 +137,7 @@ export const auth = {
             'Eventos y sedes. Los organizadores pueden guardar eventos y sedes con su nombre, dirección, teléfono, sitio web y punto en el mapa. Todos los datos de una sede pública son visibles para cualquiera. La dirección y el contacto de una sede privada solo los ven quien organiza, quien participa y la administración. Si tienes una cuenta de jugador, guardamos las sedes que sigues hasta que dejes de seguirlas o elimines tu cuenta. Quien administra una sede ve cuántas personas la siguen, pero no quiénes son.',
             'Ubicación del dispositivo. Solo la pedimos si pulsas un botón para usarla y tu navegador te pide permiso. En Explorar se usa en tu navegador para ordenar por distancia y no la guardamos. Si la usas para marcar una sede, ese punto se guarda como parte de la sede.',
             'Accesos a la cuenta. Cada vez que inicias sesión guardamos la fecha, la dirección IP, el país y la ciudad aproximados, el navegador, el sistema operativo y el tipo de dispositivo. De los intentos fallidos guardamos los mismos datos y el correo escrito, parcialmente oculto y como un código que no permite leerlo. Los usamos para proteger las cuentas, detectar usos indebidos y saber desde qué lugares se usa la aplicación.',
-            'Perfil de jugador y amigos. Si tienes una cuenta de jugador, las demás personas con cuenta pueden ver tu apodo, tu foto y la fecha en que te uniste. En Configuración, en Privacidad, eliges quién ve además los mazos que guardaste y tus resultados y comandantes en torneos públicos: solo tú, tus amigos o todos. De entrada los ven solo tus amigos, que son las personas cuya solicitud aceptas o que aceptan la tuya. Con «Todos», cualquier persona con el enlace /u/tu-apodo puede verlos, aunque no tenga cuenta. Guardamos tus amigos y las solicitudes, con sus fechas, hasta que se quiten o elimines tu cuenta. Tu correo y tu nombre no se muestran nunca.',
+            'Perfil de jugador y amigos. Si tienes una cuenta de jugador, las demás personas con cuenta pueden ver tu apodo, tu foto y la fecha en que te uniste. En Ajustes, en Privacidad, eliges quién ve además los mazos que guardaste y tus resultados y comandantes en torneos públicos: solo tú, tus amigos o todos. De entrada los ven solo tus amigos, que son las personas cuya solicitud aceptas o que aceptan la tuya. Con «Todos», cualquier persona con el enlace /u/tu-apodo puede verlos, aunque no tenga cuenta. Guardamos tus amigos y las solicitudes, con sus fechas, hasta que se quiten o elimines tu cuenta. Tu correo y tu nombre no se muestran nunca.',
             'Almacenamiento técnico y analítica. La aplicación utiliza el almacenamiento local del navegador para el idioma elegido, datos locales de demostración cuando el backend alojado no está configurado, y datos de autenticación o sesión necesarios para Supabase Auth. En producción, Vercel Web Analytics registra de forma agregada y sin cookies de terceros las visitas, páginas vistas y datos técnicos de navegación para entender el uso del sitio.',
             'Registro de errores. Cuando algo falla en la aplicación, guardamos en nuestra base de datos una descripción técnica del fallo, la página donde ocurrió, el navegador y sistema operativo y, si iniciaste sesión, tu cuenta. Lo usamos solo para corregir el problema, quitamos correos y códigos del texto y se borra después de unos 90 días sin repetirse.',
             'Comentarios. Si nos escribes desde la página principal, guardamos tu mensaje, tu nombre y el correo que dejes (es opcional) o, si iniciaste sesión, tu cuenta. Los usamos solo para leerte, responderte y mejorar la aplicación. Se borran después de un año o junto con tu cuenta.',
@@ -172,7 +172,7 @@ export const auth = {
         {
           title: '7. Tus derechos y eliminación de cuenta',
           paragraphs: [
-            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Puedes descargar tus datos y eliminar tu cuenta desde Configuración; si tienes torneos, primero debes eliminarlos. También puedes solicitarlo escribiendo a edhtournamentscr@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. Al eliminar una cuenta de jugador, los torneos en los que participó conservan sus resultados y el nombre con el que se inscribió, ya sin relación con la cuenta. Puedes pedir que ese nombre se quite. También puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
+            'Sujeto a la ley aplicable, puedes solicitar acceso, corrección, actualización, eliminación o restricción de tu información personal, y retirar el consentimiento. Puedes descargar tus datos y eliminar tu cuenta desde Ajustes; si tienes torneos, primero debes eliminarlos. También puedes solicitarlo escribiendo a edhtournamentscr@gmail.com desde el correo de la cuenta con el asunto “Solicitud de eliminación de cuenta”. Podemos solicitar verificación de identidad antes de actuar. Al eliminar una cuenta de jugador, los torneos en los que participó conservan sus resultados y el nombre con el que se inscribió, ya sin relación con la cuenta. Puedes pedir que ese nombre se quite. También puede conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude u obligaciones legales.',
             'Si un organizador anotó tu nombre y no tienes cuenta, tienes los mismos derechos: puedes pedírselo a quien organizó el torneo o escribirnos al mismo correo.',
           ],
         },
@@ -244,7 +244,7 @@ export const auth = {
         {
           title: '8. Suspensión, cancelación y eliminación',
           paragraphs: [
-            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Puedes eliminar tu cuenta desde Configuración o solicitarlo a edhtournamentscr@gmail.com, como explica la Política de privacidad; puede requerirse verificación de identidad.',
+            'Podemos suspender o retirar el acceso cuando sea razonablemente necesario para proteger el servicio, sus usuarios o derechos legales. Puedes dejar de usar el servicio en cualquier momento. Puedes eliminar tu cuenta desde Ajustes o solicitarlo a edhtournamentscr@gmail.com, como explica la Política de privacidad; puede requerirse verificación de identidad.',
           ],
         },
         {
@@ -268,7 +268,7 @@ export const auth = {
     print: 'Guardar como PDF',
     failed: 'No se pudieron cargar tus datos. Recarga la página para intentarlo de nuevo.',
     footer:
-      'Incluye lo que EDH Tournaments guarda de tu cuenta. Para corregir algo, usa Configuración o escríbenos desde Acerca de.',
+      'Incluye lo que EDH Tournaments guarda de tu cuenta. Para corregir algo, usa Ajustes o escríbenos desde Acerca de.',
     account: {
       title: 'Cuenta',
       nickname: 'Apodo',

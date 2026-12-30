@@ -266,7 +266,7 @@ export function PublicView() {
             {tournament.format} · <strong>{status}</strong>
           </span>
         </PageCover>
-        <div className="page-zone page-zone--tabs">
+        <div className="page-tabs">
           <TabList
             id={panelId}
             label={i18n.t('app.public.sections')}
@@ -283,7 +283,7 @@ export function PublicView() {
         </div>
         <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${view}`}>
           {view === 'round' && (
-            <div className="page-zone round-top">
+            <div className="app-panel round-top">
               <RoundPath
                 rounds={tournament.rounds}
                 planned={tournament.plannedRounds}

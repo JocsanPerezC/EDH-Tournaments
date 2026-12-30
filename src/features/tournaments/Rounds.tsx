@@ -168,7 +168,7 @@ export function Rounds() {
 
   return (
     <section className="rounds-deck">
-      <div className="page-zone round-top">
+      <div className="app-panel round-top">
         <h2 className="sr-only">{i18n.t('app.tournament.roundsAndTables')}</h2>
         <RoundPath
           rounds={tournament.rounds}

@@ -23,7 +23,6 @@ export function eventNavigation(id: string): NavigationItem[] {
     {
       to: `${base}/configuracion`,
       label: i18n.t('app.shell.settings'),
-      compactLabel: i18n.t('app.shell.settingsShort'),
       icon: Settings,
       also: [`${base}/editar`],
     },

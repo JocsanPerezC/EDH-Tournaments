@@ -37,7 +37,7 @@ import {
 import { ShowcaseAuthProvider } from '@/features/showcase/providers';
 import { noop } from '@/features/showcase/sections/noop';
 
-/** Amigos, la ficha y la página de un jugador, y Configuración. */
+/** Amigos, la ficha y la página de un jugador, y Ajustes. */
 export function PlayerSection() {
   const { t } = useTranslation();
   const [open, setOpen] = useState<'add' | 'friend' | 'private'>();

@@ -8,7 +8,7 @@ gsap.registerPlugin(Flip, ScrollTrigger, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Las animaciones solo se crean bajo `motionQuery()`; con movimiento reducido (del sistema o de
-// Configuración) todo queda en su estado final.
+// Ajustes) todo queda en su estado final.
 export { motionQuery, prefersReducedMotion } from '@/lib/appearance/motion';
 
 export { Flip, gsap, ScrollTrigger, useGSAP };

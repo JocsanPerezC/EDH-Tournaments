@@ -6,7 +6,7 @@ import { PasswordSection } from '@/features/profile/components/PasswordSection';
 import { SettingsSection } from '@/features/profile/components/SettingsSection';
 import { useAuth } from '@/state/AuthContext';
 
-/** Configuración → Acceso y seguridad: correo, contraseña y eliminar la cuenta. */
+/** Ajustes → Acceso y seguridad: correo, contraseña y eliminar la cuenta. */
 export function AccessPage() {
   const { t } = useTranslation();
   const { user } = useAuth();

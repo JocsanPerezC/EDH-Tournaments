@@ -8,7 +8,7 @@ import { reloadForStaleChunk } from '@/lib/chunkReload';
 import { watchErrors } from '@/lib/errors/report';
 import { applyMotionSetting } from '@/lib/appearance/motion';
 
-// "Reducir animaciones" de Configuración, antes del primer dibujo.
+// "Reducir animaciones" de Ajustes, antes del primer dibujo.
 applyMotionSetting();
 
 watchErrors();

@@ -12,7 +12,7 @@ const links = [
   { key: 'terms', to: '/terms', ...newTab },
 ];
 
-/** Configuración → Ayuda e información. */
+/** Ajustes → Ayuda e información. */
 export function HelpPage() {
   const { t } = useTranslation();
   return (

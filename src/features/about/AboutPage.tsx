@@ -22,7 +22,7 @@ export function AboutPage() {
   const audienceIcons = [Swords, Users, Store];
   // Copiar es más útil que mailto: muchos no tienen un programa de correo configurado.
   const { hash, state } = useLocation();
-  // Desde Configuración, "Volver" regresa ahí; si no, al inicio.
+  // Desde Ajustes, "Volver" regresa ahí; si no, al inicio.
   const fromSettings = (state as { from?: string } | null)?.from === 'settings';
   useEffect(() => {
     if (!hash) return;

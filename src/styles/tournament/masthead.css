@@ -8,7 +8,6 @@
   box-shadow: var(--app-shadow-md);
 }
 .overview-board > header > p,
-.settings-desk header > p,
 .players-ledger > header p {
   margin: 0;
   color: var(--accent);

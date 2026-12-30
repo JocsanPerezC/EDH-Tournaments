@@ -1,71 +1,39 @@
-/* La franja de arriba: el nombre de lo que está abierto y, debajo, lo propio de la sección. Va
-   de lado a lado y pegada al borde superior, sin tarjeta. El fondo se pinta con `border-image`
-   porque así sale del contenedor sin crear deslizamiento horizontal. */
-.page-line,
-.page-zone {
-  --strip-up: 0rem;
-  --strip-line: 2px;
-  --strip-color: var(--foreground);
-  position: relative;
-  border: 0;
-  border-image: linear-gradient(to top, var(--strip-color) var(--strip-line), var(--paper) 0) fill
-    0 / 0 / var(--strip-up) 100vmax 0 100vmax;
-}
+/* La franja de arriba, igual en todas las pantallas con volver: la flecha, el nombre y los botones,
+   nada más. Va de lado a lado y pegada al borde superior, sin tarjeta; lo demás va debajo, en
+   tarjetas. El fondo se pinta con `border-image` porque así sale del contenedor sin crear
+   deslizamiento horizontal. */
 .page-line {
-  --strip-up: 9rem;
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem 1rem;
   min-height: 3.6rem; /* Un botón y el espacio de abajo, aunque solo haya título. */
   margin-bottom: 1.25rem;
+  border: 0;
+  border-image: linear-gradient(to top, var(--foreground) 2px, var(--paper) 0) fill 0 / 0 / 9rem
+    100vmax 0 100vmax;
   padding-bottom: 0.85rem;
 }
-.page-zone {
-  margin-bottom: 1.25rem;
-  padding: 1rem 0 1.1rem;
-}
-/* Si sigue otra zona, se pegan y las separa una línea fina (salvo la presentación: page-cover). */
-.page-line:not(:has(+ .page-cover)):has(
-    + .page-zone,
-    + .rounds-deck > .page-zone:first-child,
-    + .trial-nav + .rounds-deck > .page-zone:first-child
-  ) {
-  --strip-line: 1.5px;
-  --strip-color: var(--border);
-  margin-bottom: var(--strip-join, 0);
-}
-.page-line__text {
-  display: flex;
+/* `:first-child` para ganarle al tamaño de `.events-page h1`. */
+.page-line > h1:first-child {
   min-width: 0;
   flex: 1;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.7rem;
-  color: var(--ink-soft);
-  font-size: var(--app-title-sm);
-}
-.page-line .page-line__text > h1 {
-  min-width: 0;
   margin: 0;
+  padding-top: calc((2.75rem - 1.15em) / 2); /* El nombre queda a la altura de volver. */
   color: var(--foreground);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
+  text-wrap: balance; /* Evita que el número de la fecha quede solo en otra línea. */
 }
 .page-line__side {
   display: flex;
+  min-height: 2.75rem;
   flex: none;
   align-items: center;
   gap: 0.5rem;
-}
-/* La primera línea mide lo mismo que un botón: el nombre queda a la altura de volver. */
-.page-line .page-line__text > :first-child {
-  padding-top: calc((2.75rem - 1.15em) / 2);
-}
-.page-line__side {
-  min-height: 2.75rem;
 }
 /* Volver va en la misma línea, antes del nombre: solo su círculo, sin ocupar una fila. */
 .back-link:has(+ .page-line),
@@ -94,30 +62,21 @@
   align-items: flex-start;
   margin: 0;
 }
-/* En la página de un evento las piezas van separadas por `gap`: se descuenta entre las dos zonas. */
-.events-page {
-  --strip-join: -1rem;
+.events-page > .page-line {
+  margin-bottom: 0.25rem; /* Ahí las piezas ya van separadas por `gap`. */
 }
-.events-page > :is(.page-line:not(:has(+ .page-zone)), .page-zone) {
-  margin-bottom: 0.25rem;
+.page-tabs {
+  margin-bottom: 1.25rem;
+  border-bottom: 1.5px solid var(--border-strong);
 }
-
-/* Pestañas al pie de la franja. */
-.page-zone--tabs {
-  --strip-line: 1.5px;
-  --strip-color: var(--border-strong);
-  padding: 0;
-}
-.page-line:has(+ .page-zone--tabs) {
-  --strip-line: 0px;
-}
-.page-zone--tabs:has(+ [role='tabpanel'] > .page-zone:first-child) {
+.events-page > .page-tabs {
   margin-bottom: 0;
 }
 
 /* Lo de la ronda abierta: el camino a la izquierda, qué falta y la acción a la derecha. */
 .round-top {
   display: flex;
+  margin-bottom: 1.25rem;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -188,19 +147,13 @@
 }
 @media (max-width: 760px) {
   .page-line {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.3rem 0.7rem;
+    gap: 0.5rem;
     min-height: 3.45rem;
     margin-bottom: 1rem;
     padding-bottom: 0.7rem;
   }
-  /* Volver, el nombre y los botones en la primera línea; los datos debajo, a todo el ancho. */
-  .page-line .page-line__text {
-    display: contents;
-  }
-  .page-line .page-line__text > :first-child {
-    flex: 1 1 0;
+  .page-line > h1:first-child {
+    font-size: 1.4rem;
   }
   /* Un botón con icono y texto queda solo con su icono, para dejarle sitio al nombre. */
   .page-line__side > .app-button:has(> svg + span:not(.sr-only)) {
@@ -216,29 +169,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .page-line .page-line__text > :not(:first-child) {
-    order: 2;
-  }
-  .page-line:has(> .page-line__text > :nth-child(2))::after {
-    order: 1;
-    flex-basis: 100%;
-    height: 0;
-    margin-top: -0.3rem;
-    content: '';
-  }
-  :is(.back-link, :is(div, header):has(> .back-link)) + .page-line,
-  :is(div, header):has(> .back-link) + .events-page > .page-line {
-    padding-left: 0;
-  }
-  .page-line > :not(.page-line__text, .page-line__side):first-child,
-  .page-line > .page-line__text:first-child > :first-child {
-    margin-left: var(--back, 0);
-  }
-  .page-zone:not(.page-zone--tabs) {
+  .page-tabs {
     margin-bottom: 1rem;
-    padding: 0.8rem 0 0.9rem;
   }
-  .page-line .page-line__text > h1 {
-    font-size: 1.35rem;
+  .round-top {
+    margin-bottom: 1rem;
+    padding: 0.9rem;
   }
 }

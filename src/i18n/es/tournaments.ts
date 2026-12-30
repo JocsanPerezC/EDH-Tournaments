@@ -28,7 +28,7 @@ export const tournaments = {
     createdOn: 'Creado el {{date}}',
   },
   createTournament: {
-    repeating: 'Copiamos la configuración de «{{name}}». Ponle un nombre al nuevo torneo.',
+    repeating: 'Copiamos los ajustes de «{{name}}». Ponle un nombre al nuevo torneo.',
     repeatTitle: 'Jugadores',
     repeatPlayers_one: 'Inscribir al jugador sin cuenta de «{{name}}»',
     repeatPlayers_other: 'Inscribir a los {{count}} jugadores sin cuenta de «{{name}}»',
@@ -66,7 +66,7 @@ export const tournaments = {
     nameRequired: 'Escribe un nombre para reconocer el torneo.',
     namePlaceholder: 'Commander de sábado',
     creating: 'Creando…',
-    imageFailed: 'El torneo se creó, pero la foto no se guardó. Agrégala en Configuración.',
+    imageFailed: 'El torneo se creó, pero la foto no se guardó. Agrégala en Ajustes.',
     created: 'Torneo creado.',
   },
   tournamentGuide: {
@@ -78,8 +78,7 @@ export const tournaments = {
     },
     accountPlayers: {
       title: 'Invita cuentas registradas',
-      description:
-        'Comparte el QR, enlace o código desde la configuración del torneo para que se unan.',
+      description: 'Comparte el QR, enlace o código desde los ajustes del torneo para que se unan.',
     },
     rounds: {
       title: 'Genera y registra rondas',

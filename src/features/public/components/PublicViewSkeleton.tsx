@@ -6,7 +6,7 @@ export function PublicViewSkeleton() {
   return (
     <main className="public-scoreboard">
       <SkeletonRegion label={i18n.t('app.public.loading')} className="public-scoreboard__wrap">
-        <div className="page-zone public-scoreboard__skeleton-top">
+        <div className="app-panel public-scoreboard__skeleton-top">
           <Skeleton width="5rem" />
           <Skeleton variant="title" width="55%" />
           <Skeleton width="9rem" />

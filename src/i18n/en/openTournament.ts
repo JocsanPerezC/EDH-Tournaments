@@ -87,7 +87,6 @@ export const openTournament = {
     winnersPhotoRemove: 'Remove photo',
     winnersPhotoHelp: 'Ask everyone in it for permission: anyone with the link can see it.',
     winnersPhotoAlt: 'View the full photo of the {{name}} winners',
-    settingsTitle: 'Tournament settings',
     settingsSize: 'Size and rounds',
     settingsFinish: 'Close the tournament',
     settingsFinishHelp: 'Finish only when there are no pending rounds.',

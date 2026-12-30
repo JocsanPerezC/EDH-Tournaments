@@ -5,7 +5,7 @@ export const openTournament = {
     players: 'Jugadores',
     rounds: 'Rondas',
     standings: 'Clasificación',
-    settings: 'Configuración',
+    settings: 'Ajustes',
     notFound: 'Torneo no encontrado.',
     activePlayers: 'Jugadores activos',
     format: 'Formato',
@@ -97,7 +97,6 @@ export const openTournament = {
     winnersPhotoRemove: 'Quitar foto',
     winnersPhotoHelp: 'Pide permiso a quienes salen: quien tenga el enlace podrá verla.',
     winnersPhotoAlt: 'Ver completa la foto de los ganadores de {{name}}',
-    settingsTitle: 'Configuración del torneo',
     settingsSize: 'Tamaño y rondas',
     settingsFinish: 'Cierre del torneo',
     settingsFinishHelp: 'Finaliza solo cuando no queden rondas pendientes.',
@@ -219,7 +218,7 @@ export const openTournament = {
     reopenErrors: {
       notCompleted: 'Solo se puede reabrir una ronda terminada.',
       notLast: 'Solo se puede reabrir la última ronda. Elimina primero las rondas posteriores.',
-      tournamentFinished: 'Un torneo finalizado es solo de lectura. Reábrelo desde Configuración.',
+      tournamentFinished: 'Un torneo finalizado es solo de lectura. Reábrelo desde Ajustes.',
       expired: 'Esta ronda empezó hace más de 48 horas: ya no se puede reabrir.',
     },
     errors: {

@@ -23,12 +23,9 @@ describe('Menú de la cuenta', () => {
     const trigger = screen.getByRole('button');
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('link', { name: 'Configuración' })).toHaveAttribute(
-      'href',
-      '/configuracion',
-    );
+    expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/configuracion');
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('link', { name: 'Configuración' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ajustes' })).toBeNull();
     expect(trigger).toHaveFocus();
   });
 
@@ -37,7 +34,7 @@ describe('Menú de la cuenta', () => {
     const trigger = screen.getByRole('button');
     const open = () => {
       fireEvent.click(trigger);
-      return screen.getByRole('link', { name: 'Configuración' });
+      return screen.getByRole('link', { name: 'Ajustes' });
     };
     const closed = () => expect(trigger).toHaveAttribute('aria-expanded', 'false');
     open();

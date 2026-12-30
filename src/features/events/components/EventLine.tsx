@@ -3,8 +3,8 @@ import { PageLine } from '@/components/layout/PageLine';
 import type { EventSeries } from '@/domain/events';
 
 /**
- * El nombre del evento, igual en todas sus secciones: cuál está abierta ya lo marca el menú, así
- * que el título solo la dice para lectores de pantalla.
+ * Título de una pantalla del evento: su nombre en el Resumen y en la página del jugador; en las
+ * demás, el de la sección.
  */
 export function EventLine({
   event,
@@ -12,7 +12,7 @@ export function EventLine({
   children,
 }: {
   event: EventSeries;
-  /** Título de la sección; sin él, la pantalla es el propio evento. */
+  /** Sin ella, la pantalla es el propio evento. */
   section?: string;
   /** Botones de la pantalla. */
   children?: ReactNode;
@@ -20,10 +20,14 @@ export function EventLine({
   return (
     <PageLine
       title={
-        <h1>
-          {event.name}
-          {section && <span className="sr-only">: {section}</span>}
-        </h1>
+        section ? (
+          <h1>
+            {section}
+            <span className="sr-only">: {event.name}</span>
+          </h1>
+        ) : (
+          <h1>{event.name}</h1>
+        )
       }
       side={children}
     />

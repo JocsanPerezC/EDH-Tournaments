@@ -149,7 +149,6 @@ export function AuthenticatedShell({
   const generalSettingsItem: NavigationItem = {
     to: '/configuracion',
     label: t('app.shell.settings'),
-    compactLabel: t('app.shell.settingsShort'),
     icon: Settings,
   };
   const eventsItem: NavigationItem = {
@@ -244,7 +243,7 @@ export function AuthenticatedShell({
         },
         {
           to: `/tournaments/${tournament.id}/settings`,
-          label: t('app.shell.settingsShort'),
+          label: t('app.shell.settings'),
           icon: Settings,
         },
       ]

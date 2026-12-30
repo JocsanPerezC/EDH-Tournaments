@@ -7,7 +7,6 @@ import type { eventStandings } from '@/domain/eventStandings';
 import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events';
 import { EventAbout } from '@/features/events/components/EventAbout';
 import { EventState } from '@/features/events/components/EventCards';
-import { EventCover } from '@/features/events/components/EventCover';
 import { EventLine } from '@/features/events/components/EventLine';
 import { EventMoment } from '@/features/events/components/EventMoment';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
@@ -51,13 +50,6 @@ export function EventOverview({
         )}
         {link && <ShareButton {...link} />}
       </EventLine>
-      <EventCover event={event}>
-        {state !== 'active' && <EventState state={state} />}
-        {event.visibility !== 'public' && (
-          <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
-        )}
-      </EventCover>
-      <SeasonPath event={event} results={results} managing format={format} />
       <EventMoment
         event={event}
         results={results}
@@ -66,8 +58,14 @@ export function EventOverview({
         format={format}
         onResume={() => void onChange({ ...event, status: 'active' })}
       />
+      <SeasonPath event={event} results={results} managing format={format} />
       <div className={leaders.length ? 'event-top' : 'events-section'}>
-        <EventAbout event={event} />
+        <EventAbout event={event}>
+          {state !== 'active' && <EventState state={state} />}
+          {event.visibility !== 'public' && (
+            <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
+          )}
+        </EventAbout>
         {leaders.length > 0 && (
           <section className="app-panel event-leaders">
             <div className="events-heading">

@@ -5,7 +5,7 @@ import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/state/AuthContext';
 
 /**
- * Marco de las páginas de Configuración. `account` marca las que necesitan una cuenta y `player`,
+ * Marco de las páginas de Ajustes. `account` marca las que necesitan una cuenta y `player`,
  * las que solo tiene quien juega. Sin Supabase (modo demo) quedan las del dispositivo.
  */
 export function SettingsRoute({

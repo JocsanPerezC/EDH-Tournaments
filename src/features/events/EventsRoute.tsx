@@ -227,7 +227,16 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
     >
       {creating || editing ? (
         <div className="events-page">
-          {editing && <PageLine title={<h1>{t('app.events.edit')}</h1>} />}
+          {editing && (
+            <PageLine
+              title={
+                <h1>
+                  {t('app.shell.settings')}
+                  <span className="sr-only">: {t('app.events.edit')}</span>
+                </h1>
+              }
+            />
+          )}
           <div className="events-page events-page--form">
             {creating && <h1>{t('app.eventFields.create')}</h1>}
             {!creating && <p>{t('app.events.editHelp')}</p>}

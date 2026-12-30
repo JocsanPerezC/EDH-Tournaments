@@ -10,7 +10,7 @@ import { ColorPips } from '@/components/decks/ColorPips';
 import { Button } from '@/components/ui/button';
 
 /**
- * "Mis datos" (/mis-datos, desde Configuración): todo lo que la app guarda de la cuenta, en una
+ * "Mis datos" (/mis-datos, desde Ajustes): todo lo que la app guarda de la cuenta, en una
  * página para leer y guardar como PDF con la impresión del navegador.
  */
 export function MyDataPage() {

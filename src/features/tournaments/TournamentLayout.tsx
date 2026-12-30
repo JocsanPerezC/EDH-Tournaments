@@ -2,7 +2,6 @@ import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
-import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
@@ -15,8 +14,18 @@ import { Players } from '@/features/tournaments/Players';
 import { Rounds } from '@/features/tournaments/Rounds';
 import { Settings } from '@/features/tournaments/Settings';
 
+/** Títulos como en el menú; el Resumen lleva el nombre del torneo. */
+const titles: Record<string, string> = {
+  players: 'app.shell.players',
+  rounds: 'app.shell.rounds',
+  standings: 'app.shell.standings',
+  statistics: 'app.shell.standings',
+  settings: 'app.shell.settings',
+};
+
 export function TournamentLayout() {
-  const { id } = useParams();
+  const { id, '*': path = '' } = useParams();
+  const section = titles[path.split('/')[0]];
   const tournament = useTournament(id);
   const { ready, remoteError, refreshTournaments } = useTournaments();
   const { isAdmin, isSuperAdmin, isPlayer, loading } = useAuth();
@@ -42,21 +51,28 @@ export function TournamentLayout() {
   return (
     <Layout wide tournament={{ id: tournament.id, name: tournament.name }}>
       <PageLine
-        title={<h1>{tournament.name}</h1>}
+        title={
+          section ? (
+            <h1>
+              {i18n.t(section)}
+              <span className="sr-only">: {tournament.name}</span>
+            </h1>
+          ) : (
+            <h1>{tournament.name}</h1>
+          )
+        }
         side={
-          <>
-            <Badge>{tournament.status}</Badge>
-            {tournament.eventId && !isAdmin && (
-              <Link
-                className="app-button app-button--secondary"
-                to={'/eventos/' + tournament.eventId}
-                title={i18n.t('app.events.backToEvent')}
-              >
-                <CalendarDays size={16} aria-hidden />
-                <span>{i18n.t('app.events.backToEvent')}</span>
-              </Link>
-            )}
-          </>
+          tournament.eventId &&
+          !isAdmin && (
+            <Link
+              className="app-button app-button--secondary"
+              to={'/eventos/' + tournament.eventId}
+              title={i18n.t('app.events.backToEvent')}
+            >
+              <CalendarDays size={16} aria-hidden />
+              <span>{i18n.t('app.events.backToEvent')}</span>
+            </Link>
+          )
         }
       />
       {/* Fijo, no un aviso que se va: algo no llegó a Supabase y el organizador debe saberlo. */}

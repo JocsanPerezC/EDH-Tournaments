@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { useAuth } from '@/state/AuthContext';
 
-/** Configuración: una tarjeta por tema. Cada una abre su página. */
+/** Ajustes: una tarjeta por tema. Cada una abre su página. */
 export function AppSettingsPage() {
   const { t } = useTranslation();
   const { user, isAdmin, isPlayer } = useAuth();

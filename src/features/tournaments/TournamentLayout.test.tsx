@@ -27,6 +27,23 @@ const open = (path: string) =>
 const tab = (name: string) => screen.getByRole('tab', { name });
 const address = () => document.querySelector('output')?.textContent;
 
+describe('Título de cada pantalla', () => {
+  beforeAll(() => i18n.changeLanguage('es'));
+  afterEach(cleanup);
+
+  it('es la sección abierta, y el nombre del torneo en el Resumen', () => {
+    const title = () => screen.getByRole('heading', { level: 1 });
+    open('');
+    expect(title()).toHaveTextContent(new RegExp('^' + showcaseTournament.name + '$'));
+    cleanup();
+    open('/rounds');
+    expect(title()).toHaveTextContent(/^Rondas/);
+    cleanup();
+    open('/settings');
+    expect(title()).toHaveTextContent(/^Ajustes/);
+  });
+});
+
 describe('Clasificación de un torneo', () => {
   beforeAll(() => i18n.changeLanguage('es'));
   afterEach(cleanup);

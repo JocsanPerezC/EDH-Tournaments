@@ -163,7 +163,7 @@ describe('Fechas del evento', () => {
   });
 });
 
-describe('Configuración del evento', () => {
+describe('Ajustes del evento', () => {
   it('primero se finaliza y después se puede eliminar', () => {
     desk('configuracion');
     expect(screen.getByRole('button', { name: 'Eliminar evento' })).toBeDisabled();
@@ -199,5 +199,5 @@ it('en la demo, sin sidebar, las secciones están en la página', () => {
   desk('estadisticas', {}, false);
   const nav = screen.getByRole('navigation', { name: 'Navegación del evento' });
   expect(within(nav).getAllByRole('link')).toHaveLength(5);
-  expect(screen.getByRole('heading', { name: /: Estadísticas$/, level: 1 })).toBeVisible();
+  expect(screen.getByRole('heading', { name: /^Estadísticas/, level: 1 })).toBeVisible();
 });

@@ -3,7 +3,7 @@ import { SettingsSection } from '@/features/profile/components/SettingsSection';
 import { VisibilityField } from '@/features/profile/components/VisibilityField';
 import { useAuth } from '@/state/AuthContext';
 
-/** Configuración → Privacidad: quién ve el perfil de quien juega. */
+/** Ajustes → Privacidad: quién ve el perfil de quien juega. */
 export function PrivacySettingsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();

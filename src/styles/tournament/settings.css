@@ -13,9 +13,6 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
-.settings-desk__form > header h2 {
-  margin: 0;
-}
 .settings-desk__section,
 .settings-desk__rules {
   min-width: 0;
@@ -23,6 +20,10 @@
   border: 0;
   border-top: 1px solid var(--border);
   padding: 1rem 0 0;
+}
+.settings-desk__form > .settings-desk__section:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .settings-desk__section h3,
 .settings-desk__closing h3,

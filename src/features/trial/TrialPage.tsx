@@ -132,7 +132,9 @@ export function TrialPage() {
               {t('landing.trial.customize')}
             </Button>
           }
-        >
+        />
+        <TrialNav value={view} onChange={show} />
+        <p className="trial-note">
           <span className="trial-tag">{t('landing.trial.tag')}</span>
           <span>
             {t('landing.trial.summary', {
@@ -140,8 +142,7 @@ export function TrialPage() {
               count: tournament.players.length,
             })}
           </span>
-        </PageLine>
-        <TrialNav value={view} onChange={show} />
+        </p>
         {view === 'players' && (
           <TrialPlayers tournament={tournament} onRename={renamePlayer} onNewGroup={restart} />
         )}

@@ -10,11 +10,6 @@
   min-width: min(100%, 20rem);
   flex: 1 1 0;
 }
-/* Si sigue la fila de pestañas, van pegadas. */
-.events-page > .page-zone.season:has(+ .page-zone--tabs) {
-  --strip-line: 0px;
-  margin-bottom: var(--strip-join);
-}
 .season li.is-off small {
   text-decoration: line-through;
 }

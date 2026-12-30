@@ -27,7 +27,7 @@ import { cropAvatar, type CropSelection } from '@/features/profile/avatarCrop';
 import { AvatarCropModal } from '@/features/profile/components/AvatarCropModal';
 import { SettingsSection } from '@/features/profile/components/SettingsSection';
 
-/** Configuración → Datos del perfil: foto, apodo y nombre. */
+/** Ajustes → Datos del perfil: foto, apodo y nombre. */
 export function ProfileDataPage() {
   const { t } = useTranslation();
   const { user, saveNickname, isNicknameAvailable } = useAuth();

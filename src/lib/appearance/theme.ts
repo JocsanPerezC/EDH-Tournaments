@@ -1,5 +1,5 @@
 /**
- * Modo oscuro: "Modo oscuro" en Configuración (se guarda en este navegador). Con la opción activa,
+ * Modo oscuro: "Modo oscuro" en Ajustes (se guarda en este navegador). Con la opción activa,
  * `html.dark` cambia los tokens de color (ver base.css). El landing, Acerca de y las páginas legales
  * siguen en claro. `public/theme-init.js` repite esta lógica antes de que cargue la app, para que
  * la página no se vea clara un instante; si cambias la clave o las rutas, cámbialas también ahí.

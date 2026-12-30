@@ -20,11 +20,10 @@
   object-fit: cover;
 }
 /* Un jugador: la foto grande con sus números al lado; las acciones, al final. */
-.page-zone.page-cover.player-cover {
+.page-cover.player-cover {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 1rem 1.25rem;
-  padding: 0.75rem 0 1.1rem;
 }
 .player-cover__text {
   display: grid;
@@ -70,7 +69,7 @@
   gap: 0.6rem;
 }
 @media (max-width: 760px) {
-  .page-zone.page-cover.player-cover {
+  .page-cover.player-cover {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .player-cover > .public-profile__avatar {
@@ -88,6 +87,21 @@
   }
   .player-cover__actions > .app-button {
     flex: 1;
+  }
+}
+@media (max-width: 360px) {
+  .page-cover.player-cover {
+    gap: 0.75rem;
+  }
+  .player-cover > .public-profile__avatar {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+  .player-cover__text dl {
+    gap: 0.35rem;
+  }
+  .player-cover__text dt {
+    font-size: var(--app-text-sm);
   }
 }
 .public-profile .player-record,

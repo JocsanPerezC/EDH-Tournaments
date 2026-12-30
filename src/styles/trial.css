@@ -27,6 +27,14 @@
 .trial-lead {
   color: var(--ink-soft);
 }
+.trial-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+}
 .trial-nav__lock {
   opacity: 0.75;
 }
@@ -315,17 +323,7 @@
     gap: 0.25rem;
     margin-bottom: 1.25rem;
     border: 0;
-    border-image: linear-gradient(to top, var(--border-strong) 1.5px, var(--paper) 0) fill 0 / 0 / 0
-      100vmax;
-  }
-  /* Las pestañas siguen en la franja del nombre. */
-  .trial-page > .page-line:has(+ .trial-nav) {
-    --strip-line: 0px;
-    margin-bottom: 0;
-    padding-bottom: 0.4rem;
-  }
-  .trial-nav:has(+ .rounds-deck) {
-    margin-bottom: 0;
+    border-bottom: 1.5px solid var(--border-strong);
   }
   .trial-nav .app-sidebar__link {
     width: auto;

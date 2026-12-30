@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Fondo de la app: el patrón de siempre (`classic`), sin dibujo (`plain`) o el paisaje de una
- * combinación de colores de Magic. Se elige en Configuración → Preferencias y se guarda en este
+ * combinación de colores de Magic. Se elige en Ajustes → Preferencias y se guarda en este
  * navegador, como el modo oscuro. Lo pinta `AppBackground`.
  */
 export const LAND_COLORS = ['W', 'U', 'B', 'R', 'G'] as const;

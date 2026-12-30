@@ -82,7 +82,7 @@ export const showcase = {
     houseRules: 'Reglas de la casa',
     houseRulesNote:
       'Componentes reales con datos de ejemplo: las mesas siguen a las reglas elegidas y nada se guarda.',
-    houseRulesForm: 'Crear torneo y Configuración · HouseRulesFields',
+    houseRulesForm: 'Crear torneo y Ajustes · HouseRulesFields',
     houseRulesTable: 'Rondas · Mesa editable con forma de victoria',
     houseRulesSaved: 'Rondas · Mesa guardada',
     tournamentRulesPreview: 'Vista pública · Encabezado con las reglas del torneo',
@@ -96,7 +96,7 @@ export const showcase = {
     editable: 'Editable',
     openQr: 'Abrir modal QR (sin cámara)',
     statistics: 'Estadísticas',
-    player: 'Jugador: amigos, perfil y configuración',
+    player: 'Jugador: amigos, perfil y ajustes',
     events: 'Eventos',
     venues: 'Sedes',
     arrowNote: 'ArrowGlyph siempre antepone «+», también con valores negativos o cero.',

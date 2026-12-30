@@ -251,3 +251,12 @@ html.dark .step-path {
     --step-dot: 1.9rem;
   }
 }
+@media (max-width: 360px) {
+  /* Tres rondas caben enteras en el celular más angosto. */
+  .round-path:not(.is-many) {
+    --step-gap: 0.5rem;
+  }
+  .round-path:not(.is-many) li {
+    flex-basis: 4.7rem;
+  }
+}

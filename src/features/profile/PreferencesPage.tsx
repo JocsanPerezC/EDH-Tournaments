@@ -8,7 +8,7 @@ import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/appearance/mo
 import { setTableCardsSetting, tableCardsSetting } from '@/lib/appearance/tableCards';
 import { darkModeSetting, setDarkModeSetting } from '@/lib/appearance/theme';
 
-/** Configuración → Preferencias: idioma y apariencia. Se guardan en este dispositivo. */
+/** Ajustes → Preferencias: idioma y apariencia. Se guardan en este dispositivo. */
 export function PreferencesPage() {
   const { t } = useTranslation();
   return (

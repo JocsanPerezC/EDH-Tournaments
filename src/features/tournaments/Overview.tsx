@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { Crown, Info } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
@@ -100,6 +101,9 @@ export function OverviewBoard({
           )
         )}
         <ul className="overview-stats">
+          <li className="is-status">
+            <Badge>{tournament.status}</Badge>
+          </li>
           {stats.map((stat) => (
             <li key={stat.key}>
               <b>{stat.value}</b>

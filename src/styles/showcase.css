@@ -115,7 +115,7 @@
   min-width: 0;
 }
 /* La franja de arriba sale de su contenedor: aquí se queda en su recuadro. */
-.showcase-variant__body:has(.page-line, .page-zone) {
+.showcase-variant__body:has(.page-line) {
   overflow: clip;
   border: 1.5px solid var(--border);
   border-radius: 1rem;

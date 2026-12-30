@@ -134,7 +134,6 @@ export const common = {
     standingsShort: 'Standings',
     statistics: 'Statistics',
     statisticsShort: 'Statistics',
-    settingsShort: 'Settings',
   },
   toast: {
     successTitle: 'Done',

@@ -41,7 +41,7 @@ export function TrialRounds({
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   return (
     <section className="rounds-deck">
-      <div className="page-zone round-top">
+      <div className="app-panel round-top">
         <h2 className="sr-only">
           {t('landing.trial.roundOf', { number: round.number, total: tournament.plannedRounds })}
         </h2>

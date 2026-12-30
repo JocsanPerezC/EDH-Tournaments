@@ -138,7 +138,7 @@ export function TournamentSection() {
           <p className="showcase-note">{t('app.showcase.timerNote')}</p>
         </Variant>
         <Variant label="RoundPath">
-          <div className="page-zone">
+          <div className="app-panel">
             <RoundPath
               rounds={[roundCompleted, roundActive]}
               planned={3}
@@ -146,7 +146,7 @@ export function TournamentSection() {
               onOpen={noop}
             />
           </div>
-          <div className="page-zone">
+          <div className="app-panel">
             <RoundPath
               rounds={[roundCompleted, roundActive]}
               planned={6}

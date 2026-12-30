@@ -136,7 +136,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         isListed: listed,
         players: copyPlayers ? repeat.manual : [],
       });
-      // El torneo ya existe: si falla la foto se avisa y se puede agregar en Configuración.
+      // El torneo ya existe: si falla la foto se avisa y se puede agregar en Ajustes.
       const imageSaved =
         !image ||
         (await setTournamentImage(tournament.id, image).then(
