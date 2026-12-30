@@ -77,24 +77,6 @@ html.dark .event-hero__art.is-generated::before {
   opacity: 0.3;
   white-space: nowrap;
 }
-.event-hero__bar,
-.event-hero__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.event-hero__bar {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-}
-.event-hero__bar > *,
-.event-hero__actions > * {
-  pointer-events: auto;
-}
-.event-hero__actions {
-  margin-left: auto;
-}
 .event-hero__plate {
   position: relative;
   display: grid;
@@ -103,9 +85,6 @@ html.dark .event-hero__art.is-generated::before {
   border-radius: 0 0 calc(1.35rem - 2px) calc(0.65rem - 2px);
   padding: 1rem 1.25rem;
   background: var(--paper);
-}
-.events-page .event-hero__plate h1 {
-  font-size: var(--app-title-xl);
 }
 .event-hero__plate p {
   color: var(--ink-soft);

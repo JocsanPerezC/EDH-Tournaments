@@ -1,5 +1,4 @@
-.players-ledger > header,
-.rounds-deck__header {
+.players-ledger > header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
+import { PageLine } from '@/components/layout/PageLine';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { pendingPods, podSaveError, preparePodForSave } from '@/domain/podSave';
@@ -117,28 +118,29 @@ export function TrialPage() {
   return (
     <TrialShell>
       <main className="trial-page">
-        <header className="tournament-masthead trial-masthead">
-          <div>
-            <span className="trial-tag">{t('landing.trial.tag')}</span>
-            <h1>{tournament.name}</h1>
-            <small>
-              {t('landing.trial.summary', {
-                format: tournament.format,
-                count: tournament.players.length,
-              })}
-            </small>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="app-button app-button--secondary"
-            aria-haspopup="dialog"
-            onClick={() => setCustomizing(true)}
-          >
-            <Pencil size={16} aria-hidden />
-            {t('landing.trial.customize')}
-          </Button>
-        </header>
+        <PageLine
+          title={<h1>{tournament.name}</h1>}
+          side={
+            <Button
+              type="button"
+              variant="outline"
+              className="app-button app-button--secondary"
+              aria-haspopup="dialog"
+              onClick={() => setCustomizing(true)}
+            >
+              <Pencil size={16} aria-hidden />
+              {t('landing.trial.customize')}
+            </Button>
+          }
+        >
+          <span className="trial-tag">{t('landing.trial.tag')}</span>
+          <span>
+            {t('landing.trial.summary', {
+              format: tournament.format,
+              count: tournament.players.length,
+            })}
+          </span>
+        </PageLine>
         <TrialNav value={view} onChange={show} />
         {view === 'players' && (
           <TrialPlayers tournament={tournament} onRename={renamePlayer} onNewGroup={restart} />

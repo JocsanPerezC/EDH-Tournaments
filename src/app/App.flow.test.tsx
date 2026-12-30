@@ -116,10 +116,11 @@ describe('El recorrido de quien organiza', () => {
 
     // Las rondas anteriores se pueden volver a ver y ya no se genera otra.
     visit(`/tournaments/${id}/rounds`);
-    await click('app.common.previous');
-    expect(
-      screen.getByText(t('app.tournament.roundOf', { number: 1, total: 2 })),
-    ).toBeInTheDocument();
+    const firstRound = await screen.findByRole('button', {
+      name: new RegExp(t('app.common.round', { number: 1 })),
+    });
+    fireEvent.click(firstRound);
+    expect(firstRound).toHaveAttribute('aria-current', 'step');
     expect(screen.queryByRole('button', { name: t('app.tournament.generateRound') })).toBeNull();
 
     // Finalizar.

@@ -23,27 +23,10 @@
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }
-/* A todo el ancho, sobre el relleno; se abre completa al tocarla. */
-.public-scoreboard__image {
-  position: relative;
-  z-index: 1;
-  display: block;
-  margin: -1.25rem -1.25rem 1.1rem;
-  border-bottom: 2px solid var(--foreground);
-}
-.public-scoreboard__image img {
-  display: block;
-  width: 100%;
-  height: clamp(10rem, 32vw, 18rem);
-  object-fit: cover;
-  object-position: center 25%; /* En un cartel vertical, las caras suelen ir arriba. */
-}
-.public-scoreboard__image:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
 /* Volver a la izquierda; hora de la última carga y «Actualizar» a la derecha. */
 .public-scoreboard__toolbar {
+  position: relative; /* Sobre la franja del nombre. */
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 0.5rem;
@@ -103,8 +86,7 @@
   font-size: clamp(2rem, 7vw, 4rem);
   line-height: 0.95;
 }
-.public-scoreboard__meta,
-.public-scoreboard__links {
+.public-scoreboard__meta {
   position: relative;
   z-index: 1;
   display: flex;
@@ -117,40 +99,91 @@
 .public-scoreboard__meta strong {
   color: var(--foreground);
 }
-.public-scoreboard__links {
-  gap: 0 1.25rem;
-  margin-top: 0.6rem;
-  padding-top: 0.35rem;
-  border-top: 1.5px solid var(--border-strong);
+/* La foto va chica junto al nombre, para que las mesas no queden abajo; se abre completa al tocarla. */
+.public-line {
+  align-items: flex-start;
+  justify-content: flex-start;
 }
-.public-scoreboard__notice {
-  display: flex;
-  gap: 0.7rem;
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1.5px dashed var(--accent);
-  border-radius: 0.8rem 0.4rem 0.8rem 0.4rem;
-  background: var(--pastel-sky);
-}
-.public-scoreboard__notice > svg {
+.public-line__image {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.1rem;
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
+}
+.public-line__image img {
+  display: block;
+  width: clamp(5.5rem, 14vw, 9rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 25%; /* En un cartel vertical, las caras suelen ir arriba. */
+}
+.public-line__image:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page-line.public-line .page-line__text {
+  gap: 0.35rem 0.7rem;
+}
+/* Cada grupo de datos en su propia línea, debajo del nombre. */
+.public-line .page-line__text > :is(h1, .tournament-rule-tags, .public-line__links, section) {
+  flex-basis: 100%;
+}
+.page-line.public-line .page-line__text > h1 {
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  text-wrap: balance; /* Evita que el número de la fecha quede solo en otra línea. */
+}
+.public-line strong {
+  color: var(--foreground);
+}
+.public-line__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+}
+.public-line__links .events-link {
+  flex-wrap: nowrap;
+}
+.public-line__notice {
+  display: flex;
+  gap: 0.5rem;
+}
+.public-line__notice > svg {
+  flex: none;
+  margin-top: 0.15rem;
   color: var(--accent);
 }
-.public-scoreboard__notice h2 {
+.public-line__notice h2 {
   margin: 0;
-  font-size: var(--app-title-sm);
+  color: var(--foreground);
+  font-size: var(--app-text-md);
 }
-.public-scoreboard__notice p {
-  margin: 0.25rem 0 0;
-  color: var(--ink-soft);
+.public-line__notice p {
+  margin: 0;
   white-space: pre-wrap;
-  font-size: var(--app-text-sm);
+  font-size: var(--app-text-md);
   line-height: 1.45;
 }
-.public-scoreboard .tab-list {
-  margin-top: 1rem;
-  border-bottom: 1px solid var(--border-strong);
+.public-scoreboard .table-view-button {
+  flex: none;
+}
+/* En celular solo el nombre y el estado van junto a la foto; lo demás, a todo el ancho. */
+@media (max-width: 640px) {
+  .public-line:has(> .public-line__image) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.35rem 0.85rem;
+  }
+  .public-line:has(> .public-line__image) .page-line__text {
+    display: contents;
+  }
+  .public-line__image {
+    grid-row: 1 / span 3;
+  }
+  .public-line:has(> .public-line__image)
+    .page-line__text
+    > :is(.tournament-rule-tags, .public-line__links, section) {
+    grid-column: 1 / -1;
+  }
 }

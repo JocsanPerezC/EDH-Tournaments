@@ -63,16 +63,12 @@
   margin-top: 1rem;
 }
 @media (max-width: 760px) {
-  .public-round {
-    padding: 0.7rem;
-  }
   .public-round__find .app-search {
     max-width: none;
     flex-basis: 100%;
   }
 }
 @media (max-width: 380px) {
-  .public-round,
   .public-table {
     padding: 0.5rem;
   }

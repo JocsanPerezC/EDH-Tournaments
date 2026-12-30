@@ -8,6 +8,8 @@
 @import './styles/landing-scroll.css';
 @import './styles/app-tools.css';
 @import './styles/app-shell.css';
+@import './styles/page-line.css';
+@import './styles/step-path.css';
 @import './styles/dashboard.css';
 @import './styles/tournament.css';
 @import './styles/trial.css';

@@ -6,6 +6,7 @@ import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStat
 import { eventStandings } from '@/domain/eventStandings';
 import type { EventDetail, EventDraft } from '@/domain/events';
 import { EventDates } from '@/features/events/components/EventDates';
+import { EventLine } from '@/features/events/components/EventLine';
 import { EventOverview } from '@/features/events/components/EventOverview';
 import { EventResults } from '@/features/events/components/EventResults';
 import { EventSettings } from '@/features/events/components/EventSettings';
@@ -56,16 +57,11 @@ export function EventDesk({
         <EventOverview {...{ event, results, busy, format, onChange }} />
       ) : (
         <>
-          <header className="event-section-header">
-            <div>
-              <p>{event.name}</p>
-              <h1>{t(titles[section])}</h1>
-            </div>
-            {section === 'fechas' && <Progress event={event} />}
+          <EventLine event={event} section={t(titles[section])}>
             {section === 'clasificacion' && results.rows.length > 0 && (
               <SharePoints event={event} results={results} link={eventLink(event)} />
             )}
-          </header>
+          </EventLine>
           {section === 'fechas' && (
             <EventDates
               {...{ event, results, busy, format }}
@@ -84,26 +80,5 @@ export function EventDesk({
         </>
       )}
     </>
-  );
-}
-
-function Progress({ event }: { event: EventDetail }) {
-  const { t } = useTranslation();
-  if (!event.target)
-    return <p className="event-progress">{t('app.events.played', { count: event.completed })}</p>;
-  const label = t('app.events.playedCount');
-  const value = t('app.events.playedOf', { count: event.completed, target: event.target });
-  return (
-    <div className="event-progress">
-      <span aria-hidden="true">
-        <span>{label}</span>
-        <span>{value}</span>
-      </span>
-      <progress
-        max={event.target}
-        value={Math.min(event.completed, event.target)}
-        aria-label={label + ': ' + value}
-      />
-    </div>
   );
 }

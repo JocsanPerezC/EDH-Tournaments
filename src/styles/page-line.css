@@ -1,0 +1,188 @@
+/* La franja de arriba: el nombre de lo que está abierto y, debajo, lo propio de la sección. Va
+   de lado a lado y pegada al borde superior, sin tarjeta. El fondo se pinta con `border-image`
+   porque así sale del contenedor sin crear deslizamiento horizontal. */
+.page-line,
+.page-zone {
+  --strip-up: 0rem;
+  --strip-line: 2px;
+  --strip-color: var(--foreground);
+  position: relative;
+  border: 0;
+  border-image: linear-gradient(to top, var(--strip-color) var(--strip-line), var(--paper) 0) fill
+    0 / 0 / var(--strip-up) 100vmax 0 100vmax;
+}
+.page-line {
+  --strip-up: 9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+}
+.page-zone {
+  margin-bottom: 1.25rem;
+  padding: 1rem 0 1.1rem;
+}
+/* Si sigue otra zona, se pegan y las separa una línea fina. */
+.page-line:has(
+  + .page-zone,
+  + .rounds-deck > .page-zone:first-child,
+  + .trial-nav + .rounds-deck > .page-zone:first-child
+) {
+  --strip-line: 1.5px;
+  --strip-color: var(--border);
+  margin-bottom: var(--strip-join, 0);
+}
+.page-line__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  color: var(--ink-soft);
+  font-size: var(--app-title-sm);
+}
+.page-line .page-line__text > :is(h1:not(.page-line__section), .page-line__name) {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.page-line .page-line__text > .page-line__section {
+  margin: 0;
+  color: var(--foreground);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+.page-line__side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Volver queda junto al nombre: el espacio lo pone la franja. */
+.authenticated-shell__main
+  > div:has(> .back-link):has(+ .page-line, + .events-page > .page-line)
+  > .back-link,
+.public-scoreboard__toolbar .back-link {
+  margin-bottom: 0;
+}
+/* En la página de un evento las piezas van separadas por `gap`: se descuenta entre las dos zonas. */
+.events-page {
+  --strip-join: -1rem;
+}
+.events-page > :is(.page-line:not(:has(+ .page-zone)), .page-zone) {
+  margin-bottom: 0.25rem;
+}
+
+/* Pestañas al pie de la franja. */
+.page-zone--tabs {
+  --strip-line: 1.5px;
+  --strip-color: var(--border-strong);
+  padding: 0;
+}
+.page-line:has(+ .page-zone--tabs) {
+  --strip-line: 0px;
+}
+.page-zone--tabs:has(+ [role='tabpanel'] > .page-zone:first-child) {
+  margin-bottom: 0;
+}
+
+/* Lo de la ronda abierta: el camino a la izquierda, qué falta y la acción a la derecha. */
+.round-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 2.5rem;
+}
+.round-top__side,
+.round-top__actions,
+.round-status,
+.round-status p {
+  display: flex;
+  align-items: center;
+}
+.round-top__side {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 0.75rem 1.1rem;
+}
+.round-top__actions {
+  flex: none;
+  gap: 0.6rem;
+}
+.round-top__actions .rounds-deck__action {
+  white-space: nowrap;
+}
+.round-status {
+  gap: 0.4rem;
+}
+.round-status p {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--app-title-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.round-status p > span:first-of-type {
+  max-width: 24rem;
+}
+.round-status svg {
+  flex: none;
+  color: var(--primary-strong);
+}
+.round-status .app-help {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 0.45rem 0.2rem;
+  background: var(--accent-soft);
+}
+.round-status .app-help svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--accent);
+}
+@media (max-width: 860px) {
+  .round-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .round-top__side {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .round-status {
+    justify-content: center;
+  }
+  .round-status p {
+    justify-content: center;
+    text-align: center;
+  }
+  .round-top__actions .rounds-deck__action {
+    flex: 1;
+  }
+}
+@media (max-width: 760px) {
+  .page-line {
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+  }
+  .page-zone:not(.page-zone--tabs) {
+    margin-bottom: 1rem;
+    padding: 0.8rem 0 0.9rem;
+  }
+  .page-line .page-line__text > :is(h1:not(.page-line__section), .page-line__name) {
+    font-size: 1.35rem;
+  }
+}

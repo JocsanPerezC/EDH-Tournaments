@@ -8,9 +8,10 @@ import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events'
 import { EventAbout } from '@/features/events/components/EventAbout';
 import { EventState } from '@/features/events/components/EventCards';
 import { EventHero } from '@/features/events/components/EventHero';
+import { EventLine } from '@/features/events/components/EventLine';
 import { EventMoment } from '@/features/events/components/EventMoment';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
-import { eventLink, useProgress } from '@/features/events/eventProgress';
+import { eventLink } from '@/features/events/eventProgress';
 
 /** Resumen del evento para quien organiza: qué toca ahora, cómo va y quién va ganando. */
 export function EventOverview({
@@ -28,42 +29,46 @@ export function EventOverview({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const progress = useProgress(event);
   const link = eventLink(event);
   const base = '/eventos/' + event.id;
   const state = eventStatus(event);
   const leaders = results.rows.slice(0, 3);
   return (
     <>
+      <EventLine
+        event={event}
+        status={
+          <>
+            <EventState state={state} />
+            <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
+          </>
+        }
+      >
+        {event.visibility !== 'private' && (
+          <Link
+            className="app-button app-button--secondary event-preview"
+            to={'/e/' + event.id}
+            target="_blank"
+            // Página propia: así la pestaña nueva puede ofrecer «Cerrar pestaña».
+            rel="opener"
+            aria-label={t('app.events.preview')}
+            title={t('app.events.preview')}
+          >
+            <Eye size={18} aria-hidden="true" />
+            <span>{t('app.events.preview')}</span>
+          </Link>
+        )}
+        {link && <ShareButton {...link} />}
+      </EventLine>
+      <SeasonPath
+        event={event}
+        results={results}
+        managing
+        format={format}
+        datesLink={base + '/fechas'}
+      />
       <div className="event-top">
-        <EventHero
-          event={event}
-          status={
-            <>
-              <EventState state={state} />
-              <span>{t('app.eventFields.' + event.visibility)}</span>
-            </>
-          }
-          actions={
-            <>
-              {link && <ShareButton {...link} />}
-              {event.visibility !== 'private' && (
-                <Link
-                  className="app-button app-button--secondary event-hero__preview"
-                  to={'/e/' + event.id}
-                  target="_blank"
-                  // Página propia: así la pestaña nueva puede ofrecer «Cerrar pestaña».
-                  rel="opener"
-                  aria-label={t('app.events.preview')}
-                  title={t('app.events.preview')}
-                >
-                  <Eye size={18} aria-hidden="true" />
-                  <span>{t('app.events.preview')}</span>
-                </Link>
-              )}
-            </>
-          }
-        />
+        <EventHero event={event} />
         <EventMoment
           event={event}
           results={results}
@@ -74,14 +79,6 @@ export function EventOverview({
           onStandings={() => navigate(base + '/clasificacion')}
         />
       </div>
-      <SeasonPath
-        event={event}
-        results={results}
-        managing
-        format={format}
-        progress={progress}
-        datesLink={base + '/fechas'}
-      />
       <div className={leaders.length ? 'event-top' : 'events-section'}>
         <EventAbout event={event} />
         {leaders.length > 0 && (

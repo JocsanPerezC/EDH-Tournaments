@@ -114,6 +114,13 @@
 .showcase-variant__body {
   min-width: 0;
 }
+/* La franja de arriba sale de su contenedor: aquí se queda en su recuadro. */
+.showcase-variant__body:has(.page-line, .page-zone) {
+  overflow: clip;
+  border: 1.5px solid var(--border);
+  border-radius: 1rem;
+  padding: 1rem;
+}
 .showcase-variant--bleed .showcase-variant__body {
   overflow: hidden;
   border: 1.5px solid var(--border);

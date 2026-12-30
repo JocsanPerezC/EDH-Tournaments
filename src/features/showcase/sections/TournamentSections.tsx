@@ -4,6 +4,7 @@ import { Check, ScanLine, Table, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 import { Metric } from '@/components/ui/Metric';
+import { RoundPath } from '@/components/tournament/RoundPath';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
 import { StandingsActions } from '@/features/tournaments/components/StandingsActions';
@@ -113,6 +114,7 @@ export function TournamentSection() {
         id="tournament"
         titleKey="app.showcase.tournament"
         sources={[
+          'RoundPath · src/components/tournament/RoundPath.tsx',
           'RoundTimer, DraftPodCard, PodCard, OutcomeButtons, Standings · src/features/tournaments/components/',
           'InviteTicket, PublicLinkPanel, QrScannerModal · src/features/tournaments/components/',
           'OverviewBoard · src/features/tournaments/Overview.tsx',
@@ -134,6 +136,24 @@ export function TournamentSection() {
             </span>
           </div>
           <p className="showcase-note">{t('app.showcase.timerNote')}</p>
+        </Variant>
+        <Variant label="RoundPath">
+          <div className="page-zone">
+            <RoundPath
+              rounds={[roundCompleted, roundActive]}
+              planned={3}
+              selectedId={roundActive.id}
+              onOpen={noop}
+            />
+          </div>
+          <div className="page-zone">
+            <RoundPath
+              rounds={[roundCompleted, roundActive]}
+              planned={6}
+              selectedId={roundActive.id}
+              onOpen={noop}
+            />
+          </div>
         </Variant>
         <Variant label="DraftPodCard" className="showcase-draft">
           <div className="rounds-deck__tables">

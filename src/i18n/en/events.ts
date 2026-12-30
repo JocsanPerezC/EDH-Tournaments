@@ -118,6 +118,10 @@ export const events = {
   pausedHelp: 'There are no scheduled dates for now.',
   opensThatDay: 'Registration opens that day.',
   lastWinner: '{{name}} won the last one',
+  /** Junto al nombre del evento. */
+  datesOf: '{{count}} of {{target}} matchdays',
+  datesPlayed_one: '{{count}} matchday played',
+  datesPlayed_other: '{{count}} matchdays played',
   path: 'Event path',
   now: 'Now',
   nextShort: 'Next',

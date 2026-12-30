@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 
 import { Layout } from '@/components/layout/Layout';
+import { PageLine } from '@/components/layout/PageLine';
 import { Overview } from '@/features/tournaments/Overview';
 import { StandingsPage } from '@/features/tournaments/StandingsPage';
 import { Players } from '@/features/tournaments/Players';
@@ -43,28 +44,24 @@ export function TournamentLayout() {
     );
   return (
     <Layout wide tournament={{ id: tournament.id, name: tournament.name }}>
-      <header className="tournament-masthead">
-        <div>
-          <p>{tournament.format}</p>
-          <h1>{tournament.name}</h1>
-          {tournament.eventId && (
-            <div className="events-actions tournament-masthead__event">
-              <EditionNumber
-                number={tournament.eventNumber}
-                total={eventState?.target}
-                name={tournament.name}
-              />
-              {!isAdmin && (
-                <Link className="events-link" to={'/eventos/' + tournament.eventId}>
-                  <CalendarDays size={16} aria-hidden />
-                  {i18n.t('app.events.backToEvent')}
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-        <Badge>{tournament.status}</Badge>
-      </header>
+      <PageLine title={<h1>{tournament.name}</h1>} side={<Badge>{tournament.status}</Badge>}>
+        <span>{tournament.format}</span>
+        {tournament.eventId && (
+          <>
+            <EditionNumber
+              number={tournament.eventNumber}
+              total={eventState?.target}
+              name={tournament.name}
+            />
+            {!isAdmin && (
+              <Link className="events-link" to={'/eventos/' + tournament.eventId}>
+                <CalendarDays size={16} aria-hidden />
+                {i18n.t('app.events.backToEvent')}
+              </Link>
+            )}
+          </>
+        )}
+      </PageLine>
       {/* Fijo, no un aviso que se va: algo no llegó a Supabase y el organizador debe saberlo. */}
       {remoteError && (
         <div className="app-inline-error tournament-sync-error" role="alert">

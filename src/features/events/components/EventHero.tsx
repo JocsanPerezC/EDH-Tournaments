@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EventSeries } from '@/domain/events';
 
@@ -10,16 +9,8 @@ const formatTone = (format: string) =>
       tones.length
   ];
 
-/** Portada del evento: su cartel de fondo, o una generada con el formato, y su nombre al pie. */
-export function EventHero({
-  event,
-  actions,
-  status,
-}: {
-  event: EventSeries;
-  actions: ReactNode;
-  status: ReactNode;
-}) {
+/** Portada del evento: su cartel, o una generada con el formato. El nombre va en `EventLine`. */
+export function EventHero({ event }: { event: EventSeries }) {
   const { t } = useTranslation();
   return (
     <section className={'event-hero is-' + formatTone(event.format)}>
@@ -33,13 +24,8 @@ export function EventHero({
             <span>{event.format}</span>
           </div>
         )}
-        <div className="event-hero__bar">
-          <div className="event-hero__actions">{actions}</div>
-        </div>
       </div>
       <div className="event-hero__plate">
-        <div className="events-actions">{status}</div>
-        <h1>{event.name}</h1>
         <p>
           {event.format} ·{' '}
           {t('app.events.capacity', { count: event.plannedRounds, players: event.maxPlayers })}

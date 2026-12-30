@@ -1,42 +1,6 @@
-/* Rondas: navegación entre rondas, progreso, mesas guardadas y carga rápida. */
-.round-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.round-switcher .app-button {
-  width: 2.75rem;
-  min-width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-}
-.round-switcher > span {
-  min-width: 8.5rem;
-  color: var(--foreground);
-  font-size: var(--app-title-md);
-  font-weight: 700;
-  text-align: center;
-}
+/* Rondas: avisos de las mesas, mesas guardadas y carga rápida. */
 .rounds-deck__action {
   min-height: 2.75rem;
-}
-.round-sheet__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.85rem;
-  border-top: 1.5px solid var(--border);
-  padding-top: 0.85rem;
-}
-.round-sheet__title {
-  flex: 1;
-  min-width: 0;
-  min-height: 2.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
 }
 .round-progress {
   display: inline-flex;
@@ -51,36 +15,12 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.round-progress.is-complete {
-  border-color: var(--primary-strong);
-  background: var(--success-soft);
-}
-.round-progress.is-complete svg {
-  color: var(--primary-strong);
-}
 .round-progress--reports {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 .round-progress--reports svg {
   color: var(--accent);
-}
-.round-sheet__title > [role='status']:empty {
-  display: none;
-}
-.round-sheet__help {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0.85rem 0 0;
-  border-radius: 0.55rem;
-  padding: 0.55rem 0.7rem;
-  background: var(--secondary);
-  color: var(--ink-soft);
-  font-size: var(--app-text-xs);
-  line-height: 1.45;
-}
-.round-sheet__help p {
-  margin: 0;
 }
 .pod-row__name:has(input:focus-visible),
 .pod-draw:has(input:focus-visible),

@@ -24,51 +24,12 @@
   font-weight: 600;
   letter-spacing: 0;
 }
-.trial-masthead {
-  flex-wrap: wrap;
-  align-items: center;
-}
-.trial-masthead::after {
-  content: none;
-}
-.trial-masthead > div {
-  min-width: min(100%, 15rem);
-  flex: 1;
-}
-.trial-masthead h1 {
-  margin-top: 0.5rem;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-.trial-masthead small {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--ink-soft);
-  font-size: var(--app-text-md);
-}
 .trial-lead {
   color: var(--ink-soft);
 }
 .trial-nav__lock {
   opacity: 0.75;
 }
-.rounds-deck__header > .trial-round__title {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-}
-.trial-round__title > * {
-  width: auto;
-  flex: none;
-}
-.trial-round__title h2 {
-  margin-right: 0.3rem;
-}
-.round-sheet__help.trial-round__help {
-  font-size: var(--app-text-md);
-}
-
 /* La lista cabe entera: nunca pasa de ocho. */
 .players-ledger__list.trial-players__list {
   max-height: none;
@@ -352,7 +313,19 @@
   .trial-nav {
     display: flex;
     gap: 0.25rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.25rem;
+    border: 0;
+    border-image: linear-gradient(to top, var(--border-strong) 1.5px, var(--paper) 0) fill 0 / 0 / 0
+      100vmax;
+  }
+  /* Las pestañas siguen en la franja del nombre. */
+  .trial-page > .page-line:has(+ .trial-nav) {
+    --strip-line: 0px;
+    margin-bottom: 0;
+    padding-bottom: 0.4rem;
+  }
+  .trial-nav:has(+ .rounds-deck) {
+    margin-bottom: 0;
   }
   .trial-nav .app-sidebar__link {
     width: auto;

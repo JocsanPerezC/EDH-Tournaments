@@ -2,7 +2,7 @@ import { Check, Crown, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PodCard } from '@/components/tournament/PodCard';
 import { RoundAction } from '@/components/tournament/RoundAction';
-import { RoundTimer } from '@/components/tournament/RoundTimer';
+import { RoundPath } from '@/components/tournament/RoundPath';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { lastOutcomePoints } from '@/domain/podEntry';
@@ -35,30 +35,35 @@ export function TrialRounds({
   if (!round) return null;
   const finished = tournament.status === 'finalizado';
   const completed = round.status === 'completada';
-  const done = round.pods.length - pendingPods(tournament, round.pods).length;
+  const pending = pendingPods(tournament, round.pods).length;
   const suggestedPoints = lastOutcomePoints(tournament.rounds.flatMap((item) => item.pods));
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   return (
     <section className="rounds-deck">
-      <div className="round-panel">
-        <div className="rounds-deck__header">
-          <div className="trial-round__title">
-            <h2>
-              {t('landing.trial.roundOf', {
-                number: round.number,
-                total: tournament.plannedRounds,
-              })}
-            </h2>
-            <RoundTimer round={round} />
-            {round.status === 'activa' && (
-              <span className={`round-progress${done < round.pods.length ? '' : ' is-complete'}`}>
-                {done === round.pods.length && <Check size={14} aria-hidden />}
-                {t('app.tournament.progress', { done, total: round.pods.length })}
+      <div className="page-zone round-top">
+        <h2 className="sr-only">
+          {t('landing.trial.roundOf', { number: round.number, total: tournament.plannedRounds })}
+        </h2>
+        <RoundPath
+          rounds={tournament.rounds}
+          planned={tournament.plannedRounds}
+          selectedId={round.id}
+        />
+        <div className="round-top__side">
+          <div className="round-status">
+            <p role="status">
+              {round.status === 'activa' && !pending && <Check size={18} aria-hidden />}
+              <span>
+                {round.status === 'activa' && pending < round.pods.length
+                  ? pending
+                    ? t('app.tournament.roundPath.missing', { count: pending })
+                    : t('app.tournament.roundPath.saved')
+                  : t(`landing.trial.roundStatus.${finished ? 'finalizada' : round.status}`)}
               </span>
-            )}
+            </p>
           </div>
-          <div>
+          <div className="round-top__actions">
             {completed && (
               <Button
                 type="button"
@@ -88,9 +93,6 @@ export function TrialRounds({
             )}
           </div>
         </div>
-        <p className="round-sheet__help trial-round__help">
-          {t(`landing.trial.roundStatus.${finished ? 'finalizada' : round.status}`)}
-        </p>
       </div>
       <article className="round-sheet">
         <div className="rounds-deck__tables">

@@ -119,6 +119,10 @@ export const events = {
   pausedHelp: 'Por ahora no hay fechas programadas.',
   opensThatDay: 'La inscripción abre ese día.',
   lastWinner: 'La última la ganó {{name}}',
+  /** Junto al nombre del evento. */
+  datesOf: '{{count}} de {{target}} fechas',
+  datesPlayed_one: '{{count}} fecha jugada',
+  datesPlayed_other: '{{count}} fechas jugadas',
   path: 'El camino del evento',
   now: 'Ahora',
   nextShort: 'Próxima',

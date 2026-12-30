@@ -10,14 +10,13 @@ import { useTableReports } from '@/features/tournaments/useTableReports';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
-import { Info } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { RoundAction } from '@/components/tournament/RoundAction';
+import { RoundPath } from '@/components/tournament/RoundPath';
 import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
-import { RoundSheetHead } from '@/features/tournaments/components/RoundSheetHead';
-import { RoundSwitcher } from '@/features/tournaments/components/RoundSwitcher';
+import { RoundMenu } from '@/features/tournaments/components/RoundMenu';
+import { RoundNote } from '@/features/tournaments/components/RoundNote';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
 import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
@@ -61,9 +60,6 @@ export function Rounds() {
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
-  const selectedIndex = selectedRound
-    ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
-    : -1;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
   const suggestedPoints = lastOutcomePoints(tournament.rounds.flatMap((round) => round.pods));
   const { reports, review } = useTableReports(
@@ -170,32 +166,28 @@ export function Rounds() {
 
   return (
     <section className="rounds-deck">
-      <div className="round-panel">
-        <div className="rounds-deck__header">
-          <h2 className="text-xl font-bold">
-            {i18n.t('app.tournament.roundsAndTables')}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="app-help"
-              aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
-              aria-haspopup="dialog"
-              title={i18n.t('app.tournament.roundGenerationInfo.button')}
-              onClick={() => setShowRoundGenerationInfo(true)}
-            >
-              <Info aria-hidden />
-            </Button>
-          </h2>
-          <div>
-            {selectedRound && tournament.rounds.length > 1 && (
-              <RoundSwitcher
-                rounds={tournament.rounds}
-                index={selectedIndex}
-                planned={tournament.plannedRounds}
-                onOpen={openRound}
-              />
-            )}
+      <div className="page-zone round-top">
+        <h2 className="sr-only">{i18n.t('app.tournament.roundsAndTables')}</h2>
+        <RoundPath
+          rounds={tournament.rounds}
+          planned={tournament.plannedRounds}
+          selectedId={selectedRound?.id}
+          onOpen={openRound}
+        />
+        <div className="round-top__side">
+          <RoundNote
+            round={selectedRound}
+            pendingCount={pending.length}
+            reportCount={reportCount}
+            last={
+              selectedRound?.id === last?.id && tournament.rounds.length >= tournament.plannedRounds
+            }
+            justChanged={
+              roundStatusFeedback !== undefined && roundStatusFeedback === selectedRound?.id
+            }
+            onInfo={() => setShowRoundGenerationInfo(true)}
+          />
+          <div className="round-top__actions">
             {!finished && (openRoundNow || canGenerate || generation !== 'idle') && (
               <RoundAction
                 // Recién generada, el botón espera un momento antes de pasar a «Iniciar ronda».
@@ -211,25 +203,22 @@ export function Rounds() {
                 }}
               />
             )}
+            {selectedRound && (
+              <RoundMenu
+                round={selectedRound}
+                publicSlug={tournament.publicSlug}
+                canReopen={canReopen}
+                onReopen={() => setRoundToReopen(selectedRound)}
+                onDelete={
+                  selectedRound.id === last?.id && !finished
+                    ? () => setDeletingLast(true)
+                    : undefined
+                }
+                onInfo={() => setShowRoundGenerationInfo(true)}
+              />
+            )}
           </div>
         </div>
-        {selectedRound && (
-          <RoundSheetHead
-            round={selectedRound}
-            publicSlug={tournament.publicSlug}
-            pendingCount={pending.length}
-            reportCount={reportCount}
-            canReopen={canReopen}
-            justChanged={roundStatusFeedback === selectedRound.id}
-            onReopen={() => setRoundToReopen(selectedRound)}
-            onDelete={
-              selectedRound.id === last?.id && !finished ? () => setDeletingLast(true) : undefined
-            }
-          />
-        )}
-        {selectedRound?.status === 'borrador' && (
-          <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
-        )}
       </div>
       {message && <Notice error={message.error}>{message.text}</Notice>}
       {selectedRound ? (

@@ -1,0 +1,220 @@
+/* Un camino de pasos (rondas de un torneo, fechas de un evento). Los colores dicen lo mismo en
+   toda la app: verde lo terminado, amarillo lo de ahora, punteado lo que falta. */
+.step-path {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.15rem 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.step-path li {
+  --dot: 1.7rem; /* Del centro del círculo a donde empieza la línea. */
+  --before: var(--border-strong);
+  --after: var(--border-strong);
+  position: relative;
+  max-width: 10rem;
+  flex: 1 0 5.4rem;
+}
+.step-path li::before,
+.step-path li::after {
+  position: absolute;
+  top: calc(1.7rem - 2px);
+  height: 4px;
+  content: '';
+}
+.step-path li::before {
+  right: calc(50% + var(--dot));
+  left: 0;
+  border-radius: 0 2px 2px 0;
+  background: var(--before);
+}
+.step-path li::after {
+  right: 0;
+  left: calc(50% + var(--dot));
+  border-radius: 2px 0 0 2px;
+  background: var(--after);
+}
+.step-path li:first-child::before,
+.step-path li:last-child::after {
+  content: none;
+}
+.step-path li:not(.is-next) {
+  --before: var(--step-done);
+}
+.step-path li:has(+ li:not(.is-next)) {
+  --after: var(--step-done);
+}
+.step-path li > * {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  padding: 0 0.2rem 0.15rem;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.step-path li > button {
+  cursor: pointer;
+}
+.step-path li > :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.step-path__dot {
+  position: relative;
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: 0.4rem;
+  place-items: center;
+  border: 2.5px solid var(--foreground);
+  border-radius: 50%;
+  font-size: 1.15rem;
+  font-weight: 700;
+  transition: box-shadow 150ms ease;
+}
+.step-path__dot > svg {
+  width: 1.3em;
+  height: 1.3em;
+  stroke-width: 3;
+}
+.step-path .is-selected .step-path__dot {
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: 0;
+  font-size: 1.5rem;
+}
+.step-path li > :is(a, button):hover .step-path__dot {
+  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.18);
+}
+.step-path .is-done .step-path__dot {
+  background: var(--step-done);
+  color: #fff;
+}
+.step-path .is-now .step-path__dot {
+  background: var(--step-now);
+  color: #111;
+}
+.step-path :is(.is-next, .is-off) .step-path__dot {
+  border: 2px dashed var(--muted-foreground);
+  color: var(--muted-foreground);
+}
+.step-path .is-off .step-path__dot {
+  background: var(--secondary);
+}
+/* Quien ganó, con el sello verde de terminado. */
+.step-path__dot:has(> .step-path__face) {
+  border-color: var(--step-done);
+}
+.step-path__face {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--foreground);
+}
+.step-path__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.step-path__dot > .step-path__seal {
+  position: absolute;
+  right: -0.45rem;
+  bottom: -0.3rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  padding: 1px;
+  background: var(--step-done);
+  color: #fff;
+  stroke-width: 4;
+}
+.step-path :is(strong, small) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-path strong {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.step-path .is-selected strong {
+  font-weight: 700;
+}
+.step-path :is(.is-next, .is-off) strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.step-path small {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.step-path .is-now small {
+  color: var(--foreground);
+  font-weight: 700;
+}
+/* Dentro del camino, el reloj es texto: la caja amarilla ya es el círculo. */
+.step-path .round-timer {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.round-path {
+  flex: 0 1 26rem;
+}
+@media (min-width: 861px) {
+  /* El primer círculo queda a plomo con el nombre de arriba. */
+  .round-path {
+    margin-left: -1.2rem;
+  }
+}
+/* Con muchas rondas solo la abierta lleva su nombre. */
+.round-path.is-many {
+  flex-basis: 34rem;
+}
+.round-path.is-many li:not(.is-selected) {
+  min-width: 2.9rem;
+  flex-basis: 2.9rem;
+}
+.round-path.is-many li:not(.is-selected) :is(strong, small) {
+  display: none;
+}
+@media (max-width: 860px) {
+  .round-path,
+  .round-path.is-many {
+    flex: none;
+  }
+}
+@media (max-width: 760px) {
+  .round-path.is-many li:not(.is-selected) {
+    --dot: 1.3rem;
+  }
+  .round-path.is-many li:not(.is-selected) .step-path__dot {
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0.6rem 0;
+    font-size: 1rem;
+  }
+}

@@ -70,6 +70,9 @@
   --gold-text: #8a5f00;
   --gold-soft: #fff6df;
   --gold-border: #d9c08a;
+  /* Caminos de rondas y de fechas: terminado (el verde del fieltro) y lo de ahora. */
+  --step-done: #1f7a57;
+  --step-now: #ffe08a;
   /* Medallas del podio; las mismas de la imagen para compartir. */
   --medal-gold: #f0c35a;
   --medal-silver: #d8d3c4;

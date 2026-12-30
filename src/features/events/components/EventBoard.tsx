@@ -18,11 +18,12 @@ import { EventAbout } from '@/features/events/components/EventAbout';
 import { EventState } from '@/features/events/components/EventCards';
 import { EventHistory } from '@/features/events/components/EventHistory';
 import { EventHero } from '@/features/events/components/EventHero';
+import { EventLine } from '@/features/events/components/EventLine';
 import { EventMoment } from '@/features/events/components/EventMoment';
 import { EventResults } from '@/features/events/components/EventResults';
 import { SeasonPath } from '@/features/events/components/SeasonPath';
 import { SharePoints } from '@/features/events/components/SharePoints';
-import { eventLink, useEventDate, useProgress } from '@/features/events/eventProgress';
+import { eventLink, useEventDate } from '@/features/events/eventProgress';
 
 /** La página del evento para quien juega o la visita. Quien organiza usa `EventDesk`. */
 export function EventBoard({
@@ -49,7 +50,6 @@ export function EventBoard({
     () => eventStandings(event.tournaments, event.tieBreakers),
     [event.tournaments, event.tieBreakers],
   );
-  const progress = useProgress(event);
   const link = eventLink(event);
   const openTab = (key: string) => {
     const search = new URLSearchParams(params);
@@ -61,21 +61,17 @@ export function EventBoard({
   const calendar = [...pending.map((edition) => edition.eventDate!), ...dates.slice(0, limit)];
   return (
     <>
+      <EventLine event={event} status={<EventState state={eventStatus(event)} />}>
+        {onReload && <RefreshButton disabled={busy} onClick={onReload} />}
+        {results.rows.length > 0 ? (
+          <SharePoints event={event} results={results} link={link} />
+        ) : (
+          link && <ShareButton {...link} />
+        )}
+      </EventLine>
+      <SeasonPath event={event} results={results} managing={false} format={format} />
       <div className="event-top">
-        <EventHero
-          event={event}
-          status={<EventState state={eventStatus(event)} />}
-          actions={
-            <>
-              {results.rows.length > 0 ? (
-                <SharePoints event={event} results={results} link={link} />
-              ) : (
-                link && <ShareButton {...link} />
-              )}
-              {onReload && <RefreshButton disabled={busy} onClick={onReload} />}
-            </>
-          }
-        />
+        <EventHero event={event} />
         <EventMoment
           event={event}
           results={results}
@@ -85,13 +81,6 @@ export function EventBoard({
           onStandings={() => openTab('standings')}
         />
       </div>
-      <SeasonPath
-        event={event}
-        results={results}
-        managing={false}
-        format={format}
-        progress={progress}
-      />
 
       <TabList
         id={panelId}

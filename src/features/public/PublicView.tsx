@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { BackLink, CloseTabButton } from '@/components/layout/BackLink';
+import { PageLine } from '@/components/layout/PageLine';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
@@ -33,6 +34,7 @@ import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { CompanionLink } from '@/components/tournament/CompanionLink';
+import { RoundPath } from '@/components/tournament/RoundPath';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { TabList } from '@/components/ui/TabList';
@@ -42,6 +44,7 @@ import { canCloseTab } from '@/lib/appTab';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 import { backLink } from '@/features/public/backLink';
+import { TableViewButton } from '@/features/public/components/TableViewButton';
 import { PublicRound } from '@/features/public/components/PublicRound';
 import { PublicScreen } from '@/features/public/components/PublicScreen';
 import { VenueModal } from '@/features/public/components/VenueModal';
@@ -206,22 +209,27 @@ export function PublicView() {
             )}
           </div>
         </div>
-        <header className="public-scoreboard__masthead">
-          {image && (
-            <a className="public-scoreboard__image" href={image} target="_blank" rel="noreferrer">
-              <img src={image} alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })} />
-            </a>
-          )}
-          <h1>{tournament.name}</h1>
-          <div className="public-scoreboard__meta">
-            <EditionNumber number={tournament.eventNumber} name={tournament.name} />
-            <span>
-              {tournament.format} · <strong>{status}</strong>
-            </span>
-          </div>
+        <PageLine
+          className="public-line"
+          image={
+            image && (
+              <a className="public-line__image" href={image} target="_blank" rel="noreferrer">
+                <img
+                  src={image}
+                  alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })}
+                />
+              </a>
+            )
+          }
+          title={<h1>{tournament.name}</h1>}
+        >
+          <EditionNumber number={tournament.eventNumber} name={tournament.name} />
+          <span>
+            {tournament.format} · <strong>{status}</strong>
+          </span>
           <TournamentRuleTags tournament={tournament} />
           {(tournament.eventId || tournament.venueId || tournamentCompanion(tournament)) && (
-            <div className="public-scoreboard__links">
+            <div className="public-line__links">
               {tournament.eventId && (
                 <Link className="events-link" to={'/e/' + tournament.eventId}>
                   <CalendarDays size={16} aria-hidden />
@@ -259,44 +267,42 @@ export function PublicView() {
               <CompanionLink url={tournamentCompanion(tournament)} />
             </div>
           )}
-        </header>
-        {tournament.information && (
-          <section className="public-scoreboard__notice">
-            <Info aria-hidden />
-            <div>
-              <h2>{i18n.t('app.tournament.information')}</h2>
-              <p>{tournament.information}</p>
-            </div>
-          </section>
-        )}
-        <TabList
-          id={panelId}
-          label={i18n.t('app.public.sections')}
-          value={view}
-          onChange={(key) =>
-            setSearchParams(viewParams(key), { replace: true, state: location.state })
-          }
-          tabs={[
-            { key: 'round', label: i18n.t('app.public.currentRound'), icon: ClipboardList },
-            { key: 'standings', label: i18n.t('app.public.standings'), icon: Trophy },
-            { key: 'statistics', label: i18n.t('app.public.statistics'), icon: BarChart3 },
-          ]}
-        />
+          {tournament.information && (
+            <section className="public-line__notice">
+              <Info size={18} aria-hidden />
+              <div>
+                <h2>{i18n.t('app.tournament.information')}</h2>
+                <p>{tournament.information}</p>
+              </div>
+            </section>
+          )}
+        </PageLine>
+        <div className="page-zone page-zone--tabs">
+          <TabList
+            id={panelId}
+            label={i18n.t('app.public.sections')}
+            value={view}
+            onChange={(key) =>
+              setSearchParams(viewParams(key), { replace: true, state: location.state })
+            }
+            tabs={[
+              { key: 'round', label: i18n.t('app.public.currentRound'), icon: ClipboardList },
+              { key: 'standings', label: i18n.t('app.public.standings'), icon: Trophy },
+              { key: 'statistics', label: i18n.t('app.public.statistics'), icon: BarChart3 },
+            ]}
+          />
+        </div>
         <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${view}`}>
-          {view === 'round' && tournament.rounds.length > 1 && (
-            <nav className="public-round-picker" aria-label={i18n.t('app.public.rounds')}>
-              {tournament.rounds.map((item) => (
-                <Link
-                  key={item.id}
-                  to={publicPath('round', item.id)}
-                  state={location.state}
-                  className={item.id === round?.id ? 'is-current' : undefined}
-                  aria-current={item.id === round?.id ? 'page' : undefined}
-                >
-                  {i18n.t('app.common.round', { number: item.number })}
-                </Link>
-              ))}
-            </nav>
+          {view === 'round' && (
+            <div className="page-zone round-top">
+              <RoundPath
+                rounds={tournament.rounds}
+                planned={tournament.plannedRounds}
+                selectedId={round?.id}
+                linkTo={(id) => ({ to: publicPath('round', id), state: location.state })}
+              />
+              {round && <TableViewButton />}
+            </div>
           )}
           {view === 'round' &&
             (round ? (
