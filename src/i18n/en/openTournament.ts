@@ -120,7 +120,7 @@ export const openTournament = {
       'Minutes:seconds since the round started (for example 42:15). Leave it empty to record it automatically.',
     tableTimeInvalid: 'Use minutes:seconds, for example 42:15, or leave it empty.',
     tableTimeFormat: 'mm:ss',
-    saveTable: 'Save table',
+    saveTable: 'Save table {{number}}',
     tableTimeEdit: 'Type the table time',
     firstBloodFor: 'Mark first blood for {{player}}',
     board: {
@@ -144,6 +144,11 @@ export const openTournament = {
     outcomeFor: 'Result for {{player}}',
     pointsFor: 'Points for {{player}}',
     killsFor: 'Kills for {{player}}',
+    pointsLess: 'Take a point from {{player}}',
+    pointsMore: 'Give {{player}} a point',
+    killsLess: 'Take a kill from {{player}}',
+    killsMore: 'Give {{player}} a kill',
+    pointsCopied: 'Points copied from the last saved table. Change them if they don’t apply.',
     entryErrors: {
       winnerRequired: 'Pick who won or mark a draw.',
       winnersRequired: 'Pick everyone who won or mark a draw.',

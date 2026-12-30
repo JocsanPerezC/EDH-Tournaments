@@ -11,6 +11,7 @@ import {
   podEntryErrors,
   quickResult,
   toggleWinner,
+  type OutcomePoints,
   type PodEntryDraft,
   type PodEntryErrors,
 } from '@/domain/podEntry';
@@ -39,6 +40,7 @@ const entriesOf = (pod: Pod): Record<string, PodEntryDraft> =>
           outcome: saved?.outcome,
           points: String(saved?.points ?? 0),
           kills: String(saved?.kills ?? 0),
+          autoPoints: !saved,
         },
       ];
     }),
@@ -57,6 +59,7 @@ export function PodCard({
   tracksFirstBlood = false,
   winMethods = [],
   format = DEFAULT_FORMAT,
+  suggestedPoints = {},
   onSave,
   onSaved,
   onDirtyChange,
@@ -79,6 +82,8 @@ export function PodCard({
   winMethods?: WinMethod[];
   /** Formato del torneo: decide cuántas personas pueden ganar la mesa. */
   format?: string;
+  /** Los puntos que se dieron la última vez por cada resultado: se ponen solos al elegirlo. */
+  suggestedPoints?: OutcomePoints;
   /**
    * Guarda la mesa sin pasar por el estado de torneos (p. ej. el modo prueba). Devuelve el
    * mensaje para el aviso, igual que `savePod`.
@@ -157,6 +162,9 @@ export function PodCard({
   const hasErrors = Object.keys(errors).length > 0;
   const detailed =
     perPlayer || (!quick && pod.playerIds.some((playerId) => outcomes[playerId] !== undefined));
+  const pointsCopied = pod.playerIds.some(
+    (playerId) => entries[playerId]?.autoPoints && Number(entries[playerId].points) > 0,
+  );
   const missingWinner = !detailed && pod.playerIds.some((playerId) => errors[playerId]?.outcome);
 
   useEffect(
@@ -192,7 +200,13 @@ export function PodCard({
 
   const setEntry = (playerId: string, patch: Partial<PodEntryDraft>) => {
     setDirty(true);
-    setEntries((current) => ({ ...current, [playerId]: { ...current[playerId], ...patch } }));
+    setEntries((current) => {
+      const entry = { ...current[playerId], ...patch };
+      if ('points' in patch) entry.autoPoints = false;
+      else if ('outcome' in patch && entry.autoPoints)
+        entry.points = String((patch.outcome && suggestedPoints[patch.outcome]) ?? 0);
+      return { ...current, [playerId]: entry };
+    });
     setErrors(({ [playerId]: playerErrors, ...rest }) => {
       if (!playerErrors) return rest;
       const next = { ...playerErrors };
@@ -317,7 +331,7 @@ export function PodCard({
     <div
       id={`pod-${pod.id}`}
       className={`game-table${
-        showReport ? ' game-table--reported' : editable && done ? ' game-table--done' : ''
+        showReport ? ' game-table--reported' : ''
       }${savedFeedback ? ' game-table--saved' : ''}`}
     >
       <div className="game-table__head">
@@ -444,12 +458,9 @@ export function PodCard({
           {winMethods.length > 0 && winners.length > 1 && !winnersComplete && detailed && (
             <p className="pod-form__note">{i18n.t('app.winMethods.oneWinnerOnly')}</p>
           )}
-          {/* Aviso, sin bloquear: ya hay puntos anotados y el ganador sigue en 0. */}
-          {pointsMissing && (
+          {pointsCopied && (
             <p className="pod-form__note" role="status">
-              {i18n.t('app.tournament.winWithoutPoints', {
-                names: winnersWithoutPoints.join(', '),
-              })}
+              {i18n.t('app.tournament.pointsCopied')}
             </p>
           )}
           {remoteState === 'failed' && (
@@ -481,6 +492,14 @@ export function PodCard({
             />
           )}
           <div className="pod-form__footer">
+            {/* Aviso, sin bloquear y junto a Guardar: ya hay puntos anotados y el ganador sigue en 0. */}
+            {pointsMissing && (
+              <p className="pod-form__note" role="status">
+                {i18n.t('app.tournament.winWithoutPoints', {
+                  names: winnersWithoutPoints.join(', '),
+                })}
+              </p>
+            )}
             {!detailed && (
               <label className={`pod-draw${quick === 'draw' ? ' is-selected' : ''}`}>
                 <input
@@ -505,7 +524,7 @@ export function PodCard({
                   {i18n.t('app.tournament.saveStatus.saving')}
                 </>
               ) : (
-                i18n.t('app.tournament.saveTable')
+                i18n.t('app.tournament.saveTable', { number: pod.number })
               )}
             </Button>
           </div>

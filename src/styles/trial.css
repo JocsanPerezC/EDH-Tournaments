@@ -66,7 +66,6 @@
   margin-right: 0.3rem;
 }
 .round-sheet__help.trial-round__help {
-  margin-top: 0;
   font-size: var(--app-text-md);
 }
 

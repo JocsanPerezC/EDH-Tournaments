@@ -26,6 +26,15 @@
   background: transparent;
   cursor: pointer;
 }
+/* En su puesto, la gota va en la esquina, junto a la carta. */
+.pod-row--seat .pod-first-blood {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  border-color: transparent;
+  background: none;
+  color: rgba(17, 17, 17, 0.55);
+}
 .pod-first-blood:hover {
   border-color: var(--violet);
 }
@@ -36,6 +45,11 @@
 }
 .pod-first-blood:has(input:checked) svg {
   fill: currentColor;
+}
+.pod-row--seat .pod-first-blood:has(input:checked) {
+  border-color: #6d28d9;
+  background: #eee9ff;
+  color: #6d28d9;
 }
 .app-help {
   appearance: none;
@@ -75,7 +89,6 @@
 }
 @media (max-width: 420px) {
   /* 16 px: en iOS, un campo más chico hace zoom al enfocarlo. */
-  .pod-row__number,
   .pod-form input[name='tableTime'] {
     font-size: 1rem;
   }

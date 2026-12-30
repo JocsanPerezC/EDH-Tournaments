@@ -1,18 +1,21 @@
+import type { ReactNode } from 'react';
 import { Circle, Crown, Droplets, Equal } from 'lucide-react';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
-import { winnerFieldId } from '@/components/tournament/podFields';
-import { field } from '@/components/ui/classes';
+import { PodStepper } from '@/components/tournament/PodStepper';
 import type { PodEntryDraft, PodEntryErrors } from '@/domain/podEntry';
 import i18n from '@/i18n';
 
 /**
- * Un jugador al llenar la mesa, en una fila: su nombre (tocarlo lo marca como ganador), puntos,
- * kills y primera sangre. Tocar otra vez lo elegido lo quita (un radio no lo hace solo). En modo `detailed`, el nombre no se toca y cada quien elige su resultado.
+ * Un jugador al llenar la mesa: su nombre (tocarlo, o tocar su carta, lo marca como ganador),
+ * puntos, kills y primera sangre. Con `card` es su puesto en la mesa; sin ella, una fila de la
+ * lista. Tocar otra vez lo elegido lo quita (un radio no lo hace solo). En modo `detailed`, el
+ * nombre no se toca y cada quien elige su resultado.
  */
 export function PodPlayerEntry({
   podId,
   playerId,
   name,
+  card,
   entry,
   errors,
   killsMax,
@@ -29,6 +32,8 @@ export function PodPlayerEntry({
   podId: string;
   playerId: string;
   name: string;
+  /** Su carta, con «Mesas con cartas» encendido. */
+  card?: ReactNode;
   entry: PodEntryDraft;
   errors: PodEntryErrors;
   killsMax: number;
@@ -46,33 +51,33 @@ export function PodPlayerEntry({
   onChange: (patch: Partial<PodEntryDraft>) => void;
 }) {
   const fieldId = (part: string) => `pod-${podId}-${playerId}-${part}`;
-  const number = (key: 'points' | 'kills', label: string, max?: number) => (
-    <input
-      name={`${key}-${playerId}`}
-      type="number"
-      min="0"
-      max={max}
-      inputMode="numeric"
-      value={entry[key]}
-      aria-label={label}
-      aria-invalid={Boolean(errors[key])}
-      aria-describedby={errors[key] ? fieldId(`${key}-error`) : undefined}
-      // El 0 inicial se reemplaza al escribir, sin borrarlo antes.
-      onFocus={(event) => event.target.select()}
-      onChange={(event) => onChange({ [key]: event.target.value })}
-      className={`${field} pod-row__number`}
-    />
-  );
   const won = entry.outcome === 'win';
   const Mark = won ? Crown : entry.outcome === 'draw' ? Equal : Circle;
+  const stepper = (kind: 'points' | 'kills', max?: number) => (
+    <PodStepper
+      kind={kind}
+      playerId={playerId}
+      player={name}
+      value={entry[kind]}
+      max={max}
+      errorId={errors[kind] ? fieldId(`${kind}-error`) : undefined}
+      onChange={(value) => onChange({ [kind]: value })}
+    />
+  );
   return (
-    <div className={`pod-row${entry.outcome ? ` pod-row--${entry.outcome}` : ''}`}>
+    <div
+      className={`pod-row${card ? ' pod-row--seat' : ''}${
+        entry.outcome ? ` pod-row--${entry.outcome}` : ''
+      }`}
+    >
       {detailed ? (
-        <span className="pod-row__name">{name}</span>
+        <div className="pod-row__name">
+          {card}
+          <span>{name}</span>
+        </div>
       ) : (
         <label className="pod-row__name">
           <input
-            id={winnerFieldId(podId, playerId)}
             className="sr-only"
             aria-label={name}
             type={severalWinners ? 'checkbox' : 'radio'}
@@ -83,15 +88,12 @@ export function PodPlayerEntry({
             onChange={onWin}
             onClick={() => won && !severalWinners && onWin()}
           />
-          <Mark aria-hidden size={18} />
+          {card || <Mark aria-hidden size={18} />}
           <span>{name}</span>
         </label>
       )}
-      {number('points', i18n.t('app.tournament.pointsFor', { player: name }))}
-      {tracksKills &&
-        number('kills', i18n.t('app.tournament.killsFor', { player: name }), killsMax)}
       {tracksFirstBlood && (
-        <span className="pod-first-blood">
+        <span className="pod-first-blood" title={i18n.t('app.common.firstBlood')}>
           <input
             type="radio"
             name="firstBlood"
@@ -119,6 +121,10 @@ export function PodPlayerEntry({
           {i18n.t('app.tournament.entryErrors.outcomeRequired')}
         </p>
       )}
+      <div className="pod-row__numbers">
+        {stepper('points')}
+        {tracksKills && stepper('kills', killsMax)}
+      </div>
       {errors.points && (
         <p id={fieldId('points-error')} className="app-field-error">
           {i18n.t('app.common.points')}: {i18n.t('app.tournament.entryErrors.pointsInvalid')}

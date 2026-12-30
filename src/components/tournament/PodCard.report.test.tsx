@@ -64,7 +64,7 @@ const card = (sent: TableReport | undefined = report) => (
   </TournamentContext.Provider>
 );
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const saveForm = () => screen.queryByRole('button', { name: t('saveTable') });
+const saveForm = () => screen.queryByRole('button', { name: t('saveTable', { number: 1 }) });
 
 beforeEach(() => {
   pod = empty;
@@ -118,7 +118,7 @@ describe('PodCard con un resultado enviado por la mesa', () => {
     fireEvent.change(screen.getByLabelText(t('pointsFor', { player: 'Bruno' })), {
       target: { value: '2' },
     });
-    press(t('saveTable'));
+    press(t('saveTable', { number: 1 }));
     expect(pod.results?.find((result) => result.playerId === 'b')?.points).toBe(2);
     expect(pod.results?.find((result) => result.playerId === 'a')).toEqual(results('a')[0]);
     view.rerender(card());

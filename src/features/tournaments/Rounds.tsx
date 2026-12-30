@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { lastOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { reportState, type TableReport } from '@/domain/tableReport';
@@ -64,6 +65,7 @@ export function Rounds() {
     ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
     : -1;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
+  const suggestedPoints = lastOutcomePoints(tournament.rounds.flatMap((round) => round.pods));
   const { reports, review } = useTableReports(
     tournament.id,
     supabaseConfigured && !finished && selectedRound?.status === 'activa',
@@ -168,57 +170,50 @@ export function Rounds() {
 
   return (
     <section className="rounds-deck">
-      <div className="rounds-deck__header">
-        <h2 className="text-xl font-bold">
-          {i18n.t('app.tournament.roundsAndTables')}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="app-help"
-            aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
-            aria-haspopup="dialog"
-            title={i18n.t('app.tournament.roundGenerationInfo.button')}
-            onClick={() => setShowRoundGenerationInfo(true)}
-          >
-            <Info aria-hidden />
-          </Button>
-        </h2>
-        <div>
-          {selectedRound && tournament.rounds.length > 1 && (
-            <RoundSwitcher
-              rounds={tournament.rounds}
-              index={selectedIndex}
-              planned={tournament.plannedRounds}
-              onOpen={openRound}
-            />
-          )}
-          {!finished && (openRoundNow || canGenerate || generation !== 'idle') && (
-            <RoundAction
-              // Recién generada, el botón espera un momento antes de pasar a «Iniciar ronda».
-              openRound={generation === 'idle' ? openRoundNow : undefined}
-              viewingOther={selectedRound?.id !== openRoundNow?.id}
-              generating={generation === 'loading'}
-              busy={generation !== 'idle'}
-              onGenerate={() => void generateNextRound()}
-              onStart={startOpenRound}
-              onComplete={() => {
-                setSelectedRoundId(undefined);
-                setRoundToComplete(openRoundNow);
-              }}
-            />
-          )}
+      <div className="round-panel">
+        <div className="rounds-deck__header">
+          <h2 className="text-xl font-bold">
+            {i18n.t('app.tournament.roundsAndTables')}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="app-help"
+              aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
+              aria-haspopup="dialog"
+              title={i18n.t('app.tournament.roundGenerationInfo.button')}
+              onClick={() => setShowRoundGenerationInfo(true)}
+            >
+              <Info aria-hidden />
+            </Button>
+          </h2>
+          <div>
+            {selectedRound && tournament.rounds.length > 1 && (
+              <RoundSwitcher
+                rounds={tournament.rounds}
+                index={selectedIndex}
+                planned={tournament.plannedRounds}
+                onOpen={openRound}
+              />
+            )}
+            {!finished && (openRoundNow || canGenerate || generation !== 'idle') && (
+              <RoundAction
+                // Recién generada, el botón espera un momento antes de pasar a «Iniciar ronda».
+                openRound={generation === 'idle' ? openRoundNow : undefined}
+                viewingOther={selectedRound?.id !== openRoundNow?.id}
+                generating={generation === 'loading'}
+                busy={generation !== 'idle'}
+                onGenerate={() => void generateNextRound()}
+                onStart={startOpenRound}
+                onComplete={() => {
+                  setSelectedRoundId(undefined);
+                  setRoundToComplete(openRoundNow);
+                }}
+              />
+            )}
+          </div>
         </div>
-      </div>
-      {message && <Notice error={message.error}>{message.text}</Notice>}
-      {selectedRound ? (
-        <article
-          className={`round-sheet ${
-            generation === 'success' && selectedRound.id === last?.id
-              ? 'round-sheet--generated'
-              : ''
-          } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
-        >
+        {selectedRound && (
           <RoundSheetHead
             round={selectedRound}
             publicSlug={tournament.publicSlug}
@@ -231,9 +226,20 @@ export function Rounds() {
               selectedRound.id === last?.id && !finished ? () => setDeletingLast(true) : undefined
             }
           />
-          {selectedRound.status === 'borrador' && (
-            <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
-          )}
+        )}
+        {selectedRound?.status === 'borrador' && (
+          <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
+        )}
+      </div>
+      {message && <Notice error={message.error}>{message.text}</Notice>}
+      {selectedRound ? (
+        <article
+          className={`round-sheet ${
+            generation === 'success' && selectedRound.id === last?.id
+              ? 'round-sheet--generated'
+              : ''
+          } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
+        >
           <div className="rounds-deck__tables">
             {selectedRound.pods.map((pod) =>
               selectedRound.status === 'borrador' ? (
@@ -280,6 +286,7 @@ export function Rounds() {
                     tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
                   }
                   format={tournament.format}
+                  suggestedPoints={suggestedPoints}
                   onSaved={() => setMessage(undefined)}
                   onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
                   report={reportOf(pod.id)}

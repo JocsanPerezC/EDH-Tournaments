@@ -1,47 +1,34 @@
-/* Mesa por llenar: una fila por jugador. Tocar el nombre lo marca como ganador. */
+/*
+ * Mesa por llenar. Cada jugador lleva sus campos una sola vez: en su puesto del fieltro o, sin
+ * «Mesas con cartas», en una fila. Tocar su carta o su nombre lo marca como ganador.
+ */
 .pod-rows {
-  --pod-columns: minmax(0, 1fr) 3.6rem;
-  container-type: inline-size;
-  border-radius: var(--app-radius-md);
+  container: pod-rows / inline-size;
+}
+.pod-rows:not(:has(.table-board)) {
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.pod-rows__question {
+  display: block;
+  padding: 0.6rem 0.7rem 0.2rem;
   background: var(--card);
-}
-.pod-rows--kills {
-  --pod-columns: minmax(0, 1fr) 3.6rem 3.6rem;
-}
-.pod-rows--first-blood {
-  --pod-columns: minmax(0, 1fr) 3.6rem 2.75rem;
-}
-.pod-rows--kills.pod-rows--first-blood {
-  --pod-columns: minmax(0, 1fr) 3.6rem 3.6rem 2.75rem;
-}
-.pod-rows__head,
-.pod-row {
-  display: grid;
-  grid-template-columns: var(--pod-columns);
-  align-items: center;
-  gap: 0.35rem 0.4rem;
-  padding: 0.35rem 0.6rem;
-}
-.pod-rows__head {
-  padding-block: 0.6rem 0.2rem;
-  color: var(--ink-soft);
-  font-size: var(--app-text-xs);
-  font-weight: 700;
-  text-align: center;
-}
-.pod-rows__head strong {
   color: var(--foreground);
   font-size: var(--app-text-md);
-  text-align: left;
 }
-.pod-rows__head svg {
-  justify-self: center;
+.pod-row {
+  --stepper-line: var(--border-strong);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+  padding: 0.35rem 0.7rem;
+  background: var(--card);
+  color: var(--foreground);
 }
-.pod-row + .pod-row {
+.pod-row:not(.pod-row--seat) + .pod-row {
   border-top: 1px solid var(--border);
-}
-.pod-row:last-child {
-  border-radius: 0 0 var(--app-radius-md);
 }
 .pod-row__name {
   display: flex;
@@ -58,17 +45,17 @@ label.pod-row__name {
   border-radius: var(--app-radius-sm);
   cursor: pointer;
 }
-.pod-row__name svg {
+.pod-row__name > svg {
   flex: none;
   color: var(--muted-foreground);
 }
-label.pod-row__name:hover svg {
+label.pod-row__name:hover > svg {
   color: var(--foreground);
 }
 .pod-row--win {
   background: var(--success-tint);
 }
-.pod-row--win .pod-row__name svg {
+.pod-row--win .pod-row__name > svg {
   color: var(--gold);
   fill: currentColor;
 }
@@ -78,22 +65,15 @@ label.pod-row__name:hover svg {
 .pod-row--draw {
   background: var(--violet-soft);
 }
-.pod-row--draw .pod-row__name svg {
+.pod-row--draw .pod-row__name > svg {
   color: var(--violet);
 }
-.pod-row__name:has(input[aria-invalid='true']) svg {
+.pod-row__name:has(input[aria-invalid='true']) > svg {
   color: var(--danger-text);
 }
-.pod-row__number {
-  margin: 0;
-  padding: 0.35rem 0.2rem;
-  min-height: 2.75rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  appearance: textfield;
-}
-.pod-row__number::-webkit-inner-spin-button {
-  appearance: none;
+.pod-row__numbers {
+  display: flex;
+  gap: 0.5rem;
 }
 .pod-row > .outcome-chips,
 .pod-row > .app-field-error {
@@ -103,11 +83,99 @@ label.pod-row__name:hover svg {
 .pod-row > .outcome-chips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0.3rem;
+  gap: 0.35rem;
+  order: 1;
+  margin-block: 0.2rem 0.3rem;
+}
+.pod-row > .app-field-error {
+  order: 1;
 }
 .pod-row .outcome-chips__option {
   padding-inline: 0.4rem;
 }
+/* Puntos y kills: se escriben o se cambian con − y +, cada uno del alto de un dedo. */
+.pod-stepper {
+  display: grid;
+  width: 8.25rem;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: stretch;
+  border-radius: var(--app-radius-sm);
+}
+.pod-stepper button {
+  display: grid;
+  min-height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pod-stepper button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2.75;
+}
+.pod-stepper button:hover:not(:disabled) {
+  background: var(--stepper-line);
+}
+.pod-stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pod-stepper label {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  cursor: text;
+}
+.pod-stepper input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  /* 1.25rem: además de leerse bien, evita el zoom de iOS al enfocarlo. */
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-align: center;
+  appearance: textfield;
+}
+.pod-stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.pod-stepper small {
+  font-size: var(--app-text-2xs);
+  line-height: 1.2;
+}
+.pod-stepper:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.45);
+  outline-offset: 1px;
+}
+.pod-stepper:has(input[aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--danger-text);
+}
+/* En lo angosto, puntos y kills van debajo del nombre; los puntos solos caben a su lado. */
+@container pod-rows (max-width: 34rem) {
+  .pod-row:has(.pod-stepper + .pod-stepper) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pod-row__numbers:has(.pod-stepper + .pod-stepper) {
+    grid-column: 1 / -1;
+  }
+  .pod-stepper + .pod-stepper,
+  .pod-stepper:has(+ .pod-stepper) {
+    width: auto;
+    flex: 1;
+  }
+}
+
 .pod-draw {
   display: inline-flex;
   min-height: 2.75rem;
@@ -132,6 +200,10 @@ label.pod-row__name:hover svg {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+}
+/* El aviso va sobre los botones, antes de guardar. */
+.pod-form__footer .pod-form__note {
+  flex-basis: 100%;
 }
 /* Pie de la mesa: Empate a la izquierda y Guardar mesa a la derecha. */
 .pod-form__footer {

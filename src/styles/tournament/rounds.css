@@ -1,5 +1,6 @@
 .rounds-deck__header {
   align-items: center;
+  margin-bottom: 0;
 }
 .rounds-deck__header h2 {
   display: inline-flex;
@@ -46,7 +47,9 @@
   justify-content: flex-end;
   gap: 0.45rem;
 }
-.round-sheet {
+/* Un solo panel con todo lo de la ronda (qué sigue, estado, reloj y menú); debajo van las mesas. */
+.round-panel {
+  margin-bottom: 1rem;
   padding: 1rem;
   border: 2px solid var(--foreground);
   border-radius: var(--app-radius-lg);
@@ -137,12 +140,9 @@
   color: var(--primary-strong);
   animation: round-status-check 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.round-sheet > div:first-child h3 {
+.round-sheet__head h3 {
   margin: 0;
   font-size: var(--app-title-md);
-}
-.round-sheet > div:first-child .round-timer {
-  margin-left: 0.25rem;
 }
 .round-timer {
   display: inline-flex;
@@ -170,24 +170,27 @@
   /* Cada mesa con su alto: una plegada no se estira hasta el de la mesa vecina abierta. */
   align-items: start;
   gap: 1rem;
-  margin-top: 1rem;
 }
 .game-table {
+  /* El fieltro es el mismo en claro y en oscuro: lo que se escribe encima, también. */
+  --on-felt: #fff9e6;
   position: relative;
   padding: 0.85rem;
   overflow: hidden;
-  border: 2px solid var(--forest);
-  border-radius: 1.15rem 0.45rem 1.15rem 0.45rem;
-  background: var(--success-soft);
-  box-shadow: var(--app-shadow-sm);
+  border: 3px solid #111;
+  border-radius: 1.5rem;
+  background: #1f7a57;
+  color: var(--on-felt);
+  box-shadow:
+    inset 0 0 0 5px #17603f,
+    var(--app-shadow-sm);
 }
-.game-table::before {
-  content: '';
-  position: absolute;
-  inset: 0.4rem;
-  border: 1px dashed rgba(24, 59, 45, 0.25);
-  border-radius: 0.8rem 0.25rem 0.8rem 0.25rem;
-  pointer-events: none;
+/* La mesa ya es el fieltro: el de adentro no se dibuja otra vez. */
+.game-table .table-board::before {
+  display: none;
+}
+.game-table .table-board {
+  max-width: none;
 }
 .game-table > * {
   position: relative;
@@ -209,26 +212,48 @@
 }
 .game-table h4 {
   margin: 0;
-  color: var(--primary-strong);
+  color: inherit;
   /* Título de la mesa: tiene que pesar más que los nombres de los jugadores. */
   font-size: 1.1rem;
   font-weight: 700;
 }
 .game-table h4 span {
-  color: var(--ink-soft);
-  font-size: var(--app-text-2xs);
+  font-size: var(--app-text-xs);
   font-weight: 500;
 }
-.game-table--draft {
-  background: var(--pastel-sky);
-  border-color: var(--accent);
+.game-table :is(.pod-time, .pod-clock, .pod-clock strong, .pod-form__note, .pod-report__by) {
+  color: inherit;
 }
-.game-table--draft h4 {
-  color: var(--accent);
+.game-table .pod-report__by strong {
+  color: inherit;
+}
+/* Un error sobre el fieltro lleva su propio fondo: rojo sobre verde no se lee. */
+.game-table .app-field-error:not(.pod-row *) {
+  border-radius: var(--app-radius-sm);
+  padding: 0.4rem 0.65rem;
+  background: var(--danger-soft);
+}
+.game-table .app-button--quiet:not(:hover, [aria-expanded='true']) {
+  color: var(--on-felt);
+}
+/* Sobre el fieltro, la acción principal va en amarillo. */
+.game-table .app-button--primary {
+  border-color: #111;
+  background: #ffe08a;
+  color: #111;
+}
+.game-table .app-button--primary:hover:not(:disabled) {
+  background: #ffd25c;
+}
+.game-table .app-button:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
 }
 .game-table.is-drop-target {
-  background: var(--highlight);
-  box-shadow: 0 0 0 4px rgba(61, 90, 251, 0.17);
+  border-color: #f5c84c;
+  box-shadow:
+    inset 0 0 0 5px #17603f,
+    0 0 0 3px #f5c84c;
 }
 .game-table__drop {
   border: 1px solid var(--foreground);
@@ -328,10 +353,7 @@
 }
 /* En celular la mesa aprovecha todo el ancho. */
 @media (max-width: 760px) {
-  .round-sheet {
-    padding: 0.7rem;
-  }
   .game-table {
-    padding: 0.65rem;
+    padding: 0.75rem;
   }
 }

@@ -130,7 +130,7 @@ export const openTournament = {
       'Minutos:segundos desde que empezó la ronda (por ejemplo 42:15). Déjalo vacío para que se anote solo.',
     tableTimeInvalid: 'Usa minutos:segundos, por ejemplo 42:15, o déjalo vacío.',
     tableTimeFormat: 'mm:ss',
-    saveTable: 'Guardar mesa',
+    saveTable: 'Guardar mesa {{number}}',
     tableTimeEdit: 'Escribir el tiempo',
     firstBloodFor: 'Marcar primera sangre para {{player}}',
     board: {
@@ -154,6 +154,11 @@ export const openTournament = {
     outcomeFor: 'Resultado de {{player}}',
     pointsFor: 'Puntos de {{player}}',
     killsFor: 'Kills de {{player}}',
+    pointsLess: 'Quitar un punto a {{player}}',
+    pointsMore: 'Dar un punto a {{player}}',
+    killsLess: 'Quitar una kill a {{player}}',
+    killsMore: 'Dar una kill a {{player}}',
+    pointsCopied: 'Puntos copiados de la última mesa guardada. Cámbialos si no aplican.',
     entryErrors: {
       winnerRequired: 'Elige quién ganó o marca Empate.',
       winnersRequired: 'Elige a quienes ganaron o marca Empate.',

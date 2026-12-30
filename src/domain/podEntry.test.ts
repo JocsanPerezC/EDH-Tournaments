@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   drawOutcomes,
+  lastOutcomePoints,
   maxKills,
   podEntryErrors,
   quickResult,
   toggleWinner,
 } from '@/domain/podEntry';
+import type { ResultOutcome } from '@/domain/types';
 
 const players = ['a', 'b', 'c', 'd'];
 
@@ -89,5 +91,44 @@ describe('¿Quién ganó?', () => {
       c: 'loss',
       d: 'win',
     });
+  });
+});
+
+describe('lastOutcomePoints', () => {
+  const pod = (
+    finishedAt: string | undefined,
+    points: Record<string, [ResultOutcome, number]>,
+  ) => ({
+    id: `pod-${finishedAt}`,
+    number: 1,
+    playerIds: Object.keys(points),
+    finishedAt,
+    results: Object.entries(points).map(([playerId, [outcome, given]]) => ({
+      playerId,
+      outcome,
+      points: given,
+      kills: 0,
+      firstBlood: false,
+    })),
+  });
+
+  it('toma los de la última mesa guardada que tuvo cada resultado', () => {
+    expect(
+      lastOutcomePoints([
+        pod('2026-12-29T20:30:00Z', { a: ['win', 5], b: ['loss', 1], c: ['loss', 1] }),
+        pod('2026-12-29T20:10:00Z', { d: ['draw', 2], e: ['draw', 2], f: ['draw', 2] }),
+        pod('2026-12-29T20:00:00Z', { g: ['win', 3], h: ['loss', 0], i: ['loss', 0] }),
+      ]),
+    ).toEqual({ win: 5, loss: 1, draw: 2 });
+  });
+
+  it('no copia si no todos recibieron lo mismo ni cuenta una mesa sin guardar', () => {
+    expect(
+      lastOutcomePoints([
+        pod('2026-12-29T20:30:00Z', { a: ['win', 4], b: ['loss', 2], c: ['loss', 0] }),
+        pod(undefined, { d: ['draw', 2], e: ['draw', 2], f: ['draw', 2] }),
+      ]),
+    ).toEqual({ win: 4 });
+    expect(lastOutcomePoints([])).toEqual({});
   });
 });

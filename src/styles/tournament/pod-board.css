@@ -99,14 +99,139 @@
   margin-top: 0.75rem;
 }
 
-/* Por llenar: se toca la carta de quien ganó. Nadie cambia de asiento ni la mesa cambia de alto. */
-.pod-board--entry {
-  --card: 3.6em;
-  margin-top: 0;
+/*
+ * Por llenar: el fieltro lleno de puestos, cada uno con su carta, su nombre y sus números. Se toca
+ * la carta de quien ganó. Nadie cambia de asiento ni la mesa cambia de alto.
+ */
+.pod-board.pod-board--entry {
+  --card: 3.3em;
+  margin: 0;
+  grid-template-rows: auto minmax(2.2em, auto) auto;
+  gap: 0.35em 0.5em;
 }
-.pod-board--entry li .table-board__card {
+.pod-board.pod-board--entry li {
+  align-items: stretch;
+  align-self: stretch;
+}
+.pod-board.pod-board--entry .is-end {
+  align-self: center;
+}
+.pod-board.pod-board--entry li .table-board__card {
   height: calc(var(--card) * 1.4);
 }
+.pod-row.pod-row--seat {
+  --stepper-line: rgba(17, 17, 17, 0.28);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  border: 2px solid #111;
+  border-radius: 1rem;
+  padding: 0.5rem 0.4rem 0.4rem;
+  background: #fffdf7;
+  color: #111;
+}
+.pod-row--seat.pod-row--win {
+  background: #ffe08a;
+}
+.pod-row--seat.pod-row--draw {
+  background: #e6defc;
+}
+.pod-row--seat .pod-row__name {
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: inherit;
+  font-size: 1.15em;
+  line-height: 1.2;
+  text-align: center;
+}
+/* La tarjeta es blanca también en oscuro: el gris no puede depender del tema. */
+.pod-row--seat.pod-row--loss .pod-row__name {
+  color: #514d45;
+}
+.pod-row--seat .pod-row__name > .table-board__card {
+  font-size: 1rem;
+}
+.pod-row--seat .pod-row__name > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-block: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+label.pod-row__name:hover .card-art {
+  outline: 3px solid #f5c84c;
+}
+.pod-row--seat .pod-row__numbers {
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pod-row.pod-row--seat .pod-stepper {
+  width: auto;
+  flex: none;
+}
+.pod-row--seat .app-field-error {
+  order: 0;
+  color: #a01616;
+}
+/* Tres resultados por puesto: el símbolo arriba y la palabra debajo. */
+.pod-row--seat > .outcome-chips {
+  order: 0;
+  margin: 0;
+}
+.pod-row--seat .outcome-chips__option {
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.25rem 0;
+  border-color: rgba(17, 17, 17, 0.28);
+  background: #fff;
+  color: #333;
+  font-size: 0.72rem;
+}
+.pod-row--seat .outcome-chips__option.is-selected {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+.pod-row--seat .outcome-chips__option.is-selected svg {
+  color: inherit;
+}
+/* Con cinco en lo angosto, quien va en la punta se sienta en el medio. */
+@container pod-rows (max-width: 30rem) {
+  .pod-board.pod-board--entry[data-seats='5'] {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pod-board--entry[data-seats='5'] .table-board__center {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .pod-board--entry[data-seats='5'] .is-top {
+    grid-row: 2;
+  }
+  .pod-board--entry[data-seats='5'] .is-end {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .pod-board--entry[data-seats='5'] .is-bottom {
+    grid-row: 4;
+  }
+}
+/* Solo en su lado: ocupa lo mismo que los demás puestos. */
+.pod-board--entry[data-seats='3'] li:nth-child(3),
+.pod-board--entry[data-seats='5'] .is-end {
+  width: calc(50% - 0.25em);
+  justify-self: center;
+}
+@container pod-rows (min-width: 30.01rem) {
+  .pod-board--entry[data-seats='5'] .is-end {
+    width: 100%;
+  }
+}
+
+/* Borrador: cada quien es un botón con su carta y su nombre. */
 .pod-board__seat {
   display: flex;
   width: 100%;
@@ -117,16 +242,12 @@
   background: none;
   color: inherit;
 }
-label.pod-board__seat {
-  cursor: pointer;
-}
-label.pod-board__seat:hover .card-art,
 button.pod-board__seat:hover .card-art {
   outline: 3px solid #f5c84c;
 }
 .pod-board__crown {
-  width: 2.2em;
-  height: 2.2em;
+  width: 1.9em;
+  height: 1.9em;
   color: #f5c84c;
   fill: currentColor;
 }
@@ -166,14 +287,10 @@ button.pod-board__seat.is-dragging {
   .pod-board {
     --card: 3.6em;
   }
-  /* Más baja: debajo va la lista con los campos. */
-  .pod-board--entry {
-    --card: 3.3em;
-  }
 }
 /* En los más angostos, cinco personas caben con cartas más chicas. */
 @media (max-width: 380px) {
-  .pod-board[data-seats='5'] {
+  .pod-board:not(.pod-board--entry)[data-seats='5'] {
     --card: 2.7em;
     column-gap: 0.25em;
   }

@@ -32,7 +32,7 @@ function saveTable(number: number, winner: string) {
   fireEvent.change(pod.getByRole('spinbutton', { name: new RegExp(winner) }), {
     target: { value: '3' },
   });
-  fireEvent.click(pod.getByRole('button', { name: t('app.tournament.saveTable') }));
+  fireEvent.click(pod.getByRole('button', { name: t('app.tournament.saveTable', { number }) }));
 }
 
 const seatedNames = (round: number) => {

@@ -1,11 +1,16 @@
-import type { ResultOutcome } from '@/domain/types';
+import type { Pod, ResultOutcome } from '@/domain/types';
 
 /** Lo que el organizador escribió para un jugador de la mesa, antes de guardarlo. */
 export type PodEntryDraft = {
   outcome?: ResultOutcome;
   points: string;
   kills: string;
+  /** Los puntos siguen al resultado (`lastOutcomePoints`) hasta que se escriben a mano. */
+  autoPoints?: boolean;
 };
+
+/** Puntos por resultado. */
+export type OutcomePoints = Partial<Record<ResultOutcome, number>>;
 
 /** Qué campo de un jugador está mal; coincide con las claves de `app.tournament.entryErrors`. */
 export type PodEntryErrors = {
@@ -65,6 +70,26 @@ export function toggleWinner(
     : [...(current.length < Math.max(...counts) ? current : []), playerId];
   const rest = restOutcome(winners.length, counts);
   return Object.fromEntries(playerIds.map((id) => [id, winners.includes(id) ? 'win' : rest]));
+}
+
+/**
+ * Los puntos que se dieron por cada resultado en la última mesa guardada que lo tuvo, para no
+ * escribir lo mismo mesa por mesa. Si ahí no recibieron todos lo mismo, no se copia ninguno: la app
+ * no conoce la regla de puntos del torneo.
+ */
+export function lastOutcomePoints(pods: Pod[]): OutcomePoints {
+  const saved = pods
+    .filter((pod) => pod.finishedAt && pod.results?.length)
+    .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
+  const points: OutcomePoints = {};
+  for (const outcome of ['win', 'loss', 'draw'] as const) {
+    const given = saved
+      .map((pod) => pod.results!.filter((result) => result.outcome === outcome))
+      .find((results) => results.length > 0)
+      ?.map((result) => result.points);
+    if (given && new Set(given).size === 1) points[outcome] = given[0];
+  }
+  return points;
 }
 
 /** Empate de toda la mesa. */

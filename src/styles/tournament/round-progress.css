@@ -25,6 +25,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
+  margin-top: 0.85rem;
+  border-top: 1.5px solid var(--border);
+  padding-top: 0.85rem;
 }
 .round-sheet__title {
   flex: 1;
@@ -97,10 +100,6 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
-/* Mesa con todos sus resultados: borde verde y sello "Guardada". */
-.game-table--done {
-  border-color: var(--primary-strong);
-}
 .pod-status {
   display: inline-flex;
   align-items: center;
@@ -127,14 +126,7 @@
 }
 /* Mesa con un resultado enviado desde Life Counter, por confirmar. */
 .game-table--reported {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.game-table--reported::before {
-  border-color: var(--accent-border);
-}
-.game-table--reported h4 {
-  color: var(--accent-text);
+  border-color: #6f8bff;
 }
 .pod-status--reported {
   border-color: var(--accent);
@@ -267,5 +259,5 @@
 .pod-form {
   display: grid;
   gap: 0.9rem;
-  margin-top: 0.85rem;
+  margin-top: 0.35rem;
 }

@@ -68,7 +68,7 @@ export function DraftPodCard({
 
   return (
     <div
-      className={`game-table game-table--draft ${isDropTarget ? 'is-drop-target' : ''}`}
+      className={`game-table${isDropTarget ? ' is-drop-target' : ''}`}
       onDragEnter={onDragEnter}
       onDragOver={(event) => {
         event.preventDefault();

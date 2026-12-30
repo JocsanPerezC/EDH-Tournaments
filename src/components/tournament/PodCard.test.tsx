@@ -113,7 +113,9 @@ describe('PodCard', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(i18n.t('app.winMethods.combo')));
     fireEvent.submit(
-      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }).closest('form')!,
+      screen
+        .getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) })
+        .closest('form')!,
     );
 
     const saved = (savePod.mock.calls[0] as unknown[])[3] as {
@@ -166,7 +168,9 @@ describe('PodCard', () => {
       screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Bruno' })),
       { target: { value: '3' } },
     );
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
 
     const saved = (savePod.mock.calls[0] as unknown[])[3] as {
       results: { playerId: string; outcome?: string; points: number }[];
@@ -216,7 +220,9 @@ describe('PodCard', () => {
       </TournamentContext.Provider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
 
     expect(savePod).not.toHaveBeenCalled();
     // Un solo aviso para la mesa: falta decir quién ganó.
@@ -228,7 +234,9 @@ describe('PodCard', () => {
     fireEvent.change(screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })), {
       target: { value: '' },
     });
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
     expect(
       screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })),
     ).toHaveAttribute('aria-invalid', 'true');
@@ -255,7 +263,9 @@ describe('PodCard', () => {
     fireEvent.click(
       screen.getByRole('button', { name: i18n.t('app.tournament.outcomePerPlayer') }),
     );
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
     expect(screen.getAllByText(i18n.t('app.tournament.entryErrors.outcomeRequired'))).toHaveLength(
       3,
     );
@@ -263,7 +273,9 @@ describe('PodCard', () => {
     fireEvent.click(wins[0]);
     fireEvent.click(wins[1]);
     fireEvent.click(screen.getAllByRole('radio', { name: i18n.t('app.common.loss') })[2]);
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
 
     const saved = (savePod.mock.calls[0] as unknown[])[3] as { results: { outcome?: string }[] };
     expect(saved.results.map((result) => result.outcome)).toEqual(['win', 'win', 'loss']);
@@ -294,7 +306,9 @@ describe('PodCard', () => {
       expect(screen.getByRole('radio', { name })).not.toBeChecked();
     }
     // Sin nada elegido, guardar vuelve a pedir quién ganó.
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+    );
     expect(
       screen.getByText(i18n.t('app.tournament.entryErrors.winnerRequired')),
     ).toBeInTheDocument();
@@ -317,7 +331,9 @@ describe('PodCard', () => {
       </TournamentContext.Provider>,
     );
     const save = () =>
-      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
+      fireEvent.click(
+        screen.getByRole('button', { name: i18n.t('app.tournament.saveTable', { number: 1 }) }),
+      );
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ana' }));
     expect(
@@ -341,5 +357,66 @@ describe('PodCard', () => {
       ['win', 'combo'],
       ['loss', undefined],
     ]);
+  });
+
+  it('− y + cambian los puntos sin escribir, y las kills no pasan de los rivales', () => {
+    render(
+      <PodCard
+        tournamentId="tournament"
+        roundId="round"
+        pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] }}
+        names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+        readOnly={false}
+        editable
+        onSave={() => undefined}
+      />,
+    );
+    const button = (key: string) =>
+      screen.getByRole('button', { name: i18n.t(`app.tournament.${key}`, { player: 'Ana' }) });
+
+    expect(button('pointsLess')).toBeDisabled();
+    fireEvent.click(button('pointsMore'));
+    fireEvent.click(button('pointsMore'));
+    fireEvent.click(button('pointsLess'));
+    expect(
+      screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })),
+    ).toHaveValue(1);
+    fireEvent.click(button('killsMore'));
+    fireEvent.click(button('killsMore'));
+    expect(button('killsMore')).toBeDisabled();
+  });
+
+  it('pone los puntos de la última mesa al elegir quién ganó, sin pisar lo escrito', () => {
+    render(
+      <PodCard
+        tournamentId="tournament"
+        roundId="round"
+        pod={{ id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] }}
+        names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+        readOnly={false}
+        editable
+        suggestedPoints={{ win: 5, loss: 1 }}
+        onSave={() => undefined}
+      />,
+    );
+    const points = () =>
+      ['Ana', 'Bruno', 'Carla'].map(
+        (player) =>
+          screen.getByLabelText<HTMLInputElement>(i18n.t('app.tournament.pointsFor', { player }))
+            .value,
+      );
+
+    fireEvent.change(
+      screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Carla' })),
+      { target: { value: '2' } },
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Ana' }));
+    expect(points()).toEqual(['5', '1', '2']);
+    expect(screen.getByText(i18n.t('app.tournament.pointsCopied'))).toBeInTheDocument();
+    // Corregir quién ganó mueve los puntos; quitarlo los deja en 0.
+    fireEvent.click(screen.getByRole('radio', { name: 'Bruno' }));
+    expect(points()).toEqual(['1', '5', '2']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Bruno' }));
+    expect(points()).toEqual(['0', '0', '2']);
   });
 });
