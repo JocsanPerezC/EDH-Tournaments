@@ -1,98 +1,105 @@
-/* Un camino de pasos (rondas de un torneo, fechas de un evento). Los colores dicen lo mismo en
-   toda la app: verde lo terminado, amarillo lo de ahora, punteado lo que falta. */
+/* Un camino de pasos (rondas de un torneo, fechas de un evento). Cada paso es una ficha: la que se
+   puede abrir es un botón levantado, la abierta va en azul (como el menú) y la que falta, punteada.
+   El círculo dice cómo va: verde lo terminado, amarillo lo de ahora, punteado lo que falta. */
 .step-path {
+  --step-gap: 0.9rem;
+  --step-dot: 2.1rem;
+  --step-lift: rgba(17, 17, 17, 0.2);
   position: relative;
   display: flex;
   overflow-x: auto;
+  gap: var(--step-gap);
   margin: 0;
-  padding: 0.15rem 0;
+  padding: 0.15rem 0.2rem 0.35rem 0.1rem; /* Deja ver la sombra. */
   list-style: none;
   scrollbar-width: thin;
 }
+html.dark .step-path {
+  --step-lift: rgba(0, 0, 0, 0.55);
+}
 .step-path li {
-  --dot: 1.7rem; /* Del centro del círculo a donde empieza la línea. */
-  --before: var(--border-strong);
-  --after: var(--border-strong);
   position: relative;
+  display: grid;
   max-width: 10rem;
   flex: 1 0 5.4rem;
 }
-.step-path li::before,
-.step-path li::after {
+/* La línea que une cada ficha con la siguiente: verde hasta donde se ha llegado. */
+.step-path li:not(:last-child)::after {
   position: absolute;
-  top: calc(1.7rem - 2px);
-  height: 4px;
+  top: calc(50% - 1.5px);
+  left: 100%;
+  width: var(--step-gap);
+  height: 3px;
+  background: var(--border-strong);
   content: '';
 }
-.step-path li::before {
-  right: calc(50% + var(--dot));
-  left: 0;
-  border-radius: 0 2px 2px 0;
-  background: var(--before);
-}
-.step-path li::after {
-  right: 0;
-  left: calc(50% + var(--dot));
-  border-radius: 2px 0 0 2px;
-  background: var(--after);
-}
-.step-path li:first-child::before,
-.step-path li:last-child::after {
-  content: none;
-}
-.step-path li:not(.is-next) {
-  --before: var(--step-done);
-}
-.step-path li:has(+ li:not(.is-next)) {
-  --after: var(--step-done);
+.step-path li:has(+ li:not(.is-next))::after {
+  background: var(--step-done);
 }
 .step-path li > * {
   display: grid;
   width: 100%;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
-  border: 0;
+  gap: 0.3rem 0.6rem;
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--app-radius-md);
-  padding: 0 0.2rem 0.15rem;
+  padding: 0.5rem 0.35rem 0.4rem;
   background: none;
   color: var(--foreground);
   font: inherit;
   text-align: center;
   text-decoration: none;
 }
-.step-path li > button {
+.step-path li:is(.is-next, .is-off) > div {
+  border-style: dashed;
+}
+.step-path li > :is(a, button) {
+  border-color: var(--foreground);
+  background: var(--paper);
+  box-shadow: 2px 3px 0 var(--step-lift);
   cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background 150ms ease;
+}
+.step-path li > :is(a, button):hover {
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.step-path li > [aria-current='step'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  transform: none;
 }
 .step-path li > :is(a, button):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
+@media (prefers-reduced-motion: reduce) {
+  .step-path li > :is(a, button) {
+    transition: none;
+  }
+}
 .step-path__dot {
   position: relative;
   display: grid;
-  width: 2.6rem;
-  height: 2.6rem;
-  margin: 0.4rem;
+  width: var(--step-dot);
+  height: var(--step-dot);
+  flex: none;
   place-items: center;
-  border: 2.5px solid var(--foreground);
+  border: 2px solid var(--foreground);
   border-radius: 50%;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  transition: box-shadow 150ms ease;
 }
 .step-path__dot > svg {
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.25em;
+  height: 1.25em;
   stroke-width: 3;
-}
-.step-path .is-selected .step-path__dot {
-  width: 3.4rem;
-  height: 3.4rem;
-  margin: 0;
-  font-size: 1.5rem;
-}
-.step-path li > :is(a, button):hover .step-path__dot {
-  box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.18);
 }
 .step-path .is-done .step-path__dot {
   background: var(--step-done);
@@ -141,6 +148,11 @@
   color: #fff;
   stroke-width: 4;
 }
+.step-path__label {
+  display: grid;
+  max-width: 100%;
+  min-width: 0;
+}
 .step-path :is(strong, small) {
   max-width: 100%;
   overflow: hidden;
@@ -148,13 +160,12 @@
   white-space: nowrap;
 }
 .step-path strong {
-  margin-top: 0.2rem;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
-.step-path .is-selected strong {
-  font-weight: 700;
+.step-path [aria-current='step'] strong {
+  color: var(--accent-text);
 }
 .step-path :is(.is-next, .is-off) strong {
   color: var(--ink-soft);
@@ -181,25 +192,49 @@
   font-size: inherit;
   letter-spacing: 0;
 }
+.season .step-path {
+  --step-dot: 2.6rem;
+}
 .round-path {
-  flex: 0 1 26rem;
+  flex: 0 1 27rem;
 }
-@media (min-width: 861px) {
-  /* El primer círculo queda a plomo con el nombre de arriba. */
-  .round-path {
-    margin-left: -1.2rem;
-  }
-}
-/* Con muchas rondas solo la abierta lleva su nombre. */
+/* Con muchas rondas solo la abierta lleva su nombre; las demás que se abren, su número. */
 .round-path.is-many {
+  --step-gap: 0.45rem;
   flex-basis: 34rem;
 }
 .round-path.is-many li:not(.is-selected) {
-  min-width: 2.9rem;
-  flex-basis: 2.9rem;
+  min-width: 2.75rem;
+  flex-basis: 2.75rem;
 }
-.round-path.is-many li:not(.is-selected) :is(strong, small) {
+.round-path.is-many li:not(.is-selected) > * {
+  padding-inline: 0.15rem;
+}
+.round-path.is-many li:not(.is-selected) small,
+.round-path.is-many li:not(.is-selected) > div .step-path__label {
   display: none;
+}
+@media (min-width: 861px) {
+  /* Con espacio, el círculo va al lado del nombre. */
+  .round-path li:not(.is-next) > *,
+  .round-path:not(.is-many) li > * {
+    grid-template-columns: auto minmax(0, auto);
+    align-items: center;
+    justify-content: center;
+    justify-items: start;
+    padding: 0.55rem 0.6rem;
+    text-align: left;
+  }
+  .round-path:not(.is-many) li {
+    min-width: 8rem;
+  }
+  .round-path.is-many li.is-selected {
+    min-width: 8.5rem;
+  }
+  .round-path.is-many li:not(.is-selected) > * {
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+  }
 }
 @media (max-width: 860px) {
   .round-path,
@@ -207,14 +242,12 @@
     flex: none;
   }
 }
-@media (max-width: 760px) {
-  .round-path.is-many li:not(.is-selected) {
-    --dot: 1.3rem;
+@media (max-width: 480px) {
+  .step-path {
+    --step-gap: 0.6rem;
   }
-  .round-path.is-many li:not(.is-selected) .step-path__dot {
-    width: 2.2rem;
-    height: 2.2rem;
-    margin: 0.6rem 0;
-    font-size: 1rem;
+  .round-path.is-many {
+    --step-gap: 0.3rem;
+    --step-dot: 1.9rem;
   }
 }

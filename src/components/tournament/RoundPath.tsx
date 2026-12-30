@@ -8,7 +8,7 @@ import { centerStep } from '@/lib/centerStep';
 
 /**
  * El camino de las rondas: verde lo terminado, amarillo la que va, punteado lo que falta. Las que
- * ya existen se abren al tocarlas, con `onOpen` o con el enlace de `linkTo`.
+ * ya existen se abren al tocarlas, con `onOpen` o con el enlace de `linkTo`: cada una es un botón.
  */
 export function RoundPath({
   rounds,
@@ -26,10 +26,11 @@ export function RoundPath({
   const { t } = useTranslation();
   const track = useRef<HTMLOListElement>(null);
   const total = Math.max(planned, rounds.length);
+  const many = total > 4;
   useEffect(() => centerStep(track.current), [selectedId, total]);
   return (
     <ol
-      className={`step-path round-path${total > 4 ? ' is-many' : ''}`}
+      className={`step-path round-path${many ? ' is-many' : ''}`}
       ref={track}
       aria-label={t('app.public.rounds')}
     >
@@ -38,25 +39,37 @@ export function RoundPath({
         const done = round?.status === 'completada';
         const selected = round !== undefined && round.id === selectedId;
         const state = done ? 'done' : round ? 'now' : 'next';
+        const number = round?.number ?? index + 1;
         const content = (
           <>
             <span className="step-path__dot" aria-hidden>
               {done ? <Check /> : index + 1}
             </span>
-            <strong>{t('app.common.round', { number: round?.number ?? index + 1 })}</strong>
-            <small>
-              {round?.status === 'activa' ? (
-                <RoundTimer round={round} compact />
-              ) : (
-                t(
-                  done
-                    ? 'app.tournament.roundPath.done'
-                    : round
-                      ? 'app.common.draft'
-                      : 'app.tournament.roundPath.upcoming',
-                )
-              )}
-            </small>
+            <span className="step-path__label">
+              <strong>
+                {many && !selected ? (
+                  <>
+                    <span aria-hidden>{number}</span>
+                    <span className="sr-only">{t('app.common.round', { number })}</span>
+                  </>
+                ) : (
+                  t('app.common.round', { number })
+                )}
+              </strong>
+              <small>
+                {round?.status === 'activa' ? (
+                  <RoundTimer round={round} compact />
+                ) : (
+                  t(
+                    done
+                      ? 'app.tournament.roundPath.done'
+                      : round
+                        ? 'app.common.draft'
+                        : 'app.tournament.roundPath.upcoming',
+                  )
+                )}
+              </small>
+            </span>
           </>
         );
         const current = selected ? 'step' : undefined;

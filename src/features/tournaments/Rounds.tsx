@@ -5,9 +5,11 @@ import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { reportState, type TableReport } from '@/domain/tableReport';
 import { useEffect, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useTableReports } from '@/features/tournaments/useTableReports';
 import { supabaseConfigured } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
 import { Notice } from '@/components/feedback/Notice';
@@ -185,7 +187,6 @@ export function Rounds() {
             justChanged={
               roundStatusFeedback !== undefined && roundStatusFeedback === selectedRound?.id
             }
-            onInfo={() => setShowRoundGenerationInfo(true)}
           />
           <div className="round-top__actions">
             {!finished && (openRoundNow || canGenerate || generation !== 'idle') && (
@@ -203,6 +204,17 @@ export function Rounds() {
                 }}
               />
             )}
+            <Button
+              type="button"
+              variant="outline"
+              className="app-button app-button--secondary app-button--icon"
+              aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
+              aria-haspopup="dialog"
+              title={i18n.t('app.tournament.roundGenerationInfo.button')}
+              onClick={() => setShowRoundGenerationInfo(true)}
+            >
+              <Info size={18} aria-hidden />
+            </Button>
             {selectedRound && (
               <RoundMenu
                 round={selectedRound}
@@ -214,7 +226,6 @@ export function Rounds() {
                     ? () => setDeletingLast(true)
                     : undefined
                 }
-                onInfo={() => setShowRoundGenerationInfo(true)}
               />
             )}
           </div>

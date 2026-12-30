@@ -1,5 +1,4 @@
-import { Check, Info, Smartphone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Check, Smartphone } from 'lucide-react';
 import type { Round } from '@/domain/types';
 import i18n from '@/i18n';
 
@@ -10,7 +9,6 @@ export function RoundNote({
   reportCount,
   last,
   justChanged,
-  onInfo,
 }: {
   round?: Round;
   /** Mesas sin resultado. */
@@ -21,8 +19,6 @@ export function RoundNote({
   last: boolean;
   /** Acaba de cambiar de estado: muestra la confirmación. */
   justChanged: boolean;
-  /** Cómo se generan las rondas; con rondas está en el menú. */
-  onInfo: () => void;
 }) {
   const saved = round?.status === 'activa' && !pendingCount;
   const status = !round
@@ -54,20 +50,6 @@ export function RoundNote({
           </span>
         )}
       </p>
-      {!round && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="app-help"
-          aria-label={i18n.t('app.tournament.roundGenerationInfo.button')}
-          aria-haspopup="dialog"
-          title={i18n.t('app.tournament.roundGenerationInfo.button')}
-          onClick={onInfo}
-        >
-          <Info aria-hidden />
-        </Button>
-      )}
     </div>
   );
 }

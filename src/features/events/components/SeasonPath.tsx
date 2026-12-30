@@ -99,10 +99,12 @@ export function SeasonPath({
                 {format(date)}.{' '}
                 {winners?.length ? t('app.events.winner', { name: caption }) : caption}
               </span>
-              <strong aria-hidden="true">
-                {caption || (number && t('app.events.dateShort', { number }))}
-              </strong>
-              <small aria-hidden="true">{short.format(new Date(date))}</small>
+              <span className="step-path__label">
+                <strong aria-hidden="true">
+                  {caption || (number && t('app.events.dateShort', { number }))}
+                </strong>
+                <small aria-hidden="true">{short.format(new Date(date))}</small>
+              </span>
             </>
           );
           return (

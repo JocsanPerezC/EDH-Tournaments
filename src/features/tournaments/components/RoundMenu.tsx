@@ -1,7 +1,6 @@
 import {
   ExternalLink,
   GalleryHorizontalEnd,
-  Info,
   List,
   Projector,
   RotateCcw,
@@ -20,7 +19,6 @@ export function RoundMenu({
   canReopen,
   onReopen,
   onDelete,
-  onInfo,
 }: {
   round: Tournament['rounds'][number];
   publicSlug: string;
@@ -28,8 +26,6 @@ export function RoundMenu({
   onReopen: () => void;
   /** Solo la última ronda de un torneo activo se puede eliminar. */
   onDelete?: () => void;
-  /** Cómo se generan las rondas. */
-  onInfo: () => void;
 }) {
   const cards = useTableCards();
   return (
@@ -51,11 +47,6 @@ export function RoundMenu({
           label: i18n.t(cards ? 'app.tournament.viewAsList' : 'app.tournament.viewAsCards'),
           icon: cards ? List : GalleryHorizontalEnd,
           onSelect: () => setTableCardsSetting(!cards),
-        },
-        {
-          label: i18n.t('app.tournament.roundGenerationInfo.button'),
-          icon: Info,
-          onSelect: onInfo,
         },
         ...(canReopen
           ? [
