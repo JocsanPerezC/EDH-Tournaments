@@ -10,7 +10,7 @@ export function SettingsSection({ title, children }: { title: string; children: 
     <div>
       <BackLink to="/configuracion" label={t('app.settings.title')} />
       <PageLine title={<h1>{title}</h1>} />
-      <section className="mx-auto max-w-2xl app-panel settings-section">{children}</section>
+      <section className="max-w-2xl app-panel settings-section">{children}</section>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BackLink } from '@/components/layout/BackLink';
+import { PageLine } from '@/components/layout/PageLine';
 import { useAuth } from '@/state/AuthContext';
 import { isSharedPath, safeReturnPath, savedReturnPath } from '@/lib/account/returnPath';
 import { LoaderCircle } from 'lucide-react';
@@ -186,6 +187,18 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
     }
   }
 
+  const description = reset
+    ? 'app.auth.resetPasswordDescription'
+    : !configured
+      ? 'app.auth.localMode'
+      : recovery
+        ? undefined
+        : register
+          ? 'app.auth.registerDescription'
+          : isSharedPath(returnPath)
+            ? 'app.auth.sharedDescription'
+            : 'app.auth.loginDescription';
+
   if (passwordUpdated) return <PasswordUpdated />;
   if (recoveryOpened) return <RecoveryOpened />;
   if (reset && configured && !loading && !user) return <InvalidResetLink />;
@@ -202,10 +215,13 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
           }
         >
           {recovery || reset ? (
-            <BackLink
-              to={`/login?next=${encodeURIComponent(returnPath)}`}
-              label={i18n.t('app.auth.signIn')}
-            />
+            <>
+              <BackLink
+                to={`/login?next=${encodeURIComponent(returnPath)}`}
+                label={i18n.t('app.auth.signIn')}
+              />
+              <PageLine title={<h1>{title}</h1>} />
+            </>
           ) : (
             <BackLink to="/" label={i18n.t('app.shell.home')} />
           )}
@@ -214,24 +230,14 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
               key={screen}
               className={`${panel}${!recovery && !reset ? ' auth-welcome__form' : ''}${register ? ' auth-welcome__form--register' : ''}`}
             >
-              <h1 className="text-2xl font-black">{title}</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {reset
-                  ? i18n.t('app.auth.resetPasswordDescription')
-                  : configured
-                    ? recovery
-                      ? ''
-                      : i18n.t(
-                          register
-                            ? 'app.auth.registerDescription'
-                            : isSharedPath(returnPath)
-                              ? 'app.auth.sharedDescription'
-                              : 'app.auth.loginDescription',
-                        )
-                    : i18n.t('app.auth.localMode')}
-              </p>
+              {!recovery && !reset && <h1 className="text-2xl font-black">{title}</h1>}
+              {description && (
+                <p className="mt-2 text-sm text-muted-foreground first:mt-0">
+                  {i18n.t(description)}
+                </p>
+              )}
               {(notice || errors.form) && (
-                <div className="mt-4" role="alert">
+                <div className="mt-4 first:mt-0" role="alert">
                   <Notice error={!notice}>{notice || i18n.t(errors.form!)}</Notice>
                 </div>
               )}
@@ -257,7 +263,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
               )}
               <form
                 ref={formRef}
-                className={register ? 'auth-welcome__register-fields' : 'mt-5 space-y-4'}
+                className={register ? 'auth-welcome__register-fields' : 'mt-5 space-y-4 first:mt-0'}
                 noValidate
                 onSubmit={submit}
                 onBlur={(event) => recheck(event.target, true)}
