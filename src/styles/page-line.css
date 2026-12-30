@@ -154,6 +154,16 @@
   .round-top__actions .rounds-deck__action {
     flex: 1;
   }
+  /* Sin botón principal, el «⋯» no se queda solo en otra línea: va a la derecha del texto. */
+  .round-top__side:has(.app-action-menu):not(:has(.rounds-deck__action)) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .round-top__side:has(.app-action-menu):not(:has(.rounds-deck__action)) .round-status p {
+    justify-content: flex-start;
+    text-align: left;
+  }
 }
 @media (max-width: 760px) {
   .page-line {
