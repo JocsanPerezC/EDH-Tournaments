@@ -56,8 +56,7 @@ export const openTournament = {
     roundStarted: 'Ronda iniciada. El cronómetro está en marcha.',
     endRound: 'Terminar ronda',
     endRoundNumber: 'Terminar ronda {{number}}',
-    dragHelp:
-      'Toca un jugador para cambiarlo de mesa, o arrástralo. Cada mesa debe quedar con 3 a 5 jugadores.',
+    dragHelp: 'Toca un jugador para cambiarlo de mesa, o arrástralo. De 3 a 5 por mesa.',
     dropHere: 'Suelta aquí',
     noRounds: 'No hay rondas todavía. Agrega al menos tres jugadores activos y genera la primera.',
     addPlayers: 'Agregar jugadores',

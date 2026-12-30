@@ -97,6 +97,7 @@
 /* Lo de la ronda abierta: el camino a la izquierda, qué falta y la acción a la derecha. */
 .round-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem 2.5rem;
@@ -110,7 +111,7 @@
 }
 .round-top__side {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 21rem; /* Si no cabe al lado del camino, baja entera. */
   justify-content: flex-end;
   gap: 0.75rem 1.1rem;
 }
@@ -156,9 +157,11 @@
 @media (max-width: 860px) {
   .round-top {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
   }
   .round-top__side {
+    flex: none;
     flex-direction: column;
     align-items: stretch;
   }

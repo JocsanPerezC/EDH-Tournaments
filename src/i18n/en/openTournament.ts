@@ -45,8 +45,7 @@ export const openTournament = {
     roundStarted: 'Round started. The timer is running.',
     endRound: 'End round',
     endRoundNumber: 'End round {{number}}',
-    dragHelp:
-      'Tap a player to move them to another table, or drag them. Each table must have 3 to 5 players.',
+    dragHelp: 'Tap a player to move them to another table, or drag them. 3 to 5 per table.',
     dropHere: 'Drop here',
     noRounds:
       'There are no rounds yet. Add at least three active players and generate the first one.',
