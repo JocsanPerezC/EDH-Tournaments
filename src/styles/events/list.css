@@ -1,7 +1,6 @@
 .events-page,
 .events-section,
 .events-summary,
-.events-when,
 .events-cards,
 .events-card,
 .events-empty {
@@ -70,17 +69,8 @@
 .events-card strong {
   color: var(--accent-text);
 }
-.events-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr);
-  gap: 1.25rem;
-}
-.events-page .events-banner h1 {
-  font-size: var(--app-title-display);
-}
 .events-state,
-.events-note,
-.events-when {
+.events-note {
   background: var(--accent-soft);
   color: var(--accent-text);
   border-radius: var(--app-radius-md);
@@ -135,25 +125,6 @@
   padding: 0.8rem 1rem;
   font-size: var(--app-text-md);
 }
-.events-when {
-  padding: 1.1rem;
-  gap: 0.5rem;
-  color: var(--foreground);
-}
-.events-when svg {
-  color: var(--accent-text);
-}
-.events-when h2 {
-  font-size: var(--app-title-md);
-}
-.events-when > strong {
-  font-size: var(--app-title-lg);
-  line-height: 1.2;
-}
-.events-when .events-state {
-  justify-self: start;
-  background: var(--paper);
-}
 .events-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -179,9 +150,6 @@
 }
 .events-fact strong {
   font-size: var(--app-title-sm);
-}
-.events-when p {
-  margin-top: 0.4rem;
 }
 .events-link {
   color: var(--accent-text);
@@ -222,9 +190,6 @@
   min-width: 0;
 }
 @media (max-width: 740px) {
-  .events-banner {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .events-page .app-panel:not(:has(> .event-cover)) {
     padding: 1rem;
   }

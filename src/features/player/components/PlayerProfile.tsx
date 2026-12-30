@@ -6,6 +6,7 @@ import type { PublicProfile } from '@/data/publicProfileRepository';
 import { DeckCard } from '@/components/decks/DeckCard';
 import { useDeckFilters } from '@/components/decks/useDeckFilters';
 import { useMemberSince } from '@/components/player/useMemberSince';
+import { PageLine } from '@/components/layout/PageLine';
 import { Avatar } from '@/components/ui/Avatar';
 import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
 import { TabList } from '@/components/ui/TabList';
@@ -22,25 +23,26 @@ export function PlayerMasthead({
   nickname,
   avatarUrl,
   memberSince,
+  note,
   children,
 }: {
   nickname: string;
   avatarUrl?: string;
   memberSince?: string;
+  /** Una línea más bajo el apodo. */
+  note?: ReactNode;
   children?: ReactNode;
 }) {
   const since = useMemberSince();
   return (
-    <header className="public-scoreboard__masthead public-profile__masthead">
-      <div className="public-profile__identity">
-        <Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />
-        <div>
-          <h1>{nickname}</h1>
-          {memberSince && <span>{since(memberSince)}</span>}
-        </div>
-        {children}
-      </div>
-    </header>
+    <PageLine
+      image={<Avatar name={nickname} src={avatarUrl} className="public-profile__avatar" />}
+      title={<h1>{nickname}</h1>}
+      side={children}
+    >
+      {memberSince && <span>{since(memberSince)}</span>}
+      {note && <p className="profile-seen">{note}</p>}
+    </PageLine>
   );
 }
 
@@ -66,13 +68,15 @@ export function PlayerTabs({
   ];
   return (
     <>
-      <TabList<View>
-        id={id}
-        label={t('app.friends.player.tabs', { name: nickname })}
-        value={view}
-        onChange={(key) => setParams({ view: key }, { replace: true })}
-        tabs={tabs.filter(({ key }) => panels[key])}
-      />
+      <div className="page-zone page-zone--tabs">
+        <TabList<View>
+          id={id}
+          label={t('app.friends.player.tabs', { name: nickname })}
+          value={view}
+          onChange={(key) => setParams({ view: key }, { replace: true })}
+          tabs={tabs.filter(({ key }) => panels[key])}
+        />
+      </div>
       <div id={id} role="tabpanel" aria-labelledby={`${id}-${view}`} className="player-panel">
         {panels[view]}
       </div>

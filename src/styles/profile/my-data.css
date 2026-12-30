@@ -5,16 +5,11 @@
   margin: 0 auto;
   padding: 1.25rem;
 }
-.my-data__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-.my-data__toolbar .back-link {
-  margin-bottom: 0;
+/* En pantalla el título va en la franja; impreso, en el documento. */
+@media screen {
+  .my-data > .my-data__document > header h1 {
+    display: none;
+  }
 }
 .my-data__document {
   border: 2px solid var(--foreground);
@@ -131,7 +126,7 @@
     min-height: 0;
     padding: 0;
   }
-  .my-data__toolbar,
+  .my-data > :is(.back-link, .page-line),
   .toast-viewport {
     display: none !important;
   }

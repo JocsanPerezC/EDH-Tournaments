@@ -102,9 +102,6 @@
 }
 
 /* Cada página de Configuración. */
-.settings-section__body {
-  margin-top: 1.5rem;
-}
 .settings-section__note {
   margin: 0.5rem 0 0;
   color: var(--muted-foreground);

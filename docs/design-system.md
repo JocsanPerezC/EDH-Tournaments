@@ -85,9 +85,10 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 
 ### La franja de arriba y los caminos
 
-- Dentro de un torneo, un evento, la prueba o la vista pública, arriba va una **franja** de lado a lado, pegada al borde y sin tarjeta (`src/styles/page-line.css`): primero volver, después la línea del nombre (`PageLine`; en eventos, `EventLine`), igual en todas las secciones, y debajo, si hace falta, la zona propia de la sección (`.page-zone`). Una línea fina separa las zonas y una oscura cierra la franja.
+- Dentro de un torneo, un evento, la prueba o la vista pública, arriba va una **franja** de lado a lado, pegada al borde y sin tarjeta (`src/styles/page-line.css`): la línea de volver y el nombre (`PageLine`; en eventos, `EventLine`), igual en todas las secciones, y debajo, si hace falta, la zona propia de la sección (`.page-zone`). Una línea fina separa las zonas y una oscura cierra la franja. También la llevan las demás páginas de la app con volver: una sede, un jugador, cada página de Configuración y Mis datos.
+- Volver, el título y los botones van en una sola línea: la flecha antes del nombre, sin otro icono, y a la derecha los botones de la página (`side` de `PageLine`), redondos y dos como máximo en celular; uno con texto (`<span>`) ahí queda solo con su icono. Los demás datos van al lado del nombre y, en celular, debajo.
 - La franja se pinta con `border-image` hacia los lados: no uses `100vw`, que crea deslizamiento horizontal. Lo que vaya antes de la línea y tenga fondo necesita `position: relative` y `z-index: 1`.
-- Lo que avanza por pasos es un **camino** (`src/styles/step-path.css`): `RoundPath` para las rondas y `SeasonPath` para las fechas de un evento. Los colores significan lo mismo en toda la app: verde con ✓, terminado (en un evento, con la foto de quien ganó); amarillo, lo de ahora; punteado, lo que falta; gris con ✕, lo que no se jugó. Con más de cuatro rondas solo la abierta lleva su nombre.
+- Lo que avanza por pasos es un **camino** (`src/styles/step-path.css`): `RoundPath` para las rondas y `SeasonPath` para las fechas de un evento. Los colores significan lo mismo en toda la app: verde con ✓, terminado (en un evento, con la foto de quien ganó); amarillo, lo de ahora; punteado, lo que falta; gris con ✕, lo que no se jugó. Con más de cuatro rondas solo la abierta lleva su nombre. Cada paso es una ficha: la que se puede abrir es un botón blanco con sombra, la abierta va en azul como lo elegido en el menú, y la que falta, punteada y sin sombra. «ⓘ» (cómo se generan las rondas) va siempre junto a «⋯».
 
 ### Cartas
 
@@ -122,7 +123,8 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - La portada enseña la app con sus propias piezas: «Reparte la mesa» y «¿Cuántos vienen hoy?» usan `TableSeats`, y «Una mesa, dos lados», `StatCard`. Si cambia la mesa o la carta, revisa también la portada. Los comandantes de ejemplo están en `src/lib/decks/sampleCommanders.ts` y su arte se carga al acercarse. Una pregunta o un punto nuevo se agrega también en `scripts/paginas-publicas.ts`, que escribe el texto para buscadores.
 - La página de un evento abre con la franja (nombre y camino de fechas, `SeasonPath`), la portada (`EventHero`: el cartel, o una generada con el formato) y una tarjeta con lo que importa ahora (`EventMoment`: jornada abierta, próxima fecha, pausa o ganador). Las acciones que no compiten con la principal van en `ActionMenu` («⋯»). En filas, tarjetas y tablas (sedes, jugadores, administración) ese botón lleva `app-button--quiet`; el menú se dibuja en un portal, así no lo recorta el scroll de la lista, y en `.admin-table` la columna de acciones (`.is-end`) queda fija a la derecha.
 - Volver es siempre `BackLink` (`src/components/layout/BackLink.tsx`), en celular y en computadora:
-  - Va arriba a la izquierda de la página, antes del título y fuera de tarjetas y portadas; nunca en el sidebar ni como botón grande.
+  - Va arriba a la izquierda de la página, antes del título (en su misma línea si hay franja) y fuera de tarjetas y portadas; nunca en el sidebar ni como botón grande.
+  - La flecha va en un círculo con borde. Justo antes de una `PageLine` es solo el círculo, en la línea del título; en Iniciar sesión y Acerca de, que no llevan franja, sale también el nombre del lugar.
   - Lleva solo el nombre del lugar («Mis torneos»); «Volver a…» queda en su nombre accesible.
   - Lleva a un lugar fijo, no a la página anterior del navegador.
   - Una página que se abrió en otra pestaña lleva en su lugar `CloseTabButton` («Cerrar pestaña»). El contador ocupa toda la pantalla y tiene volver dentro de su menú.
@@ -148,7 +150,7 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - En pantallas pequeñas, apila controles sin ocultar acciones esenciales ni forzar desplazamiento horizontal innecesario.
 - Conserva foco visible, navegación por teclado, objetivos táctiles cómodos, etiquetas accesibles y contraste suficiente.
 - Los iconos decorativos son `aria-hidden`; los iconos interactivos requieren nombre accesible.
-- Compartir (`ShareButton`) va solo con su icono y nombre accesible, sin texto. Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Las pantallas que cargan al entrar (Explorar, Mis eventos, una sede) solo lo muestran si la carga falló. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
+- Compartir (`ShareButton`) va solo con su icono y nombre accesible, sin texto, y en verde; junto a otra acción verde («Seguir») o en una fila va sin relleno. Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Las pantallas que cargan al entrar (Explorar, Mis eventos, una sede) solo lo muestran si la carga falló. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
 
 ## Contenido e idiomas
 

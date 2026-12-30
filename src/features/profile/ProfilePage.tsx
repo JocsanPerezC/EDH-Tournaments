@@ -92,7 +92,19 @@ export function OwnProfileView({
   const { t } = useTranslation();
   return (
     <div className="player-statistics public-profile player-profile">
-      <PlayerMasthead nickname={nickname} avatarUrl={avatarUrl} memberSince={memberSince}>
+      <PlayerMasthead
+        nickname={nickname}
+        avatarUrl={avatarUrl}
+        memberSince={memberSince}
+        note={
+          visibility && (
+            <>
+              {t(`app.friends.player.seenBy.${visibility}`)}{' '}
+              <Link to="/configuracion/privacidad">{t('app.friends.player.change')}</Link>
+            </>
+          )
+        }
+      >
         <div className="profile-actions">
           <Button
             asChild
@@ -110,19 +122,12 @@ export function OwnProfileView({
           {/* Con «Solo yo», el enlace no le mostraría nada a nadie. */}
           {visibility && visibility !== 'private' && (
             <ShareButton
-              className="app-button app-button--primary"
               title={nickname}
               url={publicAppUrl(`/u/${encodeURIComponent(nickname)}`)}
             />
           )}
         </div>
       </PlayerMasthead>
-      {visibility && (
-        <p className="profile-seen">
-          {t(`app.friends.player.seenBy.${visibility}`)}{' '}
-          <Link to="/configuracion/privacidad">{t('app.friends.player.change')}</Link>
-        </p>
-      )}
       <PlayerTabs nickname={nickname} statistics={statistics} history={history} decks={decks} />
     </div>
   );

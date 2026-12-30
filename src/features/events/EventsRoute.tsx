@@ -29,6 +29,7 @@ import {
 import type { EventDetail, EventDraft, EventSeries } from '@/domain/events';
 import { EventExplorer } from '@/features/events/components/EventExplorer';
 import type { ImageChange } from '@/components/ui/ImageField';
+import { EventLine } from '@/features/events/components/EventLine';
 import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { EventCards } from '@/features/events/components/EventCards';
@@ -225,22 +226,25 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
       showHeader={!preview}
     >
       {creating || editing ? (
-        <div className="events-page events-page--form">
-          <h1>{t(creating ? 'app.eventFields.create' : 'app.events.edit')}</h1>
-          {!creating && <p>{t('app.events.editHelp')}</p>}
-          <VenueDirectory>
-            {({ venues, canPublish, update }) => (
-              <EventForm
-                initial={detail}
-                canPublish={canPublish}
-                venues={venues}
-                onVenueAdded={update}
-                onCancel={() => navigate(creating ? '/eventos' : settings)}
-                busy={busy}
-                onSave={(draft, image) => change(draft, undefined, image)}
-              />
-            )}
-          </VenueDirectory>
+        <div className="events-page">
+          {editing && <EventLine event={detail} section={t('app.events.edit')} />}
+          <div className="events-page events-page--form">
+            {creating && <h1>{t('app.eventFields.create')}</h1>}
+            {!creating && <p>{t('app.events.editHelp')}</p>}
+            <VenueDirectory>
+              {({ venues, canPublish, update }) => (
+                <EventForm
+                  initial={detail}
+                  canPublish={canPublish}
+                  venues={venues}
+                  onVenueAdded={update}
+                  onCancel={() => navigate(creating ? '/eventos' : settings)}
+                  busy={busy}
+                  onSave={(draft, image) => change(draft, undefined, image)}
+                />
+              )}
+            </VenueDirectory>
+          </div>
         </div>
       ) : (
         <div className="events-page">

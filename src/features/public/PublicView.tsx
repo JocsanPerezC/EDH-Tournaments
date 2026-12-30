@@ -39,7 +39,6 @@ import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { TabList } from '@/components/ui/TabList';
 import { ShareButton } from '@/components/ui/ShareButton';
-import { primary } from '@/components/ui/classes';
 import { canCloseTab } from '@/lib/appTab';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
@@ -175,40 +174,11 @@ export function PublicView() {
   return (
     <main className="public-scoreboard">
       <div className="public-scoreboard__wrap">
-        {/* Navegación de la página, fuera de la tarjeta del torneo. */}
-        <div className="public-scoreboard__toolbar">
-          {canCloseTab() && !location.state ? (
-            <CloseTabButton />
-          ) : (
-            <BackLink to={back.to} label={i18n.t(back.label)} />
-          )}
-          <div className="public-scoreboard__refresh">
-            {loadedAt && (
-              <span aria-live="polite">
-                {i18n.t('app.public.updatedAt', {
-                  time: loadedAt.toLocaleTimeString(i18n.language, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  }),
-                })}
-              </span>
-            )}
-            <RefreshButton refreshing={refreshing} onClick={() => void refresh()} />
-            {/* Para el televisor de la tienda: en un celular no hace falta. */}
-            <Link
-              to={`/t/${tournament.publicSlug}?view=screen`}
-              className="app-button app-button--secondary is-wide-only"
-            >
-              <Projector size={16} aria-hidden />
-              {i18n.t('app.public.screen')}
-            </Link>
-            {tournament.isPublic ? (
-              <ShareStandings tournament={tournament} rows={rows} link={link} />
-            ) : (
-              !tournament.eventId && <ShareButton {...link} className={primary} />
-            )}
-          </div>
-        </div>
+        {canCloseTab() && !location.state ? (
+          <CloseTabButton />
+        ) : (
+          <BackLink to={back.to} label={i18n.t(back.label)} />
+        )}
         <PageLine
           className="public-line"
           image={
@@ -222,11 +192,39 @@ export function PublicView() {
             )
           }
           title={<h1>{tournament.name}</h1>}
+          side={
+            <>
+              <RefreshButton refreshing={refreshing} onClick={() => void refresh()} />
+              {/* Para el televisor de la tienda: en un celular no hace falta. */}
+              <Link
+                to={`/t/${tournament.publicSlug}?view=screen`}
+                className="app-button app-button--secondary is-wide-only"
+              >
+                <Projector size={16} aria-hidden />
+                {i18n.t('app.public.screen')}
+              </Link>
+              {tournament.isPublic ? (
+                <ShareStandings tournament={tournament} rows={rows} link={link} />
+              ) : (
+                !tournament.eventId && <ShareButton {...link} />
+              )}
+            </>
+          }
         >
           <EditionNumber number={tournament.eventNumber} name={tournament.name} />
           <span>
             {tournament.format} · <strong>{status}</strong>
           </span>
+          {loadedAt && (
+            <span className="page-line__time" aria-live="polite">
+              {i18n.t('app.public.updatedAt', {
+                time: loadedAt.toLocaleTimeString(i18n.language, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }),
+              })}
+            </span>
+          )}
           <TournamentRuleTags tournament={tournament} />
           {(tournament.eventId || tournament.venueId || tournamentCompanion(tournament)) && (
             <div className="public-line__links">

@@ -8,7 +8,7 @@ export function ShareButton({
   url,
   title,
   label,
-  className = 'app-button app-button--secondary',
+  className = 'app-button app-button--primary',
 }: {
   url: string;
   title: string;

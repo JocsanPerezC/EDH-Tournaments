@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { KeyRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { DeleteAccountModal } from '@/features/profile/components/DeleteAccountModal';
@@ -20,7 +19,7 @@ export function AccessPage() {
   const isGoogleOnly = providers.includes('google') && !providers.includes('email');
 
   return (
-    <SettingsSection icon={KeyRound} title={t('app.settings.access.title')}>
+    <SettingsSection title={t('app.settings.access.title')}>
       <div className="space-y-4">
         <label className="block text-sm font-semibold">
           {t('app.common.email')}

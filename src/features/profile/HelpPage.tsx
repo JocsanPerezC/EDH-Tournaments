@@ -1,4 +1,4 @@
-import { ChevronRight, CircleHelp } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SettingsSection } from '@/features/profile/components/SettingsSection';
@@ -16,7 +16,7 @@ const links = [
 export function HelpPage() {
   const { t } = useTranslation();
   return (
-    <SettingsSection icon={CircleHelp} title={t('app.settings.help.title')}>
+    <SettingsSection title={t('app.settings.help.title')}>
       <ul className="app-settings__links">
         {links.map(({ key, ...link }) => (
           <li key={key}>

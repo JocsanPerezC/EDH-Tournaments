@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  GalleryHorizontalEnd,
-  Moon,
-  SlidersHorizontal,
-  Sparkles,
-  type LucideIcon,
-} from 'lucide-react';
+import { GalleryHorizontalEnd, Moon, Sparkles, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { BackgroundField } from '@/features/profile/components/BackgroundField';
@@ -18,7 +12,7 @@ import { darkModeSetting, setDarkModeSetting } from '@/lib/appearance/theme';
 export function PreferencesPage() {
   const { t } = useTranslation();
   return (
-    <SettingsSection icon={SlidersHorizontal} title={t('app.settings.preferences.title')}>
+    <SettingsSection title={t('app.settings.preferences.title')}>
       <div className="settings-language">
         <h2>{t('app.settings.language.title')}</h2>
         <LanguageSelector align="start" buttonClassName="min-h-11 px-4 text-sm" />

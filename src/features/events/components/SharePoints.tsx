@@ -38,7 +38,6 @@ export function SharePoints({ event, results, link }: Props) {
       help={t('app.events.shareImageHelp')}
       alt={t('app.events.shareImageAlt', { name })}
       fileName={name}
-      className="app-button app-button--secondary"
       link={
         link && {
           ...link,

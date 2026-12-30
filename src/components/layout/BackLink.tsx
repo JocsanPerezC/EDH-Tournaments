@@ -9,15 +9,16 @@ export type BackTarget = {
 };
 
 /**
- * Volver, igual en toda la app: arriba a la izquierda, antes del título, y a un lugar fijo (no a la
- * página anterior). En una pestaña que abrió la app va `CloseTabButton`.
+ * Volver, igual en toda la app: arriba a la izquierda y a un lugar fijo (no a la página anterior).
+ * Justo antes de una `PageLine` es solo la flecha, en la misma línea del nombre. En una pestaña que abrió la app va `CloseTabButton`.
  */
 export function BackLink({ to, label }: BackTarget) {
   const { t } = useTranslation();
+  const name = t('app.common.backTo', { place: label });
   return (
-    <Link to={to} className="back-link" aria-label={t('app.common.backTo', { place: label })}>
+    <Link to={to} className="back-link" aria-label={name} title={name}>
       <ArrowLeft size={16} aria-hidden />
-      {label}
+      <span>{label}</span>
     </Link>
   );
 }
@@ -25,9 +26,14 @@ export function BackLink({ to, label }: BackTarget) {
 export function CloseTabButton() {
   const { t } = useTranslation();
   return (
-    <button type="button" className="back-link" onClick={() => window.close()}>
+    <button
+      type="button"
+      className="back-link"
+      title={t('app.public.closeTab')}
+      onClick={() => window.close()}
+    >
       <X size={16} aria-hidden />
-      {t('app.public.closeTab')}
+      <span>{t('app.public.closeTab')}</span>
     </button>
   );
 }

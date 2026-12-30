@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Printer } from 'lucide-react';
 import { BackLink } from '@/components/layout/BackLink';
+import { PageLine } from '@/components/layout/PageLine';
 import { loadMyData, type MyData } from '@/data/accountExportRepository';
 import { useAuth } from '@/state/AuthContext';
 import { ColorPips } from '@/components/decks/ColorPips';
@@ -36,18 +37,21 @@ export function MyDataPage() {
   if (configured && !loading && !user) return <Navigate to="/login" replace />;
   return (
     <main className="my-data">
-      <div className="my-data__toolbar">
-        <BackLink to="/configuracion" label={t('app.settings.title')} />
-        <Button
-          type="button"
-          className="app-button app-button--primary"
-          disabled={!data}
-          onClick={() => window.print()}
-        >
-          <Printer size={16} aria-hidden />
-          {t('app.myData.print')}
-        </Button>
-      </div>
+      <BackLink to="/configuracion" label={t('app.settings.title')} />
+      <PageLine
+        title={<h1>{t('app.settings.data.title')}</h1>}
+        side={
+          <Button
+            type="button"
+            className="app-button app-button--primary"
+            disabled={!data}
+            onClick={() => window.print()}
+          >
+            <Printer size={16} aria-hidden />
+            <span>{t('app.myData.print')}</span>
+          </Button>
+        }
+      />
       {failed || !configured ? (
         <p role="alert" className="app-inline-error">
           {t('app.myData.failed')}

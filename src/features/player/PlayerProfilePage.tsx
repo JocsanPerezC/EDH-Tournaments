@@ -67,7 +67,7 @@ export function PlayerProfileView({
           />
         ) : (
           relation !== 'self' && (
-            <div className="profile-actions">
+            <div className="profile-actions friend-actions">
               <FriendActions nickname={nickname} relation={relation} onChange={onChange} />
             </div>
           )

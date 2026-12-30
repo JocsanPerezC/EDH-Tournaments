@@ -220,12 +220,6 @@
   }
 }
 @media (max-width: 640px) {
-  .event-preview {
-    width: 2.75rem;
-    flex: none;
-    padding: 0;
-  }
-  .event-preview span,
   .event-date__long,
   .event-date__actions svg {
     display: none;

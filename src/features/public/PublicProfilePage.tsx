@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Link2 } from 'lucide-react';
 import { BackLink } from '@/components/layout/BackLink';
+import { PageLine } from '@/components/layout/PageLine';
 import { loadPublicProfile, type PublicProfile } from '@/data/publicProfileRepository';
 import { profileStatistics } from '@/domain/publicProfile';
 import { TournamentHistory } from '@/features/player/components/PlayerHistory';
@@ -85,18 +86,16 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   return (
     <div className="player-statistics public-profile">
       <BackLink to={user ? '/dashboard' : '/'} label={t('app.shell.home')} />
-      <header className="public-scoreboard__masthead public-profile__masthead">
-        <p>{t('app.publicProfile.eyebrow')}</p>
-        <div className="public-profile__identity">
+      <PageLine
+        image={
           <Avatar
             name={profile.nickname}
             src={profile.avatarUrl}
             className="public-profile__avatar"
           />
-          <div>
-            <h1>{profile.nickname}</h1>
-            <span>{t('app.publicProfile.since', { date: since })}</span>
-          </div>
+        }
+        title={<h1>{profile.nickname}</h1>}
+        side={
           <Button
             type="button"
             variant="outline"
@@ -104,10 +103,13 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
             onClick={() => void copyLink()}
           >
             <Link2 size={16} aria-hidden />
-            {t('app.publicProfile.copyLink')}
+            <span>{t('app.publicProfile.copyLink')}</span>
           </Button>
-        </div>
-      </header>
+        }
+      >
+        <span>{t('app.publicProfile.eyebrow')}</span>
+        <span>{t('app.publicProfile.since', { date: since })}</span>
+      </PageLine>
 
       <StatisticsLedger
         voice="public"

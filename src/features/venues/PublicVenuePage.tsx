@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Store, Trophy } from 'lucide-react';
+import { CalendarDays, Trophy } from 'lucide-react';
+import { PageLine } from '@/components/layout/PageLine';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { Button } from '@/components/ui/button';
@@ -62,36 +63,42 @@ export function PublicVenuePage({
 
   return (
     <article className="events-page venue-profile">
-      <header className="app-panel events-banner">
-        {venue.imageUrl && (
-          <a
-            className="venue-profile__photo"
-            href={venue.imageUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <img src={venue.imageUrl} alt={t('app.venues.imageAlt', { name: venue.name })} />
-          </a>
-        )}
-        <div className="events-summary">
-          <div className="events-actions">
-            <Store aria-hidden size={22} />
-            <h1>{venue.name}</h1>
-          </div>
-          <p>{address}</p>
-          {(follows || supabaseConfigured) && (
-            <div className="events-actions">
+      <PageLine
+        className="public-line"
+        image={
+          venue.imageUrl && (
+            <a
+              className="public-line__image"
+              href={venue.imageUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <img src={venue.imageUrl} alt={t('app.venues.imageAlt', { name: venue.name })} />
+            </a>
+          )
+        }
+        title={<h1>{venue.name}</h1>}
+        side={
+          (follows || supabaseConfigured) && (
+            <>
               {follows && <FollowVenueButton venue={venue} follows={follows} primary />}
               {supabaseConfigured && (
-                <ShareButton title={venue.name} url={publicAppUrl('/s/' + venue.id)} />
+                <ShareButton
+                  // Junto a «Seguir», que es lo principal, va sin relleno.
+                  className={'app-button app-button--' + (follows ? 'secondary' : 'primary')}
+                  title={venue.name}
+                  url={publicAppUrl('/s/' + venue.id)}
+                />
               )}
-            </div>
-          )}
-        </div>
-        <div className="events-when">
+            </>
+          )
+        }
+      >
+        <span>{address}</span>
+        <div className="public-line__links">
           <VenueLinks place={venue} description={venue.name + ', ' + directions} />
         </div>
-      </header>
+      </PageLine>
       {active.length > 0 && (
         <section className="app-panel events-section">
           <h2 className="events-actions">

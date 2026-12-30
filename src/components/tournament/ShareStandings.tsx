@@ -20,8 +20,7 @@ export function ShareStandings({
 }) {
   const { t } = useTranslation();
   const image = useStandingsImage(tournament, rows);
-  if (!image)
-    return link ? <ShareButton {...link} className="app-button app-button--primary" /> : null;
+  if (!image) return link ? <ShareButton {...link} /> : null;
   return (
     <ShareImage
       {...image}

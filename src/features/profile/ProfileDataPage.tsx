@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, CircleUserRound, Trash2 } from 'lucide-react';
+import { Camera, Trash2 } from 'lucide-react';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import {
   nameError,
@@ -129,7 +129,7 @@ export function ProfileDataPage() {
   };
 
   return (
-    <SettingsSection icon={CircleUserRound} title={t('app.settings.profile.title')}>
+    <SettingsSection title={t('app.settings.profile.title')}>
       <form
         ref={formRef}
         className="space-y-4"

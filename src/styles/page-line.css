@@ -14,9 +14,10 @@
 .page-line {
   --strip-up: 9rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem 1rem;
+  min-height: 3.6rem; /* Un botón y el espacio de abajo, aunque solo haya título. */
   margin-bottom: 1.25rem;
   padding-bottom: 0.85rem;
 }
@@ -66,12 +67,45 @@
   align-items: center;
   gap: 0.5rem;
 }
-/* Volver queda junto al nombre: el espacio lo pone la franja. */
-.authenticated-shell__main
-  > div:has(> .back-link):has(+ .page-line, + .events-page > .page-line)
-  > .back-link,
-.public-scoreboard__toolbar .back-link {
-  margin-bottom: 0;
+.page-line__time {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+/* La primera línea mide lo mismo que un botón: el nombre queda a la altura de volver. */
+.page-line .page-line__text > :first-child {
+  padding-top: calc((2.75rem - 1.15em) / 2);
+}
+.page-line__side {
+  min-height: 2.75rem;
+}
+/* Volver va en la misma línea, antes del nombre: solo su círculo, sin ocupar una fila. */
+.back-link:has(+ .page-line),
+:is(div, header):has(> .back-link):has(+ .page-line, + .events-page > .page-line) > .back-link {
+  position: absolute;
+  margin: 0;
+}
+.back-link:has(+ .page-line) > span,
+:is(div, header):has(> .back-link):has(+ .page-line, + .events-page > .page-line)
+  > .back-link
+  > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:is(.back-link, :is(div, header):has(> .back-link)) + .page-line,
+:is(div, header):has(> .back-link) + .events-page > .page-line {
+  --back: 2.85rem;
+  padding-left: var(--back);
+}
+.events-page > .events-heading:has(> .back-link):has(+ .page-line, + .events-page > .page-line) {
+  position: absolute; /* Fuera de la cuadrícula, para que no deje su `gap`. */
+  align-items: flex-start;
+  margin: 0;
 }
 /* En la página de un evento las piezas van separadas por `gap`: se descuenta entre las dos zonas. */
 .events-page {
@@ -140,19 +174,6 @@
   flex: none;
   color: var(--primary-strong);
 }
-.round-status .app-help {
-  width: 1.6rem;
-  height: 1.6rem;
-  margin: 0;
-  border: 1.5px solid var(--accent);
-  border-radius: 0.45rem 0.2rem;
-  background: var(--accent-soft);
-}
-.round-status .app-help svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  color: var(--accent);
-}
 @media (max-width: 860px) {
   .round-top {
     flex-direction: column;
@@ -171,14 +192,60 @@
     justify-content: center;
     text-align: center;
   }
+  .round-top__actions {
+    justify-content: center;
+  }
   .round-top__actions .rounds-deck__action {
     flex: 1;
   }
 }
 @media (max-width: 760px) {
   .page-line {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.3rem 0.7rem;
+    min-height: 3.45rem;
     margin-bottom: 1rem;
     padding-bottom: 0.7rem;
+  }
+  /* Volver, el nombre y los botones en la primera línea; los datos debajo, a todo el ancho. */
+  .page-line .page-line__text {
+    display: contents;
+  }
+  .page-line:not(:has(> .public-line__image)) .page-line__text > :first-child {
+    flex: 1 1 0;
+  }
+  /* Un botón con icono y texto queda solo con su icono, para dejarle sitio al nombre. */
+  .page-line__side > .app-button:has(> svg + span:not(.sr-only)) {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  .page-line__side > .app-button > svg + span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-line .page-line__text > :not(:first-child) {
+    order: 2;
+  }
+  .page-line:has(> .page-line__text > :nth-child(2))::after {
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+    margin-top: -0.3rem;
+    content: '';
+  }
+  :is(.back-link, :is(div, header):has(> .back-link)) + .page-line,
+  :is(div, header):has(> .back-link) + .events-page > .page-line {
+    padding-left: 0;
+  }
+  .page-line > :not(.page-line__text, .page-line__side):first-child,
+  .page-line > .page-line__text:first-child > :first-child {
+    margin-left: var(--back, 0);
   }
   .page-zone:not(.page-zone--tabs) {
     margin-bottom: 1rem;
