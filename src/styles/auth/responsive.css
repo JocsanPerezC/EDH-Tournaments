@@ -63,9 +63,6 @@
   .auth-welcome__form > p {
     font-size: 0.9375rem;
   }
-  .auth-welcome .auth-consent > label {
-    font-size: 0.875rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-welcome__card,

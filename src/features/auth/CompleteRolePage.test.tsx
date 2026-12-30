@@ -19,18 +19,25 @@ vi.mock('@/state/AuthContext', () => ({
 
 beforeAll(() => i18n.changeLanguage('es'));
 
-it('una cuenta nueva de Google acepta los términos y confirma su edad', async () => {
+it('una cuenta nueva de Google elige su rol, acepta los términos y confirma su edad', async () => {
   render(
     <MemoryRouter>
       <CompleteRolePage />
     </MemoryRouter>,
   );
-  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
   const [legal, age] = screen.getAllByRole('checkbox');
+  const player = screen.getByRole('radio', { name: /Jugador/ });
   submit();
-  expect(legal).toHaveFocus();
+  // Ninguno viene elegido: el rol no se puede cambiar después.
+  expect(player).toHaveFocus();
+  expect(player).toHaveAccessibleDescription(/Elige si vas a jugar/);
   expect(legal).toHaveAccessibleDescription(/Debes aceptar los Términos/);
   expect(age).toHaveAccessibleDescription(/Confirma tu edad/);
+
+  fireEvent.click(player);
+  submit();
+  expect(legal).toHaveFocus();
 
   fireEvent.click(legal);
   submit();
@@ -41,4 +48,18 @@ it('una cuenta nueva de Google acepta los términos y confirma su edad', async (
   submit();
   await waitFor(() => expect(auth.completeRegistrationRole).toHaveBeenCalledWith('player'));
   expect(auth.acceptLegalConsent).toHaveBeenCalledOnce();
+});
+
+it('con una invitación no pregunta el rol y la cuenta queda de jugador', async () => {
+  auth.completeRegistrationRole.mockClear();
+  render(
+    <MemoryRouter initialEntries={['/completar-perfil?next=%2Funirse%2FABC123']}>
+      <CompleteRolePage />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  screen.getAllByRole('checkbox').forEach((box) => fireEvent.click(box));
+  fireEvent.click(screen.getByRole('button', { name: 'Unirse al torneo' }));
+  await waitFor(() => expect(auth.completeRegistrationRole).toHaveBeenCalledWith('player'));
+  expect(auth.completeRegistrationRole).toHaveBeenCalledOnce();
 });

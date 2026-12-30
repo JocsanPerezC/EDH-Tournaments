@@ -5,6 +5,7 @@ import { PlayerCardBody } from '@/components/player/PlayerCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { CompleteRolePage } from '@/features/auth/CompleteRolePage';
 import { AddFriendModal } from '@/features/friends/components/AddFriendModal';
 import { FriendsBoard } from '@/features/friends/components/FriendsBoard';
 import { LatestList } from '@/features/player/components/LatestList';
@@ -54,6 +55,7 @@ export function PlayerSection() {
         'PlayerProfileView · src/features/player/PlayerProfilePage.tsx',
         'OwnProfileView · src/features/profile/ProfilePage.tsx',
         'AppSettingsPage · src/features/profile/',
+        'CompleteRolePage · src/features/auth/',
       ]}
     >
       <ShowcaseAuthProvider player>
@@ -147,6 +149,11 @@ export function PlayerSection() {
             </Variant>
           ),
         )}
+      </ShowcaseAuthProvider>
+      <ShowcaseAuthProvider newAccount>
+        <Variant label={t('app.auth.setupTitle')}>
+          <CompleteRolePage />
+        </Variant>
       </ShowcaseAuthProvider>
     </ShowcaseSection>
   );

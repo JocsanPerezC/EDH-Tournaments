@@ -3,20 +3,21 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { type RegistrationRole, useAuth } from '@/state/AuthContext';
-import { FieldError } from '@/components/ui/FieldError';
-import { fieldErrorProps } from '@/components/ui/fieldA11y';
 import { LegalConsentField } from '@/features/auth/components/LegalConsentField';
+import { RoleChoice } from '@/features/auth/components/RoleChoice';
+import { SetupNickname } from '@/features/auth/components/SetupNickname';
 import { consentErrors, nicknameError, type FieldErrors } from '@/lib/account/authValidation';
-import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
+import { getUserProfile, normalizeNickname } from '@/lib/account/userProfile';
 
 function destinationFrom(value: string | null) {
   return value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
 }
 
-type Field = 'legalConsent' | 'ageConsent' | 'nickname';
+type Field = 'nickname' | 'role' | 'legalConsent' | 'ageConsent';
 /** Orden en pantalla: el primer campo con error recibe el foco. */
-const FIELD_ORDER: Field[] = ['legalConsent', 'ageConsent', 'nickname'];
+const FIELD_ORDER: Field[] = ['nickname', 'role', 'legalConsent', 'ageConsent'];
 
+/** Última pantalla de una cuenta nueva: apodo (con Google), rol y documentos. */
 export function CompleteRolePage() {
   const { t } = useTranslation();
   const {
@@ -31,7 +32,7 @@ export function CompleteRolePage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [role, setRole] = useState<RegistrationRole>('player');
+  const [role, setRole] = useState<RegistrationRole>();
   const [legalConsent, setLegalConsent] = useState(false);
   const [ageConsent, setAgeConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ export function CompleteRolePage() {
   const joinsByInvitation = destination.startsWith('/unirse/');
   const automaticPlayerRole = useRef(false);
   const choosesNickname = user?.app_metadata.provider === 'google';
-  const currentNickname = getUserProfile(user).nickname;
+  const { nickname: currentNickname, avatarUrl } = getUserProfile(user);
 
   useEffect(() => {
     if (
@@ -94,8 +95,13 @@ export function CompleteRolePage() {
       ? consentErrors({ legalConsent, ageConsent })
       : {};
     if (choosesNickname) found.nickname = nicknameError(nickname);
-    if (showFieldErrors(form, found)) return;
+    // Con una invitación la cuenta es de jugador; si no, el rol se elige.
+    const chosenRole = joinsByInvitation ? 'player' : role;
+    if (!chosenRole) found.role = 'app.auth.roleRequired';
+    if (showFieldErrors(form, found) || !chosenRole) return;
     setBusy(true);
+    // De aquí en adelante el rol lo guarda este envío, no el efecto de la invitación.
+    automaticPlayerRole.current = true;
     try {
       // Con Google el apodo se genera solo; aquí se puede confirmar o cambiar.
       const normalized = normalizeNickname(nickname);
@@ -112,7 +118,7 @@ export function CompleteRolePage() {
         }
       }
       if (requiresLegalConsent) await acceptLegalConsent();
-      await completeRegistrationRole(role);
+      await completeRegistrationRole(chosenRole);
       navigate(destination, { replace: true });
     } catch {
       setError(t('app.auth.roleSaveFailed'));
@@ -121,146 +127,64 @@ export function CompleteRolePage() {
     }
   }
 
+  const clearError = (name: Field) =>
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+
   return (
-    <div className="mx-auto max-w-lg">
-      <section className="app-panel">
-        <form className="space-y-5" noValidate onSubmit={submit}>
-          {requiresLegalConsent && (
-            <section>
-              <h1 className="text-2xl font-black">{t('app.legalConsent.title')}</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t('app.legalConsent.description')}
-              </p>
-              <div className="mt-4">
-                <LegalConsentField
-                  legal={{
-                    checked: legalConsent,
-                    error: fieldErrors.legalConsent,
-                    onChange: (checked) => {
-                      setLegalConsent(checked);
-                      if (checked)
-                        setFieldErrors((current) => ({ ...current, legalConsent: undefined }));
-                    },
-                  }}
-                  age={{
-                    checked: ageConsent,
-                    error: fieldErrors.ageConsent,
-                    onChange: (checked) => {
-                      setAgeConsent(checked);
-                      if (checked)
-                        setFieldErrors((current) => ({ ...current, ageConsent: undefined }));
-                    },
-                  }}
-                />
-              </div>
-            </section>
-          )}
-          {choosesNickname && (
-            <section className={requiresLegalConsent ? 'border-t border-border pt-5' : ''}>
-              {requiresLegalConsent ? (
-                <h2 className="text-2xl font-black">{t('app.auth.nicknameStepTitle')}</h2>
-              ) : (
-                <h1 className="text-2xl font-black">{t('app.auth.nicknameStepTitle')}</h1>
-              )}
-              <label className="mt-3 block text-sm font-semibold">
-                {t('app.common.nickname')}
-                <input
-                  required
-                  name="nickname"
-                  autoComplete="off"
-                  maxLength={NICKNAME_MAX_LENGTH}
-                  defaultValue={currentNickname}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    if (fieldErrors.nickname)
-                      setFieldErrors((current) => ({ ...current, nickname: nicknameError(value) }));
-                  }}
-                  {...fieldErrorProps('nickname-error', fieldErrors.nickname, 'nickname-help')}
-                  className="app-field"
-                />
-                <span id="nickname-help" className="mt-1 block text-xs text-muted-foreground">
-                  {t('app.auth.nicknameHelp')}
-                </span>
-              </label>
-              <FieldError id="nickname-error" error={fieldErrors.nickname} />
-            </section>
-          )}
-          <section
-            className={requiresLegalConsent || choosesNickname ? 'border-t border-border pt-5' : ''}
-          >
-            {requiresLegalConsent || choosesNickname ? (
-              <h2 className="text-2xl font-black">
-                {joinsByInvitation
-                  ? t('app.auth.invitationPlayerTitle')
-                  : t('app.auth.roleQuestion')}
-              </h2>
-            ) : (
-              <h1 className="text-2xl font-black">
-                {joinsByInvitation
-                  ? t('app.auth.invitationPlayerTitle')
-                  : t('app.auth.roleQuestion')}
-              </h1>
-            )}
-            <p className="mt-2 text-sm text-muted-foreground">
-              {joinsByInvitation ? t('app.auth.invitationPlayerHelp') : t('app.auth.roleHelp')}
-            </p>
-            {joinsByInvitation ? (
-              <div className="mt-4 rounded-xl border border-accent bg-accent-soft p-3 text-sm">
-                <strong>{t('app.auth.rolePlayer')}</strong>
-                <span className="mt-1 block text-muted-foreground">
-                  {t('app.auth.rolePlayerDescription')}
-                </span>
-              </div>
-            ) : (
-              <fieldset className="mt-4">
-                <legend className="sr-only">{t('app.auth.roleQuestion')}</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label
-                    className={`cursor-pointer rounded-xl border p-3 text-sm ${role === 'player' ? 'border-accent bg-accent-soft' : 'border-border bg-card'}`}
-                  >
-                    <input
-                      className="sr-only"
-                      type="radio"
-                      name="role"
-                      value="player"
-                      checked={role === 'player'}
-                      onChange={() => setRole('player')}
-                    />
-                    <strong>{t('app.auth.rolePlayer')}</strong>
-                    <span className="mt-1 block text-muted-foreground">
-                      {t('app.auth.rolePlayerDescription')}
-                    </span>
-                  </label>
-                  <label
-                    className={`cursor-pointer rounded-xl border p-3 text-sm ${role === 'organizer' ? 'border-accent bg-accent-soft' : 'border-border bg-card'}`}
-                  >
-                    <input
-                      className="sr-only"
-                      type="radio"
-                      name="role"
-                      value="organizer"
-                      checked={role === 'organizer'}
-                      onChange={() => setRole('organizer')}
-                    />
-                    <strong>{t('app.auth.roleOrganizer')}</strong>
-                    <span className="mt-1 block text-muted-foreground">
-                      {t('app.auth.roleOrganizerDescription')}
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
-            )}
-          </section>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <Button disabled={busy} className="app-button app-button--primary w-full">
-            {busy ? t('app.auth.processing') : t('app.auth.continue')}
-          </Button>
-        </form>
-      </section>
-    </div>
+    <section className="app-panel account-setup">
+      <h1>{t('app.auth.setupTitle')}</h1>
+      {joinsByInvitation && <p>{t('app.auth.invitationPlayerHelp')}</p>}
+      <form noValidate onSubmit={submit}>
+        {choosesNickname && (
+          <SetupNickname
+            initial={currentNickname}
+            avatarUrl={avatarUrl}
+            error={fieldErrors.nickname}
+            onChange={(value) => {
+              if (fieldErrors.nickname)
+                setFieldErrors((current) => ({ ...current, nickname: nicknameError(value) }));
+            }}
+          />
+        )}
+        {!joinsByInvitation && (
+          <RoleChoice
+            value={role}
+            error={fieldErrors.role}
+            onChange={(chosen) => {
+              setRole(chosen);
+              clearError('role');
+            }}
+          />
+        )}
+        {requiresLegalConsent && (
+          <LegalConsentField
+            legal={{
+              checked: legalConsent,
+              error: fieldErrors.legalConsent,
+              onChange: (checked) => {
+                setLegalConsent(checked);
+                if (checked) clearError('legalConsent');
+              },
+            }}
+            age={{
+              checked: ageConsent,
+              error: fieldErrors.ageConsent,
+              onChange: (checked) => {
+                setAgeConsent(checked);
+                if (checked) clearError('ageConsent');
+              },
+            }}
+          />
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        )}
+        <Button disabled={busy} className="app-button app-button--primary w-full">
+          {t(busy ? 'app.auth.processing' : joinsByInvitation ? 'app.join.open' : 'app.auth.start')}
+        </Button>
+      </form>
+    </section>
   );
 }

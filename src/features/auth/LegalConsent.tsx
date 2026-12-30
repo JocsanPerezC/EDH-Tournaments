@@ -39,34 +39,32 @@ export function LegalConsent() {
   }
   return (
     <Layout>
-      <div className="mx-auto max-w-md">
-        <section className={`${panel} space-y-4`}>
-          <h1 className="text-2xl font-black">{i18n.t('app.legalConsent.title')}</h1>
-          <p className="text-sm text-muted-foreground">{i18n.t('app.legalConsent.description')}</p>
-          <form noValidate onSubmit={submit} className="space-y-4">
-            <LegalConsentField
-              legal={{
-                checked: legalConsent,
-                error: submitted ? missing.legalConsent : undefined,
-                onChange: setLegalConsent,
-              }}
-              age={{
-                checked: ageConsent,
-                error: submitted ? missing.ageConsent : undefined,
-                onChange: setAgeConsent,
-              }}
-            />
-            {error && (
-              <p role="alert" className="text-sm text-danger-text">
-                {error}
-              </p>
-            )}
-            <Button disabled={busy} className={`${primary} w-full`}>
-              {busy ? i18n.t('app.legalConsent.saving') : i18n.t('app.auth.continue')}
-            </Button>
-          </form>
-        </section>
-      </div>
+      <section className={`${panel} account-setup`}>
+        <h1>{i18n.t('app.legalConsent.title')}</h1>
+        <p>{i18n.t('app.legalConsent.description')}</p>
+        <form noValidate onSubmit={submit}>
+          <LegalConsentField
+            legal={{
+              checked: legalConsent,
+              error: submitted ? missing.legalConsent : undefined,
+              onChange: setLegalConsent,
+            }}
+            age={{
+              checked: ageConsent,
+              error: submitted ? missing.ageConsent : undefined,
+              onChange: setAgeConsent,
+            }}
+          />
+          {error && (
+            <p role="alert" className="text-sm text-danger-text">
+              {error}
+            </p>
+          )}
+          <Button disabled={busy} className={`${primary} w-full`}>
+            {busy ? i18n.t('app.legalConsent.saving') : i18n.t('app.auth.continue')}
+          </Button>
+        </form>
+      </section>
     </Layout>
   );
 }

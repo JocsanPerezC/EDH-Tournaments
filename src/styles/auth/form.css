@@ -142,33 +142,6 @@
   background: var(--auth-link);
   color: var(--auth-paper);
 }
-.auth-welcome .auth-consent {
-  border: 2px solid var(--auth-ink);
-  border-radius: 12px;
-  background: var(--auth-cream);
-}
-.auth-welcome .auth-consent:has([aria-invalid='true']) {
-  border-color: var(--danger-text);
-}
-.auth-welcome .auth-consent > label {
-  min-height: 56px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  color: var(--auth-ink);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-.auth-welcome .auth-consent input {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  margin-top: 0;
-  accent-color: var(--auth-green);
-}
-.auth-consent__error p {
-  margin: 0 0 12px;
-  overflow-wrap: anywhere;
-}
 .auth-welcome .auth-submit {
   min-height: 52px;
   border: 2px solid var(--auth-ink);

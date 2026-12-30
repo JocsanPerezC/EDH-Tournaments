@@ -15,12 +15,18 @@ const showcaseUser = {
   app_metadata: { provider: 'email', providers: ['email'] },
   user_metadata: { display_name: 'Organizador demo' },
 } as unknown as User;
+const showcaseNewUser = {
+  ...showcaseUser,
+  app_metadata: { provider: 'google', providers: ['google'] },
+  user_metadata: { nickname: 'Valeria' },
+} as User;
 
 export function ShowcaseAuthProvider({
   children,
   signedIn = true,
   superAdmin = false,
   player = false,
+  newAccount = false,
 }: {
   children: ReactNode;
   signedIn?: boolean;
@@ -28,15 +34,17 @@ export function ShowcaseAuthProvider({
   superAdmin?: boolean;
   /** Una cuenta de jugador, con su navegación. */
   player?: boolean;
+  /** Una cuenta recién creada con Google, que aún no termina de configurarse. */
+  newAccount?: boolean;
 }) {
   const value: AuthStore = {
-    user: signedIn ? showcaseUser : null,
+    user: newAccount ? showcaseNewUser : signedIn ? showcaseUser : null,
     role: signedIn ? (superAdmin ? 'super_admin' : player ? 'player' : 'organizer') : null,
     isAdmin: superAdmin,
     isSuperAdmin: superAdmin,
     isPlayer: player,
-    requiresRoleSelection: false,
-    requiresLegalConsent: false,
+    requiresRoleSelection: newAccount,
+    requiresLegalConsent: newAccount,
     loading: false,
     configured: signedIn,
     signIn: noop,
