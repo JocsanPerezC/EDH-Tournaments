@@ -36,7 +36,8 @@ export function validateDeck(values: { name: string; url: string }): DeckErrors 
   const name = values.name.trim();
   if (!name) errors.name = 'app.auth.errors.required';
   else if (name.length > DECK_NAME_MAX_LENGTH) errors.name = 'app.decks.errors.nameTooLong';
-  if (!values.url.trim()) errors.url = 'app.auth.errors.required';
-  else if (!normalizeDeckUrl(values.url)) errors.url = 'app.decks.errors.urlInvalid';
+  // El enlace es opcional: solo se revisa si lo pusieron.
+  if (values.url.trim() && !normalizeDeckUrl(values.url))
+    errors.url = 'app.decks.errors.urlInvalid';
   return errors;
 }

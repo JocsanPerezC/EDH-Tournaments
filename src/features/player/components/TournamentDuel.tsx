@@ -109,7 +109,7 @@ export function TournamentDuel({
             </span>
           </p>
         )}
-        {/* Mazo del torneo: se elige o cambia hasta que empieza la primera ronda. */}
+        {/* Mazo del torneo: se elige o cambia hasta que empieza su primera ronda. */}
         <span className="duel__deck">
           <span>{t('app.decks.deckLabel')}</span>
           <strong>{tournament.deck?.name ?? t('app.decks.noDeck')}</strong>

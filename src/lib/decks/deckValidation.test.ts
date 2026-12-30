@@ -34,4 +34,8 @@ describe('enlaces de mazo', () => {
     });
     expect(validateDeck({ name: 'Atraxa', url: 'moxfield.com/decks/abc' })).toEqual({});
   });
+
+  it('acepta un mazo sin enlace', () => {
+    expect(validateDeck({ name: 'Atraxa', url: ' ' })).toEqual({});
+  });
 });

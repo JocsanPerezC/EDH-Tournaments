@@ -144,7 +144,7 @@ export type Database = {
           id: string;
           name: string;
           profile_id: string;
-          url: string;
+          url: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -155,7 +155,7 @@ export type Database = {
           id?: string;
           name: string;
           profile_id: string;
-          url: string;
+          url?: string | null;
         };
         Update: {
           color_identity?: string;
@@ -165,7 +165,7 @@ export type Database = {
           id?: string;
           name?: string;
           profile_id?: string;
-          url?: string;
+          url?: string | null;
         };
         Relationships: [
           {

@@ -89,7 +89,7 @@ export function DeckForm({
     try {
       await onSave({
         name: values.name.trim(),
-        url: normalizeDeckUrl(values.url)!,
+        url: normalizeDeckUrl(values.url),
         commanderName: commander?.name,
         commanderImage: commander?.image,
         colorIdentity: commander?.colors ?? '',
@@ -129,6 +129,25 @@ export function DeckForm({
         )}
         <div>
           <label className="block text-sm font-medium">
+            {t('app.decks.name')}
+            <input
+              name="name"
+              autoComplete="off"
+              maxLength={DECK_NAME_MAX_LENGTH}
+              defaultValue={deck?.name}
+              placeholder={t('app.decks.namePlaceholder')}
+              className={field}
+              {...invalid('name')}
+            />
+          </label>
+          {errors.name && (
+            <p id="deck-name-error" className="app-field-error">
+              {t(errors.name)}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-medium">
             {t('app.decks.url')}
             <input
               name="url"
@@ -144,25 +163,6 @@ export function DeckForm({
           {errors.url && (
             <p id="deck-url-error" className="app-field-error">
               {t(errors.url)}
-            </p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-medium">
-            {t('app.decks.name')}
-            <input
-              name="name"
-              autoComplete="off"
-              maxLength={DECK_NAME_MAX_LENGTH}
-              defaultValue={deck?.name}
-              placeholder={t('app.decks.namePlaceholder')}
-              className={field}
-              {...invalid('name')}
-            />
-          </label>
-          {errors.name && (
-            <p id="deck-name-error" className="app-field-error">
-              {t(errors.name)}
             </p>
           )}
         </div>

@@ -13,7 +13,7 @@
 - [x] Modo oscuro: interruptor por dispositivo en Configuración; el landing, Acerca de y las páginas legales siguen en claro.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
 - [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (en Perfil).
-- [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
+- [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda que juega cada quien, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
 - [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
 - [x] Reglas de la casa: etiquetas para kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).

@@ -1,13 +1,13 @@
 # ADR 0005: mazos
 
 - Estado: aceptada
-- Fecha: 2026-11-02
+- Fecha: 2026-11-02 (enlace opcional y mazo fijo por jugador desde el 2026-12-30, migración `20270120120000_mazo_hasta_jugar.sql`)
 
 ## Enlaces de Moxfield o Archidekt, no listas importadas
 
 ### Decisión
 
-"Mis mazos" (hoy en la pestaña Mazos de `/perfil`, tabla `decks` con RLS por dueño) guarda el **enlace** del mazo, su nombre y, opcionalmente, el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/decks/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
+"Mis mazos" (hoy en la pestaña Mazos de `/perfil`, tabla `decks` con RLS por dueño) guarda el nombre del mazo y, opcionalmente, su **enlace** y el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/decks/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
 
 ### Consecuencias
 
@@ -30,7 +30,7 @@ El comandante se busca con la API pública de Scryfall directamente desde el nav
 
 ### Decisión
 
-Elegir un mazo para un torneo es opcional y lo hace el propio jugador con la RPC `set_my_tournament_deck`, que solo acepta mazos propios en torneos donde está inscrito. En vez de enlazar al mazo, copia sus datos en la inscripción (`players.deck_name`, `deck_url`, `deck_commander`, `deck_commander_image`, `deck_colors`; `deck_id` queda como referencia con `ON DELETE SET NULL`). Se puede cambiar hasta que empieza la primera ronda (`tournament_deck_locked`), y la base lo rechaza después.
+Elegir un mazo para un torneo es opcional y lo hace el propio jugador con la RPC `set_my_tournament_deck`, que solo acepta mazos propios en torneos donde está inscrito. En vez de enlazar al mazo, copia sus datos en la inscripción (`players.deck_name`, `deck_url`, `deck_commander`, `deck_commander_image`, `deck_colors`; `deck_id` queda como referencia con `ON DELETE SET NULL`). Cada jugador lo puede cambiar hasta que empieza la primera ronda en la que tiene mesa (`tournament_deck_locked`), y la base lo rechaza después: quien se une con el torneo en marcha también alcanza a elegirlo.
 
 ### Consecuencias
 

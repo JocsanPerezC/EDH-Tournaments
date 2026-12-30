@@ -18,7 +18,7 @@ export type PlayerTournament = {
   /** Mazo elegido para el torneo, si lo hay. */
   deckId?: string;
   deck?: PlayerDeck;
-  /** El torneo ya empezó (o terminó): el mazo no se puede cambiar. */
+  /** Ya empezó su primera ronda (o terminó el torneo): el mazo no se puede cambiar. */
   deckLocked: boolean;
 };
 
@@ -267,7 +267,7 @@ export async function joinTournament(token: string, name: string) {
   return result.tournamentId ? String(result.tournamentId) : undefined;
 }
 
-/** Elige (o quita, con null) el mazo de la propia inscripción, antes de la primera ronda. */
+/** Elige (o quita, con null) el mazo de la propia inscripción, antes de jugar su primera ronda. */
 export async function setMyTournamentDeck(tournamentId: string, deckId: string | null) {
   const { error } = await (
     await client()

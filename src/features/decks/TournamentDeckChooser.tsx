@@ -8,7 +8,7 @@ import { DeckPicker } from '@/features/decks/DeckPicker';
 
 /**
  * Elegir con qué mazo se juega un torneo. Lo usan el paso posterior a la inscripción y
- * "Mis torneos". Guarda con la RPC, que rechaza el cambio si el torneo ya empezó.
+ * "Mis torneos". Guarda con la RPC, que rechaza el cambio si ya empezó su primera ronda.
  */
 export function TournamentDeckChooser({
   tournamentId,

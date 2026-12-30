@@ -20,7 +20,7 @@ import { DeckCard } from '@/components/decks/DeckCard';
 import { useDeckFilters } from '@/components/decks/useDeckFilters';
 import { ListToolbar, NoMatches } from '@/components/ui/ListToolbar';
 
-/** Los mazos propios, en Perfil: enlaces de Moxfield o Archidekt con su comandante. */
+/** Los mazos propios, en Perfil: nombre, comandante y, si lo hay, enlace de Moxfield o Archidekt. */
 export function DecksPanel() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -135,11 +135,15 @@ export function DecksPanel() {
                   label={t('app.common.optionsFor', { name: deck.name })}
                   className="app-button app-button--icon app-button--quiet"
                   actions={[
-                    {
-                      label: t(`app.decks.open.${deckSource(deck.url)}`),
-                      icon: ExternalLink,
-                      href: deck.url,
-                    },
+                    ...(deck.url
+                      ? [
+                          {
+                            label: t(`app.decks.open.${deckSource(deck.url)}`),
+                            icon: ExternalLink,
+                            href: deck.url,
+                          },
+                        ]
+                      : []),
                     {
                       label: t('app.decks.editTitle'),
                       icon: Pencil,

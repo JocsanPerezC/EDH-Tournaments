@@ -108,6 +108,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20270117120000_foto_de_los_ganadores`           | Foto de los ganadores.                  |
 | `20270118120000_orden_de_desempate`              | Desempate elegido por torneo y evento.  |
 | `20270119120000_seguir_sedes`                    | Seguir sedes y último evento en Inicio. |
+| `20270120120000_mazo_hasta_jugar`                | Mazo por jugador y enlace opcional.     |
 
 Para Eventos, aplica `20261223120000_eventos.sql` en el SQL Editor después de las anteriores. Comprueba que el trabajo `generate-event-tournaments` está activo en Cron. Al guardar un evento para hoy se crea su primera jornada sin esperar al siguiente ciclo.
 
@@ -132,6 +133,8 @@ Para la foto de los ganadores, ejecuta `20270117120000_foto_de_los_ganadores.sql
 Para elegir el desempate, ejecuta `20270118120000_orden_de_desempate.sql` antes de publicar la versión que lo ofrece. Los torneos y eventos que existen siguen con kills y fuerza de oponentes. Es obligatoria: los torneos nuevos arrancan desempatando por tiempo de victoria y, sin ella, crearlos da error ([decisión 0021](decisions/0021-orden-de-desempate.md)).
 
 Para seguir sedes, ejecuta `20270119120000_seguir_sedes.sql`. Hasta entonces la app funciona igual, sin el botón «Seguir» ni el último evento en Inicio ([decisión 0022](decisions/0022-seguir-sedes.md)).
+
+Para elegir mazo al llegar tarde y guardar mazos sin enlace, ejecuta `20270120120000_mazo_hasta_jugar.sql` **antes** de publicar: sin ella, guardar un mazo sin enlace da error.
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

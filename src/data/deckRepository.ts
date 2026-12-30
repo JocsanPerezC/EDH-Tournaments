@@ -3,7 +3,8 @@ import { loadSupabase } from '@/lib/supabase/client';
 export type Deck = {
   id: string;
   name: string;
-  url: string;
+  /** Enlace a Moxfield o Archidekt, si lo puso. */
+  url?: string;
   commanderName?: string;
   commanderImage?: string;
   /** Identidad de color del comandante en orden WUBRG ("" si no se eligió comandante). */
@@ -24,7 +25,7 @@ async function client() {
 const toDeck = (row: Row): Deck => ({
   id: String(row.id),
   name: String(row.name),
-  url: String(row.url),
+  url: row.url ? String(row.url) : undefined,
   commanderName: row.commander_name ? String(row.commander_name) : undefined,
   commanderImage: row.commander_image ? String(row.commander_image) : undefined,
   colorIdentity: String(row.color_identity ?? ''),
@@ -33,7 +34,7 @@ const toDeck = (row: Row): Deck => ({
 
 const toRow = (input: DeckInput) => ({
   name: input.name,
-  url: input.url,
+  url: input.url ?? null,
   commander_name: input.commanderName ?? null,
   commander_image: input.commanderImage ?? null,
   color_identity: input.colorIdentity,

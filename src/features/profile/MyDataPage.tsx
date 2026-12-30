@@ -138,7 +138,7 @@ export function MyDataDocument({ data }: { data: MyData }) {
                         {deck.commanderName ?? '—'}
                       </span>
                     </td>
-                    <td className="my-data__url">{deck.url}</td>
+                    <td className="my-data__url">{deck.url ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
