@@ -32,7 +32,6 @@ import { ShareStandings } from '@/components/tournament/ShareStandings';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
-import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { CompanionLink } from '@/components/tournament/CompanionLink';
 import { RoundPath } from '@/components/tournament/RoundPath';
@@ -325,9 +324,8 @@ export function PublicView() {
                     youId={youId}
                     className="public-podium__standings"
                   />
-                  <StandingsInfo rules={tournament} />
                 </section>
-                <StandingsHelp />
+                <StandingsHelp rules={tournament} />
               </>
             ) : (
               <section className="app-empty-state">

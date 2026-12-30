@@ -2,7 +2,6 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Swords, Trophy } from 'lucide-react';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
-import { StandingsInfo } from '@/components/tournament/StandingsInfo';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { TabList } from '@/components/ui/TabList';
 import { PointsByDate } from '@/features/events/components/PointsByDate';
@@ -61,9 +60,8 @@ export function EventResults({
                 tracksFirstBlood={tracksFirstBlood}
                 tieBreakers={results.tieBreakers}
               />
-              <StandingsInfo rules={results} />
             </section>
-            <StandingsHelp />
+            <StandingsHelp rules={results} />
           </>
         )}
         {view === 'dates' && (
