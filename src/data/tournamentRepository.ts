@@ -88,21 +88,24 @@ const mapTournament = (db: Client, row: Row): Tournament => {
         seed: Number(round.seed),
         startedAt: round.started_at ? String(round.started_at) : undefined,
         endedAt: round.ended_at ? String(round.ended_at) : undefined,
-        pods: asArray(round.pods).map((pod) => ({
-          id: String(pod.id),
-          number: Number(pod.number),
-          playerIds: asArray(pod.pod_players).map((player) => String(player.player_id)),
-          notes: pod.notes ? String(pod.notes) : undefined,
-          finishedAt: pod.finished_at ? String(pod.finished_at) : undefined,
-          results: asArray(pod.pod_results).map((result) => ({
-            playerId: String(result.player_id),
-            points: Number(result.points),
-            kills: Number(result.kills),
-            firstBlood: Boolean(result.first_blood),
-            outcome: asOutcome(result.outcome),
-            winMethod: isWinMethod(result.win_method) ? result.win_method : undefined,
-          })),
-        })),
+        // La base no promete ningún orden, y cambia al guardar una mesa.
+        pods: asArray(round.pods)
+          .map((pod) => ({
+            id: String(pod.id),
+            number: Number(pod.number),
+            playerIds: asArray(pod.pod_players).map((player) => String(player.player_id)),
+            notes: pod.notes ? String(pod.notes) : undefined,
+            finishedAt: pod.finished_at ? String(pod.finished_at) : undefined,
+            results: asArray(pod.pod_results).map((result) => ({
+              playerId: String(result.player_id),
+              points: Number(result.points),
+              kills: Number(result.kills),
+              firstBlood: Boolean(result.first_blood),
+              outcome: asOutcome(result.outcome),
+              winMethod: isWinMethod(result.win_method) ? result.win_method : undefined,
+            })),
+          }))
+          .sort((a, b) => a.number - b.number),
       }))
       .sort((a, b) => a.number - b.number),
   };
