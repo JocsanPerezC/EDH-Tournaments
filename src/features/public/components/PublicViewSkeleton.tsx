@@ -6,16 +6,15 @@ export function PublicViewSkeleton() {
   return (
     <main className="public-scoreboard">
       <SkeletonRegion label={i18n.t('app.public.loading')} className="public-scoreboard__wrap">
-        <div className="app-skeleton-card">
+        <div className="page-zone public-scoreboard__skeleton-top">
           <Skeleton width="5rem" />
-          <Skeleton width="9rem" />
           <Skeleton variant="title" width="55%" />
-          <Skeleton variant="pill" />
-        </div>
-        <div className="app-skeleton-card__row public-scoreboard__skeleton-nav">
-          <Skeleton variant="pill" width="7rem" />
-          <Skeleton variant="pill" width="6rem" />
-          <Skeleton variant="pill" width="7rem" />
+          <Skeleton width="9rem" />
+          <div className="app-skeleton-card__row public-scoreboard__skeleton-nav">
+            <Skeleton variant="pill" width="7rem" />
+            <Skeleton variant="pill" width="6rem" />
+            <Skeleton variant="pill" width="7rem" />
+          </div>
         </div>
         <div className="public-round__tables">
           {Array.from({ length: 4 }, (_, table) => (

@@ -131,8 +131,6 @@ export const events = {
   upcoming: 'Próximas',
   previous: 'Anteriores',
   noPrevious: 'Aquí aparecerán las fechas ya jugadas.',
-  playedCount: 'Torneos disputados',
-  playedOf: '{{count}} de {{target}}',
   attendance_one: '{{count}} jugador',
   attendance_other: '{{count}} jugadores',
   opensThatDayManage: 'El torneo y su código de invitación se crean ese día.',

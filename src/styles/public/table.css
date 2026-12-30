@@ -57,6 +57,11 @@
     transform: rotate(360deg);
   }
 }
+.public-scoreboard__skeleton-top {
+  --strip-up: 9rem;
+  display: grid;
+  gap: 0.75rem;
+}
 /* Pestañas del esqueleto de carga: alineadas a la izquierda, como las reales. */
 .public-scoreboard__skeleton-nav {
   justify-content: flex-start;

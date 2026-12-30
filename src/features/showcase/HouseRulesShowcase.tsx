@@ -13,6 +13,7 @@ import {
   showcaseTournament,
 } from '@/features/showcase/fixtures/tournaments';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
+import { PageLine } from '@/components/layout/PageLine';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 
 /** La mesa de ejemplo con la forma de victoria del ganador ya guardada. */
@@ -91,11 +92,10 @@ export function HouseRulesSection() {
           </div>
         </div>
         <Variant label={t('app.showcase.tournamentRulesPreview')}>
-          <header className="public-scoreboard__masthead">
-            <h1>{showcaseTournament.name}</h1>
+          <PageLine className="public-line" title={<h1>{showcaseTournament.name}</h1>}>
             <span>{showcaseTournament.format}</span>
             <TournamentRuleTags tournament={rules} />
-          </header>
+          </PageLine>
         </Variant>
       </ShowcaseSection>
     </ShowcaseTournamentProvider>

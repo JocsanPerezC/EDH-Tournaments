@@ -130,8 +130,6 @@ export const events = {
   upcoming: 'Upcoming',
   previous: 'Previous',
   noPrevious: 'Dates already played will appear here.',
-  playedCount: 'Tournaments played',
-  playedOf: '{{count}} of {{target}}',
   attendance_one: '{{count}} player',
   attendance_other: '{{count}} players',
   opensThatDayManage: 'The tournament and its invitation code are created that day.',
