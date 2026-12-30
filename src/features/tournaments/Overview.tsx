@@ -1,17 +1,23 @@
 import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
+import { Trophy } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { supabaseConfigured } from '@/lib/supabase/client';
-import { Crown, Info } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
+import { PageCoverImage } from '@/components/layout/PageCover';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
+import { EditionNumber } from '@/components/tournament/EditionNumber';
+import { SeatsBar } from '@/components/tournament/JoinCode';
+import { Leaders } from '@/components/tournament/Leaders';
+import { RoundPath } from '@/components/tournament/RoundPath';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
 import { StepIcon } from '@/components/tournament/StepIcon';
+import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { nextStep } from '@/domain/nextStep';
-import { tournamentWinners } from '@/domain/playerSpot';
+import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
-import type { Tournament } from '@/domain/types';
+import { tournamentImage, type Standing, type Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 
 import { useEventState } from '@/features/tournaments/useEventState';
@@ -26,8 +32,8 @@ export function Overview() {
 }
 
 /**
- * Resumen del torneo: arriba qué toca hacer (o el campeón, si terminó) y unas cifras; debajo la
- * información del torneo y el enlace de la vista pública. Exportado para el muestrario.
+ * Resumen del torneo, con la estructura del de un evento: qué toca hacer (o quién ganó), el camino
+ * de rondas, los datos del torneo y quién va ganando. Exportado para el muestrario.
  */
 export function OverviewBoard({
   tournament,
@@ -37,197 +43,195 @@ export function OverviewBoard({
   /** Torneos que tendrá el evento al que pertenece, si tiene un total. */
   eventTarget?: number | null;
 }) {
+  const base = '/tournaments/' + tournament.id;
   const finished = tournament.status === 'finalizado';
-  const step = finished ? undefined : nextStep(tournament);
-  const { eventNumber } = tournament;
-  const stats = [
-    { key: 'format', value: tournament.format, label: i18n.t('app.tournament.format') },
-    ...(eventNumber
-      ? [
-          {
-            key: 'edition',
-            value:
-              eventTarget && eventNumber <= eventTarget
-                ? `${eventNumber}/${eventTarget}`
-                : eventNumber,
-            label: i18n.t('app.tournament.eventDate'),
-          },
-        ]
-      : []),
-    {
-      key: 'players',
-      value: tournament.players.filter((player) => player.active).length,
-      label: i18n.t('app.tournament.activePlayers'),
-    },
-    {
-      key: 'rounds',
-      value: `${tournament.rounds.length}/${tournament.plannedRounds}`,
-      label: i18n.t('app.tournament.rounds'),
-    },
-    ...(step?.kind === 'results'
-      ? [
-          {
-            key: 'tables',
-            value: `${step.tablesWithResults}/${step.tables}`,
-            label: i18n.t('app.tournament.tablesWithResults'),
-          },
-        ]
-      : []),
-  ];
+  const hasResults = tournament.rounds.some((round) =>
+    round.pods.some((pod) => (pod.results?.length ?? 0) > 0),
+  );
+  const rows = hasResults ? standings(tournament) : [];
+  const shareable = !tournament.eventId || (tournament.isPublic && supabaseConfigured);
   return (
-    <div className="overview">
-      <section className="overview-board" aria-labelledby="overview-title">
-        <h2 id="overview-title" className="sr-only">
-          {i18n.t('app.tournament.overview')}
-        </h2>
-        {finished ? (
-          <FinishedStrip tournament={tournament} />
-        ) : (
-          step && (
-            <div className="overview-next">
-              <div>
-                <p>
-                  <b>{i18n.t('app.organizerDashboard.nextStep')}</b> {stepDescription(step)}
-                </p>
-                <RoundsProgress tournament={tournament} />
-              </div>
-              <Button asChild className={primary}>
-                <Link to={`/tournaments/${tournament.id}/${stepTarget(step)}`}>
-                  <StepIcon step={step} />
-                  {stepAction(step)}
-                </Link>
-              </Button>
-            </div>
-          )
-        )}
-        <ul className="overview-stats">
-          <li className="is-status">
-            <Badge>{tournament.status}</Badge>
-          </li>
-          {stats.map((stat) => (
-            <li key={stat.key}>
-              <b>{stat.value}</b>
-              <span>{stat.label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <div className="overview-columns">
-        <TournamentInformation tournament={tournament} />
-        {(!tournament.eventId || (tournament.isPublic && supabaseConfigured)) && (
-          <PublicLinkPanel
-            name={tournament.name}
-            publicSlug={tournament.publicSlug}
-            className="overview-card"
-          />
+    <div className="events-page overview">
+      {finished ? (
+        <Finished tournament={tournament} champions={rows.filter((row) => row.rank === 1)} />
+      ) : (
+        <Now tournament={tournament} />
+      )}
+      <div className="app-panel">
+        <RoundPath
+          rounds={tournament.rounds}
+          planned={tournament.plannedRounds}
+          linkTo={(roundId) => ({ to: base + '/rounds', state: { roundId } })}
+        />
+      </div>
+      <div className={rows.length || shareable ? 'event-top' : 'events-section'}>
+        <About tournament={tournament} eventTarget={eventTarget} />
+        {(rows.length > 0 || shareable) && (
+          <div className="overview__side">
+            {rows.length > 0 && (
+              <Leaders rows={rows} finished={finished} to={base + '/standings'} />
+            )}
+            {shareable && (
+              <PublicLinkPanel name={tournament.name} publicSlug={tournament.publicSlug} />
+            )}
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-/** Una barra por ronda planificada: completada, en curso o pendiente. */
-function RoundsProgress({ tournament }: { tournament: Tournament }) {
-  const done = tournament.rounds.filter((round) => round.status === 'completada').length;
+/** Lo que toca hacer ahora, con su botón. */
+function Now({ tournament }: { tournament: Tournament }) {
+  const step = nextStep(tournament);
   return (
-    <ol
-      className="overview-rounds"
-      aria-label={i18n.t('app.tournament.roundsProgress', {
-        done,
-        total: tournament.plannedRounds,
-      })}
-    >
-      {Array.from({ length: tournament.plannedRounds }, (_, index) => {
-        const round = tournament.rounds.find((item) => item.number === index + 1);
-        const state =
-          round?.status === 'completada' ? 'is-done' : round ? 'is-current' : 'is-pending';
-        return <li key={index} className={state} />;
-      })}
-    </ol>
+    <section className="event-moment is-open">
+      <div className="event-moment__edition">
+        <div className="event-moment__text">
+          <h2>
+            {i18n.t(
+              step.kind === 'results' ? 'app.events.playing' : 'app.organizerDashboard.nextStep',
+            )}
+          </h2>
+          <strong className="event-moment__big">
+            {i18n.t('app.events.round', {
+              round: 'round' in step ? step.round : Math.max(1, tournament.rounds.length),
+              total: tournament.plannedRounds,
+            })}
+          </strong>
+          <p>{stepDescription(step)}</p>
+          {tournament.rounds.length === 0 && (
+            <SeatsBar joined={activePlayers(tournament)} max={tournament.maxPlayers} />
+          )}
+        </div>
+        <div className="events-actions">
+          <Link className={primary} to={`/tournaments/${tournament.id}/${stepTarget(step)}`}>
+            <StepIcon step={step} />
+            {stepAction(step)}
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/** Torneo terminado: campeón (o campeones empatados), fecha y enlace a la clasificación. */
-function FinishedStrip({ tournament }: { tournament: Tournament }) {
-  const winners = tournamentWinners(tournament);
+const activePlayers = (tournament: Tournament) =>
+  tournament.players.filter((player) => player.active).length;
+
+/** Torneo terminado: quién ganó (o quienes empataron), cuándo y la clasificación. */
+function Finished({ tournament, champions }: { tournament: Tournament; champions: Standing[] }) {
   const date = new Intl.DateTimeFormat(i18n.language.startsWith('en') ? 'en-US' : 'es-CR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(new Date(finishedAt(tournament)));
+  const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
   return (
-    <div className="overview-next overview-next--finished">
-      <div className="overview-next__champion">
-        <Crown aria-hidden="true" />
+    <section className={'event-moment' + (champions.length ? ' is-champion' : '')}>
+      <h2>
+        {i18n.t(champions.length ? 'app.tournament.firstPlace' : 'app.tournament.finishedTitle')}
+      </h2>
+      <div className="event-moment__champion">
+        {champions.length > 0 && (
+          <Avatar
+            name={champions[0].player.name}
+            src={champions[0].player.avatarUrl}
+            className="event-face is-large"
+          />
+        )}
         <div>
-          <strong>
-            {winners.length
-              ? i18n.t('app.organizerDashboard.champion', {
-                  name: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(winners),
-                })
-              : i18n.t('app.tournament.finishedTitle')}
-          </strong>
-          <span>{i18n.t('app.tournament.finishedOn', { date })}</span>
+          {champions.length > 0 && (
+            <strong className="event-moment__big">
+              {names.format(champions.map((row) => row.player.name))}
+            </strong>
+          )}
+          <p>{i18n.t('app.tournament.finishedOn', { date })}</p>
         </div>
       </div>
-      <Button asChild className={primary}>
-        <Link to={`/tournaments/${tournament.id}/standings`}>
-          {i18n.t('app.tournament.viewStandings')}
-        </Link>
-      </Button>
-    </div>
+      <Link className={primary} to={`/tournaments/${tournament.id}/standings`}>
+        <Trophy size={16} aria-hidden="true" />
+        {i18n.t('app.tournament.viewStandings')}
+      </Link>
+    </section>
   );
 }
 
-function TournamentInformation({ tournament }: { tournament: Tournament }) {
+/** Los datos del torneo, dichos una sola vez, y la información que escribe quien organiza. */
+function About({
+  tournament,
+  eventTarget,
+}: {
+  tournament: Tournament;
+  eventTarget?: number | null;
+}) {
+  const image = tournamentImage(tournament);
+  return (
+    <section className="app-panel events-section">
+      <h2>{i18n.t('app.tournament.about')}</h2>
+      <div className="event-intro">
+        {image && (
+          <PageCoverImage
+            src={image}
+            alt={i18n.t('app.tournament.imageAlt', { name: tournament.name })}
+          />
+        )}
+        <div className="event-facts-line">
+          <div className="event-facts-line__tags">
+            <EditionNumber number={tournament.eventNumber} total={eventTarget} />
+          </div>
+          <strong>{tournament.format}</strong>
+          <span>
+            {i18n.t('app.tournament.size', {
+              count: tournament.plannedRounds,
+              players: activePlayers(tournament),
+              max: tournament.maxPlayers,
+            })}
+          </span>
+        </div>
+      </div>
+      <TournamentRuleTags tournament={tournament} />
+      <Information tournament={tournament} />
+    </section>
+  );
+}
+
+/** Se escribe aquí mismo; guardar aparece al cambiar algo. Terminado el torneo, solo se lee. */
+function Information({ tournament }: { tournament: Tournament }) {
   const { updateTournament } = useTournaments();
   const [information, setInformation] = useState(tournament.information);
-  const [saved, setSaved] = useState(false);
+  const changed = information.trim() !== tournament.information.trim();
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     updateTournament(tournament.id, { information: information.trim() });
-    setSaved(true);
     showToast(i18n.t('app.tournament.informationSaved'));
   }
+  if (tournament.status === 'finalizado')
+    return tournament.information ? (
+      <p className="whitespace-pre-wrap">{tournament.information}</p>
+    ) : null;
   return (
-    <section className="notice-board overview-card">
-      <header>
-        <span>
-          <Info size={16} aria-hidden />
-        </span>
-        <div>
-          <h2 id="tournament-information-title">{i18n.t('app.tournament.information')}</h2>
-          <p>{i18n.t('app.tournament.informationHelp')}</p>
-        </div>
-      </header>
-      <form onSubmit={save}>
-        <textarea
-          aria-labelledby="tournament-information-title"
-          value={information}
-          onChange={(event) => {
-            setInformation(event.target.value);
-            setSaved(false);
-          }}
-          disabled={tournament.status === 'finalizado'}
-          maxLength={2000}
-          rows={4}
-          className={`${field} resize-y`}
-          placeholder={i18n.t('app.tournament.informationPlaceholder')}
-        />
-        <div className="notice-board__actions">
-          <span>{information.length}/2000</span>
-          <Button
-            disabled={tournament.status === 'finalizado'}
-            variant="outline"
-            className="app-button app-button--secondary"
-          >
+    <form className="overview__information" onSubmit={save}>
+      <label htmlFor="tournament-information">{i18n.t('app.tournament.information')}</label>
+      <textarea
+        id="tournament-information"
+        aria-describedby="tournament-information-help"
+        value={information}
+        onChange={(event) => setInformation(event.target.value)}
+        maxLength={2000}
+        rows={4}
+        className={`${field} resize-y`}
+        placeholder={i18n.t('app.tournament.informationPlaceholder')}
+      />
+      <div>
+        <small id="tournament-information-help">
+          {changed ? `${information.length}/2000` : i18n.t('app.tournament.informationHelp')}
+        </small>
+        {changed && (
+          <Button variant="outline" className="app-button app-button--secondary">
             {i18n.t('app.tournament.saveInformation')}
           </Button>
-        </div>
-        {saved && (
-          <p className="notice-board__saved">{i18n.t('app.tournament.informationSaved')}</p>
         )}
-      </form>
-    </section>
+      </div>
+    </form>
   );
 }

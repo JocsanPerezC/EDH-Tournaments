@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Eye } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
+import { Eye } from 'lucide-react';
+import { Leaders } from '@/components/tournament/Leaders';
 import { ShareButton } from '@/components/ui/ShareButton';
 import type { eventStandings } from '@/domain/eventStandings';
 import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events';
@@ -30,7 +30,6 @@ export function EventOverview({
   const link = eventLink(event);
   const base = '/eventos/' + event.id;
   const state = eventStatus(event);
-  const leaders = results.rows.slice(0, 3);
   return (
     <>
       <EventLine event={event}>
@@ -59,33 +58,15 @@ export function EventOverview({
         onResume={() => void onChange({ ...event, status: 'active' })}
       />
       <SeasonPath event={event} results={results} managing format={format} />
-      <div className={leaders.length ? 'event-top' : 'events-section'}>
+      <div className={results.rows.length ? 'event-top' : 'events-section'}>
         <EventAbout event={event}>
           {state !== 'active' && <EventState state={state} />}
           {event.visibility !== 'public' && (
             <span className="events-state">{t('app.eventFields.' + event.visibility)}</span>
           )}
         </EventAbout>
-        {leaders.length > 0 && (
-          <section className="app-panel event-leaders">
-            <div className="events-heading">
-              <h2>{t('app.events.' + (state === 'ended' ? 'podium' : 'leading'))}</h2>
-              <Link className="events-link" to={base + '/clasificacion'}>
-                {t('app.events.seeStandings')}
-                <ChevronRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-            <ol>
-              {leaders.map(({ player, rank, points }) => (
-                <li key={player.id}>
-                  <b className={rank === 1 ? 'is-first' : undefined}>{rank}</b>
-                  <Avatar name={player.name} src={player.avatarUrl} className="event-face" />
-                  <span>{player.name}</span>
-                  <b>{t('app.events.points', { count: points })}</b>
-                </li>
-              ))}
-            </ol>
-          </section>
+        {results.rows.length > 0 && (
+          <Leaders rows={results.rows} finished={state === 'ended'} to={base + '/clasificacion'} />
         )}
       </div>
     </>

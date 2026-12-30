@@ -203,15 +203,15 @@ html.dark .step-path {
   --step-gap: 0.45rem;
   flex-basis: 34rem;
 }
-.round-path.is-many li:not(.is-selected) {
+.round-path.is-many li:not(.is-named) {
   min-width: 2.75rem;
   flex-basis: 2.75rem;
 }
-.round-path.is-many li:not(.is-selected) > * {
+.round-path.is-many li:not(.is-named) > * {
   padding-inline: 0.15rem;
 }
-.round-path.is-many li:not(.is-selected) small,
-.round-path.is-many li:not(.is-selected) > div .step-path__label {
+.round-path.is-many li:not(.is-named) small,
+.round-path.is-many li:not(.is-named) > div .step-path__label {
   display: none;
 }
 @media (min-width: 861px) {
@@ -228,10 +228,10 @@ html.dark .step-path {
   .round-path:not(.is-many) li {
     min-width: 8rem;
   }
-  .round-path.is-many li.is-selected {
+  .round-path.is-many li.is-named {
     min-width: 8.5rem;
   }
-  .round-path.is-many li:not(.is-selected) > * {
+  .round-path.is-many li:not(.is-named) > * {
     gap: 0.35rem;
     padding-inline: 0.4rem;
   }

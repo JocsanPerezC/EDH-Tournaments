@@ -120,7 +120,7 @@ export const tournaments = {
   },
   organizerDashboard: {
     invitations: 'Invitaciones y QR',
-    nextStep: 'Siguiente paso:',
+    nextStep: 'Siguiente paso',
     steps: {
       players_one: 'faltan jugadores; hay {{count}} activo y se necesitan al menos {{min}}.',
       players_other: 'faltan jugadores; hay {{count}} activos y se necesitan al menos {{min}}.',
@@ -138,7 +138,6 @@ export const tournaments = {
       close: 'Cerrar torneo',
     },
     createTournament: 'Crear torneo',
-    champion: 'Campeón: {{name}}',
     repeat: 'Repetir torneo',
     noActiveTitle: 'No hay torneos en curso',
     noActiveDescription: 'Crea un torneo cuando estés listo para organizar la próxima mesa.',

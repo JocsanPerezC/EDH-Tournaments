@@ -1,7 +1,6 @@
 // Torneo abierto: jugadores, rondas, mesas, clasificación y ajustes. Textos en inglés: mantén las mismas claves en src/i18n/es/openTournament.ts.
 export const openTournament = {
   tournament: {
-    overview: 'Overview',
     players: 'Players',
     rounds: 'Rounds',
     standings: 'Standings',
@@ -9,10 +8,11 @@ export const openTournament = {
     notFound: 'Tournament not found.',
     activePlayers: 'Active players',
     format: 'Format',
-    eventDate: 'Event matchday',
     activeCount: '{{count}} active',
-    tablesWithResults: 'Tables with results',
-    roundsProgress: '{{done}} of {{total}} rounds completed',
+    about: 'About the tournament',
+    size_one: '{{count}} round · {{players}} of {{max}} players',
+    size_other: '{{count}} rounds · {{players}} of {{max}} players',
+    firstPlace: 'First place',
     finishedTitle: 'Tournament finished',
     finishedOn: 'Finished on {{date}}',
     viewStandings: 'View standings',

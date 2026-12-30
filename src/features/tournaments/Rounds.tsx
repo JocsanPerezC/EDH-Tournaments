@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { lastOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
@@ -39,7 +39,9 @@ export function Rounds() {
   const [deletingLast, setDeletingLast] = useState(false);
   const [roundToComplete, setRoundToComplete] = useState<Round>();
   const [roundToReopen, setRoundToReopen] = useState<Round>();
-  const [selectedRoundId, setSelectedRoundId] = useState<string>();
+  // El camino de rondas del Resumen dice cuál abrir.
+  const { state } = useLocation() as { state: { roundId?: string } | null };
+  const [selectedRoundId, setSelectedRoundId] = useState(state?.roundId);
   // Al generarse o borrarse una ronda se vuelve a mostrar la última.
   const [roundCount, setRoundCount] = useState(tournament.rounds.length);
   if (roundCount !== tournament.rounds.length) {

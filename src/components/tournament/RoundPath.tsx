@@ -39,6 +39,8 @@ export function RoundPath({
         const done = round?.status === 'completada';
         const selected = round !== undefined && round.id === selectedId;
         const state = done ? 'done' : round ? 'now' : 'next';
+        // Con muchas rondas solo una lleva su nombre: la abierta o, si no hay, la que va.
+        const named = selected || (!selectedId && state === 'now');
         const number = round?.number ?? index + 1;
         const content = (
           <>
@@ -47,7 +49,7 @@ export function RoundPath({
             </span>
             <span className="step-path__label">
               <strong>
-                {many && !selected ? (
+                {many && !named ? (
                   <>
                     <span aria-hidden>{number}</span>
                     <span className="sr-only">{t('app.common.round', { number })}</span>
@@ -74,7 +76,10 @@ export function RoundPath({
         );
         const current = selected ? 'step' : undefined;
         return (
-          <li key={round?.id ?? index} className={`is-${state}${selected ? ' is-selected' : ''}`}>
+          <li
+            key={round?.id ?? index}
+            className={`is-${state}${selected ? ' is-selected' : ''}${named ? ' is-named' : ''}`}
+          >
             {round && linkTo ? (
               <Link {...linkTo(round.id)} aria-current={current}>
                 {content}

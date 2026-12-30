@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ExternalLink, Eye } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { copyLinkWithToast } from '@/components/ui/clipboard';
 import { CopyField } from '@/components/ui/CopyField';
 import { ShareButton } from '@/components/ui/ShareButton';
@@ -8,31 +8,13 @@ import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 
 /** Enlace de la vista pública para copiarlo, abrirlo o compartirlo (con vista previa al pegarlo). */
-export function PublicLinkPanel({
-  name,
-  publicSlug,
-  className = '',
-}: {
-  name: string;
-  publicSlug: string;
-  className?: string;
-}) {
+export function PublicLinkPanel({ name, publicSlug }: { name: string; publicSlug: string }) {
   const path = `/t/${publicSlug}`;
   const url = publicAppUrl(path);
   return (
-    <section
-      className={`notice-board ${className}`.trim()}
-      aria-labelledby="tournament-public-link-title"
-    >
-      <header>
-        <span>
-          <Eye size={16} aria-hidden />
-        </span>
-        <div>
-          <h2 id="tournament-public-link-title">{i18n.t('app.tournament.publicView')}</h2>
-          <p>{i18n.t('app.tournament.publicLinkDescription')}</p>
-        </div>
-      </header>
+    <section className="app-panel events-section" aria-labelledby="tournament-public-link-title">
+      <h2 id="tournament-public-link-title">{i18n.t('app.tournament.publicView')}</h2>
+      <p>{i18n.t('app.tournament.publicLinkDescription')}</p>
       <div className="public-link">
         <CopyField
           value={url}

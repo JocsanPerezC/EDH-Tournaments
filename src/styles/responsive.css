@@ -21,12 +21,6 @@
   .players-ledger > header > .app-button {
     width: 100%;
   }
-  .overview-columns {
-    grid-template-columns: 1fr;
-  }
-  .overview-next > .app-button {
-    width: 100%;
-  }
   .overview-board__metrics {
     grid-template-columns: 1fr;
   }
