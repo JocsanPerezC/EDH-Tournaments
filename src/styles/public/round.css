@@ -23,8 +23,8 @@
 .public-podium {
   margin-top: 1rem;
   padding: 1rem;
-  border: 2px solid var(--foreground);
-  border-radius: 1.2rem 0.55rem 1.2rem 0.55rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-lg);
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
 }

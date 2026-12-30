@@ -133,9 +133,6 @@
 .event-form__actions {
   justify-content: flex-end;
 }
-.event-form__actions .app-button--primary:not(:disabled) {
-  color: var(--primary-foreground);
-}
 .event-explorer .app-field::placeholder,
 .event-form .app-field::placeholder {
   color: var(--ink-soft);

@@ -72,9 +72,6 @@
   justify-content: flex-end;
   gap: 0.65rem;
 }
-.venue-form__actions .app-button--primary:not(:disabled) {
-  color: var(--primary-foreground);
-}
 @media (max-width: 480px) {
   .venue-form__actions .app-button {
     flex: auto;

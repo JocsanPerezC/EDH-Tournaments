@@ -1,6 +1,6 @@
 .standings-board {
   padding: 1rem;
-  border: 2px solid var(--foreground);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--app-radius-lg);
   background: var(--paper);
   box-shadow: var(--app-shadow-md);

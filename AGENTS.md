@@ -13,7 +13,7 @@
 ## Contexto persistente para agentes
 
 - Para cambios transversales, de rutas, estado, persistencia o idiomas, consulta `docs/architecture.md` antes de editar. No hace falta leerlo para ajustes estrictamente locales.
-- Para auditorías o cambios visuales, consulta `docs/design-system.md` y conserva accesibilidad, responsive e i18n.
+- Para auditorías o cambios visuales, consulta `docs/design-system.md`, sigue sus tablas de «El estándar» (un mismo botón o tarjeta se ve igual en toda la app) y conserva accesibilidad, responsive e i18n.
 - Las rutas activas están en `src/app/AppRouter.tsx`; cada pantalla vive en `src/features/<área>/` y lo compartido en `src/components/`. Ver la estructura en `docs/architecture.md`.
 - `docs/pendientes.md` es el backlog de producto; `docs/decisions/` conserva decisiones técnicas duraderas. No dupliques su contenido en otros archivos.
 - Mantén `src/i18n/es/` y `src/i18n/en/` con las mismas claves cuando agregues texto visible: un archivo por área, con el mismo nombre en ambos idiomas.

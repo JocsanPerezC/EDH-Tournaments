@@ -65,8 +65,8 @@
 .app-button--primary {
   border-color: var(--primary-strong);
   background: var(--primary);
-  /* Texto oscuro: el blanco sobre este verde no llega al contraste mínimo (2,6:1). */
-  color: var(--foreground);
+  /* Texto oscuro en los dos temas: el claro sobre este verde no llega al contraste mínimo (2,6:1). */
+  color: var(--primary-foreground);
 }
 .app-button--primary:hover:not(:disabled) {
   background: var(--primary-hover);

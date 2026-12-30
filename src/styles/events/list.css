@@ -19,9 +19,6 @@
   width: min(100%, 52rem);
   margin-inline: auto;
 }
-:is(.events-page, .home) .app-button--primary:not(:disabled) {
-  color: var(--primary-foreground);
-}
 .events-heading,
 .events-actions,
 .events-row,

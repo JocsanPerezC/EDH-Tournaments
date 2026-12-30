@@ -77,9 +77,43 @@ Ajustes → «Modo oscuro» pone `html.dark`, que redefine los tokens en `src/st
 
 La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irregulares, bordes oscuros de 1.5–2 px y sombras cortas desplazadas. No conviertas esos elementos en un efecto pesado.
 
+## El estándar
+
+Una misma cosa se ve igual en toda la app. Antes de diseñar algo, búscalo aquí; si no está, reutiliza lo más parecido y agrégalo a esta tabla.
+
+### Botones
+
+| Para qué                                         | Cómo se ve                                 | Con qué                                           |
+| ------------------------------------------------ | ------------------------------------------ | ------------------------------------------------- |
+| La acción principal (una por pantalla o ventana) | Verde, con texto                           | `app-button--primary`                             |
+| Compartir                                        | Verde, solo su icono                       | `ShareButton`                                     |
+| Cualquier otra acción                            | Blanco con borde, con texto                | `app-button--secondary`                           |
+| Editar o corregir                                | Blanco con borde, solo el lápiz            | `app-button--secondary app-button--icon`          |
+| Actualizar, «ⓘ», «⋯»                             | Blanco con borde, solo su icono            | `RefreshButton`, `ActionMenu`, `app-button--icon` |
+| «⋯» dentro de una fila o tabla                   | Sin borde                                  | `app-button--quiet`                               |
+| Abrir una fila                                   | Solo la flecha «›», y se toca toda la fila | `.event-date__go`                                 |
+| Terminar, quitar o eliminar                      | Rojo suave, con texto                      | `app-button--danger`                              |
+| Ir a otra pantalla desde un título o un texto    | Enlace azul subrayado                      | `.events-link`                                    |
+
+- El color dice qué hace el botón, no en qué pantalla está: la misma acción lleva el mismo botón en todas.
+- Un botón de solo icono lleva `aria-label` y `title`, y el icono a 18 px; con texto, a 16 px.
+
+### Pantallas y tarjetas
+
+| Pieza                | Regla                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Arriba               | La franja: volver, título y algún botón. Nada más.                                                                                               |
+| Título               | La sección abierta, como en el menú; el nombre propio, solo en el Resumen y las páginas públicas. Una tarjeta no repite el título ni la pestaña. |
+| Orden                | Primero lo que toca ahora, luego cómo va y al final los datos fijos.                                                                             |
+| Tarjeta              | Borde fino y claro (`app-panel`), igual en todas las pantallas.                                                                                  |
+| Borde oscuro         | Solo lo que importa ahora (`.event-moment`) y lo que es un objeto: mesas, cartas, podio, entradas y ventanas.                                    |
+| Color de una tarjeta | Verde, jugándose; azul, lo que viene; dorado, quién ganó.                                                                                        |
+| Pestañas             | De la página: con línea debajo (`.page-tabs`). Dentro de una sección, para cambiar de tabla: en cápsula (`.tab-switch`).                         |
+| Nombres              | Una palabra por cosa: «Ajustes» (no «Configuración»), «Clasificación», «Fechas».                                                                 |
+
 ## Superficies y fichas
 
-- Las hojas (contenido de cada pestaña, mesas de juego, notas de la bitácora) llevan el borde oscuro y la sombra desplazada: son la identidad.
+- Las tarjetas llevan borde claro y la sombra desplazada; las mesas, las cartas y las notas de la bitácora, que son objetos, el borde oscuro: son la identidad.
 - **Dentro de una hoja no hay otra caja con borde.** Cada elemento de un grupo (interruptor de reglas, cifra del resumen, récord) es una **ficha**: fondo suave (`--secondary` o el tono pastel que ya tenga) y esquinas redondeadas, sin borde.
 - Excepciones: las mesas de juego son objetos: en Rondas, el marco de cada mesa es el propio fieltro (`.game-table`), con su título y sus botones encima, y los números van sin caja en el puesto de cada persona. Las mesas van directo sobre la pantalla, sin marco alrededor; todo lo de la ronda (camino, qué falta, acción que sigue y menú) va junto en una sola tarjeta (`.round-top`), nada suelto sobre el fondo. No agregues otra tarjeta entre la mesa y sus jugadores; la lista de jugadores son filas blancas con borde fino. Al cargar una mesa, cada persona sale una sola vez, con sus puntos y kills (`PodStepper`: se escriben o se cambian con − y +) en su puesto del fieltro o, sin cartas, en su fila.
 
@@ -113,7 +147,6 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 ## Componentes y estados
 
 - Reutiliza `Button`, `Modal`, `LanguageSelector` y las clases compartidas, como `.app-button`, antes de crear equivalentes.
-- Las acciones primarias usan verde; las secundarias, una superficie clara con borde; las peligrosas y las de quitar algo, rojo.
 - Usa azul para navegación, selección e información breve, no para competir con la acción primaria.
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
 - Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.
@@ -152,7 +185,6 @@ En la mesa, cada persona es su comandante. Las rondas, la vista pública, el Ini
 - En pantallas pequeñas, apila controles sin ocultar acciones esenciales ni forzar desplazamiento horizontal innecesario.
 - Conserva foco visible, navegación por teclado, objetivos táctiles cómodos, etiquetas accesibles y contraste suficiente.
 - Los iconos decorativos son `aria-hidden`; los iconos interactivos requieren nombre accesible.
-- Un mismo botón se ve igual en toda la app: no cambia de color según la pantalla. Editar o corregir es solo el lápiz, siempre blanco con borde (`app-button--secondary app-button--icon`), y abrir una fila es solo la flecha «›» (toda la fila se toca): sin texto, con nombre accesible. La acción principal de una pantalla sí lleva su texto.
 - Compartir (`ShareButton`) va solo con su icono y nombre accesible, sin texto, y en verde; junto a otra acción verde («Seguir») o en una fila va sin relleno. Volver a cargar los datos es siempre `RefreshButton`: redondo, con borde y sin texto. Las pantallas que cargan al entrar (Explorar, Mis eventos, una sede) solo lo muestran si la carga falló. Ese icono no se usa para otra cosa: generar una ronda lleva `Shuffle` y cambiar un código, `KeyRound`.
 
 ## Contenido e idiomas
