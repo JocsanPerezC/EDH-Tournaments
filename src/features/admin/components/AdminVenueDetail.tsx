@@ -1,7 +1,6 @@
 import { Pencil } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
-import { primary } from '@/components/ui/classes';
 import { VenueLinks } from '@/components/venues/VenueLinks';
 import type { AdminProfile, AdminVenue } from '@/data/adminRepository';
 import { countryName } from '@/domain/countries';
@@ -62,9 +61,15 @@ export function AdminVenueDetail({
             />
           </div>
           <div className="mt-5 flex justify-end">
-            <Button type="button" className={primary} onClick={onEdit}>
-              <Pencil size={16} aria-hidden />
-              {i18n.t('app.venues.edit')}
+            <Button
+              type="button"
+              variant="outline"
+              className="app-button app-button--secondary app-button--icon"
+              aria-label={i18n.t('app.venues.edit')}
+              title={i18n.t('app.venues.edit')}
+              onClick={onEdit}
+            >
+              <Pencil size={18} aria-hidden />
             </Button>
           </div>
         </>

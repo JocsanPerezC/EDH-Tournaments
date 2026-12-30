@@ -69,6 +69,16 @@
   margin-bottom: 1.25rem;
   border-bottom: 1.5px solid var(--border-strong);
 }
+/* Con el menú «⋯» de lo que se ve, a la derecha. */
+.page-tabs.has-menu {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.page-tabs.has-menu .app-action-menu {
+  margin-bottom: 0.4rem;
+}
 .events-page > .page-tabs {
   margin-bottom: 0;
 }

@@ -35,6 +35,14 @@ const choose = (type = 'image/png') =>
   fireEvent.change(screen.getByLabelText('Foto de los ganadores'), {
     target: { files: [new File(['foto'], 'foto', { type })] },
   });
+/** Sin nada más que ofrecer, el menú solo explica cómo se ordena. */
+const expectOnlyHelp = () => {
+  openMenu();
+  expect(
+    [...screen.getByRole('group').querySelectorAll('button')].map((item) => item.textContent),
+  ).toEqual(['Cómo se calcula la clasificación']);
+  openMenu();
+};
 const openMenu = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Opciones de Clasificación' }));
 
@@ -95,20 +103,20 @@ describe('Acciones de Clasificación', () => {
   });
 
   it('no ofrece la foto mientras falten rondas, aunque tenga una', () => {
-    const { container, rerender } = render(<StandingsActions tournament={playing()} rows={rows} />);
-    expect(container).toBeEmptyDOMElement();
+    const { rerender } = render(<StandingsActions tournament={playing()} rows={rows} />);
+    expectOnlyHelp();
     rerender(<StandingsActions tournament={playing('completada')} rows={rows} />);
-    expect(container).toBeEmptyDOMElement();
+    expectOnlyHelp();
     rerender(<StandingsActions tournament={playing('completada', 'activa')} rows={rows} />);
-    expect(container).toBeEmptyDOMElement();
+    expectOnlyHelp();
     expect(winnersImageReady).not.toHaveBeenCalled();
   });
 
   it('no ofrece la foto si la base aún no tiene la columna', async () => {
     winnersImageReady.mockResolvedValue(false);
-    const { container } = render(<StandingsActions tournament={tournament} rows={rows} />);
+    render(<StandingsActions tournament={tournament} rows={rows} />);
     await waitFor(() => expect(winnersImageReady).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expectOnlyHelp();
   });
 
   it('abre la vista pública en otra pestaña solo si el torneo es público', () => {
@@ -118,18 +126,23 @@ describe('Acciones de Clasificación', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir la vista pública' }));
     expect(openAppTab).toHaveBeenCalledWith('/t/x1?view=standings');
     rerender(<StandingsActions tournament={{ ...shared, isPublic: false }} rows={rows} />);
-    expect(screen.queryByRole('button', { name: 'Opciones de Clasificación' })).toBeNull();
+    expectOnlyHelp();
   });
 
   it('comparte la clasificación desde que hay resultados', () => {
-    const { container, rerender } = render(
-      <StandingsActions tournament={playing('activa')} rows={rows} />,
-    );
-    expect(container).toBeEmptyDOMElement();
+    const { rerender } = render(<StandingsActions tournament={playing('activa')} rows={rows} />);
+    expectOnlyHelp();
     const played = [{ roundsPlayed: 1 }] as Standing[];
     rerender(<StandingsActions tournament={playing('activa')} rows={played} />);
     openMenu();
     fireEvent.click(screen.getByRole('button', { name: 'Compartir la clasificación' }));
     expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('explica cómo se ordena la clasificación', () => {
+    render(<StandingsActions tournament={playing('activa')} rows={rows} />);
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Cómo se calcula la clasificación' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Puntos: la suma');
   });
 });

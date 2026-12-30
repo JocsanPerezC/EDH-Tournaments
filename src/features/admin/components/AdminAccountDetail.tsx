@@ -1,3 +1,4 @@
+import { Pencil } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -161,11 +162,12 @@ export function AdminAccountDetail({
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="app-button app-button--secondary"
+            className="app-button app-button--secondary app-button--icon"
+            aria-label={i18n.t('app.common.edit')}
+            title={i18n.t('app.common.edit')}
             onClick={onEdit}
           >
-            {i18n.t('app.common.edit')}
+            <Pencil size={18} aria-hidden />
           </Button>
           {profile.suspendedAt ? (
             <Button

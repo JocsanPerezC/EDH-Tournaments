@@ -402,11 +402,12 @@ export function PodCard({
               type="button"
               variant="outline"
               disabled={readOnly || remoteState === 'saving'}
-              className="app-button app-button--secondary pod-board__edit"
+              className="app-button app-button--secondary app-button--icon pod-board__edit"
+              aria-label={i18n.t('app.tournament.editPod')}
+              title={i18n.t('app.tournament.editPod')}
               onClick={() => setCollapsed(false)}
             >
-              <Pencil size={15} aria-hidden />
-              {i18n.t('app.tournament.editPod')}
+              <Pencil size={18} aria-hidden />
             </Button>
           )}
         </>

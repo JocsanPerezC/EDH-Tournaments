@@ -138,7 +138,6 @@ export const events = {
   pauseTitle: 'Pause the event',
   endTitle: 'End the event',
   podium: 'Top places',
-  open: 'Open',
   seeTournament: 'View tournament',
   cancelledDetail_zero: 'It wasn’t played',
   cancelledDetail_one: 'It wasn’t played · {{count}} registration',

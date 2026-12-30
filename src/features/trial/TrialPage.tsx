@@ -124,12 +124,13 @@ export function TrialPage() {
             <Button
               type="button"
               variant="outline"
-              className="app-button app-button--secondary"
+              className="app-button app-button--secondary app-button--icon"
+              aria-label={t('landing.trial.customize')}
+              title={t('landing.trial.customize')}
               aria-haspopup="dialog"
               onClick={() => setCustomizing(true)}
             >
-              <Pencil size={16} aria-hidden />
-              {t('landing.trial.customize')}
+              <Pencil size={18} aria-hidden />
             </Button>
           }
         />

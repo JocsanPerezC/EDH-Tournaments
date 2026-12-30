@@ -115,7 +115,7 @@ describe('Fechas del evento', () => {
     const playing = { ...second, status: 'activo' as const };
     desk('fechas', { tournaments: [first, playing], activeDates: [second.eventDate!] });
     const row = within(screen.getByText('Ahora').closest('li')!);
-    expect(row.getByRole('link', { name: 'Abrir' })).toHaveAttribute(
+    expect(row.getByRole('link', { name: /^Abrir torneo/ })).toHaveAttribute(
       'href',
       '/tournaments/' + playing.id,
     );

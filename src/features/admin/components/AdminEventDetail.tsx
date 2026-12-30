@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { Button } from '@/components/ui/button';
-import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
 import type { AdminEvent, AdminProfile, AdminTournament } from '@/data/adminRepository';
 import { displayDate } from '@/features/admin/adminFormat';
@@ -113,9 +112,15 @@ export function AdminEventDetail({
       )}
       {canEdit && (
         <div className="mt-5 flex justify-end">
-          <Button type="button" className={primary} onClick={onEdit}>
-            <Pencil size={16} aria-hidden />
-            {i18n.t('app.admin.events.edit')}
+          <Button
+            type="button"
+            variant="outline"
+            className="app-button app-button--secondary app-button--icon"
+            aria-label={i18n.t('app.admin.events.edit')}
+            title={i18n.t('app.admin.events.edit')}
+            onClick={onEdit}
+          >
+            <Pencil size={18} aria-hidden />
           </Button>
         </div>
       )}

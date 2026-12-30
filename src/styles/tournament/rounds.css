@@ -1,31 +1,3 @@
-.standings-board > header h2 .app-help {
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-left: 0;
-  border: 1.5px solid var(--accent);
-  border-radius: 0.45rem 0.2rem 0.45rem 0.2rem;
-  background: var(--accent-soft);
-}
-.standings-board > header h2 .app-help svg {
-  width: 0.72rem;
-  height: 0.72rem;
-}
-.standings-board > header h2 .app-help:hover {
-  background: var(--accent-tint);
-}
-/* El título a la izquierda y el menú de acciones a la derecha, siempre en una fila. */
-.standings-board > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
-}
-.standings-board > header h2 {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.28rem;
-}
 @keyframes round-sheet-generated {
   from {
     opacity: 0;

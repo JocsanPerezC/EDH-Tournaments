@@ -29,7 +29,7 @@ export function EventResults({
   if (!rows.length)
     return (
       <section className="app-panel events-section">
-        <h2>{t('app.events.standings')}</h2>
+        <h2 className="sr-only">{t('app.events.standings')}</h2>
         <p>{t('app.events.noResults')}</p>
       </section>
     );
@@ -54,30 +54,28 @@ export function EventResults({
         {view === 'general' && (
           <>
             <section className="app-panel events-section">
-              <h2>
-                {t('app.events.standings')}
-                <StandingsInfo rules={results} />
-              </h2>
+              <h2 className="sr-only">{t('app.events.standings')}</h2>
               <StandingsTable
                 rows={rows}
                 tracksKills={tracksKills}
                 tracksFirstBlood={tracksFirstBlood}
                 tieBreakers={results.tieBreakers}
               />
+              <StandingsInfo rules={results} />
             </section>
             <StandingsHelp />
           </>
         )}
         {view === 'dates' && (
           <section className="app-panel events-section">
-            <h2>{t('app.events.pointsByDate')}</h2>
+            <h2 className="sr-only">{t('app.events.pointsByDate')}</h2>
             <PointsByDate results={results} target={event.target} format={format} />
             <p>{t('app.events.scoring')}</p>
           </section>
         )}
         {view === 'commanders' && (
           <section className="app-panel events-section">
-            <h2>{t('app.events.commanders')}</h2>
+            <h2 className="sr-only">{t('app.events.commanders')}</h2>
             <ul>
               {commanders.map((c) => (
                 <li key={c.name} className="events-row">

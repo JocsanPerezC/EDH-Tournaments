@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, ExternalLink, LoaderCircle, Share2, Trash2 } from 'lucide-react';
+import { Camera, ExternalLink, Info, LoaderCircle, Share2, Trash2 } from 'lucide-react';
+import { StandingsInfoDialog } from '@/components/tournament/StandingsInfo';
 import { useStandingsImage } from '@/components/tournament/useStandingsImage';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 import { ShareImageDialog } from '@/components/ui/ShareImage';
@@ -9,7 +10,7 @@ import { useWinnersPhoto } from '@/features/tournaments/components/useWinnersPho
 import { openAppTab } from '@/lib/appTab';
 import { IMAGE_TYPES } from '@/lib/useImageChoice';
 
-/** Menú «⋯» de Clasificación: compartirla, la vista pública y la foto de los ganadores. */
+/** Menú «⋯» de Clasificación: compartirla, la vista pública, cómo se ordena y la foto de los ganadores. */
 export function StandingsActions({
   tournament,
   rows,
@@ -20,10 +21,10 @@ export function StandingsActions({
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [sharing, setSharing] = useState(false);
+  const [explaining, setExplaining] = useState(false);
   const image = useStandingsImage(tournament, rows);
   const { hasPhoto, canAdd, busy, choose, remove } = useWinnersPhoto(tournament);
   const canPick = hasPhoto || (canAdd && rows.length > 0);
-  if (!image && !tournament.isPublic && !canPick) return null;
 
   const actions: MenuAction[] = [
     ...(image
@@ -44,6 +45,11 @@ export function StandingsActions({
           },
         ]
       : []),
+    {
+      label: t('app.tournament.standingsInfo.button'),
+      icon: Info,
+      onSelect: () => setExplaining(true),
+    },
     ...(canPick
       ? [
           {
@@ -93,6 +99,9 @@ export function StandingsActions({
           aria-label={t('app.tournament.winnersPhoto')}
           onChange={choose}
         />
+      )}
+      {explaining && (
+        <StandingsInfoDialog rules={tournament} onClose={() => setExplaining(false)} />
       )}
       {image && sharing && <ShareImageDialog {...image} onClose={() => setSharing(false)} />}
     </>

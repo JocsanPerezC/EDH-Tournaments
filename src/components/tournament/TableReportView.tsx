@@ -77,11 +77,12 @@ export function TableReportView({
         <Button
           type="button"
           variant="outline"
-          className="app-button app-button--secondary"
+          className="app-button app-button--secondary app-button--icon"
+          aria-label={t('app.tournament.editPod')}
+          title={t('app.tournament.editPod')}
           onClick={onEdit}
         >
-          <Pencil size={15} aria-hidden />
-          {t('app.tournament.editPod')}
+          <Pencil size={18} aria-hidden />
         </Button>
         <Button type="button" className={primary} onClick={onConfirm}>
           <Check size={16} aria-hidden />

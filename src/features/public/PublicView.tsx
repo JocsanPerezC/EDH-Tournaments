@@ -308,9 +308,8 @@ export function PublicView() {
             (rows.length > 0 ? (
               <>
                 <section className="public-podium" aria-labelledby="public-standings-title">
-                  <h2 id="public-standings-title">
+                  <h2 id="public-standings-title" className="sr-only">
                     {i18n.t('app.public.standings')}
-                    <StandingsInfo rules={tournament} />
                   </h2>
                   <WinnersPhoto tournament={tournament} />
                   <StandingsPodium
@@ -326,6 +325,7 @@ export function PublicView() {
                     youId={youId}
                     className="public-podium__standings"
                   />
+                  <StandingsInfo rules={tournament} />
                 </section>
                 <StandingsHelp />
               </>

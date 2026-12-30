@@ -25,12 +25,7 @@ export function TrialStandings({
   }));
   return (
     <section className="standings-board">
-      <header>
-        <h2>
-          {t('app.tournament.standings')}
-          <StandingsInfo rules={tournament} />
-        </h2>
-      </header>
+      <h2 className="sr-only">{t('app.tournament.standings')}</h2>
       {played ? (
         <>
           <StandingsPodium
@@ -49,6 +44,7 @@ export function TrialStandings({
             </div>
             <AccountPrompt>{t('landing.trial.standingsLocked')}</AccountPrompt>
           </div>
+          <StandingsInfo rules={tournament} />
         </>
       ) : (
         <div className="app-empty-state">

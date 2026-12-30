@@ -1,13 +1,17 @@
-/* Bajo las pestañas Tabla y Estadísticas. */
-.tournament-standings-panel {
-  margin-top: 1rem;
-}
 .standings-board {
   padding: 1rem;
   border: 2px solid var(--foreground);
   border-radius: var(--app-radius-lg);
   background: var(--paper);
   box-shadow: var(--app-shadow-md);
+}
+.standings-info {
+  margin-top: 0.75rem;
+  font-size: var(--app-text-md);
+  cursor: pointer;
+}
+.events-section > .standings-info {
+  margin-top: 0;
 }
 .standings-podium {
   display: grid;

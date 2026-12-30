@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Flag, Pause, Pencil, Play, Trash2 } from 'lucide-react';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { Button } from '@/components/ui/button';
-import { primary } from '@/components/ui/classes';
 import { eventStatus, type EventDetail, type EventDraft } from '@/domain/events';
 import { isBracket } from '@/domain/tournamentRules';
 import { useSchedule } from '@/features/events/eventProgress';
@@ -71,12 +70,12 @@ export function EventSettings({
         <div className="events-heading">
           <h2>{t('app.eventFields.details')}</h2>
           <Link
-            className={primary}
+            className="app-button app-button--secondary app-button--icon"
             to={'/eventos/' + event.id + '/editar'}
             aria-label={t('app.events.edit')}
+            title={t('app.events.edit')}
           >
-            <Pencil size={16} aria-hidden="true" />
-            {t('app.common.edit')}
+            <Pencil size={18} aria-hidden="true" />
           </Link>
         </div>
         <dl className="event-facts">

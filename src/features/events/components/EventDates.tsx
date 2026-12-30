@@ -100,11 +100,6 @@ export function EventDates({
           </span>
         }
       >
-        {to && (
-          <PublicTournamentLink className={secondary} to={to}>
-            {t('app.events.open')}
-          </PublicTournamentLink>
-        )}
         {/* Una jornada de hoy sin empezar todavía se puede cancelar. */}
         {managing && !dropped && (!tournament || !hasStarted(tournament)) && (
           <ActionMenu
@@ -121,6 +116,7 @@ export function EventDates({
             ]}
           />
         )}
+        {to && <OpenDate to={to} label={t('app.events.play') + ' · ' + format(date)} />}
       </DateRow>
     );
   };
@@ -158,15 +154,7 @@ export function EventDates({
           </>
         }
       >
-        {to && (
-          <PublicTournamentLink
-            className="event-date__go"
-            to={to}
-            aria-label={t('app.events.seeTournament') + ' · ' + format(date)}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </PublicTournamentLink>
-        )}
+        {to && <OpenDate to={to} label={t('app.events.seeTournament') + ' · ' + format(date)} />}
       </DateRow>
     );
   };
@@ -219,6 +207,15 @@ export function EventDates({
         />
       )}
     </div>
+  );
+}
+
+/** La flecha de una fila: se abre tocando cualquier parte de ella. */
+function OpenDate({ to, label }: { to: string; label: string }) {
+  return (
+    <PublicTournamentLink className="event-date__go" to={to} aria-label={label}>
+      <ChevronRight size={18} aria-hidden="true" />
+    </PublicTournamentLink>
   );
 }
 

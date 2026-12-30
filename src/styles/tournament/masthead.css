@@ -18,7 +18,6 @@
 }
 .overview-board > header h2,
 .settings-desk h2,
-.standings-board h2,
 .players-ledger h2 {
   margin: 0.25rem 0 0;
   font-size: var(--app-title-lg);
