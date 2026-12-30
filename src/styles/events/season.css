@@ -23,6 +23,10 @@
   .event-hero {
     min-height: 0;
   }
+  /* El nombre ya está arriba: en celular va primero lo que importa ahora, y después el cartel. */
+  .event-top > .event-moment {
+    order: -1;
+  }
 }
 
 /* Puntos por fecha: personas a la izquierda, fechas arriba. Nombre y total fijos al deslizar. */

@@ -1,4 +1,8 @@
 /* El evento visto por quien lo organiza: encabezado de cada sección, fechas, líderes y ajustes. */
+/* Con la misma altura que Compartir, a su lado. */
+.event-preview {
+  min-height: 2.75rem;
+}
 /* En la demo no hay sidebar: las secciones van en una fila arriba de la página. */
 .event-sections {
   position: relative; /* Sobre la franja del nombre. */
