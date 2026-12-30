@@ -1,5 +1,5 @@
 import { insertPlayers, persistPlayer, removeRemotePlayer } from '@/data/tournamentRepository';
-import { normalizeName, uid, type Tournament } from '@/domain/types';
+import { isInRound, normalizeName, uid, type Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 import type { TournamentActionsContext, TournamentStore } from '@/state/tournamentStore';
 
@@ -90,8 +90,7 @@ export function playerActions({
     },
     removePlayer(id, playerId) {
       const t = allTournaments().find((item) => item.id === id);
-      if (t?.rounds.some((round) => round.pods.some((pod) => pod.playerIds.includes(playerId))))
-        return i18n.t('app.tournament.errors.playerPlayed');
+      if (t && isInRound(t, playerId)) return i18n.t('app.tournament.errors.playerPlayed');
       mutate(
         id,
         (t) => {

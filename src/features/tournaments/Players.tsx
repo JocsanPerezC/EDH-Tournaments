@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { supabaseConfigured } from '@/lib/supabase/client';
-import type { Tournament } from '@/domain/types';
+import { isInRound, type Tournament } from '@/domain/types';
 import {
   BadgeCheck,
   Pencil,
@@ -24,6 +24,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';
+import { DeletePlayerModal } from '@/features/tournaments/components/DeletePlayerModal';
 import { InviteModal } from '@/features/tournaments/components/InviteModal';
 import { field, primary } from '@/components/ui/classes';
 
@@ -312,17 +313,18 @@ export function Players() {
         />
       )}
       {playerToDelete && (
-        <ConfirmModal
-          title={i18n.t('app.tournament.deletePlayer')}
-          description={i18n.t('app.tournament.deletePlayerDescription', {
-            name: playerToDelete.name,
-          })}
-          confirmLabel={i18n.t('app.common.delete')}
-          destructive
+        <DeletePlayerModal
+          player={playerToDelete}
+          inRound={isInRound(tournament, playerToDelete.id)}
           onClose={() => setPlayerToDelete(undefined)}
-          onConfirm={() => {
+          onDelete={() => {
             const error = removePlayer(id!, playerToDelete.id);
             setMessage(error ?? i18n.t('app.tournament.playerDeleted'));
+            setPlayerToDelete(undefined);
+          }}
+          onRetire={() => {
+            togglePlayer(id!, playerToDelete.id);
+            setMessage(i18n.t('app.tournament.playerRetired'));
             setPlayerToDelete(undefined);
           }}
         />

@@ -64,8 +64,12 @@ export const openTournament = {
     retire: 'Withdraw',
     activate: 'Activate',
     deletePlayer: 'Delete player',
-    deletePlayerDescription:
-      'Delete {{name}}? A player who is already in a round cannot be deleted.',
+    deletePlayerDescription: 'Delete {{name}}? They will no longer appear in the player list.',
+    cannotDeleteTitle: '{{name}} can’t be deleted',
+    cannotDeleteRetire:
+      'They are already in a round. You can withdraw {{name}}: they keep their results and stay out of future rounds.',
+    cannotDeleteWithdrawn:
+      'They are already in a round. Their results are kept and, since they have withdrawn, they stay out of future rounds.',
     retirePlayerDescription: '{{name}} will not be included in future rounds.',
     activatePlayerDescription: '{{name}} will be included in future rounds again.',
     playerDeleted: 'Player deleted.',

@@ -74,8 +74,12 @@ export const openTournament = {
     retire: 'Retirar',
     activate: 'Activar',
     deletePlayer: 'Eliminar jugador',
-    deletePlayerDescription:
-      '¿Eliminar a {{name}}? No se puede eliminar a alguien que ya esté en una ronda.',
+    deletePlayerDescription: '¿Eliminar a {{name}}? Dejará de aparecer en la lista de jugadores.',
+    cannotDeleteTitle: 'No se puede eliminar a {{name}}',
+    cannotDeleteRetire:
+      'Ya está en una ronda. Puedes retirar a {{name}}: conserva sus resultados y no entra en las próximas rondas.',
+    cannotDeleteWithdrawn:
+      'Ya está en una ronda. Sus resultados se conservan y, como ya se retiró, no entra en las próximas rondas.',
     retirePlayerDescription: '{{name}} no se incluirá en las próximas rondas.',
     activatePlayerDescription: '{{name}} volverá a incluirse en las próximas rondas.',
     playerDeleted: 'Jugador eliminado.',
