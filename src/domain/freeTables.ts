@@ -1,3 +1,4 @@
+import { partnerOf } from '@/domain/pairs';
 import type { Player, Round, Tournament } from '@/domain/types';
 
 /**
@@ -11,6 +12,8 @@ export const FREE_TABLES_ROUNDS = 1000;
 
 export const TABLE_SIZES = [3, 4, 5] as const;
 export type TableSize = (typeof TABLE_SIZES)[number];
+/** Con parejas fijas no se elige: siempre es una pareja contra otra. */
+const PAIRS_PER_TABLE = 2;
 
 const seated = (round: Round) => round.pods[0]?.playerIds ?? [];
 const endOf = (round: Round) => Date.parse(round.endedAt ?? round.pods[0]?.finishedAt ?? '') || 0;
@@ -48,6 +51,44 @@ export function freePlayers(tournament: Tournament): FreePlayer[] {
     .sort((a, b) => (a.since ?? 0) - (b.since ?? 0) || a.player.tieBreaker - b.player.tieBreaker);
 }
 
+/** Quien se sienta como uno solo: una persona o, con parejas fijas, las dos que juegan juntas. */
+export type FreeTeam = Omit<FreePlayer, 'player'> & {
+  /** El de la primera persona, que representa a las dos. */
+  id: string;
+  players: Player[];
+};
+
+/** Lo mismo que `freePlayers`, por equipo. Quien no tiene pareja, o la tiene retirada, no sale. */
+export function freeTeams(tournament: Tournament): FreeTeam[] {
+  const free = freePlayers(tournament);
+  if (!tournament.fixedPairs)
+    return free.map(({ player, ...rest }) => ({ id: player.id, players: [player], ...rest }));
+  const seen = new Set<string>();
+  return free.flatMap(({ player, ...rest }) => {
+    const partner = partnerOf(tournament, player.id);
+    if (!partner || seen.has(player.id) || !free.some((item) => item.player.id === partner.id))
+      return [];
+    seen.add(partner.id);
+    return [{ id: player.id, players: [player, partner], ...rest }];
+  });
+}
+
+/** Si hay gente libre para otra mesa: tres personas o, con parejas fijas, dos parejas. */
+export const canArmTable = (tournament: Tournament) =>
+  tournament.status !== 'finalizado' &&
+  freeTeams(tournament).length >= (tournament.fixedPairs ? PAIRS_PER_TABLE : TABLE_SIZES[0]);
+
+/** Cuántos equipos lleva una mesa normal: cuatro personas (tres si no alcanza) o dos parejas. */
+export const usualTeams = (tournament: Tournament) =>
+  tournament.fixedPairs ? PAIRS_PER_TABLE : freeTeams(tournament).length >= 4 ? 4 : 3;
+
+/** Las personas de esos equipos, cada quien junto a su pareja. */
+export const seatTeams = (tournament: Tournament, teamIds: string[]) =>
+  teamIds.flatMap((id) => {
+    const partner = partnerOf(tournament, id);
+    return partner ? [id, partner.id] : [id];
+  });
+
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** Con quiénes de `others` ya compartió mesa. */
@@ -64,13 +105,13 @@ export const alreadyMet = (tournament: Tournament, playerId: string, others: str
 const POOL = 12;
 
 /**
- * Mesas que se pueden armar, de mejor a peor. Siempre está quien más espera; los demás son quienes
+ * Mesas que se pueden armar, de mejor a peor, con los `id` de `freeTeams`. Siempre está quien más espera; los demás son quienes
  * menos se han cruzado y, entre esos, quienes más esperan.
  */
-export function suggestTables(tournament: Tournament, size: TableSize): string[][] {
-  const ids = freePlayers(tournament)
+export function suggestTables(tournament: Tournament, size: number): string[][] {
+  const ids = freeTeams(tournament)
     .slice(0, POOL)
-    .map(({ player }) => player.id);
+    .map((team) => team.id);
   if (ids.length < size) return [];
   const met = new Map<string, number>();
   for (const round of tournament.rounds) {
@@ -109,7 +150,7 @@ export function nextTableNumber(tournament: Tournament) {
 }
 
 /** Por qué no se puede armar una mesa; coincide con las claves de `app.freeTables.errors`. */
-export type ArmTableError = 'finished' | 'size' | 'busy';
+export type ArmTableError = 'finished' | 'size' | 'pairs' | 'busy';
 
 export function armTableError(
   tournament: Tournament,
@@ -121,6 +162,12 @@ export function armTableError(
     !TABLE_SIZES.some((n) => n === playerIds.length)
   )
     return 'size';
+  if (
+    tournament.fixedPairs &&
+    (playerIds.length !== PAIRS_PER_TABLE * 2 ||
+      !playerIds.every((id) => playerIds.includes(partnerOf(tournament, id)?.id ?? '')))
+  )
+    return 'pairs';
   const free = new Set(freePlayers(tournament).map(({ player }) => player.id));
   return playerIds.every((id) => free.has(id)) ? undefined : 'busy';
 }

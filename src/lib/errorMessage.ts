@@ -8,6 +8,14 @@ export function errorMessage(error: unknown, fallback: string) {
   // La sede dejó de estar disponible: la borraron o quitaron el permiso (guard_venue_use).
   if (error && typeof error === 'object' && 'message' in error && error.message === 'event_venue')
     return i18n.t('app.venues.invalid');
+  // Parejas fijas en mesas libres: falta 20270124120000_parejas_en_mesas_libres.sql.
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    String(error.message).includes('tournaments_fixed_pairs_check')
+  )
+    return i18n.t('app.freeTables.pairs.notReady');
   if (error instanceof Error && error.message) return error.message;
   if (
     error &&

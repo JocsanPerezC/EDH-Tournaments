@@ -1,26 +1,28 @@
 import { useState } from 'react';
 import { Check, LoaderCircle, Shuffle, Users } from 'lucide-react';
 import { nameList, waitNote } from '@/components/tournament/freeTablesCopy';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
+import { playerNames } from '@/components/tournament/playerNames';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
 import { SegmentedChoice } from '@/components/ui/SegmentedChoice';
 import {
   alreadyMet,
-  freePlayers,
+  freeTeams,
   nextTableNumber,
+  seatTeams,
   suggestTables,
   TABLE_SIZES,
-  type TableSize,
+  usualTeams,
 } from '@/domain/freeTables';
 import type { Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 
-/** La mesa de cuatro es la habitual; con menos gente libre, la más grande que se pueda. */
-const usualSize = (free: number): TableSize => (free >= 4 ? 4 : 3);
-
-/** Elige quiénes se sientan en la próxima mesa, a partir de una sugerencia. */
+/**
+ * Elige quiénes se sientan en la próxima mesa, a partir de una sugerencia: personas o, con parejas
+ * fijas, dos parejas.
+ */
 export function ArmTableModal({
   tournament,
   now,
@@ -33,19 +35,20 @@ export function ArmTableModal({
   onArm: (playerIds: string[]) => Promise<string | undefined>;
   onClose: () => void;
 }) {
-  const free = freePlayers(tournament);
-  const [size, setSize] = useState<TableSize>(() => usualSize(free.length));
+  const free = freeTeams(tournament);
+  const inPairs = tournament.fixedPairs === true;
+  const [size, setSize] = useState(() => usualTeams(tournament));
   const [turn, setTurn] = useState(0);
   const [picked, setPicked] = useState(
-    () => suggestTables(tournament, usualSize(free.length))[0] ?? [],
+    () => suggestTables(tournament, usualTeams(tournament))[0] ?? [],
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   // Si alguien dejó de estar libre mientras la ventana estaba abierta, ya no cuenta.
-  const chosen = picked.filter((id) => free.some(({ player }) => player.id === id));
+  const chosen = picked.filter((id) => free.some((team) => team.id === id));
   const missing = size - chosen.length;
 
-  const suggest = (nextSize: TableSize, nextTurn: number) => {
+  const suggest = (nextSize: number, nextTurn: number) => {
     const groups = suggestTables(tournament, nextSize);
     setSize(nextSize);
     setTurn(nextTurn);
@@ -59,11 +62,11 @@ export function ArmTableModal({
       chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id].slice(-size),
     );
   };
-  const names = new Map(tournament.players.map((player) => [player.id, player.name]));
+  const names = new Map(free.map((team) => [team.id, playerNames(team.players)]));
 
   async function start() {
     setBusy(true);
-    const problem = await onArm(chosen);
+    const problem = await onArm(seatTeams(tournament, chosen));
     if (!problem) return;
     setError(problem);
     setBusy(false);
@@ -72,41 +75,42 @@ export function ArmTableModal({
   return (
     <Modal
       title={i18n.t('app.freeTables.armTitle', { number: nextTableNumber(tournament) })}
-      description={i18n.t('app.freeTables.armDescription')}
+      description={i18n.t(
+        inPairs ? 'app.freeTables.pairs.armDescription' : 'app.freeTables.armDescription',
+      )}
       onClose={onClose}
     >
       <div className="arm-table">
-        <SegmentedChoice
-          legend={i18n.t('app.freeTables.howMany')}
-          value={String(size)}
-          onChange={(value) => suggest(Number(value) as TableSize, 0)}
-          options={TABLE_SIZES.filter((value) => value <= free.length).map((value) => ({
-            value: String(value),
-            label: String(value),
-            icon: Users,
-          }))}
-        />
+        {!inPairs && (
+          <SegmentedChoice
+            legend={i18n.t('app.freeTables.howMany')}
+            value={String(size)}
+            onChange={(value) => suggest(Number(value), 0)}
+            options={TABLE_SIZES.filter((value) => value <= free.length).map((value) => ({
+              value: String(value),
+              label: String(value),
+              icon: Users,
+            }))}
+          />
+        )}
         <ul className="arm-table__list">
           {free.map((entry) => {
-            const { player } = entry;
-            const on = chosen.includes(player.id);
-            const met = on ? alreadyMet(tournament, player.id, chosen) : [];
+            const { id } = entry;
+            const on = chosen.includes(id);
+            const met = on ? alreadyMet(tournament, id, chosen) : [];
             return (
-              <li key={player.id}>
+              <li key={id}>
                 <label className={`free-person${on ? ' is-on' : ''}`}>
-                  <Avatar
-                    name={player.name}
-                    src={player.avatarUrl}
-                    className="player-slip__avatar"
-                  />
+                  <PairFaces players={entry.players} className="player-slip__avatar" />
                   <span>
-                    <strong>{player.name}</strong>
+                    <strong>{names.get(id)}</strong>
                     <small>{waitNote(entry, now)}</small>
                     {met.length > 0 && (
                       <small>
-                        {i18n.t('app.freeTables.metBefore', {
-                          names: nameList(met.map((id) => names.get(id) ?? '')),
-                        })}
+                        {i18n.t(
+                          inPairs ? 'app.freeTables.pairs.metBefore' : 'app.freeTables.metBefore',
+                          { names: nameList(met.map((other) => names.get(other) ?? '')) },
+                        )}
                       </small>
                     )}
                   </span>
@@ -117,7 +121,7 @@ export function ArmTableModal({
                     type="checkbox"
                     className="sr-only"
                     checked={on}
-                    onChange={() => toggle(player.id)}
+                    onChange={() => toggle(id)}
                   />
                 </label>
               </li>
@@ -152,7 +156,9 @@ export function ArmTableModal({
             )}
             <span aria-live="polite">
               {missing > 0
-                ? i18n.t('app.freeTables.missing', { count: missing })
+                ? i18n.t(inPairs ? 'app.freeTables.pairs.missing' : 'app.freeTables.missing', {
+                    count: missing,
+                  })
                 : i18n.t('app.freeTables.start')}
             </span>
           </Button>

@@ -79,7 +79,29 @@ export const freeTables = {
       'They already played at a table. Their results stay and, since they withdrew, they are left out of new tables.',
     retirePlayerDescription: '{{name}} will not show up among the free players.',
     activatePlayerDescription: '{{name}} will show up among the free players again.',
+    /** With fixed pairs (Dual Commander). */
+    pairs: {
+      free_zero: 'No pairs free',
+      free_one: '{{count}} pair free',
+      free_other: '{{count}} pairs free',
+      sizeHelp: 'Tables are set up as you go, with two pairs each.',
+      empty: 'No tables yet. Set up the first one when there are two pairs.',
+      needTwo: 'You need two free pairs to set up a table.',
+      unpaired_one: '{{count}} player without a partner can’t play yet.',
+      unpaired_other: '{{count}} players without a partner can’t play yet.',
+      armDescription:
+        'We suggest the pairs who have waited longest and faced each other least. You can change any of them.',
+      metBefore: 'Already played against {{names}}',
+      missing_one: '{{count}} more pair',
+      missing_other: '{{count}} more pairs',
+      suggest:
+        'When you set up a table, we suggest the pair who has waited longest, against one they have faced the least. You decide who plays.',
+      points: 'Each pair plays as many tables as they want, and the standings add up their points.',
+      notReady:
+        'Fixed pairs are not available for free tables yet. Choose “By rounds” or “Changing”.',
+    },
     errors: {
+      pairs: 'A table is two complete pairs.',
       finished: 'A finished tournament is read-only.',
       size: 'A table has 3 to 5 players.',
       notPlaying:

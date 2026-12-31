@@ -14,7 +14,8 @@ Dual Commander se juega dos contra dos. Hasta ahora las mesas se armaban por per
 - **Cada mesa es pareja contra pareja.** Se emparejan por puntos y sin repetir rivales, con la misma búsqueda que las mesas de siempre (`seatGroups`), donde cada pareja cuenta como una.
 - **Si sobra una pareja, descansa y recibe una victoria**, con los puntos de quienes ganaron en esa ronda (o en la anterior, si nadie ganó). Por dentro es un pod de solo esas dos personas. Descansa quien menos lo ha hecho y, entre esas, la de menos puntos. La web anota esa victoria al terminar la ronda; `complete_expired_rounds`, si se cierra sola.
 - **La clasificación tiene un puesto por pareja** (`Standing.partner`). En el perfil, la victoria sigue contando como de cada quien.
-- Quedan fuera los eventos y las mesas libres.
+- También sirven en **mesas libres** ([0024](0024-mesas-libres.md)): ahí cada mesa son dos parejas completas (`event_internal.guard_free_pairs`), nadie descansa y quien no tiene pareja espera sin detener a los demás. Se sientan por equipos (`freeTeams`).
+- Quedan fuera los eventos.
 
 ## Consecuencias
 

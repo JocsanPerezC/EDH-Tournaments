@@ -11,7 +11,7 @@ En los torneos casuales las mesas no van parejas: unas terminan antes, la gente 
 - Un torneo se crea **por rondas** (lo de siempre) o de **mesas libres** (`tournaments.free_tables`). No se cambia después.
 - **Cada mesa libre es una ronda propia con un solo pod.** `rounds.number` solo es consecutivo; `pods.number` es la mesa donde se sientan y se reutiliza al desocuparse. Así resultados, tiempos, envíos de Life Counter y estadísticas no necesitan otro modelo.
 - `planned_rounds` no se usa y vale 1000 (`FREE_TABLES_ROUNDS`), exigido por un `CHECK`: ninguna regla de «ya jugó todas sus rondas» da el torneo por terminado. **Lo cierra quien organiza.**
-- **Solo quien organiza arma mesas**, de 3 a 5 personas. La app sugiere a quien más espera con quienes menos se ha cruzado; se puede cambiar a cualquiera.
+- **Solo quien organiza arma mesas**, de 3 a 5 personas (con parejas fijas, de dos parejas). La app sugiere a quien más espera con quienes menos se ha cruzado; se puede cambiar a cualquiera.
 - **La clasificación es solo por puntos.** Con los mismos, comparten el puesto. No hay máximo de partidas: se muestra cuántas lleva cada quien.
 - Nadie está en dos mesas a la vez: lo cuida la base al sentar a alguien y al reabrir una mesa (`event_internal.guard_free_table` y `guard_free_table_reopened`), aunque dos pantallas armen al mismo tiempo. Tampoco se arman mesas en un torneo finalizado.
 - Los eventos quedan fuera: sus jornadas siguen por rondas.

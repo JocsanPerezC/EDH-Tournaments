@@ -67,7 +67,7 @@ En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la p
 
 `free_tables`, en `tournaments`, es un torneo de mesas libres, sin rondas: cada mesa es una fila de `rounds` con un solo pod, `pods.number` es la mesa donde se sientan y `planned_rounds` vale 1000 porque no se usa. Un `CHECK` lo exige y no lo permite en jornadas de eventos ([decisión 0024](decisions/0024-mesas-libres.md)).
 
-`fixed_pairs`, en `tournaments`, es un torneo de Dual Commander con parejas fijas, y `players.pair_id` lo comparten las dos personas de cada una. Un `CHECK` exige ese formato, sin evento ni mesas libres. `save_player_pairs` arma o separa varias parejas en una sola orden, con los permisos de quien llama. La pareja que descansa es un pod de solo dos personas (`event_internal.is_bye`). `event_internal.tournament_totals` reúne los puestos que usan las estadísticas, el historial y el perfil público. Ver `docs/decisions/0025-parejas-fijas.md`.
+`fixed_pairs`, en `tournaments`, es un torneo de Dual Commander con parejas fijas, y `players.pair_id` lo comparten las dos personas de cada una. Un `CHECK` exige ese formato, sin evento. Se combina con `free_tables`. `save_player_pairs` arma o separa varias parejas en una sola orden, con los permisos de quien llama. La pareja que descansa es un pod de solo dos personas (`event_internal.is_bye`). `event_internal.tournament_totals` reúne los puestos que usan las estadísticas, el historial y el perfil público. Ver `docs/decisions/0025-parejas-fijas.md`.
 
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
@@ -134,7 +134,7 @@ Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los 
 
 - **Mesas**: un jugador no se repite en una ronda (`prevent_duplicate_round_assignment`).
 - **Mesas libres**: nadie se sienta en dos mesas en juego del mismo torneo (`event_internal.guard_free_table`, también al reabrir una) ni se arma una en un torneo finalizado.
-- **Parejas fijas**: una pareja son dos personas del mismo torneo y no se separa si ya está en una ronda (`event_internal.guard_pair`).
+- **Parejas fijas**: una pareja son dos personas del mismo torneo y no se separa si ya está en una ronda (`event_internal.guard_pair`). En mesas libres, cada mesa son dos parejas completas (`event_internal.guard_free_pairs`).
 - **Jornadas de eventos**: solo se inscriben cuentas y no se mezclan sus jugadores, mesas ni rondas con otro torneo (`event_internal.guard_*`).
 - **Inscripciones**: solo se vinculan cuentas `player`; su nombre y su foto se copian del perfil y no se editan desde el torneo.
 - **Rondas**: no se crean con nombres repetidos sin resolver, y guardar una ya vencida la cierra.

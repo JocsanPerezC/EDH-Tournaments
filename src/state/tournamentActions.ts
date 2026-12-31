@@ -55,7 +55,7 @@ export function tournamentActions(
         information: '',
         plannedRounds: input.freeTables ? FREE_TABLES_ROUNDS : input.plannedRounds,
         ...(input.freeTables ? { freeTables: true } : {}),
-        ...(input.fixedPairs && !input.freeTables ? { fixedPairs: true } : {}),
+        ...(input.fixedPairs ? { fixedPairs: true } : {}),
         isPublic: true,
         // Privado es el valor de la base: solo se envía si se publicó en Explorar.
         ...(input.isListed ? { isListed: true } : {}),

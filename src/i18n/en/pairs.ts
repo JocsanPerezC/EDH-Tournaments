@@ -27,8 +27,8 @@ export const pairs = {
     editName: 'Edit {{name}}',
     retire: 'Withdraw pair',
     activate: 'Reactivate pair',
-    retireDescription: '{{names}} keep their points and won’t be in the next rounds.',
-    activateDescription: '{{names}} will be in the next rounds again.',
+    retireDescription: '{{names}} keep their points and won’t be at the next tables.',
+    activateDescription: '{{names}} will be at the next tables again.',
     step_one: '{{count}} person has no partner. Pair them up, or withdraw them.',
     step_other: '{{count}} people have no partner. Pair them up, or withdraw them.',
     stepAction: 'Make pairs',
@@ -49,7 +49,7 @@ export const pairs = {
       minimum: 'You need at least two pairs to make a round.',
       unpaired:
         'Some people have no partner. Pair them up, or withdraw them, and generate the round.',
-      played: 'That pair is already in a round: it can’t be separated, only withdrawn.',
+      played: 'That pair already started playing: it can’t be separated, only withdrawn.',
       line: 'A pair is two people. Check the line “{{line}}”.',
     },
     info: {

@@ -1,5 +1,5 @@
 import { hasCompletePodOutcomes } from '@/domain/scoring';
-import { freePlayers, playingTables } from '@/domain/freeTables';
+import { canArmTable, freeTeams, playingTables } from '@/domain/freeTables';
 import { pairRoundError, playedPods, unpairedPlayers } from '@/domain/pairs';
 import type { Tournament } from '@/domain/types';
 
@@ -11,13 +11,13 @@ export const MIN_PAIR_PLAYERS = 4;
 /** Lo próximo que tiene que hacer el organizador en un torneo activo. */
 export type NextStep =
   | { kind: 'players'; activePlayers: number; min?: number }
-  /** Parejas fijas: hay gente sin pareja y así no se puede armar la ronda. */
+  /** Parejas fijas: hay gente sin pareja y así no se puede armar la ronda o la mesa. */
   | { kind: 'pairs'; unpaired: number }
   | { kind: 'generate'; round: number }
   | { kind: 'start'; round: number }
   | { kind: 'results'; round: number; tablesWithResults: number; tables: number }
-  /** Mesas libres: no hay un paso siguiente, sino mesas jugando y personas libres. */
-  | { kind: 'tables'; playing: number; free: number }
+  /** Mesas libres: no hay un paso siguiente, sino mesas jugando y personas (o parejas) libres. */
+  | { kind: 'tables'; playing: number; free: number; canArm: boolean; pairs?: boolean }
   | { kind: 'close' };
 
 /**
@@ -55,8 +55,20 @@ export function nextStep(tournament: Tournament): NextStep {
 
 function freeTablesStep(tournament: Tournament): NextStep {
   const playing = playingTables(tournament).length;
-  const free = freePlayers(tournament).length;
-  return !tournament.rounds.length && free < MIN_ROUND_PLAYERS
-    ? { kind: 'players', activePlayers: free }
-    : { kind: 'tables', playing, free };
+  const canArm = canArmTable(tournament);
+  if (!tournament.rounds.length) {
+    const activePlayers = tournament.players.filter((player) => player.active).length;
+    const min = tournament.fixedPairs ? MIN_PAIR_PLAYERS : MIN_ROUND_PLAYERS;
+    if (activePlayers < min)
+      return { kind: 'players', activePlayers, ...(tournament.fixedPairs ? { min } : {}) };
+  }
+  const unpaired = tournament.fixedPairs ? unpairedPlayers(tournament).length : 0;
+  if (unpaired && !playing && !canArm) return { kind: 'pairs', unpaired };
+  return {
+    kind: 'tables',
+    playing,
+    free: freeTeams(tournament).length,
+    canArm,
+    ...(tournament.fixedPairs ? { pairs: true } : {}),
+  };
 }

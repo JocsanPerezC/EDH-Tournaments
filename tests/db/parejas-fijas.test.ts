@@ -91,7 +91,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe('Parejas fijas', () => {
-  it('son solo de Dual Commander y por rondas', async () => {
+  it('son solo de Dual Commander', async () => {
     await expect(create('format, fixed_pairs', "'Commander', true")).rejects.toThrow(
       'tournaments_fixed_pairs_check',
     );

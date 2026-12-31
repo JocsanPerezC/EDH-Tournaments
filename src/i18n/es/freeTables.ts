@@ -79,7 +79,29 @@ export const freeTables = {
       'Ya jugó en una mesa. Sus resultados se conservan y, como ya se retiró, no sale en las próximas mesas.',
     retirePlayerDescription: '{{name}} no saldrá entre las personas libres.',
     activatePlayerDescription: '{{name}} volverá a salir entre las personas libres.',
+    /** Con parejas fijas (Dual Commander). */
+    pairs: {
+      free_zero: 'Ninguna pareja libre',
+      free_one: '{{count}} pareja libre',
+      free_other: '{{count}} parejas libres',
+      sizeHelp: 'Las mesas se arman sobre la marcha, de dos parejas.',
+      empty: 'Aún no hay mesas. Arma la primera cuando haya dos parejas.',
+      needTwo: 'Hacen falta dos parejas libres para armar una mesa.',
+      unpaired_one: '{{count}} persona sin pareja todavía no puede jugar.',
+      unpaired_other: '{{count}} personas sin pareja todavía no pueden jugar.',
+      armDescription:
+        'Sugerimos a las parejas que más esperan y menos se han enfrentado. Puedes cambiar a cualquiera.',
+      metBefore: 'Ya jugaron contra {{names}}',
+      missing_one: 'Falta {{count}} pareja',
+      missing_other: 'Faltan {{count}} parejas',
+      suggest:
+        'Al armar una mesa sugerimos a la pareja que más espera, contra una con la que menos se ha enfrentado. Tú decides quién juega.',
+      points: 'Cada pareja juega las mesas que quiera y la clasificación suma sus puntos.',
+      notReady:
+        'Las parejas fijas en mesas libres aún no están disponibles. Elige «Por rondas» o «Cambian».',
+    },
     errors: {
+      pairs: 'Una mesa son dos parejas completas.',
       finished: 'Un torneo finalizado es solo de lectura.',
       size: 'Una mesa es de 3 a 5 personas.',
       notPlaying:

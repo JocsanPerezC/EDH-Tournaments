@@ -10,7 +10,7 @@ export const stepTarget = (step: NextStep) =>
       ? 'players'
       : step.kind === 'close'
         ? 'settings'
-        : step.kind === 'tables' && step.free >= MIN_ROUND_PLAYERS
+        : step.kind === 'tables' && step.canArm
           ? 'rounds?armar'
           : 'rounds';
 
@@ -34,7 +34,9 @@ export function stepDescription(step: NextStep) {
         total: step.tables,
       });
     case 'tables':
-      return i18n.t('app.freeTables.free', { count: step.free });
+      return i18n.t(step.pairs ? 'app.freeTables.pairs.free' : 'app.freeTables.free', {
+        count: step.free,
+      });
     case 'close':
       return i18n.t('app.organizerDashboard.steps.close');
   }
@@ -53,11 +55,7 @@ export function stepAction(step: NextStep) {
     case 'results':
       return i18n.t('app.organizerDashboard.actions.results');
     case 'tables':
-      return i18n.t(
-        step.free >= MIN_ROUND_PLAYERS
-          ? 'app.freeTables.arm'
-          : 'app.organizerDashboard.actions.results',
-      );
+      return i18n.t(step.canArm ? 'app.freeTables.arm' : 'app.organizerDashboard.actions.results');
     case 'close':
       return i18n.t('app.organizerDashboard.actions.close');
   }

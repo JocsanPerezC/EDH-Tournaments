@@ -9,7 +9,14 @@ import { openAppTab } from '@/lib/appTab';
 import { setTableCardsSetting, useTableCards } from '@/lib/appearance/tableCards';
 
 /** «⋯» de Mesas: la vista pública, la pantalla grande, cartas o lista y cómo se arman. */
-export function FreeTablesMenu({ publicSlug }: { publicSlug: string }) {
+export function FreeTablesMenu({
+  publicSlug,
+  inPairs,
+}: {
+  publicSlug: string;
+  /** Parejas fijas: cada mesa es de dos parejas. */
+  inPairs: boolean;
+}) {
   const cards = useTableCards();
   const [explaining, setExplaining] = useState(false);
   return (
@@ -47,7 +54,13 @@ export function FreeTablesMenu({ publicSlug }: { publicSlug: string }) {
         >
           <ul className="space-y-3 text-sm leading-6 text-muted-foreground">
             {(['suggest', 'free', 'number', 'points', 'finish'] as const).map((key) => (
-              <li key={key}>{i18n.t(`app.freeTables.info.${key}`)}</li>
+              <li key={key}>
+                {i18n.t(
+                  inPairs && (key === 'suggest' || key === 'points')
+                    ? `app.freeTables.pairs.${key}`
+                    : `app.freeTables.info.${key}`,
+                )}
+              </li>
             ))}
           </ul>
           <div className="mt-5 flex justify-end">

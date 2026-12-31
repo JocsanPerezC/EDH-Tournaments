@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus } from 'lucide-react';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { FinishedTables } from '@/components/tournament/FinishedTables';
 import { freeNote } from '@/components/tournament/freeTablesCopy';
 import { PodCard } from '@/components/tournament/PodCard';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
+import { playerNames } from '@/components/tournament/playerNames';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
-import { freePlayers, nextTableNumber, playingTables } from '@/domain/freeTables';
+import { canArmTable, freeTeams, nextTableNumber, playingTables } from '@/domain/freeTables';
+import { matchPartners, podSides, unpairedPlayers } from '@/domain/pairs';
 import { lastOutcomePoints } from '@/domain/podEntry';
 import { reportState, type TableReport } from '@/domain/tableReport';
 import type { Round, Tournament } from '@/domain/types';
@@ -49,10 +51,12 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
 
   const finished = tournament.status === 'finalizado';
   const playing = playingTables(tournament);
-  const free = freePlayers(tournament);
+  const inPairs = tournament.fixedPairs === true;
+  const free = freeTeams(tournament);
+  const unpaired = inPairs && !finished ? unpairedPlayers(tournament).length : 0;
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
-  const canArm = !finished && free.length >= 3;
+  const canArm = canArmTable(tournament);
   const arming = search.has('armar') && canArm;
   const setArming = (on: boolean) => setSearch(on ? { armar: '' } : {}, { replace: true });
 
@@ -60,7 +64,12 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
     tournament.id,
     supabaseConfigured && !finished && playing.length > 0,
   );
-  const reportOf = (round: Round) => reports.find((report) => report.podId === round.pods[0].id);
+  const reportOf = (round: Round) => {
+    const [pod] = round.pods;
+    const report = reports.find((item) => item.podId === pod.id);
+    const sides = report && podSides(tournament, pod);
+    return sides ? { ...report, results: matchPartners(report.results, sides) } : report;
+  };
   // La mesa que ya envió su resultado se abre sola para confirmarlo.
   const sent = playing
     .filter((round) => reportState(tournament, round.pods[0], reportOf(round)) === 'waiting')
@@ -99,6 +108,7 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
     tracksFirstBlood: tournament.tracksFirstBlood === true,
     winMethods: tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : [],
     format: tournament.format,
+    sides: podSides(tournament, round.pods[0]),
     suggestedPoints: lastOutcomePoints(tournament.rounds.flatMap((item) => item.pods)),
     onDirtyChange: (value: boolean) =>
       setDirty((current) =>
@@ -121,7 +131,13 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
       <div className="app-panel round-top">
         <p className="free-top__count">
           <strong>{i18n.t('app.freeTables.playing', { count: playing.length })}</strong>
-          {!finished && <span>{i18n.t('app.freeTables.free', { count: free.length })}</span>}
+          {!finished && (
+            <span>
+              {i18n.t(inPairs ? 'app.freeTables.pairs.free' : 'app.freeTables.free', {
+                count: free.length,
+              })}
+            </span>
+          )}
         </p>
         <div className="round-top__side">
           <div className="round-top__actions">
@@ -136,7 +152,7 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
                 {i18n.t('app.freeTables.arm')}
               </Button>
             )}
-            <FreeTablesMenu publicSlug={tournament.publicSlug} />
+            <FreeTablesMenu publicSlug={tournament.publicSlug} inPairs={inPairs} />
           </div>
         </div>
       </div>
@@ -144,16 +160,12 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
         <div className="app-panel free-block">
           <h3>{i18n.t('app.freeTables.freeTitle')}</h3>
           {free.length > 0 && (
-            <ul className="free-list">
+            <ul className={`free-list${inPairs ? ' free-list--pairs' : ''}`}>
               {free.map((entry) => (
-                <li key={entry.player.id} className="free-person">
-                  <Avatar
-                    name={entry.player.name}
-                    src={entry.player.avatarUrl}
-                    className="player-slip__avatar"
-                  />
+                <li key={entry.id} className="free-person">
+                  <PairFaces players={entry.players} className="player-slip__avatar" />
                   <span>
-                    <strong title={entry.player.name}>{entry.player.name}</strong>
+                    <strong title={playerNames(entry.players)}>{playerNames(entry.players)}</strong>
                     <small>{freeNote(entry, now)}</small>
                   </span>
                 </li>
@@ -164,11 +176,23 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
             <p id="free-tables-need" className="free-block__note">
               {i18n.t(
                 !tournament.rounds.length
-                  ? 'app.freeTables.empty'
-                  : free.length
-                    ? 'app.freeTables.needThree'
-                    : 'app.freeTables.noneFree',
+                  ? inPairs
+                    ? 'app.freeTables.pairs.empty'
+                    : 'app.freeTables.empty'
+                  : !free.length && !unpaired
+                    ? 'app.freeTables.noneFree'
+                    : inPairs
+                      ? 'app.freeTables.pairs.needTwo'
+                      : 'app.freeTables.needThree',
               )}
+            </p>
+          )}
+          {unpaired > 0 && (
+            <p className="free-block__note">
+              {i18n.t('app.freeTables.pairs.unpaired', { count: unpaired })}{' '}
+              <Link className="app-text-link" to={`/tournaments/${tournament.id}/players`}>
+                {i18n.t('app.pairs.stepAction')}
+              </Link>
             </p>
           )}
         </div>

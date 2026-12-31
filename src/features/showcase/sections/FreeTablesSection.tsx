@@ -4,7 +4,10 @@ import { standings } from '@/domain/scoring';
 import { TournamentDuel } from '@/features/player/components/TournamentDuel';
 import { PublicTables } from '@/features/public/components/PublicTables';
 import { showcaseDuels } from '@/features/showcase/fixtures/players';
-import { showcaseFreeTournament } from '@/features/showcase/fixtures/tournaments';
+import {
+  showcaseFreePairsTournament,
+  showcaseFreeTournament,
+} from '@/features/showcase/fixtures/tournaments';
 import { ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import { noop } from '@/features/showcase/sections/noop';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
@@ -27,6 +30,9 @@ export function FreeTablesSection() {
       >
         <Variant label="FreeTables">
           <FreeTables tournament={showcaseFreeTournament} />
+        </Variant>
+        <Variant label="FreeTables · fixedPairs">
+          <FreeTables tournament={showcaseFreePairsTournament} />
         </Variant>
         <Variant label="OverviewBoard">
           <OverviewBoard tournament={showcaseFreeTournament} />

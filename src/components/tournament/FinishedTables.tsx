@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
 import { nameList } from '@/components/tournament/freeTablesCopy';
 import { finishedTables } from '@/domain/freeTables';
 import type { Round, Tournament } from '@/domain/types';
@@ -28,12 +28,14 @@ export function FinishedTables({
           const winners = (pod.results ?? [])
             .filter((result) => result.outcome === 'win')
             .map((result) => result.playerId);
-          const [first] = winners.length ? winners : pod.playerIds;
+          // Con parejas fijas, las dos fotos; si no, la de la primera persona.
+          const faces = (winners.length ? winners : pod.playerIds)
+            .slice(0, tournament.fixedPairs ? 2 : 1)
+            .flatMap((id) => players.get(id) ?? []);
           return (
             <li key={round.id}>
-              <Avatar
-                name={players.get(first)?.name ?? ''}
-                src={players.get(first)?.avatarUrl}
+              <PairFaces
+                players={faces}
                 className={`player-slip__avatar${winners.length ? ' is-winner' : ''}`}
               />
               <span>

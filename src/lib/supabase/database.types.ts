@@ -910,8 +910,8 @@ export type Database = {
           event_id: string | null;
           event_number: number | null;
           event_starts_at: string | null;
-          format: string;
           fixed_pairs: boolean;
+          format: string;
           free_tables: boolean;
           id: string;
           image_path: string | null;
@@ -943,8 +943,8 @@ export type Database = {
           event_id?: string | null;
           event_number?: number | null;
           event_starts_at?: string | null;
-          format?: string;
           fixed_pairs?: boolean;
+          format?: string;
           free_tables?: boolean;
           id?: string;
           image_path?: string | null;
@@ -975,8 +975,8 @@ export type Database = {
           event_id?: string | null;
           event_number?: number | null;
           event_starts_at?: string | null;
-          format?: string;
           fixed_pairs?: boolean;
+          format?: string;
           free_tables?: boolean;
           id?: string;
           image_path?: string | null;
@@ -1419,6 +1419,7 @@ export type Database = {
       get_public_profile: { Args: { p_nickname: string }; Returns: Json };
       get_public_tournament: { Args: { slug: string }; Returns: Json };
       get_public_venue: { Args: { venue_id: string }; Returns: Json };
+      get_shared_venues: { Args: { p_owner?: string }; Returns: Json };
       get_table_reports: { Args: { p_tournament_id: string }; Returns: Json };
       get_tournament_join_code: {
         Args: { p_tournament_id: string };
@@ -1428,7 +1429,6 @@ export type Database = {
         Args: { p_tournament_id: string };
         Returns: string;
       };
-      get_shared_venues: { Args: { p_owner?: string }; Returns: Json };
       get_venue_followers: { Args: Record<PropertyKey, never>; Returns: Json };
       get_venue_permissions: { Args: Record<PropertyKey, never>; Returns: Json };
       is_active_player: { Args: { p_id: string }; Returns: boolean };

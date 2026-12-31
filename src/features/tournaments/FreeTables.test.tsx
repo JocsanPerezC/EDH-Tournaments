@@ -99,6 +99,48 @@ describe('Mesas de un torneo sin rondas', () => {
     expect(free()).toHaveLength(5);
   });
 
+  it('con parejas fijas arma dos parejas y anota un resultado por pareja', async () => {
+    localStorage.setItem(
+      'torneos-tcg.tournaments.v1',
+      JSON.stringify([
+        {
+          ...tournament,
+          format: 'Dual Commander',
+          fixedPairs: true,
+          players: ['Ana', 'Beto', 'Caro', 'Dani', 'Eva', 'Fabi', 'Gus'].map((name, index) => ({
+            id: name,
+            name,
+            active: true,
+            tieBreaker: index,
+            pairId: name === 'Gus' ? undefined : `p${Math.floor(index / 2)}`,
+          })),
+        },
+      ]),
+    );
+    await open();
+    expect(screen.getByText('3 parejas libres')).toBeInTheDocument();
+    expect(screen.getByText(/1 persona sin pareja/)).toBeInTheDocument();
+    tap('Armar mesa');
+    const dialog = within(screen.getByRole('dialog', { name: 'Armar la mesa 1' }));
+    const picked = () => dialog.getAllByRole<HTMLInputElement>('checkbox', { checked: true });
+    expect(picked()).toHaveLength(2);
+    // No se elige cuántos juegan: siempre son dos parejas.
+    expect(dialog.queryByRole('radio')).toBeNull();
+    fireEvent.click(picked()[0]);
+    expect(dialog.getByRole('button', { name: 'Falta 1 pareja' })).toBeDisabled();
+    fireEvent.click(dialog.getByRole('checkbox', { name: /Ana y Beto/ }));
+    await act(async () => {
+      fireEvent.click(dialog.getByRole('button', { name: 'Empezar mesa' }));
+    });
+    expect(free()).toEqual(['Eva y Fabi']);
+
+    tap('Anotar resultado');
+    fireEvent.click(screen.getByRole('radio', { name: 'Ana y Beto' }));
+    await act(async () => tap('Guardar mesa 1'));
+    await waitFor(() => expect(screen.getByText('Ganaron Ana y Beto')).toBeInTheDocument());
+    expect(free()).toHaveLength(3);
+  });
+
   it('desde el Resumen llega con la ventana abierta, y una mesa se puede cancelar', async () => {
     await open('/?armar');
     await act(async () => tap('Empezar mesa'));

@@ -4,9 +4,12 @@ import {
   armTableError,
   finishedTables,
   FREE_TABLES_ROUNDS,
+  canArmTable,
   freePlayers,
+  freeTeams,
   nextTableNumber,
   playingTables,
+  seatTeams,
   suggestTables,
 } from '@/domain/freeTables';
 import { nextStep } from '@/domain/nextStep';
@@ -147,9 +150,80 @@ describe('Mesas libres', () => {
       kind: 'tables',
       playing: 1,
       free: 5,
+      canArm: true,
     });
     // Nunca pide cerrarlo ni invitar más: eso lo decide quien organiza.
     expect(nextStep(tournament([table(1, 1, 'abc')], 'abc'))).toMatchObject({ free: 0 });
+  });
+
+  describe('con parejas fijas', () => {
+    /** ab, cd, ef y gh juegan juntas. */
+    const paired = (rounds: Round[], players = 'abcdefgh') => {
+      const t = tournament(rounds, players);
+      return {
+        ...t,
+        format: 'Dual Commander',
+        fixedPairs: true,
+        players: t.players.map((player, index) => ({
+          ...player,
+          pairId: `p${Math.floor(index / 2)}`,
+        })),
+      };
+    };
+
+    it('sugiere dos parejas completas: la que más espera, contra quien menos ha enfrentado', () => {
+      const t = paired([table(1, 1, 'abcd', 20), table(2, 2, 'efgh', 25)]);
+      expect(freeTeams(t).map((team) => team.players.map(({ id }) => id).join(''))).toEqual([
+        'ab',
+        'cd',
+        'ef',
+        'gh',
+      ]);
+      const [best, ...others] = suggestTables(t, 2);
+      expect(best).toEqual(['a', 'e']);
+      expect(seatTeams(t, best)).toEqual(['a', 'b', 'e', 'f']);
+      // Contra la que ya se enfrentó, de última.
+      expect(others.at(-1)).toEqual(['a', 'c']);
+      expect(alreadyMet(t, 'a', ['a', 'c'])).toEqual(['c']);
+    });
+
+    it('solo acepta mesas de dos parejas', () => {
+      const t = paired([]);
+      expect(armTableError(t, ['a', 'b', 'c', 'd'])).toBeUndefined();
+      expect(armTableError(t, ['a', 'b', 'c', 'e'])).toBe('pairs');
+      expect(armTableError(t, ['a', 'b', 'c'])).toBe('pairs');
+    });
+
+    it('quien no tiene pareja no detiene a las demás, y se pide armarla si no hay con quién jugar', () => {
+      const t = paired([], 'abcdef');
+      t.players[5].pairId = undefined as unknown as string;
+      t.players[4].pairId = undefined as unknown as string;
+      expect(freeTeams(t)).toHaveLength(2);
+      expect(nextStep(t)).toMatchObject({ kind: 'tables', free: 2, canArm: true, pairs: true });
+      t.players[0].active = t.players[1].active = false;
+      expect(canArmTable(t)).toBe(false);
+      expect(nextStep(t)).toEqual({ kind: 'pairs', unpaired: 2 });
+      expect(nextStep(paired([], 'ab'))).toEqual({ kind: 'players', activePlayers: 2, min: 4 });
+    });
+
+    it('la clasificación tiene un puesto por pareja, solo por puntos', () => {
+      const won = (round: Round): Round => {
+        const [pod] = round.pods;
+        const results = pod.results!.map((result, index) => ({
+          ...result,
+          points: index < 2 ? 3 : 0,
+          outcome: index < 2 ? ('win' as const) : ('loss' as const),
+        }));
+        return { ...round, pods: [{ ...pod, results }] };
+      };
+      const t = paired([won(table(1, 1, 'abcd', 10)), won(table(2, 1, 'efab', 20))]);
+      expect(standings(t).map((row) => [row.player.id, row.partner?.id, row.rank])).toEqual([
+        ['a', 'b', 1],
+        ['e', 'f', 1],
+        ['c', 'd', 3],
+        ['g', 'h', 3],
+      ]);
+    });
   });
 
   it('cada quien ve su mesa aunque haya otra más nueva', () => {

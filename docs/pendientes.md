@@ -42,7 +42,7 @@
 - [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
 - [x] Pantallas más simples: una fila por jugador en cada mesa, «Más opciones» al crear un evento, mesas calculadas solas, reglas como etiquetas y menos texto y botones.
 - [x] Mesas libres: torneos casuales sin rondas; cada mesa empieza y termina por su cuenta y solo cuentan los puntos. Quedan fuera los eventos.
-- [x] Parejas fijas en Dual Commander: la misma pareja todo el torneo, con un solo puesto; si sobra una, descansa y gana. Quedan fuera los eventos y las mesas libres.
+- [x] Parejas fijas en Dual Commander: la misma pareja todo el torneo, con un solo puesto; si sobra una, descansa y gana. También en mesas libres; quedan fuera los eventos.
 - [x] Rondas: avisar antes de cambiar de ronda (o recargar la pestaña) si una mesa tiene cambios sin guardar.
 - [x] Avisos emergentes: en celular van abajo (sobre la barra inferior) y un aviso de éxito nuevo reemplaza al anterior.
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.

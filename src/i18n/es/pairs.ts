@@ -27,8 +27,8 @@ export const pairs = {
     editName: 'Editar a {{name}}',
     retire: 'Retirar pareja',
     activate: 'Activar pareja',
-    retireDescription: '{{names}} conservan sus puntos y no salen en las próximas rondas.',
-    activateDescription: '{{names}} vuelven a salir en las próximas rondas.',
+    retireDescription: '{{names}} conservan sus puntos y no salen en las próximas mesas.',
+    activateDescription: '{{names}} vuelven a salir en las próximas mesas.',
     step_one: 'Hay {{count}} persona sin pareja. Ponle con quién jugar, o retírala.',
     step_other: 'Hay {{count}} personas sin pareja. Ponles con quién jugar, o retíralas.',
     stepAction: 'Armar parejas',
@@ -48,7 +48,7 @@ export const pairs = {
     errors: {
       minimum: 'Hacen falta al menos dos parejas para armar una ronda.',
       unpaired: 'Hay personas sin pareja. Ponles con quién jugar, o retíralas, y genera la ronda.',
-      played: 'Esa pareja ya está en una ronda: no se puede separar, solo retirar.',
+      played: 'Esa pareja ya empezó a jugar: no se puede separar, solo retirar.',
       line: 'Una pareja son dos personas. Revisa la línea «{{line}}».',
     },
     info: {

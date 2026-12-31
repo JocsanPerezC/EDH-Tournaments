@@ -58,6 +58,7 @@ export function TournamentSizeFields({
   error,
   advisory = false,
   freeTables = false,
+  fixedPairs = false,
 }: {
   value: TournamentSize;
   onChange: (next: TournamentSize) => void;
@@ -69,6 +70,8 @@ export function TournamentSizeFields({
   advisory?: boolean;
   /** Mesas libres: solo se elige cuánta gente cabe. */
   freeTables?: boolean;
+  /** Mesas libres de parejas fijas: solo cambia la explicación. */
+  fixedPairs?: boolean;
 }) {
   const id = useId();
   const players = Number(value.maxPlayers);
@@ -78,7 +81,13 @@ export function TournamentSizeFields({
   const valid = freeTables ? validPlayerLimit(players) : setup.valid;
   const invalid = Boolean(error) || (!valid && !advisory);
   const help = freeTables
-    ? i18n.t(`app.freeTables.${valid ? 'sizeHelp' : 'sizeInvalid'}`)
+    ? i18n.t(
+        !valid
+          ? 'app.freeTables.sizeInvalid'
+          : fixedPairs
+            ? 'app.freeTables.pairs.sizeHelp'
+            : 'app.freeTables.sizeHelp',
+      )
     : setupMessage(setup, tables, players);
 
   const withTables = (next: TournamentSize): TournamentSize => ({

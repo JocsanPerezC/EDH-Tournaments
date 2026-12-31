@@ -319,3 +319,19 @@ export const showcasePairsTournament: Tournament = {
     },
   ],
 };
+
+/** Parejas fijas en mesas libres: una mesa terminada, otra en juego, una pareja libre y alguien solo. */
+export const showcaseFreePairsTournament: Tournament = {
+  ...showcasePairsTournament,
+  id: 'showcase-free-pairs',
+  name: 'Duelos de parejas',
+  freeTables: true,
+  plannedRounds: FREE_TABLES_ROUNDS,
+  players: showcasePairsTournament.players.map((player, index) =>
+    index < 8 ? player : { ...player, pairId: undefined },
+  ),
+  rounds: [
+    { ...freeGame(1, 1, pairIds.slice(0, 4), 95, 40), pods: [pairTable('free-pairs-1', 1, 0)] },
+    freeGame(2, 2, [...pairIds.slice(0, 2), ...pairIds.slice(4, 6)], 18),
+  ],
+};

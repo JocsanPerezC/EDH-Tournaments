@@ -181,6 +181,7 @@ export function Settings() {
             </h3>
             <TournamentSizeFields
               freeTables={tournament.freeTables}
+              fixedPairs={tournament.fixedPairs}
               value={size}
               onChange={setSize}
               minimum={{

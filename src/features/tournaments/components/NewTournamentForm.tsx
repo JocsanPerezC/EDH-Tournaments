@@ -50,7 +50,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const [freeTables, setFreeTables] = useState(source?.freeTables === true);
   const [format, setFormat] = useState(() => knownFormat(source?.format || DEFAULT_FORMAT));
   const [fixedPairs, setFixedPairs] = useState(source ? source.fixedPairs === true : true);
-  const inPairs = format === PAIRS_FORMAT && !freeTables;
+  const inPairs = format === PAIRS_FORMAT;
   // «Fijas» viene marcada: se ofrece solo si la base ya la conoce.
   const [pairsReady, setPairsReady] = useState(false);
   useEffect(() => {
@@ -279,7 +279,12 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             <h2 id="tournament-setup-title">
               {i18n.t(freeTables ? 'app.freeTables.size' : 'app.tournament.settingsSize')}
             </h2>
-            <TournamentSizeFields value={size} onChange={setSize} freeTables={freeTables} />
+            <TournamentSizeFields
+              value={size}
+              onChange={setSize}
+              freeTables={freeTables}
+              fixedPairs={offersPairs && fixedPairs}
+            />
           </section>
 
           {source && (repeat.manual.length > 0 || repeat.linked.length > 0) && (
