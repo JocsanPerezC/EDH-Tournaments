@@ -319,7 +319,9 @@ a.player-deck-tag:hover > span:last-child {
   height: 1rem;
 }
 @media (max-width: 760px) {
+  /* `relative`: sin él, los botones ocultos de cada mazo ensanchan la página. */
   .deck-picker__hand {
+    position: relative;
     flex-wrap: nowrap;
     overflow-x: auto;
     scroll-padding-inline: 0.5rem;
