@@ -153,6 +153,7 @@ export const landing = {
       tooFew: 'Enter at least {{min}} names.',
       tooMany: 'The trial holds up to {{max}} players. With an account you can register more.',
       repeated: 'A name is repeated. Use a different one for each person.',
+      notEven: 'Dual Commander is played in pairs: enter an even number of names, at least four.',
     },
     playersLocked:
       'The trial holds up to {{count}} players. With an account you register everyone and they join with a code.',

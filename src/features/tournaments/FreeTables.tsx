@@ -12,7 +12,7 @@ import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
 import { canArmTable, freeTeams, nextTableNumber, playingTables } from '@/domain/freeTables';
-import { matchPartners, podSides, unpairedPlayers } from '@/domain/pairs';
+import { matchPartners, pairsMode, podSides, unpairedPlayers } from '@/domain/pairs';
 import { lastOutcomePoints } from '@/domain/podEntry';
 import { reportState, type TableReport } from '@/domain/tableReport';
 import type { Round, Tournament } from '@/domain/types';
@@ -51,7 +51,8 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
 
   const finished = tournament.status === 'finalizado';
   const playing = playingTables(tournament);
-  const inPairs = tournament.fixedPairs === true;
+  const mode = pairsMode(tournament);
+  const inPairs = mode === 'fixed';
   const free = freeTeams(tournament);
   const unpaired = inPairs && !finished ? unpairedPlayers(tournament).length : 0;
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
@@ -178,12 +179,16 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
                 !tournament.rounds.length
                   ? inPairs
                     ? 'app.freeTables.pairs.empty'
-                    : 'app.freeTables.empty'
+                    : mode
+                      ? 'app.freeTables.fours.empty'
+                      : 'app.freeTables.empty'
                   : !free.length && !unpaired
                     ? 'app.freeTables.noneFree'
                     : inPairs
                       ? 'app.freeTables.pairs.needTwo'
-                      : 'app.freeTables.needThree',
+                      : mode
+                        ? 'app.freeTables.fours.needFour'
+                        : 'app.freeTables.needThree',
               )}
             </p>
           )}

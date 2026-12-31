@@ -19,6 +19,8 @@ export const pairs = {
     alone: 'Falta alguien para jugar con {{name}}.',
     noPairs: 'Aún no hay parejas.',
     noRounds: 'No hay rondas todavía. Arma al menos dos parejas y genera la primera.',
+    noRoundsChanging:
+      'No hay rondas todavía. Agrega al menos cuatro personas activas, en número par, y genera la primera.',
     made: '{{names}} juegan en pareja.',
     madeRandom_one: '{{count}} pareja armada.',
     madeRandom_other: '{{count}} parejas armadas.',
@@ -46,10 +48,26 @@ export const pairs = {
     winnerRequired: 'Toca a la pareja que ganó, o marca empate.',
     withAndAgainst: 'Con {{partner}}, contra {{names}}',
     errors: {
+      fewPlayers: 'Para jugar en parejas hacen falta al menos cuatro personas activas.',
+      odd: 'Son {{count}} personas activas y para jugar en parejas hace falta un número par. Agrega a alguien o retira a una.',
       minimum: 'Hacen falta al menos dos parejas para armar una ronda.',
       unpaired: 'Hay personas sin pareja. Ponles con quién jugar, o retíralas, y genera la ronda.',
       played: 'Esa pareja ya empezó a jugar: no se puede separar, solo retirar.',
       line: 'Una pareja son dos personas. Revisa la línea «{{line}}».',
+    },
+    /** Dual Commander con parejas que cambian. */
+    changingInfo: {
+      description: 'Cada mesa es de cuatro personas, dos contra dos.',
+      active: 'Hace falta un número par de personas activas, cuatro como mínimo.',
+      pairings:
+        'Se juntan personas con puntos parecidos, evitando que repitan mesa. En la mesa deciden quién va con quién.',
+      bye: 'Si sobran dos personas, descansan y reciben los puntos de una victoria. Nadie descansa dos veces si se puede evitar.',
+      reorganize: 'Antes de iniciar la ronda puedes cambiar a unas personas por otras.',
+      draftHelp: 'Toca a una persona para cambiarla por otra, o arrástrala.',
+      swapWith: '¿Por quién la cambias?',
+      swapNone: 'No hay otra persona por quien cambiarla.',
+      swapResting: '{{names}} · descansa',
+      youRest: 'Descansas esta ronda y recibes los puntos de una victoria.',
     },
     info: {
       description: 'Cada mesa es de dos parejas, según las que estén activas.',

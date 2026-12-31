@@ -4,7 +4,7 @@ import i18n from '@/i18n';
 
 /** Sección del torneo donde se hace el siguiente paso. */
 export const stepTarget = (step: NextStep) =>
-  step.kind === 'players'
+  step.kind === 'players' || step.kind === 'even'
     ? 'players?invitar'
     : step.kind === 'pairs'
       ? 'players'
@@ -23,6 +23,8 @@ export function stepDescription(step: NextStep) {
       });
     case 'pairs':
       return i18n.t('app.pairs.step', { count: step.unpaired });
+    case 'even':
+      return i18n.t('app.pairs.errors.odd', { count: step.activePlayers });
     case 'generate':
       return i18n.t('app.organizerDashboard.steps.generate', { round: step.round });
     case 'start':
@@ -45,6 +47,7 @@ export function stepDescription(step: NextStep) {
 export function stepAction(step: NextStep) {
   switch (step.kind) {
     case 'players':
+    case 'even':
       return i18n.t('app.organizerDashboard.actions.players');
     case 'pairs':
       return i18n.t('app.pairs.stepAction');

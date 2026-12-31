@@ -19,6 +19,8 @@ export const pairs = {
     alone: 'Someone is missing to play with {{name}}.',
     noPairs: 'No pairs yet.',
     noRounds: 'No rounds yet. Make at least two pairs and generate the first one.',
+    noRoundsChanging:
+      'No rounds yet. Add at least four active players, an even number, and generate the first one.',
     made: '{{names}} play together.',
     madeRandom_one: '{{count}} pair made.',
     madeRandom_other: '{{count}} pairs made.',
@@ -46,11 +48,27 @@ export const pairs = {
     winnerRequired: 'Tap the pair that won, or mark a draw.',
     withAndAgainst: 'With {{partner}}, against {{names}}',
     errors: {
+      fewPlayers: 'You need at least four active players to play in pairs.',
+      odd: 'There are {{count}} active players, and playing in pairs needs an even number. Add someone or withdraw one.',
       minimum: 'You need at least two pairs to make a round.',
       unpaired:
         'Some people have no partner. Pair them up, or withdraw them, and generate the round.',
       played: 'That pair already started playing: it can’t be separated, only withdrawn.',
       line: 'A pair is two people. Check the line “{{line}}”.',
+    },
+    /** Dual Commander with changing pairs. */
+    changingInfo: {
+      description: 'Each table has four players, two against two.',
+      active: 'You need an even number of active players, at least four.',
+      pairings:
+        'Players with similar points sit together, avoiding repeated tables. At the table, they decide who plays with whom.',
+      bye: 'If two players are left over, they rest and get the points of a win. Nobody rests twice if it can be avoided.',
+      reorganize: 'Before starting the round you can swap players between tables.',
+      draftHelp: 'Tap a player to swap them with another, or drag them.',
+      swapWith: 'Who do they swap with?',
+      swapNone: 'There is nobody else to swap with.',
+      swapResting: '{{names}} · resting',
+      youRest: 'You rest this round and get the points of a win.',
     },
     info: {
       description: 'Each table is two pairs, from the ones still active.',

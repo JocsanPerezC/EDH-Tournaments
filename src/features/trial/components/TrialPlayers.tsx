@@ -125,6 +125,7 @@ export function TrialPlayers({
       {grouping && (
         <TrialGroup
           names={tournament.players.map((player) => player.name)}
+          format={tournament.format}
           onClose={() => setGrouping(false)}
           onSubmit={onNewGroup}
         />

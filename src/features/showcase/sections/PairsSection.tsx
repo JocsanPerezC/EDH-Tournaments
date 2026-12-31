@@ -19,7 +19,7 @@ import { PairsBoard } from '@/features/tournaments/components/PairsBoard';
 const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
 const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
 const [, round] = tournament.rounds;
-const tables = playedPods(tournament, round.pods);
+const tables = playedPods(round.pods);
 /** Antes de la primera ronda: tres parejas armadas y cuatro personas sin pareja. */
 const arriving: Tournament = {
   ...tournament,

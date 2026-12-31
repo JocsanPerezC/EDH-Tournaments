@@ -32,7 +32,7 @@ export function PublicRound({
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const searching = query.trim().length > 1;
   // Quien descansa no tiene mesa que buscar: sale aparte.
-  const tables = playedPods(tournament, round.pods);
+  const tables = playedPods(round.pods);
   const resting = restingPlayers(tournament, round);
   const found = findTables({ pods: tables }, names, query);
   const mark = searching ? found.flatMap((table) => table.playerIds) : youId ? [youId] : [];

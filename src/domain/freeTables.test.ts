@@ -11,6 +11,7 @@ import {
   playingTables,
   seatTeams,
   suggestTables,
+  teamOptions,
 } from '@/domain/freeTables';
 import { nextStep } from '@/domain/nextStep';
 import { playerSpot } from '@/domain/playerSpot';
@@ -154,6 +155,16 @@ describe('Mesas libres', () => {
     });
     // Nunca pide cerrarlo ni invitar más: eso lo decide quien organiza.
     expect(nextStep(tournament([table(1, 1, 'abc')], 'abc'))).toMatchObject({ free: 0 });
+  });
+
+  it('en Dual Commander una mesa son cuatro personas', () => {
+    const dual = (players: string) => ({ ...tournament([], players), format: 'Dual Commander' });
+    expect(teamOptions(dual('abcd'))).toEqual([4]);
+    expect(teamOptions(tournament([]))).toEqual([3, 4, 5]);
+    expect(canArmTable(dual('abcd'))).toBe(true);
+    expect(armTableError(dual('abcde'), ['a', 'b', 'c'])).toBe('four');
+    expect(armTableError(dual('abcde'), ['a', 'b', 'c', 'd'])).toBeUndefined();
+    expect(nextStep(dual('abc'))).toEqual({ kind: 'players', activePlayers: 3, min: 4 });
   });
 
   describe('con parejas fijas', () => {

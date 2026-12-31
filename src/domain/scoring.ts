@@ -1,5 +1,5 @@
 import { activeTieBreakers, DEFAULT_TIE_BREAKERS, type TieBreaker } from '@/domain/tieBreakers';
-import { pairsOf, partnerOf } from '@/domain/pairs';
+import { isBye, pairsOf, partnerOf } from '@/domain/pairs';
 import { podDuration } from '@/domain/timing';
 import type { Pod, Standing, Tournament } from '@/domain/types';
 
@@ -60,9 +60,11 @@ export function standings(tournament: Tournament): Standing[] {
           entry.firstBloods += tracksFirstBlood && result.firstBlood ? 1 : 0;
           entry.roundsPlayed++;
           const partner = partnerOf(tournament, result.playerId)?.id;
-          entry.opponents.push(
-            ...pod.playerIds.filter((id) => id !== result.playerId && id !== partner),
-          );
+          // Quienes descansan juntos no se enfrentaron.
+          if (!isBye(pod))
+            entry.opponents.push(
+              ...pod.playerIds.filter((id) => id !== result.playerId && id !== partner),
+            );
           if (hasCompleteOutcomes) {
             const duration = podDuration(round, pod);
             if (result.outcome === 'win' && duration !== undefined) entry.winTimes.push(duration);

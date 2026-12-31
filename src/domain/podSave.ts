@@ -22,11 +22,8 @@ export function podSaveError(
  * Mesas de la ronda a las que todavía les falta algún resultado válido. La pareja que descansa no
  * espera ninguno: su victoria se anota al terminar la ronda.
  */
-export function pendingPods(
-  tournament: Pick<Tournament, 'tracksKills' | 'fixedPairs'>,
-  pods: Pod[],
-): Pod[] {
-  return playedPods(tournament, pods).filter((pod) => podSaveError(tournament, pod) !== undefined);
+export function pendingPods(tournament: Pick<Tournament, 'tracksKills'>, pods: Pod[]): Pod[] {
+  return playedPods(pods).filter((pod) => podSaveError(tournament, pod) !== undefined);
 }
 
 /**

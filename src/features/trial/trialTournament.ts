@@ -1,4 +1,5 @@
 import { makePairings } from '@/domain/pairing';
+import { makePairTables, pairRoundError, pairsMode } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import { NEW_TIE_BREAKERS } from '@/domain/tieBreakers';
 import { normalizeName, uid, type Tournament } from '@/domain/types';
@@ -27,10 +28,14 @@ export const namesFrom = (text: string) =>
     .filter(Boolean);
 
 /** Por qué ese grupo no puede jugar la prueba; coincide con las claves de `landing.trial.group`. */
-export function groupError(names: string[]): 'tooFew' | 'tooMany' | 'repeated' | undefined {
+export function groupError(
+  names: string[],
+  format: string,
+): 'tooFew' | 'tooMany' | 'repeated' | 'notEven' | undefined {
   if (names.length < TRIAL_LIMITS.minPlayers) return 'tooFew';
   if (names.length > TRIAL_LIMITS.players) return 'tooMany';
   if (new Set(names.map(normalizeName)).size < names.length) return 'repeated';
+  if (pairsMode({ format }) && (names.length < 4 || names.length % 2)) return 'notEven';
   return undefined;
 }
 
@@ -40,13 +45,10 @@ export function addRound(tournament: Tournament): Tournament {
   const points = Object.fromEntries(
     standings(tournament).map((row) => [row.player.id, row.points]),
   );
-  const pods = makePairings(
-    tournament.players,
-    tournament.rounds,
-    points,
-    seed,
-    tournament.maxTables,
-  );
+  const pods =
+    pairsMode(tournament) && !pairRoundError(tournament)
+      ? makePairTables(tournament, points, seed)
+      : makePairings(tournament.players, tournament.rounds, points, seed, tournament.maxTables);
   return {
     ...tournament,
     rounds: [

@@ -155,6 +155,8 @@ export const landing = {
       tooFew: 'Escribe al menos {{min}} nombres.',
       tooMany: 'La prueba llega a {{max}} jugadores. Con una cuenta puedes inscribir a más.',
       repeated: 'Hay un nombre repetido. Usa uno distinto para cada persona.',
+      notEven:
+        'Dual Commander se juega en parejas: escribe un número par de nombres, cuatro como mínimo.',
     },
     playersLocked:
       'La prueba llega a {{count}} jugadores. Con una cuenta inscribes a todos y ellos se unen con un código.',

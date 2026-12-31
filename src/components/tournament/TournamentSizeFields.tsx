@@ -7,6 +7,7 @@ import {
   validPlayerLimit,
   type TournamentSetupValidation,
 } from '@/domain/tournamentSetup';
+import type { PairsMode } from '@/domain/pairs';
 import i18n from '@/i18n';
 
 export type TournamentSize = { rounds: string; maxPlayers: string; maxTables: string };
@@ -58,7 +59,7 @@ export function TournamentSizeFields({
   error,
   advisory = false,
   freeTables = false,
-  fixedPairs = false,
+  pairs,
 }: {
   value: TournamentSize;
   onChange: (next: TournamentSize) => void;
@@ -70,8 +71,8 @@ export function TournamentSizeFields({
   advisory?: boolean;
   /** Mesas libres: solo se elige cuánta gente cabe. */
   freeTables?: boolean;
-  /** Mesas libres de parejas fijas: solo cambia la explicación. */
-  fixedPairs?: boolean;
+  /** Mesas libres de Dual Commander: solo cambia la explicación. */
+  pairs?: PairsMode;
 }) {
   const id = useId();
   const players = Number(value.maxPlayers);
@@ -84,9 +85,11 @@ export function TournamentSizeFields({
     ? i18n.t(
         !valid
           ? 'app.freeTables.sizeInvalid'
-          : fixedPairs
+          : pairs === 'fixed'
             ? 'app.freeTables.pairs.sizeHelp'
-            : 'app.freeTables.sizeHelp',
+            : pairs
+              ? 'app.freeTables.fours.sizeHelp'
+              : 'app.freeTables.sizeHelp',
       )
     : setupMessage(setup, tables, players);
 

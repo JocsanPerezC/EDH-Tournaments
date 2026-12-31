@@ -1,19 +1,20 @@
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
+import type { PairsMode } from '@/domain/pairs';
 import i18n from '@/i18n';
 
 /** Explica cómo se arman las mesas al generar una ronda. */
 export function RoundGenerationInfo({
-  fixedPairs,
+  pairs,
   onClose,
 }: {
-  fixedPairs?: boolean;
+  pairs?: PairsMode;
   onClose: () => void;
 }) {
-  const steps = fixedPairs
+  const steps = pairs
     ? (['active', 'pairings', 'bye', 'reorganize'] as const).map((step) =>
-        i18n.t(`app.pairs.info.${step}`),
+        i18n.t(`app.pairs.${pairs === 'fixed' ? 'info' : 'changingInfo'}.${step}`),
       )
     : (['activePlayers', 'tableSizes', 'pairings', 'reorganize'] as const).map((step) =>
         i18n.t(`app.tournament.roundGenerationInfo.${step}`),
@@ -22,9 +23,11 @@ export function RoundGenerationInfo({
     <Modal
       title={i18n.t('app.tournament.roundGenerationInfo.title')}
       description={i18n.t(
-        fixedPairs
-          ? 'app.pairs.info.description'
-          : 'app.tournament.roundGenerationInfo.description',
+        !pairs
+          ? 'app.tournament.roundGenerationInfo.description'
+          : pairs === 'fixed'
+            ? 'app.pairs.info.description'
+            : 'app.pairs.changingInfo.description',
       )}
       onClose={onClose}
     >

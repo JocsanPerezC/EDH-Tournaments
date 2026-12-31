@@ -1,3 +1,4 @@
+import { knownFormat } from '@/domain/formats';
 import { seatGroups } from '@/domain/pairing';
 import { shuffled } from '@/domain/seededRandom';
 import { TableSizeError } from '@/domain/tableSizes';
@@ -12,14 +13,25 @@ import {
 } from '@/domain/types';
 
 /**
- * Parejas fijas de Dual Commander: dos personas juegan juntas todo el torneo y comparten sus puntos.
- * Se reconocen por tener el mismo `pairId`. Cada mesa es de dos parejas y, si sobra una, descansa:
- * por dentro es una mesa de solo ellas dos que cuenta como victoria. Ver
+ * Dual Commander se juega dos contra dos: hace falta un número par de personas, cada mesa es de
+ * cuatro y, si sobran dos, descansan. Por dentro el descanso es una mesa de solo ellas dos que
+ * cuenta como victoria.
+ *
+ * Con parejas fijas, dos personas juegan juntas todo el torneo y comparten sus puntos: se reconocen
+ * por tener el mismo `pairId`. Si no, el compañero cambia y los puntos son de cada quien. Ver
  * docs/decisions/0025-parejas-fijas.md.
  */
 
 /** El único formato que se juega en parejas. */
 export const PAIRS_FORMAT = 'Dual Commander';
+
+/** `fixed`: la misma pareja siempre. `changing`: cambia en cada mesa. Sin definir: no es por parejas. */
+export type PairsMode = 'fixed' | 'changing';
+export const pairsMode = ({
+  format,
+  fixedPairs,
+}: Pick<Tournament, 'format' | 'fixedPairs'>): PairsMode | undefined =>
+  fixedPairs ? 'fixed' : knownFormat(format) === PAIRS_FORMAT ? 'changing' : undefined;
 
 export type Pair = [Player, Player];
 type Pairs = Pick<Tournament, 'fixedPairs' | 'players'>;
@@ -57,18 +69,19 @@ export const unpairedPlayers = (tournament: Pairs) =>
 export const canSeparate = (tournament: Tournament, playerId: string) =>
   !isInRound(tournament, playerId);
 
-/** Una pareja que descansa ocupa sola su «mesa». */
-export const isBye = ({ fixedPairs }: Pick<Tournament, 'fixedPairs'>, pod: Pod) =>
-  fixedPairs === true && pod.playerIds.length === 2;
+/** Las dos personas que descansan ocupan solas su «mesa»; una donde se juega es de tres o más. */
+export const isBye = (pod: Pod) => pod.playerIds.length === 2;
 
-/** Las mesas donde se juega, sin la pareja que descansa. */
-export const playedPods = (tournament: Pick<Tournament, 'fixedPairs'>, pods: Pod[]) =>
-  pods.filter((pod) => !isBye(tournament, pod));
+/** Las mesas donde se juega, sin el descanso. */
+export const playedPods = (pods: Pod[]) => pods.filter((pod) => !isBye(pod));
 
 /** Quienes descansan en una ronda. */
-export const restingPlayers = (tournament: Pairs, round: Pick<Round, 'pods'>): Player[] =>
+export const restingPlayers = (
+  tournament: Pick<Tournament, 'players'>,
+  round: Pick<Round, 'pods'>,
+): Player[] =>
   round.pods
-    .filter((pod) => isBye(tournament, pod))
+    .filter((pod) => isBye(pod))
     .flatMap((pod) =>
       pod.playerIds.flatMap((id) => tournament.players.find((player) => player.id === id) ?? []),
     );
@@ -112,52 +125,64 @@ export const ranksByPlayer = (rows: Standing[]): Record<string, number> =>
   Object.fromEntries(rows.flatMap((row) => standingPlayers(row).map(({ id }) => [id, row.rank])));
 
 /** Por qué no se puede armar la ronda; coincide con las claves de `app.pairs.errors`. */
-export type PairRoundError = 'unpaired' | 'minimum';
+export type PairRoundError = 'unpaired' | 'minimum' | 'fewPlayers' | 'odd';
 
-export function pairRoundError(tournament: Pairs): PairRoundError | undefined {
+export function pairRoundError(
+  tournament: Pairs & Pick<Tournament, 'format'>,
+): PairRoundError | undefined {
+  const mode = pairsMode(tournament);
+  if (!mode) return undefined;
+  if (mode === 'changing') {
+    const active = tournament.players.filter((player) => player.active).length;
+    return active < 4 ? 'fewPlayers' : active % 2 ? 'odd' : undefined;
+  }
   if (pairsOf(tournament).filter(isActivePair).length < 2) return 'minimum';
   return unpairedPlayers(tournament).length ? 'unpaired' : undefined;
 }
 
 /**
- * Las mesas de una ronda: pareja contra pareja, con puntos parecidos y sin repetir rivales. Si sobra
- * una, va de última y descansa: la que menos haya descansado y, entre esas, la de menos puntos.
+ * Las mesas de una ronda, dos contra dos, con puntos parecidos y sin repetir rivales. Con parejas
+ * fijas se reparten parejas completas; si cambian, personas. Quienes sobran van de último y
+ * descansan: los que menos hayan descansado y, entre esos, los de menos puntos.
  */
 export function makePairTables(
   tournament: Tournament,
   points: Record<string, number>,
   seed: number,
 ): string[][] {
-  // Para emparejar, cada pareja es una sola: la representa la primera de las dos.
+  const fixed = tournament.fixedPairs === true;
+  // Para emparejar, cada pareja fija es una sola: la representa la primera de las dos.
   const everyPair = pairsOf(tournament);
   const unitOf = new Map(everyPair.flatMap(([a, b]) => [[a.id, a.id] as const, [b.id, a.id]]));
   const partner = new Map(everyPair.map(([a, b]) => [a.id, b.id]));
+  const perTable = fixed ? 2 : 4;
   const pointsOf = (unit: string) => points[unit] ?? 0;
-  let units = everyPair.filter(isActivePair).map(([player]) => player.id);
+  const units = fixed
+    ? everyPair.filter(isActivePair).map(([player]) => player.id)
+    : tournament.players.filter((player) => player.active).map((player) => player.id);
   const pods = tournament.rounds.flatMap((round) => round.pods);
-  let resting: string | undefined;
-  if (units.length % 2) {
-    const byes = (unit: string) =>
-      pods.filter((pod) => isBye(tournament, pod) && pod.playerIds.includes(unit)).length;
-    [resting] = shuffled(units, seed).sort(
-      (a, b) => byes(a) - byes(b) || pointsOf(a) - pointsOf(b),
-    );
-    units = units.filter((unit) => unit !== resting);
-  }
-  if (units.length / 2 > tournament.maxTables) throw new TableSizeError('tooFewTables');
-  const previous = playedPods(tournament, pods).map((pod) => [
+  const byes = (unit: string) =>
+    pods.filter((pod) => isBye(pod) && pod.playerIds.includes(unit)).length;
+  const resting = shuffled(units, seed)
+    .sort((a, b) => byes(a) - byes(b) || pointsOf(a) - pointsOf(b))
+    .slice(0, units.length % perTable);
+  const playing = units.filter((unit) => !resting.includes(unit));
+  const tableCount = playing.length / perTable;
+  if (tableCount > tournament.maxTables) throw new TableSizeError('tooFewTables');
+  const previous = playedPods(pods).map((pod) => [
     ...new Set(pod.playerIds.map((id) => unitOf.get(id) ?? id)),
   ]);
-  const tables = seatGroups(units, previous, points, seed, Array(units.length / 2).fill(2));
-  return [...tables, ...(resting ? [[resting]] : [])].map((table) =>
-    table.flatMap((unit) => [unit, partner.get(unit)!]),
+  const tables = seatGroups(playing, previous, points, seed, Array(tableCount).fill(perTable));
+  return [...tables, ...(resting.length ? [resting] : [])].map((table) =>
+    table.flatMap((unit) => (partner.has(unit) ? [unit, partner.get(unit)!] : [unit])),
   );
 }
 
-/** La pareja de `first` y la de `second` se cambian de mesa. Dice si se pudo. */
+/** `first` y `second` se cambian de mesa, con su pareja si es fija. Dice si se pudo. */
 export function swapPairs(tournament: Pairs, round: Round, first: string, second: string) {
   const sideOf = (playerId: string) => {
     const pod = round.pods.find((item) => item.playerIds.includes(playerId));
+    if (pod && !tournament.fixedPairs) return { pod, ids: [playerId] };
     const partner = partnerOf(tournament, playerId);
     return pod && partner && pod.playerIds.includes(partner.id)
       ? { pod, ids: [playerId, partner.id] }
@@ -183,8 +208,7 @@ export function swapPairs(tournament: Pairs, round: Round, first: string, second
  */
 export function byePoints(tournament: Tournament, round: Round): number {
   const best = (results: Result[]) => Math.max(...results.map((result) => result.points));
-  const resultsOf = (item: Round) =>
-    playedPods(tournament, item.pods).flatMap((pod) => pod.results ?? []);
+  const resultsOf = (item: Round) => playedPods(item.pods).flatMap((pod) => pod.results ?? []);
   const wins = tournament.rounds
     .filter((item) => item.number <= round.number)
     .sort((a, b) => b.number - a.number)
@@ -198,7 +222,7 @@ export function byePoints(tournament: Tournament, round: Round): number {
 /** Las mesas de quienes descansan, con su victoria ya anotada. */
 export const restedPods = (tournament: Tournament, round: Round): Pod[] =>
   round.pods
-    .filter((pod) => isBye(tournament, pod))
+    .filter((pod) => isBye(pod))
     .map((pod) => ({
       ...pod,
       results: pod.playerIds.map((playerId) => ({

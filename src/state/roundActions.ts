@@ -9,7 +9,7 @@ import {
 import { armTableError, nextTableNumber } from '@/domain/freeTables';
 import { makePairings } from '@/domain/pairing';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
-import { makePairTables, pairRoundError, restedPods, swapPairs } from '@/domain/pairs';
+import { makePairTables, pairsMode, restedPods, swapPairs } from '@/domain/pairs';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { standings } from '@/domain/scoring';
@@ -17,7 +17,7 @@ import { newSeed } from '@/domain/seededRandom';
 import { uid, type Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 import { supabaseConfigured } from '@/lib/supabase/client';
-import { pairingErrorMessage } from '@/state/tournamentMessages';
+import { pairingErrorMessage, pairsMessage } from '@/state/tournamentMessages';
 import type { TournamentActionsContext, TournamentStore } from '@/state/tournamentStore';
 
 const findRound = (tournaments: Tournament[], id: string, roundId: string) =>
@@ -84,8 +84,8 @@ export function roundActions(
       const conflict = nameConflict(next);
       if (conflict) return conflict;
       const players = next.players.filter((player) => player.active);
-      const pairError = next.fixedPairs && pairRoundError(next);
-      if (pairError) return i18n.t(`app.pairs.errors.${pairError}`);
+      const pairError = pairsMessage(next);
+      if (pairError) return pairError;
       if (players.length < 3) return i18n.t('app.tournament.errors.minimumPlayers');
       let created: Tournament['rounds'][number];
       try {
@@ -93,7 +93,7 @@ export function roundActions(
         const points = Object.fromEntries(
           standings(next).map((row) => [row.player.id, row.points]),
         );
-        const groups = next.fixedPairs
+        const groups = pairsMode(next)
           ? makePairTables(next, points, seed)
           : makePairings(players, next.rounds, points, seed, next.maxTables);
         created = {

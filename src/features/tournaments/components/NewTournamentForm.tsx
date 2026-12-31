@@ -15,7 +15,7 @@ import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
 import { fixedPairsReady } from '@/data/tournamentRepository';
 import { DEFAULT_FORMAT, knownFormat } from '@/domain/formats';
-import { PAIRS_FORMAT } from '@/domain/pairs';
+import { PAIRS_FORMAT, pairsMode } from '@/domain/pairs';
 import { repeatablePlayers } from '@/domain/repeatTournament';
 import {
   automaticTableCount,
@@ -283,7 +283,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
               value={size}
               onChange={setSize}
               freeTables={freeTables}
-              fixedPairs={offersPairs && fixedPairs}
+              pairs={pairsMode({ format, fixedPairs: offersPairs && fixedPairs })}
             />
           </section>
 

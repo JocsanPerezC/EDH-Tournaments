@@ -57,7 +57,7 @@ export function playerSpot(
     round?.status === 'activa'
       ? round.pods.find((item) => item.playerIds.includes(me.id))
       : undefined;
-  const resting = seat !== undefined && isBye(tournament, seat);
+  const resting = seat !== undefined && isBye(seat);
   const pod = resting ? undefined : seat;
   const result = pod?.results?.find((item) => item.playerId === me.id);
   return {

@@ -100,7 +100,14 @@ export const freeTables = {
       notReady:
         'Fixed pairs are not available for free tables yet. Choose “By rounds” or “Changing”.',
     },
+    /** Dual Commander with changing pairs. */
+    fours: {
+      sizeHelp: 'Tables are set up as you go, with four players each.',
+      empty: 'No tables yet. Set up the first one when four players arrive.',
+      needFour: 'You need four free players to set up a table.',
+    },
     errors: {
+      four: 'In Dual Commander, a table is four players.',
       pairs: 'A table is two complete pairs.',
       finished: 'A finished tournament is read-only.',
       size: 'A table has 3 to 5 players.',

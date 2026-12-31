@@ -125,6 +125,95 @@ describe('Armar una ronda de parejas fijas', () => {
   });
 });
 
+describe('Dual Commander con parejas que cambian', () => {
+  const changing = (count: number, rounds: Round[] = []): Tournament => ({
+    ...tournament('', rounds),
+    fixedPairs: undefined,
+    players: Array.from({ length: count }, (_, index) => ({
+      id: `p${index}`,
+      name: `P${index}`,
+      active: true,
+      tieBreaker: index,
+    })),
+  });
+
+  it('solo se juega con un número par de personas, cuatro como mínimo', () => {
+    expect([2, 3, 4, 5, 6, 7, 8].map((count) => pairRoundError(changing(count)))).toEqual([
+      'fewPlayers',
+      'fewPlayers',
+      undefined,
+      'odd',
+      undefined,
+      'odd',
+      undefined,
+    ]);
+    expect(nextStep(changing(7))).toEqual({ kind: 'even', activePlayers: 7 });
+    expect(nextStep(changing(3))).toEqual({ kind: 'players', activePlayers: 3, min: 4 });
+    // Los demás formatos siguen igual.
+    expect(pairRoundError({ ...changing(7), format: 'Commander' })).toBeUndefined();
+    expect(nextStep({ ...changing(7), format: 'Commander' }).kind).toBe('generate');
+  });
+
+  it('todas las mesas son de cuatro y, si sobran dos, descansan por turnos', () => {
+    expect(makePairTables(changing(8), {}, 1).map((table) => table.length)).toEqual([4, 4]);
+    const current = changing(6);
+    const rested: string[] = [];
+    for (let number = 1; number <= 3; number++) {
+      const [table, resting] = makePairTables(current, {}, number);
+      expect([table.length, resting.length]).toEqual([4, 2]);
+      rested.push(...resting);
+      current.rounds.push(
+        round(number, [
+          { id: `m${number}`, number: 1, playerIds: table },
+          { id: `d${number}`, number: 2, playerIds: resting },
+        ]),
+      );
+    }
+    expect(new Set(rested).size).toBe(6);
+  });
+
+  it('el descanso vale una victoria, sin contar a la otra persona como rival', () => {
+    const current = changing(6, [
+      round(1, [
+        {
+          id: 'x',
+          number: 1,
+          playerIds: ['p0', 'p1', 'p2', 'p3'],
+          results: ['p0', 'p1', 'p2', 'p3'].map((playerId, index) => ({
+            playerId,
+            points: index < 2 ? 5 : 0,
+            kills: 0,
+            outcome: index < 2 ? ('win' as const) : ('loss' as const),
+          })),
+        },
+        { id: 'z', number: 2, playerIds: ['p4', 'p5'] },
+      ]),
+    ]);
+    [current.rounds[0].pods[1]] = restedPods(current, current.rounds[0]);
+    const row = standings(current).find(({ player }) => player.id === 'p4')!;
+    expect(row).toMatchObject({ points: 5, wins: 1, opponents: [], opponentStrength: 0 });
+    expect(
+      playerSpot({ ...current, rounds: [{ ...current.rounds[0], status: 'activa' }] }, 'P4'),
+    ).toMatchObject({ resting: true });
+  });
+
+  it('en el borrador se cambia a una persona por otra, también por quien descansa', () => {
+    const draft = round(
+      1,
+      [
+        { id: 'x', number: 1, playerIds: ['p0', 'p1', 'p2', 'p3'] },
+        { id: 'z', number: 2, playerIds: ['p4', 'p5'] },
+      ],
+      'borrador',
+    );
+    expect(swapPairs(changing(6), draft, 'p1', 'p4')).toBe(true);
+    expect(draft.pods.map((item) => item.playerIds)).toEqual([
+      ['p0', 'p4', 'p2', 'p3'],
+      ['p1', 'p5'],
+    ]);
+  });
+});
+
 describe('Cambiar parejas de mesa', () => {
   const draft = () => round(1, [pod('x', 'ab'), pod('y', 'cd'), pod('z', 'e')], 'borrador');
 

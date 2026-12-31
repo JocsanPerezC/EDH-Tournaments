@@ -34,7 +34,7 @@ export function TournamentDuel({
     spot &&
     !table &&
     (spot.resting
-      ? t('app.pairs.youRest')
+      ? t(partner ? 'app.pairs.youRest' : 'app.pairs.changingInfo.youRest')
       : tournament.freeTables
         ? t('app.freeTables.deckWaiting')
         : spot.round &&

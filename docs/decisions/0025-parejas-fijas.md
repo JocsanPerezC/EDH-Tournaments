@@ -1,4 +1,4 @@
-# 0025. Parejas fijas en Dual Commander
+# 0025. Parejas en Dual Commander
 
 Fecha: 2026-12-31
 
@@ -13,6 +13,8 @@ Dual Commander se juega dos contra dos. Hasta ahora las mesas se armaban por per
 - **Solo quien organiza arma las parejas** (`save_player_pairs`). Con alguien activo sin pareja no se genera la ronda. Una pareja que ya está en una ronda no se separa, porque comparten sus puntos: solo se retira junta.
 - **Cada mesa es pareja contra pareja.** Se emparejan por puntos y sin repetir rivales, con la misma búsqueda que las mesas de siempre (`seatGroups`), donde cada pareja cuenta como una.
 - **Si sobra una pareja, descansa y recibe una victoria**, con los puntos de quienes ganaron en esa ronda (o en la anterior, si nadie ganó). Por dentro es un pod de solo esas dos personas. Descansa quien menos lo ha hecho y, entre esas, la de menos puntos. La web anota esa victoria al terminar la ronda; `complete_expired_rounds`, si se cierra sola.
+- **Si las parejas cambian, también se juega dos contra dos.** Solo se genera la ronda con un número par de personas activas (cuatro o más), todas las mesas son de cuatro y, si sobran dos, descansan igual que una pareja. En mesas libres, cada mesa es de cuatro. Quién juega con quién se decide en la mesa y los puntos son de cada persona. Lo jugado antes de esta regla no cambia.
+- **Un pod de dos personas es siempre un descanso** (`isBye` y `event_internal.is_bye`), porque una mesa donde se juega es de tres o más.
 - **La clasificación tiene un puesto por pareja** (`Standing.partner`). En el perfil, la victoria sigue contando como de cada quien.
 - También sirven en **mesas libres** ([0024](0024-mesas-libres.md)): ahí cada mesa son dos parejas completas (`event_internal.guard_free_pairs`), nadie descansa y quien no tiene pareja espera sin detener a los demás. Se sientan por equipos (`freeTeams`).
 - Quedan fuera los eventos.

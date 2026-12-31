@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import { PageLine } from '@/components/layout/PageLine';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
+import { restedPods } from '@/domain/pairs';
 import { pendingPods, podSaveError, preparePodForSave } from '@/domain/podSave';
 import { normalizeName, type Pod, type Tournament } from '@/domain/types';
 import { TrialCustomize } from '@/features/trial/components/TrialCustomize';
@@ -16,7 +17,7 @@ import { TrialShell } from '@/features/trial/components/TrialShell';
 import { TrialStandings } from '@/features/trial/components/TrialStandings';
 import { TrialStatistics } from '@/features/trial/components/TrialStatistics';
 import { addRound, createTrial, namesFrom } from '@/features/trial/trialTournament';
-import { pairingErrorMessage } from '@/state/tournamentMessages';
+import { pairingErrorMessage, pairsMessage } from '@/state/tournamentMessages';
 
 /**
  * Torneo de prueba sin cuenta: arranca armado, vive solo en memoria y tiene las mesas de uno real.
@@ -69,6 +70,8 @@ export function TrialPage() {
   }
 
   function generateRound() {
+    const reason = pairsMessage(tournament);
+    if (reason) return showToast(reason, true);
     try {
       setTournament(addRound(tournament));
       showToast(t('app.tournament.roundGenerated'));
@@ -108,7 +111,12 @@ export function TrialPage() {
     if (!round) return;
     const pending = pendingPods(tournament, round.pods).length;
     if (pending) return showToast(t('landing.trial.pendingTables', { count: pending }), true);
-    updateRound(roundId, { status: 'completada', endedAt: new Date().toISOString() });
+    const rested = restedPods(tournament, round);
+    updateRound(roundId, {
+      status: 'completada',
+      endedAt: new Date().toISOString(),
+      pods: round.pods.map((pod) => rested.find((item) => item.id === pod.id) ?? pod),
+    });
     // La última ronda cierra la prueba: no hay nada más que jugar.
     if (round.number >= tournament.plannedRounds)
       return setTournament((current) => ({ ...current, status: 'finalizado' }));

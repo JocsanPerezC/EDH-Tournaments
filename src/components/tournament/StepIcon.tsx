@@ -3,6 +3,7 @@ import type { NextStep } from '@/domain/nextStep';
 
 const icons = {
   players: UserPlus,
+  even: UserPlus,
   pairs: UsersRound,
   generate: Shuffle,
   start: Play,

@@ -1,18 +1,19 @@
 import { Check, Smartphone } from 'lucide-react';
 import type { Round } from '@/domain/types';
+import type { PairsMode } from '@/domain/pairs';
 import i18n from '@/i18n';
 
 /** En una frase, qué falta en la ronda abierta. */
 export function RoundNote({
   round,
-  fixedPairs,
+  pairs,
   pendingCount,
   reportCount,
   last,
   justChanged,
 }: {
   round?: Round;
-  fixedPairs?: boolean;
+  pairs?: PairsMode;
   /** Mesas sin resultado. */
   pendingCount: number;
   /** Mesas que enviaron su resultado y falta confirmarlo. */
@@ -26,7 +27,13 @@ export function RoundNote({
   const status = !round
     ? i18n.t('app.tournament.roundPath.empty')
     : round.status === 'borrador'
-      ? i18n.t(fixedPairs ? 'app.pairs.draftHelp' : 'app.tournament.dragHelp')
+      ? i18n.t(
+          pairs === 'fixed'
+            ? 'app.pairs.draftHelp'
+            : pairs
+              ? 'app.pairs.changingInfo.draftHelp'
+              : 'app.tournament.dragHelp',
+        )
       : round.status === 'completada'
         ? last
           ? i18n.t('app.tournament.roundPath.allPlayed')

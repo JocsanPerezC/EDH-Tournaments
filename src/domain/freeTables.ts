@@ -1,4 +1,4 @@
-import { partnerOf } from '@/domain/pairs';
+import { pairsMode, partnerOf } from '@/domain/pairs';
 import type { Player, Round, Tournament } from '@/domain/types';
 
 /**
@@ -11,9 +11,15 @@ import type { Player, Round, Tournament } from '@/domain/types';
 export const FREE_TABLES_ROUNDS = 1000;
 
 export const TABLE_SIZES = [3, 4, 5] as const;
-export type TableSize = (typeof TABLE_SIZES)[number];
-/** Con parejas fijas no se elige: siempre es una pareja contra otra. */
-const PAIRS_PER_TABLE = 2;
+
+/**
+ * Cuántos equipos (ver `freeTeams`) puede llevar una mesa. Dual Commander no deja elegir: son dos
+ * parejas fijas, o cuatro personas si las parejas cambian.
+ */
+export function teamOptions(tournament: Pick<Tournament, 'format' | 'fixedPairs'>) {
+  const mode = pairsMode(tournament);
+  return mode === 'fixed' ? [2] : mode ? [4] : [...TABLE_SIZES];
+}
 
 const seated = (round: Round) => round.pods[0]?.playerIds ?? [];
 const endOf = (round: Round) => Date.parse(round.endedAt ?? round.pods[0]?.finishedAt ?? '') || 0;
@@ -73,14 +79,15 @@ export function freeTeams(tournament: Tournament): FreeTeam[] {
   });
 }
 
-/** Si hay gente libre para otra mesa: tres personas o, con parejas fijas, dos parejas. */
+/** Si hay gente libre para otra mesa. */
 export const canArmTable = (tournament: Tournament) =>
-  tournament.status !== 'finalizado' &&
-  freeTeams(tournament).length >= (tournament.fixedPairs ? PAIRS_PER_TABLE : TABLE_SIZES[0]);
+  tournament.status !== 'finalizado' && freeTeams(tournament).length >= teamOptions(tournament)[0];
 
-/** Cuántos equipos lleva una mesa normal: cuatro personas (tres si no alcanza) o dos parejas. */
-export const usualTeams = (tournament: Tournament) =>
-  tournament.fixedPairs ? PAIRS_PER_TABLE : freeTeams(tournament).length >= 4 ? 4 : 3;
+/** Cuántos lleva una mesa normal: cuatro personas (tres si no alcanza) o dos parejas. */
+export function usualTeams(tournament: Tournament) {
+  const [fewest] = teamOptions(tournament);
+  return fewest === 3 && freeTeams(tournament).length >= 4 ? 4 : fewest;
+}
 
 /** Las personas de esos equipos, cada quien junto a su pareja. */
 export const seatTeams = (tournament: Tournament, teamIds: string[]) =>
@@ -150,7 +157,7 @@ export function nextTableNumber(tournament: Tournament) {
 }
 
 /** Por qué no se puede armar una mesa; coincide con las claves de `app.freeTables.errors`. */
-export type ArmTableError = 'finished' | 'size' | 'pairs' | 'busy';
+export type ArmTableError = 'finished' | 'size' | 'pairs' | 'four' | 'busy';
 
 export function armTableError(
   tournament: Tournament,
@@ -164,10 +171,11 @@ export function armTableError(
     return 'size';
   if (
     tournament.fixedPairs &&
-    (playerIds.length !== PAIRS_PER_TABLE * 2 ||
+    (playerIds.length !== 4 ||
       !playerIds.every((id) => playerIds.includes(partnerOf(tournament, id)?.id ?? '')))
   )
     return 'pairs';
+  if (pairsMode(tournament) && playerIds.length !== 4) return 'four';
   const free = new Set(freePlayers(tournament).map(({ player }) => player.id));
   return playerIds.every((id) => free.has(id)) ? undefined : 'busy';
 }

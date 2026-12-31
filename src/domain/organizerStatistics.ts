@@ -230,7 +230,7 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       .flatMap((tournament) =>
         tournament.rounds
           .filter((round) => round.status === 'completada')
-          .map((round) => playedPods(tournament, round.pods).length),
+          .map((round) => playedPods(round.pods).length),
       )
       .reduce((total, tables) => total + tables, 0),
     champions: champions

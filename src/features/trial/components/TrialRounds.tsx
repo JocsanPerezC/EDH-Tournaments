@@ -1,11 +1,13 @@
 import { Check, Crown, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PodCard } from '@/components/tournament/PodCard';
+import { RestingPair } from '@/components/tournament/RestingPair';
 import { RoundAction } from '@/components/tournament/RoundAction';
 import { RoundPath } from '@/components/tournament/RoundPath';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { lastOutcomePoints } from '@/domain/podEntry';
+import { playedPods, restingPlayers } from '@/domain/pairs';
 import { pendingPods } from '@/domain/podSave';
 import type { Pod, Tournament } from '@/domain/types';
 import { enabledWinMethods } from '@/domain/winMethods';
@@ -36,9 +38,12 @@ export function TrialRounds({
   const finished = tournament.status === 'finalizado';
   const completed = round.status === 'completada';
   const pending = pendingPods(tournament, round.pods).length;
-  const suggestedPoints = lastOutcomePoints(tournament.rounds.flatMap((item) => item.pods));
+  const suggestedPoints = lastOutcomePoints(
+    tournament.rounds.flatMap((item) => playedPods(item.pods)),
+  );
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
+  const tables = playedPods(round.pods);
   return (
     <section className="rounds-deck">
       <div className="app-panel round-top">
@@ -55,7 +60,7 @@ export function TrialRounds({
             <p role="status">
               {round.status === 'activa' && !pending && <Check size={18} aria-hidden />}
               <span>
-                {round.status === 'activa' && pending < round.pods.length
+                {round.status === 'activa' && pending < tables.length
                   ? pending
                     ? t('app.tournament.roundPath.missing', { count: pending })
                     : t('app.tournament.roundPath.saved')
@@ -96,7 +101,7 @@ export function TrialRounds({
       </div>
       <article className="round-sheet">
         <div className="rounds-deck__tables">
-          {round.pods.map((pod) => (
+          {tables.map((pod) => (
             <PodCard
               key={pod.id}
               tournamentId={tournament.id}
@@ -118,6 +123,7 @@ export function TrialRounds({
             />
           ))}
         </div>
+        <RestingPair players={restingPlayers(tournament, round)} />
       </article>
     </section>
   );

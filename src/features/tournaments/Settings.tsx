@@ -24,6 +24,7 @@ import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
 import { hasStarted } from '@/domain/events';
 import { playingTables } from '@/domain/freeTables';
+import { pairsMode } from '@/domain/pairs';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 import { Current } from '@/features/tournaments/currentTournament';
@@ -181,7 +182,7 @@ export function Settings() {
             </h3>
             <TournamentSizeFields
               freeTables={tournament.freeTables}
-              fixedPairs={tournament.fixedPairs}
+              pairs={pairsMode(tournament)}
               value={size}
               onChange={setSize}
               minimum={{

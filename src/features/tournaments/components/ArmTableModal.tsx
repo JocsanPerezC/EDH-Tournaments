@@ -13,7 +13,7 @@ import {
   nextTableNumber,
   seatTeams,
   suggestTables,
-  TABLE_SIZES,
+  teamOptions,
   usualTeams,
 } from '@/domain/freeTables';
 import type { Tournament } from '@/domain/types';
@@ -37,6 +37,7 @@ export function ArmTableModal({
 }) {
   const free = freeTeams(tournament);
   const inPairs = tournament.fixedPairs === true;
+  const options = teamOptions(tournament);
   const [size, setSize] = useState(() => usualTeams(tournament));
   const [turn, setTurn] = useState(0);
   const [picked, setPicked] = useState(
@@ -81,16 +82,18 @@ export function ArmTableModal({
       onClose={onClose}
     >
       <div className="arm-table">
-        {!inPairs && (
+        {options.length > 1 && (
           <SegmentedChoice
             legend={i18n.t('app.freeTables.howMany')}
             value={String(size)}
             onChange={(value) => suggest(Number(value), 0)}
-            options={TABLE_SIZES.filter((value) => value <= free.length).map((value) => ({
-              value: String(value),
-              label: String(value),
-              icon: Users,
-            }))}
+            options={options
+              .filter((value) => value <= free.length)
+              .map((value) => ({
+                value: String(value),
+                label: String(value),
+                icon: Users,
+              }))}
           />
         )}
         <ul className="arm-table__list">

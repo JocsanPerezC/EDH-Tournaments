@@ -17,17 +17,24 @@ export type PairSwap = {
   onSwap: (first: string, second: string) => void;
 };
 
-/** Las parejas de una ronda que se pueden cambiar con la de `pod`: las de otras mesas y la que descansa. */
-function swapTargets(round: Round, pod: Pod): { side: string[]; table?: number }[] {
+/**
+ * Con quién se puede cambiar alguien de `pod`: quienes están en otras mesas o descansan, por parejas
+ * o, si las parejas cambian, uno por uno.
+ */
+function swapTargets(
+  round: Round,
+  pod: Pod,
+  single: boolean,
+): { side: string[]; table?: number }[] {
   return round.pods
     .filter((item) => item.id !== pod.id)
     .flatMap((item) =>
-      item.playerIds.length === 2
-        ? [{ side: item.playerIds }]
-        : [item.playerIds.slice(0, 2), item.playerIds.slice(2)].map((side) => ({
-            side,
-            table: item.number,
-          })),
+      (single
+        ? item.playerIds.map((playerId) => [playerId])
+        : item.playerIds.length === 2
+          ? [item.playerIds]
+          : [item.playerIds.slice(0, 2), item.playerIds.slice(2)]
+      ).map((side) => ({ side, table: item.playerIds.length === 2 ? undefined : item.number })),
     );
 }
 
@@ -54,7 +61,7 @@ function useDropPair(first: string, together: string[], { dragged, onSwap }: Pai
   };
 }
 
-/** Una pareja de la mesa, en su banda: es un solo botón que mueve a las dos personas. */
+/** Una pareja (o persona) de la mesa, en su banda: es un solo botón que mueve a quienes van en ella. */
 function PairBand({
   pod,
   side,
@@ -114,7 +121,10 @@ function PairBand({
   );
 }
 
-/** Mesa del borrador con parejas fijas: pareja contra pareja. */
+/**
+ * Mesa del borrador de Dual Commander: pareja contra pareja si son fijas o, si cambian, cada quien
+ * por su cuenta. Siempre se cambia a uno por otro, así la mesa sigue siendo de cuatro.
+ */
 export function DraftPairTable({
   pod,
   sides,
@@ -131,20 +141,23 @@ export function DraftPairTable({
   swap: PairSwap;
 }) {
   const cards = useTableCards();
+  const single = sides.every((side) => side.length === 1);
   const moving = sides.find(([first]) => first === swap.moving);
   const panelId = `draft-move-${pod.id}`;
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (moving) panel.current?.querySelector<HTMLElement>('button')?.focus();
   }, [moving]);
-  const targets = moving ? swapTargets(round, pod) : [];
+  const targets = moving ? swapTargets(round, pod, single) : [];
   const nameOf = (side: string[]) => joinNames(side.map((id) => names[id]));
   return (
     <div className="game-table">
       <h4>{i18n.t('app.common.table', { number: pod.number })}</h4>
-      <div className={`pair-table${cards ? '' : ' pair-table--list'}`}>
+      <div
+        className={`pair-table${cards ? '' : ' pair-table--list'}${single ? ' pair-table--single' : ''}`}
+      >
         {sides.map((side, index) => [
-          index > 0 && (
+          index > 0 && !single && (
             <span key="against" className="pair-table__against">
               {i18n.t('app.pairs.against')}
             </span>
@@ -172,15 +185,25 @@ export function DraftPairTable({
             if (event.key === 'Escape') swap.onSelect(undefined);
           }}
         >
-          <p>{i18n.t(targets.length ? 'app.pairs.swapWith' : 'app.pairs.swapNone')}</p>
+          <p>
+            {i18n.t(
+              single
+                ? `app.pairs.changingInfo.${targets.length ? 'swapWith' : 'swapNone'}`
+                : `app.pairs.${targets.length ? 'swapWith' : 'swapNone'}`,
+            )}
+          </p>
           {targets.length > 0 && (
             <div className="draft-move__targets">
               {targets.map(({ side, table }) => (
                 <button type="button" key={side[0]} onClick={() => swap.onSwap(moving[0], side[0])}>
-                  {i18n.t(table === undefined ? 'app.pairs.swapResting' : 'app.pairs.swapTable', {
-                    names: nameOf(side),
-                    number: table,
-                  })}
+                  {i18n.t(
+                    table !== undefined
+                      ? 'app.pairs.swapTable'
+                      : single
+                        ? 'app.pairs.changingInfo.swapResting'
+                        : 'app.pairs.swapResting',
+                    { names: nameOf(side), number: table },
+                  )}
                 </button>
               ))}
             </div>

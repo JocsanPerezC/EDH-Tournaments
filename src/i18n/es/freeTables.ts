@@ -100,7 +100,14 @@ export const freeTables = {
       notReady:
         'Las parejas fijas en mesas libres aún no están disponibles. Elige «Por rondas» o «Cambian».',
     },
+    /** Dual Commander con parejas que cambian. */
+    fours: {
+      sizeHelp: 'Las mesas se arman sobre la marcha, de cuatro personas.',
+      empty: 'Aún no hay mesas. Arma la primera cuando lleguen cuatro personas.',
+      needFour: 'Hacen falta cuatro personas libres para armar una mesa.',
+    },
     errors: {
+      four: 'En Dual Commander, una mesa son cuatro personas.',
       pairs: 'Una mesa son dos parejas completas.',
       finished: 'Un torneo finalizado es solo de lectura.',
       size: 'Una mesa es de 3 a 5 personas.',

@@ -8,10 +8,12 @@ import { groupError, namesFrom, TRIAL_LIMITS } from '@/features/trial/trialTourn
 /** Cambia a todo el grupo de una vez, un nombre por línea. La prueba empieza de nuevo. */
 export function TrialGroup({
   names,
+  format,
   onSubmit,
   onClose,
 }: {
   names: string[];
+  format: string;
   onSubmit: (names: string[]) => void;
   onClose: () => void;
 }) {
@@ -21,7 +23,7 @@ export function TrialGroup({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = namesFrom(String(new FormData(event.currentTarget).get('names')));
-    const reason = groupError(next);
+    const reason = groupError(next, format);
     setError(reason);
     if (reason) event.currentTarget.querySelector('textarea')?.focus();
     else onSubmit(next);

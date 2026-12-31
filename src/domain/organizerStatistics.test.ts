@@ -90,7 +90,18 @@ describe('organizerStatistics', () => {
   it('cuenta torneos, personas distintas, rondas y mesas', () => {
     expect(stats).toMatchObject({ tournaments: 3, active: 1, finished: 2, players: 3 });
     expect(stats.rounds).toBe(3);
-    expect(stats.tables).toBe(3);
+    // Sin contar el descanso, que es un pod de dos.
+    expect(stats.tables).toBe(1);
+  });
+
+  it('suma las mesas de todos los torneos', () => {
+    const trio = (id: string) =>
+      tournament(
+        id,
+        ['x', 'y', 'z'].map((name) => player(`${id}-${name}`, { name })),
+        [win(`${id}-x`), loss(`${id}-y`), loss(`${id}-z`)],
+      );
+    expect(organizerStatistics([trio('Copa 3'), trio('Copa 4')]).tables).toBe(2);
   });
 
   it('ordena a los campeones del más reciente al más antiguo', () => {

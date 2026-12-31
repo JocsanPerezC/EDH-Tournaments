@@ -46,9 +46,7 @@ export function PublicScreen({
   // En mesas libres no hay una ronda que mostrar, sino las mesas que se están jugando.
   const playing = tournament.freeTables ? playingTables(tournament) : undefined;
   const round = playing ? undefined : tournament.rounds.at(-1);
-  const pods = playing
-    ? playing.flatMap((item) => item.pods)
-    : playedPods(tournament, round?.pods ?? []);
+  const pods = playing ? playing.flatMap((item) => item.pods) : playedPods(round?.pods ?? []);
   const resting = round ? restingPlayers(tournament, round) : [];
   const rows = standings(tournament);
   const pages = Math.max(1, Math.ceil(pods.length / TABLES_PER_PAGE));

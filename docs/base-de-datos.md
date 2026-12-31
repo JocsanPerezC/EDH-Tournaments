@@ -67,7 +67,7 @@ En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la p
 
 `free_tables`, en `tournaments`, es un torneo de mesas libres, sin rondas: cada mesa es una fila de `rounds` con un solo pod, `pods.number` es la mesa donde se sientan y `planned_rounds` vale 1000 porque no se usa. Un `CHECK` lo exige y no lo permite en jornadas de eventos ([decisión 0024](decisions/0024-mesas-libres.md)).
 
-`fixed_pairs`, en `tournaments`, es un torneo de Dual Commander con parejas fijas, y `players.pair_id` lo comparten las dos personas de cada una. Un `CHECK` exige ese formato, sin evento. Se combina con `free_tables`. `save_player_pairs` arma o separa varias parejas en una sola orden, con los permisos de quien llama. La pareja que descansa es un pod de solo dos personas (`event_internal.is_bye`). `event_internal.tournament_totals` reúne los puestos que usan las estadísticas, el historial y el perfil público. Ver `docs/decisions/0025-parejas-fijas.md`.
+`fixed_pairs`, en `tournaments`, es un torneo de Dual Commander con parejas fijas, y `players.pair_id` lo comparten las dos personas de cada una. Un `CHECK` exige ese formato, sin evento. Se combina con `free_tables`. `save_player_pairs` arma o separa varias parejas en una sola orden, con los permisos de quien llama. Quienes descansan son un pod de solo dos personas (`event_internal.is_bye`), también cuando las parejas cambian. `event_internal.tournament_totals` reúne los puestos que usan las estadísticas, el historial y el perfil público. Ver `docs/decisions/0025-parejas-fijas.md`.
 
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 

@@ -72,11 +72,9 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
   for (const round of completedRounds) {
     const outcomes = new Map<string, ResultOutcome>();
     // La pareja que descansa estuvo, pero no jugó: no cuenta para los récords ni corta una racha.
-    const resting = new Set(
-      round.pods.filter((pod) => isBye(tournament, pod)).flatMap((pod) => pod.playerIds),
-    );
+    const resting = new Set(round.pods.filter((pod) => isBye(pod)).flatMap((pod) => pod.playerIds));
     for (const playerId of resting) attendance[playerId] = (attendance[playerId] ?? 0) + 1;
-    for (const pod of playedPods(tournament, round.pods)) {
+    for (const pod of playedPods(round.pods)) {
       for (const playerId of pod.playerIds) attendance[playerId] = (attendance[playerId] ?? 0) + 1;
       for (let index = 0; index < pod.playerIds.length; index++)
         for (let next = index + 1; next < pod.playerIds.length; next++) {
@@ -233,7 +231,7 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
         ? [
             ...new Set(
               completedRounds.flatMap((round) =>
-                playedPods(tournament, round.pods).flatMap((pod) =>
+                playedPods(round.pods).flatMap((pod) =>
                   (pod.results ?? [])
                     .filter((result) => result.points === bestRoundValue)
                     .map(() => round.number),

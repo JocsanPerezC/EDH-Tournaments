@@ -11,6 +11,7 @@ import {
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
 import type { Tournament } from '@/domain/types';
 import { RoundGenerationInfo } from '@/features/tournaments/components/RoundGenerationInfo';
+import type { PairsMode } from '@/domain/pairs';
 import i18n from '@/i18n';
 import { openAppTab } from '@/lib/appTab';
 import { setTableCardsSetting, useTableCards } from '@/lib/appearance/tableCards';
@@ -19,14 +20,14 @@ import { setTableCardsSetting, useTableCards } from '@/lib/appearance/tableCards
 export function RoundMenu({
   round,
   publicSlug,
-  fixedPairs,
+  pairs,
   canReopen,
   onReopen,
   onDelete,
 }: {
   round?: Tournament['rounds'][number];
   publicSlug: string;
-  fixedPairs?: boolean;
+  pairs?: PairsMode;
   canReopen: boolean;
   onReopen: () => void;
   /** Solo la última ronda de un torneo activo se puede eliminar. */
@@ -81,9 +82,7 @@ export function RoundMenu({
         }
         actions={actions}
       />
-      {explaining && (
-        <RoundGenerationInfo fixedPairs={fixedPairs} onClose={() => setExplaining(false)} />
-      )}
+      {explaining && <RoundGenerationInfo pairs={pairs} onClose={() => setExplaining(false)} />}
     </>
   );
 }

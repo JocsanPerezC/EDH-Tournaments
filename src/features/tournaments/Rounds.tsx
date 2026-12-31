@@ -1,6 +1,6 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
-import { matchPartners, playedPods, podSides, restingPlayers } from '@/domain/pairs';
+import { matchPartners, pairsMode, playedPods, podSides, restingPlayers } from '@/domain/pairs';
 import { lastOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
@@ -70,6 +70,7 @@ export function Rounds() {
   const roundStatusFeedbackTimer = useRef<number | undefined>(undefined);
   const last = tournament.rounds.at(-1);
   const finished = tournament.status === 'finalizado';
+  const mode = pairsMode(tournament);
   const openRoundNow = tournament.rounds.find((round) => round.status !== 'completada');
   const canGenerate =
     !finished && !openRoundNow && tournament.rounds.length < tournament.plannedRounds;
@@ -78,13 +79,13 @@ export function Rounds() {
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
   const suggestedPoints = lastOutcomePoints(
-    tournament.rounds.flatMap((round) => playedPods(tournament, round.pods)),
+    tournament.rounds.flatMap((round) => playedPods(round.pods)),
   );
   const { reports, review } = useTableReports(
     tournament.id,
     supabaseConfigured && !finished && selectedRound?.status === 'activa',
   );
-  const tables = playedPods(tournament, selectedRound?.pods ?? []);
+  const tables = playedPods(selectedRound?.pods ?? []);
   const resting = selectedRound ? restingPlayers(tournament, selectedRound) : [];
   const reportOf = (pod: Round['pods'][number]) => {
     const report = reports.find((item) => item.podId === pod.id);
@@ -222,7 +223,7 @@ export function Rounds() {
         <div className="round-top__side">
           <RoundNote
             round={selectedRound}
-            fixedPairs={tournament.fixedPairs}
+            pairs={mode}
             pendingCount={pending.length}
             reportCount={reportCount}
             last={
@@ -251,7 +252,7 @@ export function Rounds() {
             <RoundMenu
               round={selectedRound}
               publicSlug={tournament.publicSlug}
-              fixedPairs={tournament.fixedPairs}
+              pairs={mode}
               canReopen={canReopen}
               onReopen={() => setRoundToReopen(selectedRound)}
               onDelete={
@@ -276,12 +277,14 @@ export function Rounds() {
           <div className="rounds-deck__tables">
             {tables.map((pod) => {
               const sides = podSides(tournament, pod);
-              if (selectedRound.status === 'borrador' && sides)
+              // Si las parejas cambian, cada quien se mueve por su cuenta.
+              const movable = sides ?? (mode && pod.playerIds.map((playerId) => [playerId]));
+              if (selectedRound.status === 'borrador' && movable)
                 return (
                   <DraftPairTable
                     key={pod.id}
                     pod={pod}
-                    sides={sides}
+                    sides={movable}
                     round={selectedRound}
                     names={names}
                     players={players}
@@ -343,7 +346,7 @@ export function Rounds() {
             })}
           </div>
           {resting.length > 0 &&
-            (selectedRound.status === 'borrador' ? (
+            (selectedRound.status === 'borrador' && mode === 'fixed' ? (
               <DraftRestingPair players={resting} swap={pairSwap} />
             ) : (
               <RestingPair players={resting} />
@@ -351,7 +354,11 @@ export function Rounds() {
         </article>
       ) : (
         <div className="app-empty-state">
-          {i18n.t(tournament.fixedPairs ? 'app.pairs.noRounds' : 'app.tournament.noRounds')}
+          {mode === 'fixed'
+            ? i18n.t('app.pairs.noRounds')
+            : mode === 'changing'
+              ? i18n.t('app.pairs.noRoundsChanging')
+              : i18n.t('app.tournament.noRounds')}
         </div>
       )}
       {deletingLast && last && (
