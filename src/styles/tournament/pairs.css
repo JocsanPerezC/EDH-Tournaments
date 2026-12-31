@@ -1,0 +1,345 @@
+/*
+ * Parejas fijas: dos fotos juntas, quién juega con quién, y mesas de pareja contra pareja
+ * (`src/domain/pairs.ts`).
+ */
+.pair-faces {
+  display: inline-flex;
+  flex: none;
+}
+.pair-faces > * + * {
+  margin-left: -0.7rem;
+}
+.player-slip:has(> .pair-faces) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.player-slip:has(> .pair-faces) > div:nth-child(2) {
+  flex-wrap: wrap;
+  row-gap: 0.1rem;
+}
+.standings-table .pair-faces {
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+.standings-table .pair-faces > .standings-table__avatar {
+  margin-right: 0;
+}
+.standings-table .pair-faces > * + * {
+  margin-left: -0.4rem;
+}
+/* En celular, los nombres siempre quedan junto a las fotos. */
+@media (max-width: 760px) {
+  .standings-table td:has(.pair-faces) .player-name-stack {
+    max-width: calc(100% - 4rem);
+  }
+}
+@media (max-width: 340px) {
+  .standings-table td:has(.pair-faces) .player-name-stack {
+    max-width: 100%;
+  }
+}
+
+/* Los dos nombres del podio van completos, en dos líneas. */
+.standings-podium__place.is-pair strong {
+  overflow: visible;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.standings-podium__place.is-pair .pair-faces > * + * {
+  margin-left: -1.4rem;
+}
+
+/* Jugadores: arriba quien no tiene pareja; debajo, las parejas. */
+.pairs-board {
+  display: grid;
+  gap: 1.4rem;
+  margin-top: 1.1rem;
+}
+.pairs-board h2 {
+  margin: 0;
+  font-size: var(--app-title-sm);
+}
+.pairs-board__title,
+.pairs-board__question {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.pairs-board__question p,
+.pairs-board__empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.pairs-board__empty {
+  margin-top: 0.4rem;
+}
+.pairs-board__alone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+.pairs-board__alone button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: var(--app-radius-pill);
+  padding: 0.25rem 0.95rem 0.25rem 0.3rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.pairs-board__alone button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.pairs-board__alone button:focus-visible {
+  outline: 3px solid rgba(61, 90, 251, 0.45);
+  outline-offset: 2px;
+}
+.pairs-board__alone button:disabled {
+  cursor: default;
+}
+.pairs-board__alone button[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+.pairs-board__alone .player-slip__avatar {
+  flex: none;
+}
+.pairs-board__alone svg {
+  flex: none;
+  color: var(--accent);
+}
+.pairs-board .players-ledger__list {
+  max-height: none;
+  margin-top: 0.6rem;
+}
+
+/* Quien descansa va aparte de las mesas, en el mismo papel que ellas. */
+.resting-pair {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 1.1rem;
+  padding: 0.8rem 1rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+.resting-pair p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.resting-pair strong {
+  display: block;
+  color: var(--foreground);
+  font-size: 1.05rem;
+}
+.resting-pair.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Borrador: cada pareja es una banda sobre el fieltro y se mueve entera. */
+.pair-table {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+.pair-table__against,
+.duel__against {
+  justify-self: center;
+  color: #fff9e6;
+  font-weight: 700;
+}
+.pair-band {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid rgba(255, 249, 230, 0.55);
+  border-radius: 1.1rem;
+  padding: 0.75rem 0.6rem;
+  background: rgba(255, 249, 230, 0.13);
+  color: #fff9e6;
+  cursor: grab;
+}
+.pair-band:hover {
+  border-color: #fff9e6;
+}
+.pair-band:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+.pair-band.is-dragging {
+  opacity: 0.4;
+}
+.pair-band.is-moving,
+.pair-band.is-over {
+  border-color: #f5c84c;
+  background: rgba(245, 200, 76, 0.25);
+}
+.pair-band__seat {
+  --card: 3.9em;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 0.4em;
+}
+.pair-band .card-art {
+  width: var(--card);
+  aspect-ratio: 5 / 7;
+  border: 3px solid #111;
+  border-radius: 0.45em;
+}
+.pair-band__seat:first-child {
+  order: -1;
+}
+.pair-band__seat:nth-child(2) {
+  order: 1;
+}
+.pair-band__move {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #fffdf7;
+  color: #2947dc;
+}
+.pair-band__move svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+/* Sin «Mesas con cartas»: solo los nombres. */
+.pair-table--list .pair-band {
+  min-height: 2.75rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Por llenar: un panel por pareja, a todo el ancho. */
+.pod-board--pairs.pod-board--entry ol > li {
+  width: 100%;
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+.pod-row.pod-row--pair.pod-row--seat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+  padding: 0.7rem 0.8rem;
+}
+/* La etiqueta entera se puede tocar: sus dos partes ocupan la misma cuadrícula que los puntos. */
+.pod-row--pair.pod-row--seat .pod-row__name {
+  display: contents;
+  font-size: 1.2rem;
+}
+.pod-row--pair .pod-row__cards {
+  display: flex;
+  grid-row: 1 / 3;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+/* Dos cartas giradas se montarían una sobre otra: las que no ganan quedan de pie, más apagadas. */
+.pod-board--pairs :is(.is-loss, .is-draw) .pod-row__cards .card-art {
+  opacity: 0.6;
+  transform: none;
+}
+.pod-row__cards .table-board__chip {
+  z-index: 1;
+  right: -0.3em;
+}
+.pod-row--pair.pod-row--seat .pod-row__name > span:last-child {
+  display: block;
+  overflow: visible;
+  align-self: end;
+  margin-block: 0.15rem;
+  cursor: pointer;
+}
+.pod-row--pair.pod-row--seat .pod-row__numbers {
+  align-self: start;
+}
+.pod-row--pair:has(.pod-row__name input:focus-visible) {
+  outline: 3px solid #f5c84c;
+  outline-offset: 2px;
+}
+.pod-row__members {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.25rem;
+}
+.pod-row__members > div {
+  display: grid;
+  min-height: 2.75rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--stepper-line);
+  overflow-wrap: anywhere;
+}
+.pod-row__members .app-field-error {
+  grid-column: 1 / -1;
+}
+.pod-row--pair .pod-row__members .pod-first-blood {
+  position: relative;
+  inset: auto;
+}
+.pod-row--pair .pod-row__members .pod-stepper {
+  width: 8.25rem;
+}
+
+/* Inicio del jugador: la otra pareja arriba, y «Tú» con la suya abajo. */
+.duel__side {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.duel--pair .duel__cards {
+  gap: 0.2rem;
+}
+.duel--pair .duel__cards ul {
+  max-width: 14.5rem;
+}
+.duel--pair .duel__mine {
+  width: 7rem;
+  margin-top: 0;
+}
+.duel--pair .duel__mine--partner .duel__name {
+  background: #fffdf7;
+}
+.duel--pair .duel__mine--partner .table-board__card {
+  width: 100%;
+  height: auto;
+  place-content: normal;
+}
+.duel--pair .duel__mine--partner .card-art {
+  aspect-ratio: 5 / 7;
+}
+.duel__against {
+  margin: 1.1rem 0 0.7rem;
+  font-size: 1.15rem;
+}
+.duel--alone.duel--pair .duel__mine {
+  width: 5rem;
+}
+@media (max-width: 760px) {
+  .duel--alone.duel--pair {
+    grid-template: 'head' 'cards' 'facts' / minmax(0, 1fr);
+  }
+}

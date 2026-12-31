@@ -1,4 +1,5 @@
 import { playingTables } from '@/domain/freeTables';
+import { isBye, partnerOf, standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import type { Player, ResultOutcome, RoundStatus, Tournament } from '@/domain/types';
 
@@ -8,7 +9,12 @@ export interface PlayerSpot {
   /** Posición en la clasificación; sin definir mientras no haya ningún resultado anotado. */
   rank?: number;
   points: number;
+  /** Entre cuántos se cuenta ese puesto; con parejas fijas, entre cuántas parejas. */
   playerCount: number;
+  /** Con quién juega, con parejas fijas. */
+  partner?: Player;
+  /** Su pareja descansa en la ronda que se está jugando. */
+  resting?: boolean;
   /** La última ronda; en mesas libres, la de su mesa mientras juega. */
   round?: { number: number; status: RoundStatus };
   /** Su mesa, solo mientras la ronda está en juego. */
@@ -38,7 +44,8 @@ export function playerSpot(
   const me = findParticipant(tournament, participantName);
   if (!me) return undefined;
   const rows = standings(tournament);
-  const row = rows.find((item) => item.player.id === me.id);
+  const row = rows.find((item) => standingPlayers(item).some(({ id }) => id === me.id));
+  const partner = partnerOf(tournament, me.id);
   const hasResults = tournament.rounds.some((round) =>
     round.pods.some((pod) => (pod.results?.length ?? 0) > 0),
   );
@@ -46,22 +53,28 @@ export function playerSpot(
   const round = tournament.freeTables
     ? playingTables(tournament).find((item) => item.pods[0].playerIds.includes(me.id))
     : tournament.rounds.at(-1);
-  const pod =
+  const seat =
     round?.status === 'activa'
       ? round.pods.find((item) => item.playerIds.includes(me.id))
       : undefined;
+  const resting = seat !== undefined && isBye(tournament, seat);
+  const pod = resting ? undefined : seat;
   const result = pod?.results?.find((item) => item.playerId === me.id);
   return {
     playerId: me.id,
     rank: hasResults ? row?.rank : undefined,
     points: row?.points ?? 0,
-    playerCount: tournament.players.filter((player) => player.active).length,
+    playerCount: tournament.fixedPairs
+      ? rows.filter((item) => standingPlayers(item).every((player) => player.active)).length
+      : tournament.players.filter((player) => player.active).length,
+    ...(partner ? { partner } : {}),
+    ...(resting ? { resting } : {}),
     round: round ? { number: round.number, status: round.status } : undefined,
     table: pod
       ? {
           number: pod.number,
           opponents: tournament.players.filter(
-            ({ id }) => id !== me.id && pod.playerIds.includes(id),
+            ({ id }) => id !== me.id && id !== partner?.id && pod.playerIds.includes(id),
           ),
           outcome: result?.outcome,
           points: result?.points,
@@ -78,5 +91,5 @@ export function tournamentWinners(tournament: Tournament): string[] {
   if (!hasResults) return [];
   return standings(tournament)
     .filter((row) => row.rank === 1)
-    .map((row) => row.player.name);
+    .flatMap((row) => standingPlayers(row).map((player) => player.name));
 }

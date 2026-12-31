@@ -519,6 +519,7 @@ export type Database = {
           is_active: boolean;
           name: string;
           normalized_name: string | null;
+          pair_id: string | null;
           profile_id: string | null;
           tie_breaker: number;
           tournament_id: string;
@@ -536,6 +537,7 @@ export type Database = {
           is_active?: boolean;
           name: string;
           normalized_name?: never;
+          pair_id?: string | null;
           profile_id?: string | null;
           tie_breaker?: number;
           tournament_id: string;
@@ -552,6 +554,7 @@ export type Database = {
           is_active?: boolean;
           name?: string;
           normalized_name?: never;
+          pair_id?: string | null;
           profile_id?: string | null;
           tie_breaker?: number;
           tournament_id?: string;
@@ -908,6 +911,7 @@ export type Database = {
           event_number: number | null;
           event_starts_at: string | null;
           format: string;
+          fixed_pairs: boolean;
           free_tables: boolean;
           id: string;
           image_path: string | null;
@@ -940,6 +944,7 @@ export type Database = {
           event_number?: number | null;
           event_starts_at?: string | null;
           format?: string;
+          fixed_pairs?: boolean;
           free_tables?: boolean;
           id?: string;
           image_path?: string | null;
@@ -971,6 +976,7 @@ export type Database = {
           event_number?: number | null;
           event_starts_at?: string | null;
           format?: string;
+          fixed_pairs?: boolean;
           free_tables?: boolean;
           id?: string;
           image_path?: string | null;
@@ -1407,6 +1413,10 @@ export type Database = {
         Returns: undefined;
       };
       save_event: { Args: { payload: Json }; Returns: string };
+      save_player_pairs: {
+        Args: { p_pairs: Json; p_tournament_id: string };
+        Returns: undefined;
+      };
       save_tournament_snapshot: { Args: { snapshot: Json }; Returns: undefined };
       scrub_error_text: {
         Args: { max_length: number; value: string };

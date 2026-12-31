@@ -1,3 +1,4 @@
+import { shuffled } from '@/domain/seededRandom';
 import { tableSizes } from '@/domain/tableSizes';
 import type { Player, Round } from '@/domain/types';
 
@@ -10,34 +11,20 @@ const REPEAT_WEIGHT = 10_000;
 const ATTEMPTS = 60;
 const MAX_SWAP_PASSES = 25;
 
-const random = (seed: number) => () => {
-  seed |= 0;
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-const shuffled = <T>(items: T[], seed: number) => {
-  const output = [...items];
-  const rnd = random(seed);
-  for (let i = output.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [output[i], output[j]] = [output[j], output[i]];
-  }
-  return output;
-};
-
 const pairKey = (a: string, b: string) => (a < b ? `${a}:${b}` : `${b}:${a}`);
 
-function encountersFrom(previous: Round[]): Map<string, number> {
+/** Los asientos de cada mesa ya jugada. */
+const seatsOf = (previous: Round[]) =>
+  previous.flatMap((round) => round.pods.map((pod) => pod.playerIds));
+
+function encountersFrom(previous: string[][]): Map<string, number> {
   const encounters = new Map<string, number>();
-  for (const round of previous)
-    for (const pod of round.pods)
-      for (let i = 0; i < pod.playerIds.length; i++)
-        for (let j = i + 1; j < pod.playerIds.length; j++) {
-          const key = pairKey(pod.playerIds[i], pod.playerIds[j]);
-          encounters.set(key, (encounters.get(key) ?? 0) + 1);
-        }
+  for (const seats of previous)
+    for (let i = 0; i < seats.length; i++)
+      for (let j = i + 1; j < seats.length; j++) {
+        const key = pairKey(seats[i], seats[j]);
+        encounters.set(key, (encounters.get(key) ?? 0) + 1);
+      }
   return encounters;
 }
 
@@ -68,7 +55,7 @@ export function pairCost(
   previous: Round[],
   points: Record<string, number>,
 ): number {
-  return costFromEncounters(groups, encountersFrom(previous), points);
+  return costFromEncounters(groups, encountersFrom(seatsOf(previous)), points);
 }
 
 /**
@@ -105,29 +92,29 @@ function improveBySwaps(
 }
 
 /**
- * Arma las mesas de una ronda. La primera ronda (todos con 0 puntos) queda mezclada por la
- * semilla; en las siguientes manda la clasificación y la semilla solo desempata. Con la misma
- * entrada y semilla da siempre las mismas mesas.
+ * Reparte a `ids` en grupos de los tamaños pedidos. Con todos en 0 puntos queda mezclado por la
+ * semilla; si no, mandan los puntos y la semilla solo desempata. Con la misma entrada y semilla da
+ * siempre lo mismo.
  */
-export function makePairings(
-  players: Player[],
-  previous: Round[],
+export function seatGroups(
+  ids: string[],
+  /** Quiénes compartieron ya cada mesa. */
+  previous: string[][],
   points: Record<string, number>,
   seed: number,
-  maxTables?: number,
+  sizes: number[],
 ): string[][] {
-  const sizes = tableSizes(players.length, maxTables);
-  const seat = (order: Player[]) => {
+  const seat = (order: string[]) => {
     const groups: string[][] = [];
     let cursor = 0;
     for (const size of sizes) {
-      groups.push(order.slice(cursor, cursor + size).map((player) => player.id));
+      groups.push(order.slice(cursor, cursor + size));
       cursor += size;
     }
     return groups;
   };
   // Clasificación con empates resueltos por la semilla (sort es estable).
-  const ranked = shuffled(players, seed).sort((a, b) => (points[b.id] ?? 0) - (points[a.id] ?? 0));
+  const ranked = shuffled(ids, seed).sort((a, b) => (points[b] ?? 0) - (points[a] ?? 0));
   const encounters = encountersFrom(previous);
   let best: string[][] = [];
   let bestCost = Infinity;
@@ -142,3 +129,19 @@ export function makePairings(
   }
   return best;
 }
+
+/** Arma las mesas de una ronda, de 3 a 5 personas. */
+export const makePairings = (
+  players: Player[],
+  previous: Round[],
+  points: Record<string, number>,
+  seed: number,
+  maxTables?: number,
+): string[][] =>
+  seatGroups(
+    players.map((player) => player.id),
+    seatsOf(previous),
+    points,
+    seed,
+    tableSizes(players.length, maxTables),
+  );

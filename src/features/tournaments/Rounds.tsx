@@ -1,5 +1,6 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { matchPartners, playedPods, podSides, restingPlayers } from '@/domain/pairs';
 import { lastOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
@@ -18,8 +19,14 @@ import { RoundAction } from '@/components/tournament/RoundAction';
 import { RoundPath } from '@/components/tournament/RoundPath';
 import { RoundMenu } from '@/features/tournaments/components/RoundMenu';
 import { RoundNote } from '@/features/tournaments/components/RoundNote';
+import {
+  DraftPairTable,
+  DraftRestingPair,
+  type PairSwap,
+} from '@/features/tournaments/components/DraftPairTable';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
 import { PodCard } from '@/components/tournament/PodCard';
+import { RestingPair } from '@/components/tournament/RestingPair';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';
@@ -32,8 +39,15 @@ type Message = { text: string; error: boolean };
 export function Rounds() {
   const tournament = Current();
   const { id } = useParams();
-  const { generateRound, deleteLastRound, startRound, completeRound, movePlayer, reopenRound } =
-    useTournaments();
+  const {
+    generateRound,
+    deleteLastRound,
+    startRound,
+    completeRound,
+    movePlayer,
+    swapPairs,
+    reopenRound,
+  } = useTournaments();
   const [message, setMessage] = useState<Message>();
   const [deletingLast, setDeletingLast] = useState(false);
   const [roundToComplete, setRoundToComplete] = useState<Round>();
@@ -63,14 +77,22 @@ export function Rounds() {
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
-  const suggestedPoints = lastOutcomePoints(tournament.rounds.flatMap((round) => round.pods));
+  const suggestedPoints = lastOutcomePoints(
+    tournament.rounds.flatMap((round) => playedPods(tournament, round.pods)),
+  );
   const { reports, review } = useTableReports(
     tournament.id,
     supabaseConfigured && !finished && selectedRound?.status === 'activa',
   );
-  const reportOf = (podId: string) => reports.find((report) => report.podId === podId);
-  const reportCount = (selectedRound?.pods ?? []).filter(
-    (pod) => reportState(tournament, pod, reportOf(pod.id)) === 'waiting',
+  const tables = playedPods(tournament, selectedRound?.pods ?? []);
+  const resting = selectedRound ? restingPlayers(tournament, selectedRound) : [];
+  const reportOf = (pod: Round['pods'][number]) => {
+    const report = reports.find((item) => item.podId === pod.id);
+    const sides = report && podSides(tournament, pod);
+    return sides ? { ...report, results: matchPartners(report.results, sides) } : report;
+  };
+  const reportCount = tables.filter(
+    (pod) => reportState(tournament, pod, reportOf(pod)) === 'waiting',
   ).length;
   const reviewReport = (report: TableReport, status: 'used' | 'discarded') =>
     review(report, status).then(
@@ -89,9 +111,7 @@ export function Rounds() {
   // Mesas con cambios sin guardar: se confirma antes de cambiar de ronda, porque se pierden.
   const [dirtyPods, setDirtyPods] = useState<Record<string, boolean>>({});
   const [roundToOpen, setRoundToOpen] = useState<string>();
-  const unsavedTables = (selectedRound?.pods ?? [])
-    .filter((pod) => dirtyPods[pod.id])
-    .map((pod) => pod.number);
+  const unsavedTables = tables.filter((pod) => dirtyPods[pod.id]).map((pod) => pod.number);
   const markDirty = (podId: string, dirty: boolean) =>
     setDirtyPods((current) => {
       if (Boolean(current[podId]) === dirty) return current;
@@ -174,6 +194,21 @@ export function Rounds() {
     setDropTargetPod(undefined);
   };
 
+  const pairSwap: PairSwap = {
+    moving: movingPlayer,
+    dragged: draggedPlayer,
+    onSelect: setMovingPlayer,
+    onDrag: (playerId) => {
+      setDraggedPlayer(playerId);
+      setMovingPlayer(undefined);
+    },
+    onSwap: (first, second) => {
+      swapPairs(id!, selectedRound!.id, first, second);
+      setMovingPlayer(undefined);
+      setDraggedPlayer(undefined);
+    },
+  };
+
   return (
     <section className="rounds-deck">
       <div className="app-panel round-top">
@@ -187,6 +222,7 @@ export function Rounds() {
         <div className="round-top__side">
           <RoundNote
             round={selectedRound}
+            fixedPairs={tournament.fixedPairs}
             pendingCount={pending.length}
             reportCount={reportCount}
             last={
@@ -215,6 +251,7 @@ export function Rounds() {
             <RoundMenu
               round={selectedRound}
               publicSlug={tournament.publicSlug}
+              fixedPairs={tournament.fixedPairs}
               canReopen={canReopen}
               onReopen={() => setRoundToReopen(selectedRound)}
               onDelete={
@@ -237,8 +274,21 @@ export function Rounds() {
           } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
         >
           <div className="rounds-deck__tables">
-            {selectedRound.pods.map((pod) =>
-              selectedRound.status === 'borrador' ? (
+            {tables.map((pod) => {
+              const sides = podSides(tournament, pod);
+              if (selectedRound.status === 'borrador' && sides)
+                return (
+                  <DraftPairTable
+                    key={pod.id}
+                    pod={pod}
+                    sides={sides}
+                    round={selectedRound}
+                    names={names}
+                    players={players}
+                    swap={pairSwap}
+                  />
+                );
+              return selectedRound.status === 'borrador' ? (
                 <DraftPodCard
                   key={pod.id}
                   pod={pod}
@@ -282,18 +332,27 @@ export function Rounds() {
                     tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
                   }
                   format={tournament.format}
+                  sides={sides}
                   suggestedPoints={suggestedPoints}
                   onSaved={() => setMessage(undefined)}
                   onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
-                  report={reportOf(pod.id)}
+                  report={reportOf(pod)}
                   onReview={(report, status) => void reviewReport(report, status)}
                 />
-              ),
-            )}
+              );
+            })}
           </div>
+          {resting.length > 0 &&
+            (selectedRound.status === 'borrador' ? (
+              <DraftRestingPair players={resting} swap={pairSwap} />
+            ) : (
+              <RestingPair players={resting} />
+            ))}
         </article>
       ) : (
-        <div className="app-empty-state">{i18n.t('app.tournament.noRounds')}</div>
+        <div className="app-empty-state">
+          {i18n.t(tournament.fixedPairs ? 'app.pairs.noRounds' : 'app.tournament.noRounds')}
+        </div>
       )}
       {deletingLast && last && (
         <ConfirmModal

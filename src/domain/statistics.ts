@@ -1,4 +1,5 @@
 import { hasCompletePodOutcomes, isValidPodResult, standings } from '@/domain/scoring';
+import { isBye, partnerOf, playedPods, ranksByPlayer } from '@/domain/pairs';
 import { podDuration } from '@/domain/timing';
 import type { Player, ResultOutcome, Tournament } from '@/domain/types';
 import {
@@ -70,10 +71,16 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
 
   for (const round of completedRounds) {
     const outcomes = new Map<string, ResultOutcome>();
-    for (const pod of round.pods) {
+    // La pareja que descansa estuvo, pero no jugó: no cuenta para los récords ni corta una racha.
+    const resting = new Set(
+      round.pods.filter((pod) => isBye(tournament, pod)).flatMap((pod) => pod.playerIds),
+    );
+    for (const playerId of resting) attendance[playerId] = (attendance[playerId] ?? 0) + 1;
+    for (const pod of playedPods(tournament, round.pods)) {
       for (const playerId of pod.playerIds) attendance[playerId] = (attendance[playerId] ?? 0) + 1;
       for (let index = 0; index < pod.playerIds.length; index++)
         for (let next = index + 1; next < pod.playerIds.length; next++) {
+          if (partnerOf(tournament, pod.playerIds[index])?.id === pod.playerIds[next]) continue;
           const key = [pod.playerIds[index], pod.playerIds[next]].sort().join('|');
           rivalries.set(key, (rivalries.get(key) ?? 0) + 1);
         }
@@ -123,7 +130,7 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
     for (const player of tournament.players) {
       const outcome = outcomes.get(player.id);
       // En mesas libres, la mesa de otros no corta la racha de quien no estaba en ella.
-      if (tournament.freeTables && !outcome) continue;
+      if ((tournament.freeTables && !outcome) || resting.has(player.id)) continue;
       winStreak[player.id] = outcome === 'win' ? winStreak[player.id] + 1 : 0;
       lossStreak[player.id] = outcome === 'loss' ? lossStreak[player.id] + 1 : 0;
       longestWinStreak[player.id] = Math.max(longestWinStreak[player.id], winStreak[player.id]);
@@ -148,18 +155,11 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
     : 0;
   const bloodiestValue = Math.max(0, ...tableStats.map((table) => table.kills));
   const completedTournament = { ...tournament, rounds: completedRounds };
-  const currentRanks = Object.fromEntries(
-    standings(completedTournament).map((row) => [row.player.id, row.rank]),
-  );
+  const currentRanks = ranksByPlayer(standings(completedTournament));
   // Sin rondas no hay una primera foto de la clasificación desde la que remontar.
   const firstRanks =
     completedRounds.length && !tournament.freeTables
-      ? Object.fromEntries(
-          standings({ ...tournament, rounds: [completedRounds[0]] }).map((row) => [
-            row.player.id,
-            row.rank,
-          ]),
-        )
+      ? ranksByPlayer(standings({ ...tournament, rounds: [completedRounds[0]] }))
       : {};
   const rankGains = Object.fromEntries(
     tournament.players.map((player) => [
@@ -233,7 +233,7 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
         ? [
             ...new Set(
               completedRounds.flatMap((round) =>
-                round.pods.flatMap((pod) =>
+                playedPods(tournament, round.pods).flatMap((pod) =>
                   (pod.results ?? [])
                     .filter((result) => result.points === bestRoundValue)
                     .map(() => round.number),

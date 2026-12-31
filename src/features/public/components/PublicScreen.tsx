@@ -3,10 +3,12 @@ import { Maximize, Minimize, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { CardArt } from '@/components/decks/CardArt';
+import { playerNames } from '@/components/tournament/playerNames';
 import { PodBoard } from '@/components/tournament/PodBoard';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { playerCommander } from '@/domain/commanders';
 import { playingTables } from '@/domain/freeTables';
+import { playedPods, restingPlayers, standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import type { Tournament } from '@/domain/types';
 import { canCloseTab } from '@/lib/appTab';
@@ -44,7 +46,10 @@ export function PublicScreen({
   // En mesas libres no hay una ronda que mostrar, sino las mesas que se están jugando.
   const playing = tournament.freeTables ? playingTables(tournament) : undefined;
   const round = playing ? undefined : tournament.rounds.at(-1);
-  const pods = playing ? playing.flatMap((item) => item.pods) : (round?.pods ?? []);
+  const pods = playing
+    ? playing.flatMap((item) => item.pods)
+    : playedPods(tournament, round?.pods ?? []);
+  const resting = round ? restingPlayers(tournament, round) : [];
   const rows = standings(tournament);
   const pages = Math.max(1, Math.ceil(pods.length / TABLES_PER_PAGE));
   const rankPages = Math.max(1, Math.ceil(rows.length / PLAYERS_PER_PAGE));
@@ -96,6 +101,7 @@ export function PublicScreen({
               })}
             </p>
           )}
+          {resting.length > 0 && <p>{t('app.pairs.resting', { names: playerNames(resting) })}</p>}
           {playing && <p>{t('app.freeTables.playing', { count: playing.length })}</p>}
           {round && <RoundTimer round={round} />}
           <nav>
@@ -183,7 +189,9 @@ export function PublicScreen({
                   <li key={row.player.id} style={order(index)}>
                     <b>{row.rank}</b>
                     <CardArt image={playerCommander(row.player)?.image} />
-                    <span className="public-screen__player">{row.player.name}</span>
+                    <span className="public-screen__player">
+                      {playerNames(standingPlayers(row))}
+                    </span>
                     <strong>{t('app.common.pointsShort', { count: row.points })}</strong>
                   </li>
                 ))}

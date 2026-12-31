@@ -8,6 +8,7 @@ import {
 } from '@/data/imageStorage';
 import type { Json } from '@/lib/supabase/database.types';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
+import { withPartnersTogether } from '@/domain/pairs';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
 import { cleanTieBreakers } from '@/domain/tieBreakers';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
@@ -24,7 +25,7 @@ const imageUrls = (db: Client, own: unknown, event: unknown, winners: unknown) =
   eventImageUrl: imageUrl(db, 'event-images', event),
 });
 const mapTournament = (db: Client, row: Row): Tournament => {
-  return {
+  return withPartnersTogether({
     id: String(row.id),
     eventId: row.event_id ? String(row.event_id) : undefined,
     eventNumber: row.event_number ? Number(row.event_number) : undefined,
@@ -37,6 +38,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
     information: String(row.information ?? ''),
     plannedRounds: Number(row.planned_rounds),
     freeTables: row.free_tables === true,
+    fixedPairs: row.fixed_pairs === true,
     status: row.status as Tournament['status'],
     isPublic: Boolean(row.is_public),
     isListed: row.listed === undefined ? undefined : Boolean(row.listed),
@@ -71,6 +73,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
       tieBreaker: Number(p.tie_breaker),
       profileId: p.profile_id ? String(p.profile_id) : undefined,
       avatarUrl: p.avatar_url ? String(p.avatar_url) : undefined,
+      ...(p.pair_id ? { pairId: String(p.pair_id) } : {}),
       deck: p.deck_name
         ? {
             name: String(p.deck_name),
@@ -109,7 +112,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
           .sort((a, b) => a.number - b.number),
       }))
       .sort((a, b) => a.number - b.number),
-  };
+  });
 };
 /**
  * Columnas de la forma de victoria. Solo se envían si el torneo ya las conoce: así, crear o
@@ -167,10 +170,10 @@ export async function loadPublicTournament(slug: string): Promise<Tournament | u
   if (error) throw error;
   if (!data) return undefined;
   const { imagePath, eventImagePath, winnersImagePath, ...tournament } = data as Row;
-  return {
+  return withPartnersTogether({
     ...(tournament as unknown as Tournament),
     ...imageUrls(db, imagePath, eventImagePath, winnersImagePath),
-  };
+  });
 }
 
 /** Cambia la foto, o la quita con `null`. Devuelve la dirección para mostrarla. */
@@ -213,6 +216,14 @@ export async function winnersImageReady() {
   return !error;
 }
 
+/** Dice si la base ya conoce las parejas fijas, para ofrecerlas o no al crear un torneo. */
+export async function fixedPairsReady() {
+  const db = await loadSupabase();
+  if (!db) return true;
+  const { error } = await db.from('tournaments').select('fixed_pairs').limit(1);
+  return !error;
+}
+
 export async function insertTournament(t: Tournament) {
   const { error } = await (await client()).from('tournaments').insert({
     id: t.id,
@@ -224,6 +235,7 @@ export async function insertTournament(t: Tournament) {
     planned_rounds: t.plannedRounds,
     // No cambia después de crearlo; solo se envía si se eligió (ver winMethodColumns).
     ...(t.freeTables ? { free_tables: true } : {}),
+    ...(t.fixedPairs ? { fixed_pairs: true } : {}),
     status: t.status,
     is_public: t.isPublic,
     public_slug: t.publicSlug,
@@ -280,8 +292,33 @@ export async function insertPlayers(tournamentId: string, players: Tournament['p
       name: p.name,
       is_active: p.active,
       tie_breaker: p.tieBreaker,
+      ...(p.pairId ? { pair_id: p.pairId } : {}),
     })),
   );
+  if (error) throw error;
+}
+/** Guarda con quién juega cada persona; sin `pairId`, queda sin pareja. Van todas juntas o ninguna. */
+export async function persistPairs(tournamentId: string, players: Tournament['players']) {
+  if (!players.length) return;
+  const { error } = await (
+    await client()
+  ).rpc('save_player_pairs', {
+    p_tournament_id: tournamentId,
+    p_pairs: players.map((player) => ({ player: player.id, pair: player.pairId ?? null })),
+  });
+  if (error) throw error;
+}
+/** Retira o devuelve al torneo a varias personas a la vez. */
+export async function persistActive(players: Tournament['players']) {
+  const { error } = await (
+    await client()
+  )
+    .from('players')
+    .update({ is_active: players[0].active })
+    .in(
+      'id',
+      players.map((player) => player.id),
+    );
   if (error) throw error;
 }
 export async function persistPlayer(player: Tournament['players'][number]) {

@@ -25,6 +25,8 @@ export interface Player {
   hasAccount?: boolean;
   /** Mazo elegido por el jugador para este torneo (opcional). */
   deck?: PlayerDeck;
+  /** Parejas fijas: lo comparten las dos personas (ver src/domain/pairs.ts). */
+  pairId?: string;
 }
 export interface Result {
   playerId: string;
@@ -70,6 +72,8 @@ export interface Tournament {
   plannedRounds: number;
   /** Sin rondas: cada mesa empieza y termina por su cuenta (ver src/domain/freeTables.ts). */
   freeTables?: boolean;
+  /** Dual Commander con la misma pareja todo el torneo (ver src/domain/pairs.ts). */
+  fixedPairs?: boolean;
   status: TournamentStatus;
   /** La página `/t/<publicSlug>` abre. No es lo que se ve como «Público»: eso es `isListed`. */
   isPublic: boolean;
@@ -126,6 +130,8 @@ export const winnersImage = (tournament: Tournament) =>
   hasWinners(tournament) ? tournament.winnersImageUrl : undefined;
 export interface Standing {
   player: Player;
+  /** Con parejas fijas, el puesto es de los dos: `player` y su pareja. */
+  partner?: Player;
   rank: number;
   points: number;
   kills: number;

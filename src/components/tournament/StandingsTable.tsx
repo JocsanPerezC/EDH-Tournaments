@@ -1,8 +1,10 @@
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
 import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
-import { ParticipantName } from '@/components/player/PlayerLink';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
+import { playerNames } from '@/components/tournament/playerNames';
+import { StandingNames } from '@/components/tournament/StandingNames';
+import { standingPlayers } from '@/domain/pairs';
 import { activeTieBreakers, isTracked, TIE_BREAKERS, type TieBreaker } from '@/domain/tieBreakers';
 import { formatDuration } from '@/domain/timing';
 import type { Standing } from '@/domain/types';
@@ -165,7 +167,8 @@ export function StandingsTable({
           {rows.map((row) => {
             const open = expanded.includes(row.player.id);
             const moreId = `${baseId}-${row.player.id}`;
-            const isYou = row.player.id === youId;
+            const members = standingPlayers(row);
+            const isYou = members.some((player) => player.id === youId);
             return (
               <Fragment key={row.player.id}>
                 <tr
@@ -179,18 +182,18 @@ export function StandingsTable({
                 >
                   <td>{row.rank}</td>
                   <td>
-                    <Avatar
-                      name={row.player.name}
-                      src={row.player.avatarUrl}
-                      className="standings-table__avatar"
-                    />
+                    <PairFaces players={members} className="standings-table__avatar" />
                     <span className="player-name-stack">
                       <span>
-                        <ParticipantName player={row.player} />
+                        <StandingNames row={row} />
                         {isYou && <span className="you-tag">{i18n.t('app.tournament.you')}</span>}
-                        {!row.player.active && <small>{i18n.t('app.common.withdrawn')}</small>}
+                        {!members.every((player) => player.active) && (
+                          <small>{i18n.t('app.common.withdrawn')}</small>
+                        )}
                       </span>
-                      <PlayerDeckTag deck={row.player.deck} />
+                      {members.map((player) => (
+                        <PlayerDeckTag key={player.id} deck={player.deck} />
+                      ))}
                       <span className="standings-table__record">
                         {i18n.t('app.tournament.recordShort', {
                           wins: row.wins,
@@ -213,7 +216,9 @@ export function StandingsTable({
                       type="button"
                       aria-expanded={open}
                       aria-controls={moreId}
-                      aria-label={i18n.t('app.tournament.showDetails', { player: row.player.name })}
+                      aria-label={i18n.t('app.tournament.showDetails', {
+                        player: playerNames(members),
+                      })}
                       onClick={() =>
                         setExpanded((ids) =>
                           open ? ids.filter((id) => id !== row.player.id) : [...ids, row.player.id],
@@ -228,17 +233,20 @@ export function StandingsTable({
                   <tr className="standings-table__more" id={moreId}>
                     <td colSpan={columnCount}>
                       <dl>
-                        {row.player.deck && (
-                          <div className="is-wide">
-                            <dt>
-                              {i18n.t(
-                                row.player.deck.commander
-                                  ? 'app.tournament.commander'
-                                  : 'app.tournament.deck',
-                              )}
-                            </dt>
-                            <dd>{row.player.deck.commander ?? row.player.deck.name}</dd>
-                          </div>
+                        {members.map(
+                          ({ id, deck }) =>
+                            deck && (
+                              <div key={id} className="is-wide">
+                                <dt>
+                                  {i18n.t(
+                                    deck.commander
+                                      ? 'app.tournament.commander'
+                                      : 'app.tournament.deck',
+                                  )}
+                                </dt>
+                                <dd>{deck.commander ?? deck.name}</dd>
+                              </div>
+                            ),
                         )}
                         {extras(row).map(([label, value]) => (
                           <div key={label}>

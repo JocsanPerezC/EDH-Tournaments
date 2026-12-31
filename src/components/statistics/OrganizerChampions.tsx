@@ -4,6 +4,7 @@ import { CardArt } from '@/components/decks/CardArt';
 import { StatCard } from '@/components/decks/StatCard';
 import { PublicTournamentLink } from '@/components/tournament/PublicTournamentLink';
 import { playerCommander } from '@/domain/commanders';
+import { standingPlayers } from '@/domain/pairs';
 import type { Champion } from '@/domain/organizerStatistics';
 
 function useChampionText() {
@@ -16,7 +17,8 @@ function useChampionText() {
   });
   return {
     t,
-    namesOf: ({ winners }: Champion) => names.format(winners.map((row) => row.player.name)),
+    namesOf: ({ winners }: Champion) =>
+      names.format(winners.flatMap(standingPlayers).map((player) => player.name)),
     dateOf: ({ finishedAt }: Champion) => date.format(new Date(finishedAt)),
   };
 }

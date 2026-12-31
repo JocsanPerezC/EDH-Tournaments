@@ -59,6 +59,7 @@ export function PodCard({
   tracksFirstBlood = false,
   winMethods = [],
   format = DEFAULT_FORMAT,
+  sides,
   suggestedPoints = {},
   onSave,
   onSaved,
@@ -84,6 +85,8 @@ export function PodCard({
   winMethods?: WinMethod[];
   /** Formato del torneo: decide cuántas personas pueden ganar la mesa. */
   format?: string;
+  /** Parejas fijas: los dos lados de la mesa (`podSides`), con un solo resultado cada uno. */
+  sides?: string[][];
   /** Los puntos que se dieron la última vez por cada resultado: se ponen solos al elegirlo. */
   suggestedPoints?: OutcomePoints;
   /**
@@ -167,7 +170,8 @@ export function PodCard({
   const killsMax = maxKills(pod.playerIds.length);
   const hasErrors = Object.keys(errors).length > 0;
   const detailed =
-    perPlayer || (!quick && pod.playerIds.some((playerId) => outcomes[playerId] !== undefined));
+    !sides &&
+    (perPlayer || (!quick && pod.playerIds.some((playerId) => outcomes[playerId] !== undefined)));
   const pointsCopied = pod.playerIds.some(
     (playerId) => entries[playerId]?.autoPoints && Number(entries[playerId].points) > 0,
   );
@@ -225,6 +229,16 @@ export function PodCard({
   };
 
   const clearOutcomes = () => setOutcomes({});
+
+  /** Un toque marca a la pareja; otro, lo quita. */
+  const toggleSide = (playerId: string) => {
+    const side = sides!.find((ids) => ids.includes(playerId))!;
+    if (outcomes[playerId] === 'win') clearOutcomes();
+    else
+      setOutcomes(
+        Object.fromEntries(pod.playerIds.map((id) => [id, side.includes(id) ? 'win' : 'loss'])),
+      );
+  };
 
   const togglePerPlayer = () => {
     setPerPlayer(!detailed);
@@ -365,7 +379,7 @@ export function PodCard({
               number={pod.number}
               detailed={detailed}
               severalWinners={maxWinners > 1}
-              onToggleDetailed={togglePerPlayer}
+              onToggleDetailed={sides ? undefined : togglePerPlayer}
               onEditTime={roundStartedAt ? () => setEditingTime(true) : undefined}
               onCancel={onCancel}
             />
@@ -442,8 +456,11 @@ export function PodCard({
             detailed={detailed}
             winnerCounts={counts}
             missingWinner={missingWinner}
+            sides={sides}
             onWin={(playerId) =>
-              setOutcomes(toggleWinner(pod.playerIds, outcomes, playerId, counts))
+              sides
+                ? toggleSide(playerId)
+                : setOutcomes(toggleWinner(pod.playerIds, outcomes, playerId, counts))
             }
             onChange={setEntry}
           />

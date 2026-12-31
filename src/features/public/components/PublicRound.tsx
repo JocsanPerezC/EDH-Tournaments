@@ -4,7 +4,9 @@ import { ParticipantName } from '@/components/player/PlayerLink';
 import { PodBoard } from '@/components/tournament/PodBoard';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { SearchField } from '@/components/ui/FilterControls';
+import { RestingPair } from '@/components/tournament/RestingPair';
 import { findTables } from '@/domain/findTable';
+import { playedPods, restingPlayers } from '@/domain/pairs';
 import { formatDuration, podDuration } from '@/domain/timing';
 import type { Round, Tournament } from '@/domain/types';
 
@@ -29,14 +31,19 @@ export function PublicRound({
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const searching = query.trim().length > 1;
-  const found = findTables(round, names, query);
+  // Quien descansa no tiene mesa que buscar: sale aparte.
+  const tables = playedPods(tournament, round.pods);
+  const resting = restingPlayers(tournament, round);
+  const found = findTables({ pods: tables }, names, query);
   const mark = searching ? found.flatMap((table) => table.playerIds) : youId ? [youId] : [];
   const isMarked = (pod: Round['pods'][number]) => pod.playerIds.some((id) => mark.includes(id));
-  const pods = [...round.pods.filter(isMarked), ...round.pods.filter((pod) => !isMarked(pod))];
+  const pods = [...tables.filter(isMarked), ...tables.filter((pod) => !isMarked(pod))];
+  const youRest = resting.some((player) => player.id === youId);
   return (
     <section className="public-round">
       <h2 className="sr-only">{title ?? t('app.common.round', { number: round.number })}</h2>
-      {round.pods.length > 1 && (
+      {youRest && <RestingPair players={resting} />}
+      {tables.length > 1 && (
         <div className="public-round__find">
           <SearchField value={query} onChange={setQuery} label={t('app.public.findTable')} />
           <p role="status">
@@ -100,6 +107,7 @@ export function PublicRound({
           );
         })}
       </div>
+      {!youRest && <RestingPair players={resting} />}
     </section>
   );
 }

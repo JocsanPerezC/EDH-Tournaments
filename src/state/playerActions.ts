@@ -1,4 +1,11 @@
-import { insertPlayers, persistPlayer, removeRemotePlayer } from '@/data/tournamentRepository';
+import {
+  insertPlayers,
+  persistActive,
+  persistPairs,
+  persistPlayer,
+  removeRemotePlayer,
+} from '@/data/tournamentRepository';
+import { canSeparate, pairLineNames, partnerOf } from '@/domain/pairs';
 import { isInRound, normalizeName, uid, type Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 import type { TournamentActionsContext, TournamentStore } from '@/state/tournamentStore';
@@ -9,7 +16,7 @@ export function playerActions({
   mutate,
 }: TournamentActionsContext): Pick<
   TournamentStore,
-  'addPlayers' | 'renamePlayer' | 'togglePlayer' | 'removePlayer'
+  'addPlayers' | 'renamePlayer' | 'togglePlayer' | 'removePlayer' | 'pairPlayers' | 'separatePair'
 > {
   return {
     addPlayers(id, names) {
@@ -22,7 +29,17 @@ export function playerActions({
         return { added: 0, addedIds: [], error: i18n.t('app.events.accountOnly') };
       // Se decide con el estado actual: lo que se devuelve es lo que se agrega.
       const known = new Set(current.players.map((p) => normalizeName(p.name)));
-      for (const raw of names) {
+      // Con parejas fijas, cada línea «A + B» son dos personas que juegan juntas.
+      const lines = current.fixedPairs ? names.map(pairLineNames) : names.map((name) => [name]);
+      const crowded = lines.find((line) => line.length > 2);
+      if (crowded)
+        return {
+          added: 0,
+          addedIds: [],
+          error: i18n.t('app.pairs.errors.line', { line: crowded.join(' + ') }),
+        };
+      const pairs = lines.filter((line) => line.length === 2);
+      for (const raw of lines.flat()) {
         const name = raw.trim();
         if (!name) continue;
         if (known.has(normalizeName(name))) {
@@ -41,13 +58,36 @@ export function playerActions({
           tieBreaker: current.players.length + created.length + 1,
         });
       }
-      if (created.length)
+      // Quien ya estaba inscrito sin pareja también se puede emparejar así.
+      const joined: Tournament['players'] = [];
+      const waiting = [
+        ...created,
+        ...current.players.filter((p) => p.active && !partnerOf(current, p.id)),
+      ];
+      for (const [first, second] of pairs) {
+        const pair = [first, second].map((name) =>
+          waiting.find((p) => normalizeName(p.name) === normalizeName(name)),
+        );
+        if (!pair[0] || !pair[1] || pair[0] === pair[1]) continue;
+        const pairId = uid();
+        for (const player of pair as Tournament['players']) {
+          waiting.splice(waiting.indexOf(player), 1);
+          if (created.includes(player)) player.pairId = pairId;
+          else joined.push({ ...player, pairId });
+        }
+      }
+      if (created.length || joined.length)
         mutate(
           id,
           (t) => {
+            for (const { id: playerId, pairId } of joined)
+              t.players.find((p) => p.id === playerId)!.pairId = pairId;
             t.players.push(...created);
           },
-          (t) => insertPlayers(t.id, created),
+          async (t) => {
+            await insertPlayers(t.id, created);
+            if (joined.length) await persistPairs(t.id, joined);
+          },
         );
       return {
         added: created.length,
@@ -83,9 +123,19 @@ export function playerActions({
         id,
         (t) => {
           const player = t.players.find((p) => p.id === playerId);
-          if (player) player.active = !player.active;
+          if (!player) return;
+          player.active = !player.active;
+          // La pareja se retira o vuelve completa.
+          const partner = partnerOf(t, playerId);
+          if (partner) partner.active = player.active;
         },
-        (t) => persistPlayer(t.players.find((p) => p.id === playerId)!),
+        (t) => {
+          const partner = partnerOf(t, playerId);
+          return persistActive([
+            t.players.find((p) => p.id === playerId)!,
+            ...(partner ? [partner] : []),
+          ]);
+        },
       );
     },
     removePlayer(id, playerId) {
@@ -97,6 +147,59 @@ export function playerActions({
           t.players = t.players.filter((p) => p.id !== playerId);
         },
         () => removeRemotePlayer(playerId),
+      );
+      return undefined;
+    },
+    pairPlayers(id, pairs) {
+      const current = allTournaments().find((item) => item.id === id);
+      if (!current?.fixedPairs || !pairs.length) return undefined;
+      const chosen = pairs.flat();
+      // Quien deja a su pareja la deja libre también.
+      const left = chosen.flatMap((playerId) => {
+        const partner = partnerOf(current, playerId);
+        return partner && !chosen.includes(partner.id) ? [partner.id] : [];
+      });
+      if (
+        chosen.some((playerId) => partnerOf(current, playerId) && !canSeparate(current, playerId))
+      )
+        return i18n.t('app.pairs.errors.played');
+      const pairIds = new Map(
+        pairs.flatMap((pair) => {
+          const pairId = uid();
+          return pair.map((playerId) => [playerId, pairId] as const);
+        }),
+      );
+      const changed = [...chosen, ...left];
+      mutate(
+        id,
+        (t) => {
+          for (const player of t.players)
+            if (changed.includes(player.id)) player.pairId = pairIds.get(player.id);
+        },
+        (t) =>
+          persistPairs(
+            t.id,
+            t.players.filter((player) => changed.includes(player.id)),
+          ),
+      );
+      return undefined;
+    },
+    separatePair(id, playerId) {
+      const current = allTournaments().find((item) => item.id === id);
+      const partner = current && partnerOf(current, playerId);
+      if (!current || !partner) return undefined;
+      if (!canSeparate(current, playerId)) return i18n.t('app.pairs.errors.played');
+      const both = [playerId, partner.id];
+      mutate(
+        id,
+        (t) => {
+          for (const player of t.players) if (both.includes(player.id)) player.pairId = undefined;
+        },
+        (t) =>
+          persistPairs(
+            t.id,
+            t.players.filter((player) => both.includes(player.id)),
+          ),
       );
       return undefined;
     },

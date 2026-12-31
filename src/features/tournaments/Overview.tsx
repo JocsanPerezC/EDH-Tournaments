@@ -4,7 +4,8 @@ import { Trophy } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { PageCoverImage } from '@/components/layout/PageCover';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
+import { playerNames } from '@/components/tournament/playerNames';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
@@ -15,6 +16,7 @@ import { stepAction, stepDescription, stepTarget } from '@/components/tournament
 import { StepIcon } from '@/components/tournament/StepIcon';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { nextStep } from '@/domain/nextStep';
+import { standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
 import { tournamentImage, type Standing, type Tournament } from '@/domain/types';
@@ -130,7 +132,6 @@ function Finished({ tournament, champions }: { tournament: Tournament; champions
     month: 'long',
     year: 'numeric',
   }).format(new Date(finishedAt(tournament)));
-  const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
   return (
     <section className={'event-moment' + (champions.length ? ' is-champion' : '')}>
       <h2>
@@ -138,16 +139,12 @@ function Finished({ tournament, champions }: { tournament: Tournament; champions
       </h2>
       <div className="event-moment__champion">
         {champions.length > 0 && (
-          <Avatar
-            name={champions[0].player.name}
-            src={champions[0].player.avatarUrl}
-            className="event-face is-large"
-          />
+          <PairFaces players={standingPlayers(champions[0])} className="event-face is-large" />
         )}
         <div>
           {champions.length > 0 && (
             <strong className="event-moment__big">
-              {names.format(champions.map((row) => row.player.name))}
+              {playerNames(champions.flatMap(standingPlayers))}
             </strong>
           )}
           <p>{i18n.t('app.tournament.finishedOn', { date })}</p>

@@ -16,6 +16,7 @@ type Side = 'top' | 'end' | 'bottom';
 
 /** Los lugares de la mesa en el orden de los turnos: dos arriba, la punta (con cinco) y los de abajo. */
 const SIDES: Record<number, Side[]> = {
+  2: ['top', 'bottom'],
   3: ['top', 'top', 'bottom'],
   5: ['top', 'top', 'end', 'bottom', 'bottom'],
 };

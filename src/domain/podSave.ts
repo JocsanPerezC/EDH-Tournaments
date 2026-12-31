@@ -1,3 +1,4 @@
+import { playedPods } from '@/domain/pairs';
 import { hasCompletePodOutcomes, isValidPodResult } from '@/domain/scoring';
 import type { Pod, Tournament } from '@/domain/types';
 import { enabledWinMethods } from '@/domain/winMethods';
@@ -17,9 +18,15 @@ export function podSaveError(
   return undefined;
 }
 
-/** Mesas de la ronda a las que todavía les falta algún resultado válido. */
-export function pendingPods(tournament: Pick<Tournament, 'tracksKills'>, pods: Pod[]): Pod[] {
-  return pods.filter((pod) => podSaveError(tournament, pod) !== undefined);
+/**
+ * Mesas de la ronda a las que todavía les falta algún resultado válido. La pareja que descansa no
+ * espera ninguno: su victoria se anota al terminar la ronda.
+ */
+export function pendingPods(
+  tournament: Pick<Tournament, 'tracksKills' | 'fixedPairs'>,
+  pods: Pod[],
+): Pod[] {
+  return playedPods(tournament, pods).filter((pod) => podSaveError(tournament, pod) !== undefined);
 }
 
 /**

@@ -8,6 +8,7 @@ export type CreateInput = Pick<
   | 'format'
   | 'plannedRounds'
   | 'freeTables'
+  | 'fixedPairs'
   | 'isPublic'
   | 'isListed'
   | 'tracksKills'
@@ -22,6 +23,8 @@ export type CreateInput = Pick<
   Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {
     /** Nombres de jugadores manuales que se inscriben al crearlo (p. ej. al repetir un torneo). */
     players?: string[];
+    /** Quiénes de esos juegan juntos, por nombre. */
+    pairs?: [string, string][];
   };
 export type PodSaveState = 'saving' | 'failed';
 export type TournamentStore = {
@@ -44,6 +47,10 @@ export type TournamentStore = {
   renamePlayer(id: string, playerId: string, name: string): string | undefined;
   togglePlayer(id: string, playerId: string): void;
   removePlayer(id: string, playerId: string): string | undefined;
+  /** Parejas fijas: cada par de personas queda junto. Quien ya tenía pareja la deja. */
+  pairPlayers(id: string, pairs: [string, string][]): string | undefined;
+  /** Parejas fijas: las dos personas quedan sin pareja. No se puede si ya jugaron. */
+  separatePair(id: string, playerId: string): string | undefined;
   generateRound(id: string): Promise<string | undefined>;
   /** Mesas libres: sienta a esas personas en una mesa que empieza ya. */
   armTable(id: string, playerIds: string[]): Promise<string | undefined>;
@@ -58,6 +65,8 @@ export type TournamentStore = {
     playerId: string,
     targetPodId: string,
   ): string | undefined;
+  /** Parejas fijas: las parejas de esas dos personas se cambian de mesa en el borrador. */
+  swapPairs(id: string, roundId: string, first: string, second: string): void;
   /** Devuelve el mensaje del aviso: el error de validación o "Resultado guardado". */
   savePod(id: string, roundId: string, podId: string, pod: Pod): string | undefined;
   /**

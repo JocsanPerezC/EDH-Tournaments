@@ -10,6 +10,7 @@ import { statistics } from '@/i18n/es/statistics';
 import { tournaments } from '@/i18n/es/tournaments';
 import { openTournament } from '@/i18n/es/openTournament';
 import { freeTables } from '@/i18n/es/freeTables';
+import { pairs } from '@/i18n/es/pairs';
 import { events } from '@/i18n/es/events';
 import { companion } from '@/i18n/es/companion';
 import { venues } from '@/i18n/es/venues';
@@ -29,6 +30,7 @@ export const es = {
     ...tournaments,
     ...openTournament,
     ...freeTables,
+    ...pairs,
     ...statistics,
     ...player,
     ...admin,

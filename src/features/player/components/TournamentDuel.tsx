@@ -29,18 +29,23 @@ export function TournamentDuel({
   const names = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
     table?.opponents.map((player) => player.name) ?? [],
   );
+  const partner = spot?.partner;
   const waiting =
     spot &&
     !table &&
-    (tournament.freeTables
-      ? t('app.freeTables.deckWaiting')
-      : spot.round &&
-        (spot.round.status === 'borrador'
-          ? t('app.playerDashboard.roundDraft', { round: spot.round.number })
-          : t('app.playerDashboard.waitingRound', { round: spot.round.number + 1 })));
+    (spot.resting
+      ? t('app.pairs.youRest')
+      : tournament.freeTables
+        ? t('app.freeTables.deckWaiting')
+        : spot.round &&
+          (spot.round.status === 'borrador'
+            ? t('app.playerDashboard.roundDraft', { round: spot.round.number })
+            : t('app.playerDashboard.waitingRound', { round: spot.round.number + 1 })));
   return (
     <section
-      className={`duel${table ? '' : ' duel--alone'}${outcome ? ` is-${outcome}` : ''}`}
+      className={`duel${table ? '' : ' duel--alone'}${partner ? ' duel--pair' : ''}${
+        outcome ? ` is-${outcome}` : ''
+      }`}
       aria-labelledby={`tournament-${tournament.id}-title`}
     >
       <header>
@@ -83,9 +88,24 @@ export function TournamentDuel({
             ))}
           </ul>
         )}
-        <div className="duel__mine">
-          <CardArt image={tournament.deck?.commanderImage} alt={tournament.deck?.commander} eager />
-          <span className="duel__name">{t('app.tournament.you')}</span>
+        {table && partner && <span className="duel__against">{t('app.pairs.against')}</span>}
+        <div className="duel__side">
+          <div className="duel__mine">
+            <CardArt
+              image={tournament.deck?.commanderImage}
+              alt={tournament.deck?.commander}
+              eager
+            />
+            <span className="duel__name">{t('app.tournament.you')}</span>
+          </div>
+          {partner && (
+            <div className="duel__mine duel__mine--partner">
+              <SeatCard name={partner.name} player={partner} />
+              <span className="duel__name" title={partner.name}>
+                {partner.name}
+              </span>
+            </div>
+          )}
         </div>
       </div>
       <div className="duel__facts">
@@ -93,7 +113,11 @@ export function TournamentDuel({
           <p>
             <Table aria-hidden="true" />
             <span>
-              {table ? t('app.playerDashboard.withPlayers', { names }) : waiting}
+              {!table
+                ? waiting
+                : partner
+                  ? t('app.pairs.withAndAgainst', { partner: partner.name, names })
+                  : t('app.playerDashboard.withPlayers', { names })}
               {outcome && (
                 <small>
                   {t('app.playerDashboard.tableResult', { outcome: outcomeLabel(outcome) })}

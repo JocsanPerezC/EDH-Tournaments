@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
+import { standingPlayers } from '@/domain/pairs';
 import type { Standing } from '@/domain/types';
-import { ParticipantName } from '@/components/player/PlayerLink';
+import { StandingNames } from '@/components/tournament/StandingNames';
 import { Crown } from '@/components/tournament/BattleGlyphs';
-import { Avatar } from '@/components/ui/Avatar';
+import { PairFaces } from '@/components/tournament/PairFaces';
 import i18n from '@/i18n';
 import { raisePodium } from '@/lib/appearance/screenMotion';
 
@@ -36,22 +37,18 @@ export function StandingsPodium({
     <ol className="standings-podium" ref={podium}>
       {rows.slice(0, 3).map((row) => (
         <li
-          className={`standings-podium__place standings-podium__place--${row.rank} ${
+          className={`standings-podium__place standings-podium__place--${row.rank}${row.partner ? ' is-pair' : ''} ${
             movedRankIds.includes(row.player.id) ? 'standings-row--moved' : ''
           }`}
           key={row.player.id}
         >
           <span className="standings-podium__photo">
             {crowned && row.rank === 1 && <Crown className="standings-podium__crown" />}
-            <Avatar
-              name={row.player.name}
-              src={row.player.avatarUrl}
-              className="standings-podium__avatar"
-            />
+            <PairFaces players={standingPlayers(row)} className="standings-podium__avatar" />
             <span className="standings-podium__rank">{row.rank}</span>
           </span>
           <strong>
-            <ParticipantName player={row.player} />
+            <StandingNames row={row} />
           </strong>
           <b>
             {row.points} <small>{i18n.t('app.common.points')}</small>

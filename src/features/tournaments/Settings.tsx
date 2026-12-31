@@ -138,7 +138,14 @@ export function Settings() {
               </label>
               <label>
                 {i18n.t('app.createTournament.format')}
-                <FormatSelect key={tournament.id} name="format" initial={tournament.format} />
+                {tournament.fixedPairs ? (
+                  <>
+                    <input name="format" readOnly value={tournament.format} className={field} />
+                    <span className="venue-hint">{i18n.t('app.pairs.formatLocked')}</span>
+                  </>
+                ) : (
+                  <FormatSelect key={tournament.id} name="format" initial={tournament.format} />
+                )}
               </label>
               {/* Una jornada se publica con su evento. */}
               {!eventId && (

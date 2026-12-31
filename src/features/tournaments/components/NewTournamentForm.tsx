@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useRef, useState, type FormEvent } from 'react';
-import { Check, ListOrdered, LoaderCircle, Shuffle, Users } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Check, ListOrdered, LoaderCircle, Shuffle, Users, UsersRound } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,9 @@ import { showToast } from '@/components/ui/toast';
 import { errorMessage } from '@/lib/errorMessage';
 import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
+import { fixedPairsReady } from '@/data/tournamentRepository';
+import { DEFAULT_FORMAT, knownFormat } from '@/domain/formats';
+import { PAIRS_FORMAT } from '@/domain/pairs';
 import { repeatablePlayers } from '@/domain/repeatTournament';
 import {
   automaticTableCount,
@@ -45,6 +48,15 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
   const [freeTables, setFreeTables] = useState(source?.freeTables === true);
+  const [format, setFormat] = useState(() => knownFormat(source?.format || DEFAULT_FORMAT));
+  const [fixedPairs, setFixedPairs] = useState(source ? source.fixedPairs === true : true);
+  const inPairs = format === PAIRS_FORMAT && !freeTables;
+  // «Fijas» viene marcada: se ofrece solo si la base ya la conoce.
+  const [pairsReady, setPairsReady] = useState(false);
+  useEffect(() => {
+    if (inPairs) void fixedPairsReady().then(setPairsReady);
+  }, [inPairs]);
+  const offersPairs = inPairs && pairsReady;
   const [size, setSize] = useState<TournamentSize>({
     rounds: String(source && !source.freeTables ? source.plannedRounds : 3),
     maxPlayers: String(source?.maxPlayers ?? 32),
@@ -63,7 +75,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   });
   const { tracksKills, tracksFirstBlood, tracksWinMethod } = rules;
   // Al repetir: los jugadores sin cuenta se inscriben de nuevo; los que tienen cuenta, no.
-  const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
+  const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [], pairs: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
   const [image, setImage] = useState<ImageChange>();
   const [listed, setListed] = useState(source?.isListed === true);
@@ -127,10 +139,16 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
     setBusy(true);
     setCreationState('loading');
     try {
+      // Al repetir se respeta lo del original aunque aún no se haya comprobado la base.
+      const withPairs =
+        inPairs &&
+        fixedPairs &&
+        (pairsReady || (source?.fixedPairs === true && (await fixedPairsReady())));
       const tournament = await createTournament({
         name,
         venueId: String(values.get('venueId') ?? '') || undefined,
         format: String(values.get('format') ?? ''),
+        ...(withPairs ? { fixedPairs, pairs: copyPlayers ? repeat.pairs : [] } : {}),
         plannedRounds: Number(size.rounds),
         freeTables,
         maxPlayers: Number(size.maxPlayers),
@@ -201,7 +219,12 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             </label>
             <label htmlFor="tournament-format">
               {i18n.t('app.createTournament.format')}
-              <FormatSelect id="tournament-format" name="format" initial={source?.format} />
+              <FormatSelect
+                id="tournament-format"
+                name="format"
+                initial={source?.format}
+                onChange={setFormat}
+              />
             </label>
           </div>
 
@@ -209,6 +232,26 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
             <VenueSelect venues={venues} initial={source?.venueId} />
           ) : (
             <TournamentVenueField initial={source?.venueId} disabled={busy} />
+          )}
+          {offersPairs && (
+            <section
+              className="new-tournament-form__section"
+              aria-labelledby="tournament-pairs-title"
+            >
+              <h2 id="tournament-pairs-title">{i18n.t('app.pairs.title')}</h2>
+              <SegmentedChoice
+                legend={i18n.t('app.pairs.title')}
+                legendHidden
+                value={fixedPairs ? 'fixed' : 'changing'}
+                hint={i18n.t(`app.pairs.${fixedPairs ? 'fixedHint' : 'changingHint'}`)}
+                disabled={busy}
+                onChange={(value) => setFixedPairs(value === 'fixed')}
+                options={[
+                  { value: 'fixed', label: i18n.t('app.pairs.fixed'), icon: UsersRound },
+                  { value: 'changing', label: i18n.t('app.pairs.changing'), icon: Shuffle },
+                ]}
+              />
+            </section>
           )}
           <section className="new-tournament-form__section" aria-labelledby="tournament-mode-title">
             <h2 id="tournament-mode-title">{i18n.t('app.freeTables.mode')}</h2>

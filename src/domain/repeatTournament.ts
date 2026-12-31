@@ -1,3 +1,4 @@
+import { pairsOf } from '@/domain/pairs';
 import { normalizeName, type Player, type Tournament } from '@/domain/types';
 
 /**
@@ -20,5 +21,9 @@ export function repeatablePlayers(tournament: Tournament) {
     manual.push(player.name.trim());
   }
   const linked: Player[] = active.filter((player) => player.profileId);
-  return { manual, linked };
+  // Con parejas fijas, las que se inscriben completas vuelven a jugar juntas.
+  const pairs = pairsOf(tournament)
+    .map((pair) => pair.map((player) => player.name.trim()) as [string, string])
+    .filter((names) => names.every((name) => manual.includes(name)));
+  return { manual, linked, pairs };
 }

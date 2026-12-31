@@ -2,15 +2,18 @@ import {
   deletePlayingTable,
   deleteRemoteRound,
   insertRound,
+  persistPod,
   persistRound,
   persistRoundMembers,
 } from '@/data/tournamentRepository';
 import { armTableError, nextTableNumber } from '@/domain/freeTables';
 import { makePairings } from '@/domain/pairing';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
+import { makePairTables, pairRoundError, restedPods, swapPairs } from '@/domain/pairs';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { standings } from '@/domain/scoring';
+import { newSeed } from '@/domain/seededRandom';
 import { uid, type Tournament } from '@/domain/types';
 import i18n from '@/i18n';
 import { supabaseConfigured } from '@/lib/supabase/client';
@@ -63,6 +66,7 @@ export function roundActions(
   | 'startRound'
   | 'setRoundStatus'
   | 'movePlayer'
+  | 'swapPairs'
   | 'completeRound'
   | 'reopenRound'
   | 'deleteLastRound'
@@ -80,14 +84,18 @@ export function roundActions(
       const conflict = nameConflict(next);
       if (conflict) return conflict;
       const players = next.players.filter((player) => player.active);
+      const pairError = next.fixedPairs && pairRoundError(next);
+      if (pairError) return i18n.t(`app.pairs.errors.${pairError}`);
       if (players.length < 3) return i18n.t('app.tournament.errors.minimumPlayers');
       let created: Tournament['rounds'][number];
       try {
-        const seed = Math.floor(Math.random() * 2 ** 31);
+        const seed = newSeed();
         const points = Object.fromEntries(
           standings(next).map((row) => [row.player.id, row.points]),
         );
-        const groups = makePairings(players, next.rounds, points, seed, next.maxTables);
+        const groups = next.fixedPairs
+          ? makePairTables(next, points, seed)
+          : makePairings(players, next.rounds, points, seed, next.maxTables);
         created = {
           id: uid(),
           number: next.rounds.length + 1,
@@ -202,6 +210,23 @@ export function roundActions(
       );
       return undefined;
     },
+    swapPairs(id, roundId, first, second) {
+      const current = allTournaments().find((item) => item.id === id);
+      const round = current?.rounds.find((item) => item.id === roundId);
+      if (!current || !round || !swapPairs(current, structuredClone(round), first, second)) return;
+      mutate(
+        id,
+        (t) => {
+          swapPairs(
+            t,
+            t.rounds.find((r) => r.id === roundId)!,
+            first,
+            second,
+          );
+        },
+        (t) => persistRoundMembers(t.rounds.find((r) => r.id === roundId)!.pods),
+      );
+    },
     completeRound(id, roundId) {
       if (isSaving()) return i18n.t('app.tournament.errors.savingResults');
       const current = allTournaments().find((item) => item.id === id);
@@ -219,12 +244,18 @@ export function roundActions(
         (t) => {
           const round = t.rounds.find((r) => r.id === roundId);
           if (round?.status !== 'activa' || pendingPods(t, round.pods).length) return;
+          const rested = restedPods(t, round);
+          round.pods = round.pods.map((pod) => rested.find((item) => item.id === pod.id) ?? pod);
           round.status = 'completada';
           round.endedAt = new Date().toISOString();
           if (round.number === t.plannedRounds)
             sessionStorage.setItem('torneos-tcg.completed-tournament', t.id);
         },
-        (t) => persistRound(t.rounds.find((r) => r.id === roundId)!),
+        async (t) => {
+          const round = t.rounds.find((r) => r.id === roundId)!;
+          for (const pod of restedPods(t, round)) await persistPod(pod);
+          await persistRound(round);
+        },
       );
       return undefined;
     },

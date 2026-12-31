@@ -6,19 +6,23 @@ import i18n from '@/i18n';
 export const stepTarget = (step: NextStep) =>
   step.kind === 'players'
     ? 'players?invitar'
-    : step.kind === 'close'
-      ? 'settings'
-      : step.kind === 'tables' && step.free >= MIN_ROUND_PLAYERS
-        ? 'rounds?armar'
-        : 'rounds';
+    : step.kind === 'pairs'
+      ? 'players'
+      : step.kind === 'close'
+        ? 'settings'
+        : step.kind === 'tables' && step.free >= MIN_ROUND_PLAYERS
+          ? 'rounds?armar'
+          : 'rounds';
 
 export function stepDescription(step: NextStep) {
   switch (step.kind) {
     case 'players':
       return i18n.t('app.organizerDashboard.steps.players', {
         count: step.activePlayers,
-        min: MIN_ROUND_PLAYERS,
+        min: step.min ?? MIN_ROUND_PLAYERS,
       });
+    case 'pairs':
+      return i18n.t('app.pairs.step', { count: step.unpaired });
     case 'generate':
       return i18n.t('app.organizerDashboard.steps.generate', { round: step.round });
     case 'start':
@@ -40,6 +44,8 @@ export function stepAction(step: NextStep) {
   switch (step.kind) {
     case 'players':
       return i18n.t('app.organizerDashboard.actions.players');
+    case 'pairs':
+      return i18n.t('app.pairs.stepAction');
     case 'generate':
       return i18n.t('app.organizerDashboard.actions.generate', { round: step.round });
     case 'start':

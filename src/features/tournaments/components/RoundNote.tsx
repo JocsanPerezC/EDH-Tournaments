@@ -5,12 +5,14 @@ import i18n from '@/i18n';
 /** En una frase, qué falta en la ronda abierta. */
 export function RoundNote({
   round,
+  fixedPairs,
   pendingCount,
   reportCount,
   last,
   justChanged,
 }: {
   round?: Round;
+  fixedPairs?: boolean;
   /** Mesas sin resultado. */
   pendingCount: number;
   /** Mesas que enviaron su resultado y falta confirmarlo. */
@@ -24,7 +26,7 @@ export function RoundNote({
   const status = !round
     ? i18n.t('app.tournament.roundPath.empty')
     : round.status === 'borrador'
-      ? i18n.t('app.tournament.dragHelp')
+      ? i18n.t(fixedPairs ? 'app.pairs.draftHelp' : 'app.tournament.dragHelp')
       : round.status === 'completada'
         ? last
           ? i18n.t('app.tournament.roundPath.allPlayed')

@@ -1,3 +1,5 @@
+import { playerNames } from '@/components/tournament/playerNames';
+import { standingPlayers } from '@/domain/pairs';
 import type { Standing } from '@/domain/types';
 import {
   loadShareFont,
@@ -50,7 +52,9 @@ export function standingsLayout(rows: Standing[]) {
   };
 }
 
-const deckName = ({ player: { deck } }: Standing) => deck?.commander ?? deck?.name;
+/** Una pareja no lleva comandante: su línea es para el segundo nombre. */
+const deckName = ({ player: { deck }, partner }: Standing) =>
+  partner ? undefined : (deck?.commander ?? deck?.name);
 
 /** Si una foto no carga, la imagen sale igual sin ella. */
 const load = (url?: string) => (url ? loadShareImage(url).catch(() => undefined) : undefined);
@@ -67,12 +71,13 @@ export async function drawStandingsImage(
   const { podium, list, hidden } = standingsLayout(rows);
   const [pictures, coverImage] = await Promise.all([
     Promise.all(
-      podium.map(async ({ player }) => {
-        const [avatar, art] = await Promise.all([
-          load(player.avatarUrl),
-          load(player.deck?.commanderImage),
+      podium.map(async (row) => {
+        const players = standingPlayers(row);
+        const [avatars, arts] = await Promise.all([
+          Promise.all(players.map((player) => load(player.avatarUrl))),
+          Promise.all(players.map((player) => load(player.deck?.commanderImage))),
         ]);
-        return { avatar, art };
+        return { avatars, arts: arts.filter((art) => art !== undefined) };
       }),
     ),
     load(coverUrl),
@@ -111,43 +116,65 @@ export async function drawStandingsImage(
     const top = PODIUM_TOP + DROP[index];
     const center = x + CARD_WIDTH / 2;
     const medal = MEDALS[row.rank] ?? COLOR.muted;
-    const { avatar, art } = pictures[index];
+    const { avatars, arts } = pictures[index];
+    const players = standingPlayers(row);
+    // Las dos fotos de una pareja van más pequeñas, una sobre la otra.
+    const radius = players.length > 1 ? AVATAR * 0.8 : AVATAR;
+    const spread = players.length > 1 ? radius * 0.75 : 0;
     const inside = { align: 'center' as const, maxWidth: CARD_WIDTH - 32 };
 
+    const outline = () => {
+      context.beginPath();
+      context.roundRect(x, top, CARD_WIDTH, PODIUM_BOTTOM - top, [36, 18, 36, 18]);
+    };
     context.save();
-    context.beginPath();
-    context.roundRect(x, top, CARD_WIDTH, PODIUM_BOTTOM - top, [36, 18, 36, 18]);
+    outline();
     context.fillStyle = COLOR.card;
     context.fill();
     context.clip();
-    if (art) fill(art, x, top, CARD_WIDTH, ART);
+    if (arts.length)
+      arts.forEach((art, position) => {
+        const width = CARD_WIDTH / arts.length;
+        context.save();
+        context.beginPath();
+        context.rect(x + position * width, top, width, ART);
+        context.clip();
+        fill(art, x + position * width, top, width, ART);
+        context.restore();
+      });
     else {
       context.fillStyle = COLOR.line;
       context.fillRect(x, top, CARD_WIDTH, ART);
     }
     context.restore();
+    outline();
     context.lineWidth = 5;
     context.strokeStyle = medal;
     context.stroke();
 
     const avatarY = top + ART;
-    context.save();
-    context.beginPath();
-    context.arc(center, avatarY, AVATAR, 0, Math.PI * 2);
-    context.fillStyle = COLOR.background;
-    context.fill();
-    context.clip();
-    if (avatar) fill(avatar, center - AVATAR, avatarY - AVATAR, AVATAR * 2, AVATAR * 2);
-    context.restore();
-    context.lineWidth = 6;
-    context.stroke();
-    if (!avatar)
-      text(nameInitial(row.player.name), center, avatarY + 20, {
-        size: 56,
-        weight: 600,
-        color: COLOR.text,
-        align: 'center',
-      });
+    players.forEach((player, position) => {
+      const avatar = avatars[position];
+      const at = center + (position ? spread : -spread);
+      context.save();
+      context.beginPath();
+      context.arc(at, avatarY, radius, 0, Math.PI * 2);
+      context.fillStyle = COLOR.background;
+      context.fill();
+      context.clip();
+      if (avatar) fill(avatar, at - radius, avatarY - radius, radius * 2, radius * 2);
+      context.restore();
+      context.lineWidth = 6;
+      context.strokeStyle = medal;
+      context.stroke();
+      if (!avatar)
+        text(nameInitial(player.name), at, avatarY + radius * 0.35, {
+          size: radius,
+          weight: 600,
+          color: COLOR.text,
+          align: 'center',
+        });
+    });
 
     if (texts.crowned && row.rank === 1) {
       const crown = new Path2D(CROWN);
@@ -167,22 +194,30 @@ export async function drawStandingsImage(
 
     context.fillStyle = medal;
     context.beginPath();
-    context.arc(center + AVATAR - 8, avatarY + AVATAR - 16, 26, 0, Math.PI * 2);
+    const rankX = center + spread + radius - 8;
+    context.arc(rankX, avatarY + radius - 16, 26, 0, Math.PI * 2);
     context.fill();
-    text(String(row.rank), center + AVATAR - 8, avatarY + AVATAR - 5, {
+    text(String(row.rank), rankX, avatarY + radius - 5, {
       size: 32,
       weight: 700,
       color: COLOR.winnerText,
       align: 'center',
     });
 
-    text(row.player.name, center, avatarY + 112, {
-      ...inside,
-      size: 36,
-      minSize: 26,
-      weight: 600,
-      color: COLOR.text,
-    });
+    // «Jocsan» y, debajo, «y Valeska».
+    const names = playerNames(players);
+    const [first] = players;
+    const lines =
+      players.length > 1 ? [first.name, names.slice(first.name.length).trim()] : [names];
+    lines.forEach((line, position) =>
+      text(line, center, avatarY + (players.length > 1 ? 104 : 112) + position * 42, {
+        ...inside,
+        size: 36,
+        minSize: 26,
+        weight: 600,
+        color: COLOR.text,
+      }),
+    );
     const deck = deckName(row);
     if (deck) text(deck, center, avatarY + 148, { ...inside, size: 24, color: COLOR.muted });
     text(texts.points(row.points), center, PODIUM_BOTTOM - 32, {
@@ -208,7 +243,7 @@ export async function drawStandingsImage(
       color: COLOR.muted,
       align: 'right',
     });
-    text(row.player.name, MARGIN + 76, base, {
+    text(playerNames(standingPlayers(row)), MARGIN + 76, base, {
       size: 36,
       minSize: 28,
       color: COLOR.text,

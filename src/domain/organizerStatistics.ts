@@ -1,4 +1,5 @@
 import { commanderKey, playerCommander, rankCommanders, type Commander } from '@/domain/commanders';
+import { playedPods, standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
 import type { Player, Standing, Tournament } from '@/domain/types';
@@ -95,14 +96,8 @@ const winRate = (wins: number, draws: number, losses: number) => {
 
 /** Estadísticas de todos los torneos de un organizador, sin consultar la base. */
 export function organizerStatistics(tournaments: Tournament[]): OrganizerStatistics {
-  const completedRounds = tournaments.flatMap((tournament) =>
-    tournament.rounds.filter((round) => round.status === 'completada'),
-  );
   const rowsByTournament = new Map(
-    tournaments.map((tournament) => [
-      tournament.id,
-      new Map(standings(tournament).map((row) => [row.player.id, row])),
-    ]),
+    tournaments.map((tournament) => [tournament.id, standings(tournament)]),
   );
 
   const champions = tournaments
@@ -110,16 +105,16 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
     .map((tournament) => ({
       tournament,
       finishedAt: finishedAt(tournament),
-      winners: [...rowsByTournament.get(tournament.id)!.values()].filter(
-        (row) => row.rank === 1 && row.roundsPlayed > 0,
-      ),
+      winners: rowsByTournament
+        .get(tournament.id)!
+        .filter((row) => row.rank === 1 && row.roundsPlayed > 0),
     }))
     .filter((champion) => champion.winners.length > 0)
     .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
   const titleKeys = new Map<string, number>();
   for (const champion of champions)
-    for (const winner of champion.winners) {
-      const key = playerIdentity(winner.player);
+    for (const winner of champion.winners.flatMap(standingPlayers)) {
+      const key = playerIdentity(winner);
       titleKeys.set(key, (titleKeys.get(key) ?? 0) + 1);
     }
   const titlesOf = (player: Player) => titleKeys.get(playerIdentity(player)) ?? 0;
@@ -134,7 +129,12 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
   >();
   const commanders = new Map<string, CommanderStatistic>();
   for (const tournament of chronological) {
-    const rows = rowsByTournament.get(tournament.id)!;
+    // Con parejas fijas, el puesto es de las dos personas.
+    const rows = new Map(
+      rowsByTournament
+        .get(tournament.id)!
+        .flatMap((row) => standingPlayers(row).map((player) => [player.id, row] as const)),
+    );
     const seen = new Set<string>();
     for (const player of tournament.players) {
       const key = playerIdentity(player);
@@ -226,7 +226,13 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
       .filter((tournament) => !tournament.freeTables)
       .flatMap((tournament) => tournament.rounds.filter((round) => round.status === 'completada'))
       .length,
-    tables: completedRounds.reduce((total, round) => total + round.pods.length, 0),
+    tables: tournaments
+      .flatMap((tournament) =>
+        tournament.rounds
+          .filter((round) => round.status === 'completada')
+          .map((round) => playedPods(tournament, round.pods).length),
+      )
+      .reduce((total, tables) => total + tables, 0),
     champions: champions
       .slice(0, CHAMPIONS)
       .map((champion) => ({ ...champion, titles: titlesOf(champion.winners[0].player) })),

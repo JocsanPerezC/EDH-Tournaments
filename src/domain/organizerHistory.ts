@@ -1,5 +1,6 @@
 import { eventStandings } from '@/domain/eventStandings';
 import { eventStatus, type EventSeries } from '@/domain/events';
+import { standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
 import type { Player, Standing, Tournament } from '@/domain/types';
@@ -20,7 +21,7 @@ export type HostedEntry = {
 };
 
 const championsOf = (rows: Standing[]) =>
-  rows.filter((row) => row.rank === 1 && row.roundsPlayed > 0).map((row) => row.player);
+  rows.filter((row) => row.rank === 1 && row.roundsPlayed > 0).flatMap(standingPlayers);
 
 /** Lo que ya terminó, primero lo más reciente. */
 export function organizerHistory(tournaments: Tournament[], events: EventSeries[]): HostedEntry[] {

@@ -1,4 +1,5 @@
 import { activeTieBreakers, DEFAULT_TIE_BREAKERS, type TieBreaker } from '@/domain/tieBreakers';
+import { pairsOf, partnerOf } from '@/domain/pairs';
 import { podDuration } from '@/domain/timing';
 import type { Pod, Standing, Tournament } from '@/domain/types';
 
@@ -28,6 +29,7 @@ export function hasCompletePodOutcomes(pod: Pod, tracksKills = true): boolean {
   );
 }
 
+/** Cada puesto es de una persona o, con parejas fijas, de las dos que juegan juntas. */
 export function standings(tournament: Tournament): Standing[] {
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
@@ -57,7 +59,10 @@ export function standings(tournament: Tournament): Standing[] {
           entry.kills += tracksKills ? result.kills : 0;
           entry.firstBloods += tracksFirstBlood && result.firstBlood ? 1 : 0;
           entry.roundsPlayed++;
-          entry.opponents.push(...pod.playerIds.filter((id) => id !== result.playerId));
+          const partner = partnerOf(tournament, result.playerId)?.id;
+          entry.opponents.push(
+            ...pod.playerIds.filter((id) => id !== result.playerId && id !== partner),
+          );
           if (hasCompleteOutcomes) {
             const duration = podDuration(round, pod);
             if (result.outcome === 'win' && duration !== undefined) entry.winTimes.push(duration);
@@ -67,10 +72,20 @@ export function standings(tournament: Tournament): Standing[] {
           }
         }
       }
-  const rows = tournament.players.map((player) => {
+  const partners = new Map(pairsOf(tournament).map(([player, partner]) => [player.id, partner]));
+  const seconds = new Set([...partners.values()].map((partner) => partner.id));
+  const units = tournament.players.filter((player) => !seconds.has(player.id));
+  const rows = units.map((player) => {
     const { winTimes, ...totals } = stat[player.id];
+    // La pareja comparte puntos y resultados; las kills y la primera sangre son de cada quien.
+    const partner = partners.get(player.id);
+    if (partner) {
+      totals.kills += stat[partner.id].kills;
+      totals.firstBloods += stat[partner.id].firstBloods;
+    }
     return {
       player,
+      ...(partner ? { partner } : {}),
       rank: 0,
       ...totals,
       averageWinTime: winTimes.length

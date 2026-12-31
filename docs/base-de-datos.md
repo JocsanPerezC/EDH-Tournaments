@@ -63,6 +63,8 @@ En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la p
 
 `free_tables`, en `tournaments`, es un torneo de mesas libres, sin rondas: cada mesa es una fila de `rounds` con un solo pod, `pods.number` es la mesa donde se sientan y `planned_rounds` vale 1000 porque no se usa. Un `CHECK` lo exige y no lo permite en jornadas de eventos ([decisión 0024](decisions/0024-mesas-libres.md)).
 
+`fixed_pairs`, en `tournaments`, es un torneo de Dual Commander con parejas fijas, y `players.pair_id` lo comparten las dos personas de cada una. Un `CHECK` exige ese formato, sin evento ni mesas libres. `save_player_pairs` arma o separa varias parejas en una sola orden, con los permisos de quien llama. La pareja que descansa es un pod de solo dos personas (`event_internal.is_bye`). `event_internal.tournament_totals` reúne los puestos que usan las estadísticas, el historial y el perfil público. Ver `docs/decisions/0025-parejas-fijas.md`.
+
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
 `hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
@@ -106,7 +108,7 @@ Las reglas se apoyan en `is_organizer()`, `is_admin()` (incluye a `super_admin`)
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Páginas públicas      | `get_public_tournament`, `get_public_profile`, `get_public_venue`, `get_event`, `get_joinable_tournament` (anon)                                                                                                                                                  |
 | Registro y cuenta     | `is_nickname_available` (anon), `record_legal_consent`, `complete_signup_role`, `set_profile_role` (`super_admin`)                                                                                                                                                |
-| Torneos               | `save_tournament_snapshot`, `delete_tournament` (respetan la RLS de quien llama), `set_tournament_image`, `set_tournament_winners_image`                                                                                                                          |
+| Torneos               | `save_tournament_snapshot`, `delete_tournament`, `save_player_pairs` (respetan la RLS de quien llama), `set_tournament_image`, `set_tournament_winners_image`                                                                                                     |
 | Invitaciones          | `create_or_rotate_tournament_join_link`, `get_tournament_join_link`, `get_tournament_join_code`, `revoke_tournament_join_link`, `join_tournament`                                                                                                                 |
 | Jugador               | `get_my_player_tournaments`, `get_my_player_statistics`, `get_my_player_tournament_results`, `get_my_recent_results`, `get_my_player_win_times`, `get_my_player_win_methods`, `get_my_events`, `set_my_tournament_deck`                                           |
 | Resultados de la mesa | `get_table_reports`, `review_table_report` (quien organiza), `get_my_table_statistics` (jugador); la app Life Counter usa `get_my_tournament_table` y `send_table_report`                                                                                         |
@@ -126,6 +128,7 @@ Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los 
 
 - **Mesas**: un jugador no se repite en una ronda (`prevent_duplicate_round_assignment`).
 - **Mesas libres**: nadie se sienta en dos mesas en juego del mismo torneo (`event_internal.guard_free_table`, también al reabrir una) ni se arma una en un torneo finalizado.
+- **Parejas fijas**: una pareja son dos personas del mismo torneo y no se separa si ya está en una ronda (`event_internal.guard_pair`).
 - **Jornadas de eventos**: solo se inscriben cuentas y no se mezclan sus jugadores, mesas ni rondas con otro torneo (`event_internal.guard_*`).
 - **Inscripciones**: solo se vinculan cuentas `player`; su nombre y su foto se copian del perfil y no se editan desde el torneo.
 - **Rondas**: no se crean con nombres repetidos sin resolver, y guardar una ya vencida la cierra.

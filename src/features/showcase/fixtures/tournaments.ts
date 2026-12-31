@@ -244,3 +244,78 @@ export const showcaseFreeTournament: Tournament = {
     freeGame(3, 1, ['p-bruno', 'p-elena', 'p-diego'], 24),
   ],
 };
+
+/** Dual Commander con parejas fijas: cinco parejas, así que en cada ronda una descansa. */
+const pairMembers: [string, Player['deck']?][] = [
+  ['Jocsan', atraxa],
+  ['Valeska', krenko],
+  ['Adrián', meren],
+  ['Miguel'],
+  ['Víctor', urDragon],
+  ['Gabriel', kinnan],
+  ['Juan'],
+  ['Heiner', krenko],
+  ['Andrés'],
+  ['Luis', meren],
+];
+const pairIds = pairMembers.map((_, index) => `d-${index}`);
+const pairTable = (id: string, number: number, first: number): Pod => {
+  const playerIds = pairIds.slice(first, first + 4);
+  return {
+    id,
+    number,
+    playerIds,
+    results: playerIds.map((playerId, index) => ({
+      playerId,
+      points: index < 2 ? 3 : 0,
+      kills: 0,
+      outcome: index < 2 ? ('win' as const) : ('loss' as const),
+    })),
+  };
+};
+export const showcasePairsTournament: Tournament = {
+  ...showcaseTournament,
+  id: 'showcase-pairs',
+  name: 'Dual Commander de viernes',
+  format: 'Dual Commander',
+  fixedPairs: true,
+  tracksKills: false,
+  players: pairMembers.map(([name, deck], index) => ({
+    id: pairIds[index],
+    name,
+    active: true,
+    tieBreaker: index + 1,
+    pairId: `pair-${Math.floor(index / 2)}`,
+    deck,
+  })),
+  rounds: [
+    {
+      ...roundCompleted,
+      id: 'pairs-1',
+      pods: [
+        pairTable('pairs-1-a', 1, 0),
+        pairTable('pairs-1-b', 2, 4),
+        {
+          id: 'pairs-1-c',
+          number: 3,
+          playerIds: pairIds.slice(8),
+          results: pairIds.slice(8).map((playerId) => ({
+            playerId,
+            points: 3,
+            kills: 0,
+            outcome: 'win' as const,
+          })),
+        },
+      ],
+    },
+    {
+      ...roundActive,
+      id: 'pairs-2',
+      pods: [
+        { id: 'pairs-2-a', number: 1, playerIds: [...pairIds.slice(0, 2), ...pairIds.slice(4, 6)] },
+        { id: 'pairs-2-b', number: 2, playerIds: [...pairIds.slice(8), ...pairIds.slice(2, 4)] },
+        { id: 'pairs-2-c', number: 3, playerIds: pairIds.slice(6, 8) },
+      ],
+    },
+  ],
+};

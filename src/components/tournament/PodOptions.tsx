@@ -14,7 +14,8 @@ export function PodOptions({
   number: number;
   detailed: boolean;
   severalWinners: boolean;
-  onToggleDetailed: () => void;
+  /** Falta con parejas fijas: el resultado es siempre de la pareja. */
+  onToggleDetailed?: () => void;
   /** Sin hora de inicio de la ronda no hay tiempo que anotar. */
   onEditTime?: () => void;
   onCancel?: () => void;
@@ -24,17 +25,21 @@ export function PodOptions({
       label={i18n.t('app.tournament.tableOptions', { number })}
       className="app-button app-button--icon app-button--quiet"
       actions={[
-        {
-          label: i18n.t(
-            !detailed
-              ? 'app.tournament.outcomePerPlayer'
-              : severalWinners
-                ? 'app.tournament.singleSide'
-                : 'app.tournament.singleWinner',
-          ),
-          icon: detailed ? Crown : ListChecks,
-          onSelect: onToggleDetailed,
-        },
+        ...(onToggleDetailed
+          ? [
+              {
+                label: i18n.t(
+                  !detailed
+                    ? 'app.tournament.outcomePerPlayer'
+                    : severalWinners
+                      ? 'app.tournament.singleSide'
+                      : 'app.tournament.singleWinner',
+                ),
+                icon: detailed ? Crown : ListChecks,
+                onSelect: onToggleDetailed,
+              },
+            ]
+          : []),
         ...(onEditTime
           ? [
               {

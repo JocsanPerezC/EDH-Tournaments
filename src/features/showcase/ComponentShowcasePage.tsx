@@ -20,6 +20,7 @@ import {
 import { EventsSection, VenuesSection } from '@/features/showcase/sections/EventSections';
 import { LandingSection } from '@/features/showcase/sections/LandingSection';
 import { FreeTablesSection } from '@/features/showcase/sections/FreeTablesSection';
+import { PairsSection } from '@/features/showcase/sections/PairsSection';
 import { NavigationSection } from '@/features/showcase/sections/NavigationSection';
 import { PlayerSection } from '@/features/showcase/sections/PlayerSection';
 import { HouseRulesSection } from '@/features/showcase/HouseRulesShowcase';
@@ -36,6 +37,7 @@ const sections = [
   ['metrics', 'app.showcase.metrics'],
   ['tournament', 'app.showcase.tournament'],
   ['free-tables', 'app.freeTables.name'],
+  ['pairs', 'app.pairs.title'],
   ['house-rules', 'app.showcase.houseRules'],
   ['events', 'app.showcase.events'],
   ['venues', 'app.showcase.venues'],
@@ -107,6 +109,7 @@ export function ComponentShowcasePage() {
             <MetricsSection />
             <TournamentSection />
             <FreeTablesSection />
+            <PairsSection />
             <HouseRulesSection />
             <EventsSection />
             <VenuesSection />

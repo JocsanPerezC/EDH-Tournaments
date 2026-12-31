@@ -55,6 +55,7 @@ export function tournamentActions(
         information: '',
         plannedRounds: input.freeTables ? FREE_TABLES_ROUNDS : input.plannedRounds,
         ...(input.freeTables ? { freeTables: true } : {}),
+        ...(input.fixedPairs && !input.freeTables ? { fixedPairs: true } : {}),
         isPublic: true,
         // Privado es el valor de la base: solo se envía si se publicó en Explorar.
         ...(input.isListed ? { isListed: true } : {}),
@@ -86,6 +87,12 @@ export function tournamentActions(
         active: true,
         tieBreaker: index + 1,
       }));
+      if (t.fixedPairs)
+        for (const names of input.pairs ?? []) {
+          const pair = t.players.filter((player) => names.includes(player.name));
+          const pairId = uid();
+          if (pair.length === 2) for (const player of pair) player.pairId = pairId;
+        }
       if (supabaseConfigured) {
         await insertTournament(t);
         // Si los jugadores fallan, el torneo ya existe: se conserva sin ellos y se avisa.

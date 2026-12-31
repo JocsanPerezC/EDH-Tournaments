@@ -41,4 +41,17 @@ describe('repeatablePlayers', () => {
     expect(manual).toEqual(['Ana', 'Carla']);
     expect(linked.map((item) => item.name)).toEqual(['Beto']);
   });
+
+  it('las parejas que se inscriben completas vuelven juntas', () => {
+    const { pairs } = repeatablePlayers({
+      ...tournament([
+        player('Ana', 1, { pairId: 'x' }),
+        player('Beto', 2, { pairId: 'x' }),
+        player('Carla', 3, { pairId: 'y' }),
+        player('Dani', 4, { pairId: 'y', profileId: 'cuenta-dani' }),
+      ]),
+      fixedPairs: true,
+    });
+    expect(pairs).toEqual([['Ana', 'Beto']]);
+  });
 });

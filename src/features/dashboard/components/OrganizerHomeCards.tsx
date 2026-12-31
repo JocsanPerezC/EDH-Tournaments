@@ -4,8 +4,9 @@ import { Crown, MapPin, QrCode, Repeat, Trophy } from 'lucide-react';
 import { EditionNumber } from '@/components/tournament/EditionNumber';
 import { JoinCode, SeatsBar } from '@/components/tournament/JoinCode';
 import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
+import { PairFaces } from '@/components/tournament/PairFaces';
+import { playerNames } from '@/components/tournament/playerNames';
 import { StepIcon } from '@/components/tournament/StepIcon';
-import { Avatar } from '@/components/ui/Avatar';
 import { primary } from '@/components/ui/classes';
 import {
   daysUntil,
@@ -17,6 +18,7 @@ import {
 } from '@/domain/events';
 import { playingTables } from '@/domain/freeTables';
 import { nextStep } from '@/domain/nextStep';
+import { standingPlayers } from '@/domain/pairs';
 import { standings } from '@/domain/scoring';
 import type { Tournament } from '@/domain/types';
 
@@ -139,7 +141,7 @@ export function NextCard({ item }: { item: AgendaItem }) {
 }
 
 export function LastResult({ tournament }: { tournament: Tournament }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const champions = standings(tournament).filter((row) => row.rank === 1 && row.roundsPlayed > 0);
   return (
     <section className="home-card home-last">
@@ -147,16 +149,10 @@ export function LastResult({ tournament }: { tournament: Tournament }) {
         <h2 className="home-card__label">{t('app.organizerDashboard.lastResult')}</h2>
         {champions.length > 0 && (
           <div className="event-moment__champion">
-            <Avatar
-              name={champions[0].player.name}
-              src={champions[0].player.avatarUrl}
-              className="event-face is-large"
-            />
+            <PairFaces players={standingPlayers(champions[0])} className="event-face is-large" />
             <strong className="home-last__name">
               <Crown size={18} aria-hidden="true" />{' '}
-              {new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
-                champions.map((row) => row.player.name),
-              )}
+              {playerNames(champions.flatMap(standingPlayers))}
             </strong>
           </div>
         )}
