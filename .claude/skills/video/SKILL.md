@@ -11,7 +11,7 @@ Los videos se hacen **fuera del repo**: ni fuentes, ni audios, ni MP4 van a Git.
 
 ## Formato
 
-- 1080×1920 a 60 cuadros, de 25 a 40 segundos, H.264 y AAC a −14 LUFS; más una versión liviana de 720×1280 a 30 cuadros (menos de 10 MB) para el celular y la web.
+- 1080×1920 a 60 cuadros, de 25 a 40 segundos, H.264 y AAC a −14 LUFS. Solo esta versión, llamada HD; no hagas una liviana salvo que la pidan.
 - Música original a 128 BPM, generada por código. Cada escena dura pulsos enteros (de 8 en 8 casi siempre), para que los cortes caigan en el ritmo.
 - Gancho en los primeros 3 segundos, «Mira esto», una idea por escena, y cierre con «gratis», logo y dirección.
 - El primer cuadro ya muestra el subtítulo. Subtítulos de 2 a 4 palabras, con la palabra clave resaltada.
@@ -27,7 +27,7 @@ Los videos se hacen **fuera del repo**: ni fuentes, ni audios, ni MP4 van a Git.
 4. **Tiempos y música** (`tiempo.py`, `musica.py`): los subtítulos salen de las palabras detectadas en la voz. Si cambia la voz, se rehacen los dos y todo se reajusta.
 5. **Escenas** (`scene.js`): canvas, dibujado cuadro a cuadro según el tiempo.
 6. **Revisar antes de generar:** `node tt/render.mjs sheet <segundos…>` arma una hoja de cuadros. Ábrela y busca textos cortados o tapados, nombres que no se leen y escenas vacías. Corrige aquí: generar todo tarda alrededor de un minuto.
-7. **Generar y unir:** `node tt/render.mjs render 20000000 prefer-hardware 23`, y luego `unir.py tt` y `unir.py web`.
+7. **Generar y unir:** `node tt/render.mjs render 20000000 prefer-hardware 23`, y luego `unir.py tt`.
 8. **Comprobar el resultado:** cuadros del MP4 final, duración, y una transcripción automática de la mezcla para ver que se entiende. El agente no oye el audio: dilo y pide al usuario que juzgue cómo suena.
 
 ## Ahorrar
@@ -36,4 +36,4 @@ Si solo cambia el audio, no regeneres la imagen (`juntar.py`). Si solo cambia un
 
 ## Entrega
 
-Guarda los MP4 en `~/Videos` como `edh-tournaments-<público>-<tiktok|web>-<idioma>.mp4`, sin pisar versiones anteriores, y envía la liviana si el usuario puede estar en el celular. Informa duración, qué cambió y qué debe escuchar con atención.
+Guarda los MP4 en `~/Videos` como `edh-tournaments-<público>-HD-<idioma>.mp4`, sin pisar versiones anteriores, y envíalo. Informa duración, qué cambió y qué debe escuchar con atención.
