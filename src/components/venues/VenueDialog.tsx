@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal';
 import { VenueForm } from '@/components/venues/VenueForm';
+import { VenuePermissionForm } from '@/components/venues/VenuePermissionForm';
 import type { ImageChange } from '@/components/ui/ImageField';
 import { showToast } from '@/components/ui/toast';
 import { saveVenue, setVenueImage } from '@/data/venueRepository';
-import type { Venue, VenueDraft } from '@/domain/venues';
+import type { SimilarVenue, Venue, VenueDraft } from '@/domain/venues';
 
 type Props = {
   initial?: Venue;
@@ -13,12 +14,15 @@ type Props = {
   canPublish: boolean;
   onClose: () => void;
   onSaved: (venue: Venue) => void;
+  /** Se pidió permiso para una que ya existe, en vez de crearla. */
+  onRequested?: () => void;
 };
 
-export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: Props) {
+export function VenueDialog({ initial, venues, canPublish, onClose, onSaved, onRequested }: Props) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [asking, setAsking] = useState<SimilarVenue>();
   async function submit(draft: VenueDraft, image?: ImageChange) {
     if (busy) return;
     setBusy(true);
@@ -45,20 +49,34 @@ export function VenueDialog({ initial, venues, canPublish, onClose, onSaved }: P
   }
   return (
     <Modal
-      title={t(initial ? 'app.venues.edit' : 'app.venues.add')}
+      title={t(asking ? 'app.venues.sharing.ask' : initial ? 'app.venues.edit' : 'app.venues.add')}
       onClose={() => {
         if (!busy) onClose();
       }}
       dialogClassName="venue-dialog"
     >
-      <VenueForm
-        initial={initial}
-        venues={venues}
-        canPublish={canPublish}
-        onSave={submit}
-        onCancel={onClose}
-        busy={busy}
-      />
+      {/* Oculto, y no desmontado: al volver sigue lo que ya se escribió. */}
+      <div hidden={Boolean(asking)}>
+        <VenueForm
+          initial={initial}
+          venues={venues}
+          canPublish={canPublish}
+          onSave={submit}
+          onCancel={onClose}
+          onAskPermission={initial || !canPublish ? undefined : setAsking}
+          busy={busy}
+        />
+      </div>
+      {asking && (
+        <VenuePermissionForm
+          venue={asking}
+          onBack={() => setAsking(undefined)}
+          onSent={() => {
+            onRequested?.();
+            onClose();
+          }}
+        />
+      )}
       {failure && (
         <p className="app-inline-error" role="alert">
           {t(failure)}

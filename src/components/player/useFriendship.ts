@@ -8,7 +8,7 @@ import {
   type FriendRequestResult,
 } from '@/data/friendsRepository';
 import { showToast } from '@/components/ui/toast';
-import { refreshFriendRequests } from '@/state/friendRequests';
+import { refreshPendingRequests } from '@/state/pendingRequests';
 
 /** Acciones de amistad: guardan, avisan y llaman a `onChange` para recargar lo que se ve. */
 export function useFriendship(onChange: () => void) {
@@ -20,7 +20,7 @@ export function useFriendship(onChange: () => void) {
     setBusy(true);
     try {
       const result = await change();
-      void refreshFriendRequests();
+      void refreshPendingRequests();
       onChange();
       return result;
     } catch {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { loadSharedVenues } from '@/data/venuePermissionRepository';
 import { listVenues } from '@/data/venueRepository';
 import type { Venue } from '@/domain/venues';
 
+/** Las sedes propias y las que otra cuenta dejó usar (con `ownerName`). */
 export function useVenues(ownerId?: string) {
   const [venues, setVenues] = useState<Venue[] | null>();
   const [canPublish, setCanPublish] = useState(false);
@@ -9,11 +11,14 @@ export function useVenues(ownerId?: string) {
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
-    void listVenues(ownerId).then(
-      (items) => {
+    // Si una falla, se ofrece reintentar: con la lista a medias, un formulario perdería su sede.
+    void Promise.all([listVenues(ownerId), loadSharedVenues(ownerId)]).then(
+      ([own, shared]) => {
         if (live) {
-          setCanPublish(items.canPublish);
-          setVenues(items.venues);
+          setCanPublish(own.canPublish);
+          setVenues(
+            own.venues && [...own.venues, ...shared.filter((venue) => venue.status === 'accepted')],
+          );
         }
       },
       () => {
@@ -31,8 +36,10 @@ export function useVenues(ownerId?: string) {
   }
   function update(venue: Venue) {
     setVenues((items) =>
-      [...(items ?? []).filter((v) => v.id !== venue.id), venue].sort((a, b) =>
-        a.name.localeCompare(b.name),
+      [...(items ?? []).filter((v) => v.id !== venue.id), venue].sort(
+        (a, b) =>
+          Number(Boolean(a.ownerName)) - Number(Boolean(b.ownerName)) ||
+          a.name.localeCompare(b.name),
       ),
     );
   }

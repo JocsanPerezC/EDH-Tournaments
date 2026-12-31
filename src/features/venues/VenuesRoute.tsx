@@ -16,13 +16,19 @@ export function VenuesRoute() {
   return (
     <Layout>
       <VenueDirectory key={user?.id ?? 'demo'}>
-        {({ venues, canPublish, update, remove }) =>
+        {({ venues, canPublish, update, remove, reload }) =>
           venues === null ? (
             <p role="status" className="events-note">
               {t('app.venues.unavailable')}
             </p>
           ) : (
-            <VenuesPage venues={venues} canPublish={canPublish} update={update} remove={remove} />
+            <VenuesPage
+              venues={venues}
+              canPublish={canPublish}
+              update={update}
+              remove={remove}
+              reload={reload}
+            />
           )
         }
       </VenueDirectory>

@@ -10,6 +10,8 @@ type Directory = {
   canPublish: boolean;
   update: (venue: Venue) => void;
   remove: (id: string) => void;
+  /** Vuelve a leerlas: al dejar una sede ajena puede quedar una copia propia. */
+  reload: () => void;
 };
 
 type Props = {
@@ -31,5 +33,5 @@ export function VenueDirectory({ ownerId, children }: Props) {
       </div>
     );
   if (venues === undefined) return <TicketGridSkeleton count={2} label={t('app.common.loading')} />;
-  return children({ venues, canPublish, update, remove });
+  return children({ venues, canPublish, update, remove, reload: retry });
 }

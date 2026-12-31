@@ -1,7 +1,14 @@
 import type { PublicTournament } from '@/domain/publicTournaments';
 import type { Tournament } from '@/domain/types';
 import { newEventDraft, type EventDetail, type EventSeries } from '@/domain/events';
-import { eventLocation, newVenueDraft, type Venue } from '@/domain/venues';
+import {
+  eventLocation,
+  newVenueDraft,
+  type SharedVenue,
+  type SimilarVenue,
+  type Venue,
+  type VenuePermission,
+} from '@/domain/venues';
 import {
   showcasePlayers,
   roundCompleted,
@@ -38,6 +45,54 @@ export const showcaseVenues: Venue[] = [
     district: 'San Pedro',
     latitude: 9.93,
     longitude: -84.05,
+  },
+];
+
+/** La sede que otro organizador ya agregó, en «Agregar sede». */
+export const showcaseSimilar: SimilarVenue[] = [
+  { ...showcaseVenues[1], ownerName: 'Ana', relation: 'none' },
+];
+
+export const showcasePermissions: VenuePermission[] = [
+  {
+    id: 'permiso-bruno',
+    venueId: 'sede-mesa',
+    venueName: 'La Mesa de Cartas',
+    status: 'pending',
+    message: 'Hola. Organizo Commander casual los domingos y me gustaría hacerlo en la tienda.',
+    name: 'Bruno',
+  },
+  {
+    id: 'permiso-carla',
+    venueId: 'sede-mesa',
+    venueName: 'La Mesa de Cartas',
+    status: 'accepted',
+    message: '',
+    name: 'Carla',
+  },
+];
+
+export const showcaseShared: SharedVenue[] = [
+  {
+    ...showcaseVenues[1],
+    id: 'sede-torre',
+    name: 'La Torre',
+    address: 'Calle 3, local 4',
+    ownerName: 'Ana',
+    permissionId: 'permiso-torre',
+    status: 'accepted',
+  },
+  {
+    ...newVenueDraft(),
+    country: 'CR',
+    id: 'sede-cafe',
+    isPublic: true,
+    name: 'Cartas y Café',
+    province: 'Alajuela',
+    canton: 'Alajuela',
+    ownerName: 'Diego',
+    permissionId: 'permiso-cafe',
+    status: 'pending',
   },
 ];
 

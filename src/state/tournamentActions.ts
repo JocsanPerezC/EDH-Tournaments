@@ -115,7 +115,12 @@ export function tournamentActions(
         !current.rounds.some((r) => r.status === 'completada')
       )
         return;
-      mutate(id, (t) => Object.assign(t, patch), persistTournament);
+      mutate(
+        id,
+        (t) => Object.assign(t, patch),
+        (t) =>
+          persistTournament(t, patch.venueId !== undefined && patch.venueId !== current?.venueId),
+      );
     },
     async setTournamentImage(id, image) {
       const imageUrl = await setTournamentImage(id, image);

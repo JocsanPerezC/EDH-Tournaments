@@ -1,40 +1,43 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTournaments } from '@/state/TournamentContext';
-import { ShareButton } from '@/components/ui/ShareButton';
-import { publicAppUrl } from '@/lib/publicUrl';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowUpRightFromSquare,
-  MapPinned,
-  Pencil,
-  Plus,
-  Store,
-  Trash2,
-  Users,
-} from 'lucide-react';
-import { ActionMenu } from '@/components/ui/ActionMenu';
+import { MapPinned, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { VenueDialog } from '@/components/venues/VenueDialog';
-import { VenueLinks } from '@/components/venues/VenueLinks';
 import { deleteVenue } from '@/data/venueRepository';
 import { loadVenueFollowers } from '@/data/venueFollowRepository';
-import { countryName, countryOf, foreignCountry } from '@/domain/countries';
-import { venueAddress, type Venue } from '@/domain/venues';
+import type { Venue } from '@/domain/venues';
+import { SharedVenues } from '@/features/venues/components/SharedVenues';
+import { VenueList } from '@/features/venues/components/VenueList';
+import { VenuePeople } from '@/features/venues/components/VenuePeople';
+import { VenueRequests } from '@/features/venues/components/VenueRequests';
+import { useVenueSharing } from '@/features/venues/useVenueSharing';
+import { getUserProfile } from '@/lib/account/userProfile';
 import { supabaseConfigured } from '@/lib/supabase/client';
+import { useAuth } from '@/state/AuthContext';
 
 type Props = {
   venues: Venue[];
   canPublish: boolean;
   update: (venue: Venue) => void;
   remove: (id: string) => void;
+  /** Vuelve a leer las sedes: dejar una ajena puede crear una copia propia. */
+  reload: () => void;
 };
 
-export function VenuesPage({ venues, canPublish, update, remove }: Props) {
-  const { tournaments } = useTournaments();
+export function VenuesPage({ venues, canPublish, update, remove, reload }: Props) {
+  const { tournaments, refreshTournaments } = useTournaments();
+  const { user } = useAuth();
   const { t } = useTranslation();
+  const sharing = useVenueSharing(() => {
+    reload();
+    // Al dejar una sede, los torneos que faltaban quedan sin ella.
+    void refreshTournaments();
+  });
+  const own = venues.filter((venue) => !venue.ownerName);
+  const [sharingOf, setSharingOf] = useState<Venue>();
   const [editing, edit] = useState<Venue | 'new'>();
   const [pending, confirm] = useState<Venue>();
   const [busy, setBusy] = useState(false);
@@ -96,21 +99,46 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
           {t(failure)}
         </p>
       )}
-      <VenueList
-        venues={venues}
-        followers={followers}
-        canPublish={canPublish}
-        busy={busy}
-        onEdit={(v) => {
-          setFailure('');
-          edit(v);
-        }}
-        onDelete={confirm}
+      <VenueRequests
+        requests={sharing.requests}
+        busy={sharing.busy}
+        onAnswer={(request, accept) => void sharing.answer(request, accept)}
       />
+      {(own.length > 0 || !sharing.shared.length) && (
+        <VenueList
+          venues={own}
+          followers={followers}
+          people={sharing.count}
+          onPeople={setSharingOf}
+          canPublish={canPublish}
+          busy={busy}
+          onEdit={(v) => {
+            setFailure('');
+            edit(v);
+          }}
+          onDelete={confirm}
+        />
+      )}
+      <SharedVenues
+        venues={sharing.shared}
+        busy={sharing.busy}
+        onLeave={(venue) => void sharing.leave(venue)}
+      />
+      {sharingOf && (
+        <VenuePeople
+          venue={sharingOf}
+          people={sharing.accepted.filter(({ venueId }) => venueId === sharingOf.id)}
+          busy={sharing.busy}
+          me={getUserProfile(user)}
+          onRevoke={(person) => void sharing.revoke(person)}
+          onClose={() => setSharingOf(undefined)}
+        />
+      )}
       {editing && (
         <VenueDialog
-          venues={venues}
+          venues={own}
           canPublish={canPublish}
+          onRequested={() => void sharing.reload()}
           initial={editing === 'new' ? undefined : editing}
           onClose={() => edit(undefined)}
           onSaved={(venue) => {
@@ -122,7 +150,12 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
       {pending && (
         <ConfirmModal
           title={t('app.venues.delete')}
-          description={t('app.venues.confirm', { name: pending.name })}
+          description={[
+            t('app.venues.confirm', { name: pending.name }),
+            sharing.count?.[pending.id] && t('app.venues.sharing.deleteHelp'),
+          ]
+            .filter(Boolean)
+            .join(' ')}
           confirmLabel={t('app.venues.delete')}
           destructive
           onClose={() => confirm(undefined)}
@@ -130,110 +163,5 @@ export function VenuesPage({ venues, canPublish, update, remove }: Props) {
         />
       )}
     </div>
-  );
-}
-
-export function VenueList({
-  venues,
-  followers = {},
-  canPublish,
-  busy,
-  onEdit,
-  onDelete,
-}: {
-  venues: Venue[];
-  /** Cuántos jugadores siguen cada sede, por id. */
-  followers?: Record<string, number>;
-  canPublish: boolean;
-  busy: boolean;
-  onEdit: (venue: Venue) => void;
-  onDelete: (venue: Venue) => void;
-}) {
-  const { t, i18n } = useTranslation();
-  if (!venues.length)
-    return (
-      <section className="app-panel events-empty">
-        <Store size={42} aria-hidden />
-        <h2>{t('app.venues.empty')}</h2>
-        <p>{t('app.venues.intro')}</p>
-      </section>
-    );
-  return (
-    <ul className="events-cards">
-      {venues.map((venue) => (
-        <li className="app-panel events-section venue-card" key={venue.id}>
-          {venue.imageUrl && (
-            <img className="venue-card__photo" src={venue.imageUrl} alt="" loading="lazy" />
-          )}
-          <div className="venue-card__top">
-            {!venue.imageUrl && (
-              <span className="venue-card__icon" aria-hidden="true">
-                <Store size={20} />
-              </span>
-            )}
-            <div className="venue-card__name">
-              <h2>
-                {venue.isPublic ? <Link to={'/s/' + venue.id}>{venue.name}</Link> : venue.name}
-              </h2>
-              {canPublish && (
-                <small>{t(venue.isPublic ? 'app.venues.public' : 'app.venues.private')}</small>
-              )}
-            </div>
-            <div className="venue-card__tools">
-              {venue.isPublic && supabaseConfigured && (
-                <ShareButton
-                  className="app-button app-button--quiet"
-                  title={venue.name}
-                  url={publicAppUrl('/s/' + venue.id)}
-                />
-              )}
-              <ActionMenu
-                label={t('app.common.optionsFor', { name: venue.name })}
-                className="app-button app-button--icon app-button--quiet"
-                actions={[
-                  ...(venue.isPublic
-                    ? [
-                        {
-                          label: t('app.venues.profile'),
-                          icon: ArrowUpRightFromSquare,
-                          to: '/s/' + venue.id,
-                        },
-                      ]
-                    : []),
-                  {
-                    label: t('app.venues.edit'),
-                    icon: Pencil,
-                    disabled: busy,
-                    onSelect: () => onEdit(venue),
-                  },
-                  {
-                    label: t('app.venues.delete'),
-                    icon: Trash2,
-                    danger: true,
-                    disabled: busy,
-                    onSelect: () => onDelete(venue),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-          <div className="venue-card__details">
-            <p>{venueAddress(venue, foreignCountry(venue, i18n.language))}</p>
-            {venue.isPublic && followers[venue.id] > 0 && (
-              <p className="venue-card__followers">
-                <Users size={16} aria-hidden="true" />
-                {t('app.venues.followers', { count: followers[venue.id] })}
-              </p>
-            )}
-          </div>
-          <VenueLinks
-            place={venue}
-            description={
-              venue.name + ', ' + venueAddress(venue, countryName(countryOf(venue), i18n.language))
-            }
-          />
-        </li>
-      ))}
-    </ul>
   );
 }

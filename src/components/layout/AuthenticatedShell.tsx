@@ -26,6 +26,7 @@ import { NavigationLink, type NavigationItem } from '@/components/layout/Navigat
 import { PendingScreen, useScreenChange } from '@/components/layout/useScreenChange';
 import { eventNavigation } from '@/components/layout/eventNavigation';
 import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
+import { usePendingRequests } from '@/state/pendingRequests';
 
 /** Opción que abre un menú en vez de llevar a una pantalla. */
 export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> & {
@@ -103,6 +104,7 @@ export function AuthenticatedShell({
 }) {
   const { t } = useTranslation();
   const { isAdmin, isPlayer } = useAuth();
+  const requests = usePendingRequests();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { main, pending, watch } = useScreenChange(immersive);
 
@@ -177,6 +179,7 @@ export function AuthenticatedShell({
             icon: MapPinned,
             sidebarOnly: true,
             also: ['/s/'],
+            pending: { count: requests, label: t('app.venues.sharing.pending') },
           },
           generalSettingsItem,
         ];

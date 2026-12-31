@@ -250,14 +250,15 @@ export async function insertTournament(t: Tournament) {
   });
   if (error) throw error;
 }
-export async function persistTournament(t: Tournament) {
+/** `withVenue`: la base puede haberla quitado (sin permiso), así que solo se envía si se cambió. */
+export async function persistTournament(t: Tournament, withVenue = false) {
   const { error } = await (
     await client()
   )
     .from('tournaments')
     .update({
       name: t.name,
-      ...(!t.eventId && t.venueId !== undefined ? { venue_id: t.venueId } : {}),
+      ...(withVenue && !t.eventId ? { venue_id: t.venueId ?? null } : {}),
       format: t.format,
       information: t.information,
       planned_rounds: t.plannedRounds,

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,14 +8,17 @@ import { SearchSelect } from '@/components/ui/SearchSelect';
 import { VisibilityChoice } from '@/components/ui/VisibilityChoice';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
+import { SimilarVenues } from '@/components/venues/SimilarVenues';
 import { VenueLocation } from '@/components/venues/VenueLocation';
 import { useEventLocation } from '@/components/venues/useEventLocation';
+import { useSimilarVenues } from '@/components/venues/useSimilarVenues';
 import { listVenueAreas, type VenueArea } from '@/data/venueRepository';
 import { COUNTRIES, countryName, countryOf } from '@/domain/countries';
 import {
   newVenueDraft,
   normalizedWebsite,
   validPhone,
+  type SimilarVenue,
   type Venue,
   type VenueDraft,
 } from '@/domain/venues';
@@ -28,17 +31,28 @@ type Props = {
   /** `image` solo llega si se eligió otra foto o se quitó (`null`). */
   onSave: (draft: VenueDraft, image?: ImageChange) => Promise<void>;
   onCancel: () => void;
+  /** Con esta función se avisa si la sede ya existe en otra cuenta, y se puede pedir permiso. */
+  onAskPermission?: (venue: SimilarVenue) => void;
   busy: boolean;
 };
 
 type TextField = Exclude<keyof VenueDraft, 'isPublic' | 'latitude' | 'longitude'>;
 const required = ['name', 'country', 'canton'] as const;
 
-export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy }: Props) {
+export function VenueForm({
+  initial,
+  venues,
+  canPublish,
+  onSave,
+  onCancel,
+  onAskPermission,
+  busy,
+}: Props) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const gps = useEventLocation();
-  const savingDisabled = busy || gps.state === 'pending';
+  const [checking, setChecking] = useState(false);
+  const savingDisabled = busy || checking || gps.state === 'pending';
   const [draft, setDraft] = useState<VenueDraft>(() =>
     initial ? { ...initial, country: countryOf(initial) } : newVenueDraft(),
   );
@@ -46,6 +60,13 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
   const [areas, setAreas] = useState<VenueArea[]>([]);
   const [image, setImage] = useState<ImageChange>();
   const [submitted, setSubmitted] = useState(false);
+  const similar = useSimilarVenues(draft, Boolean(onAskPermission));
+  const similarBox = useRef<HTMLElement>(null);
+  // Veces que se quiso guardar sin decir si es una de las parecidas: el foco va a la pregunta.
+  const [unanswered, setUnanswered] = useState(0);
+  useEffect(() => {
+    if (unanswered) similarBox.current?.focus();
+  }, [unanswered]);
   const patch = (values: Partial<VenueDraft>) => setDraft((prev) => ({ ...prev, ...values }));
   const countries = useMemo(
     () =>
@@ -114,6 +135,12 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
       latitude: draft.latitude,
       longitude: draft.longitude,
     };
+    if (onAskPermission) {
+      setChecking(true);
+      const repeated = await similar.check();
+      setChecking(false);
+      if (repeated) return setUnanswered((times) => times + 1);
+    }
     await onSave(venue, image);
   }
 
@@ -152,6 +179,15 @@ export function VenueForm({ initial, venues, canPublish, onSave, onCancel, busy 
   return (
     <form className="venue-form" onSubmit={submit} noValidate autoComplete="off">
       {input('name', 120)}
+      {onAskPermission && (
+        <SimilarVenues
+          ref={similarBox}
+          venues={similar.matches}
+          disabled={busy}
+          onAsk={onAskPermission}
+          onDiscard={similar.discard}
+        />
+      )}
       {canPublish && (
         <VisibilityChoice
           legend={t('app.venues.visibility')}

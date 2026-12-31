@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { loadSharedVenues } from '@/data/venuePermissionRepository';
 import { listVenueNames } from '@/data/venueRepository';
 import type { Tournament } from '@/domain/types';
 
@@ -10,7 +11,9 @@ export function useVenueNames(tournaments: Tournament[]) {
     if (!needed) return;
     let live = true;
     // Si falla, la pantalla solo pierde ese dato.
-    void listVenueNames()
+    void loadSharedVenues()
+      .catch(() => [])
+      .then(listVenueNames)
       .then((loaded) => live && setNames(loaded))
       .catch(() => undefined);
     return () => {

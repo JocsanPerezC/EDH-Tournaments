@@ -23,6 +23,69 @@
 .new-tournament-form .tournament-venue {
   margin-block: 0;
 }
+/* «¿Es esta sede?»: ya existe en otra cuenta; se pide permiso en vez de crearla repetida. */
+.similar-venues {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.95rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--app-radius-md);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.similar-venues:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.similar-venues h3 {
+  font-size: var(--app-title-sm);
+  font-weight: 700;
+}
+.similar-venues > p,
+.similar-venues__place p > span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.similar-venues ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.similar-venues li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--app-radius-md);
+  background: var(--card);
+}
+.similar-venues__place {
+  display: flex;
+  min-width: min(100%, 13rem);
+  flex: 1;
+  align-items: center;
+  gap: 0.7rem;
+}
+.similar-venues__place p {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.similar-venues__state {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.similar-venues > .app-button {
+  justify-self: start;
+}
+@media (max-width: 480px) {
+  .similar-venues .app-button {
+    width: 100%;
+  }
+}
+
 /* Un campo con su botón de ícono a la derecha: agregar o quitar. */
 .field-with-action {
   display: flex;
@@ -143,6 +206,87 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+/* Quién pide usar una sede: como las solicitudes de amistad. */
+.venue-requests {
+  display: grid;
+  gap: 0.75rem;
+}
+.venue-requests > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--foreground);
+  border-radius: 1.1rem 0.6rem 1.1rem 0.6rem;
+  background: var(--accent-soft);
+}
+.venue-requests > li > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.45rem;
+  overflow-wrap: anywhere;
+}
+.venue-requests h2 {
+  font-size: var(--app-title-sm);
+  font-weight: 700;
+}
+.venue-requests blockquote::before {
+  content: open-quote;
+}
+.venue-requests blockquote::after {
+  content: close-quote;
+}
+.venue-requests p {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.venue-requests .events-actions {
+  margin-top: 0.35rem;
+}
+.venue-people li {
+  display: flex;
+  min-height: 3.9rem;
+  align-items: center;
+  gap: 0.8rem;
+  padding-block: 0.5rem;
+}
+.venue-people li + li {
+  border-top: 1px solid var(--border);
+}
+.venue-people li > p {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.venue-people li span:not(.friend-row__avatar),
+.venue-people__none {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.venue-people__none {
+  margin-top: 0.5rem;
+}
+/* Sedes de otros organizadores, bajo las propias. */
+.shared-venues {
+  display: grid;
+  gap: 0.75rem;
+}
+.shared-venues > h2 {
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
+.shared-venues__state {
+  color: var(--accent-text);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.venue-card > .app-button,
+.venue-card__details > .app-button {
+  justify-self: start;
+}
 .venue-card__top h2 {
   font-size: var(--app-title-md);
 }
@@ -165,8 +309,14 @@
   flex: none;
   place-items: center;
   border-radius: var(--app-radius-sm);
+  overflow: hidden;
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+.venue-card__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 /* La foto llena el lado izquierdo de la tarjeta, como en «Mis torneos». */
 .events-page .app-panel.venue-card:has(> .venue-card__photo) {

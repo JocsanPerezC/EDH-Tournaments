@@ -18,7 +18,32 @@ export type VenueDraft = VenuePoint & {
   phone: string;
   website: string;
 };
-export type Venue = VenueDraft & { id: string; imageUrl?: string };
+export type Venue = VenueDraft & {
+  id: string;
+  imageUrl?: string;
+  /** Quien la administra, si es de otra cuenta que dio permiso para usarla. */
+  ownerName?: string;
+};
+/** Qué hay entre una cuenta y una sede ajena: nada, o cómo va su solicitud para usarla. */
+export type VenueRelation = 'none' | 'pending' | 'accepted' | 'rejected';
+/** Sede de otra cuenta que podría ser la que se está agregando. */
+export type SimilarVenue = Venue & { ownerName: string; relation: VenueRelation };
+/** Sede de otra cuenta que se puede usar o que se pidió. Sin permiso, llega sin dirección. */
+export type SharedVenue = Venue & {
+  ownerName: string;
+  permissionId: string;
+  status: Exclude<VenueRelation, 'none'>;
+};
+/** Quien pidió usar una sede propia o ya puede hacerlo. */
+export type VenuePermission = {
+  id: string;
+  venueId: string;
+  venueName: string;
+  status: 'pending' | 'accepted';
+  message: string;
+  name: string;
+  avatarUrl?: string | null;
+};
 export type VenueTournament = Pick<
   Tournament,
   'id' | 'name' | 'format' | 'publicSlug' | 'status' | 'createdAt'

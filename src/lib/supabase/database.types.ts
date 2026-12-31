@@ -317,11 +317,11 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
-            foreignKeyName: 'events_owner_venue_fkey';
-            columns: ['owner_id', 'venue_id'];
+            foreignKeyName: 'events_venue_id_fkey';
+            columns: ['venue_id'];
             isOneToOne: false;
             referencedRelation: 'venues';
-            referencedColumns: ['owner_id', 'id'];
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -1016,11 +1016,11 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
-            foreignKeyName: 'tournaments_owner_venue_fkey';
-            columns: ['owner_id', 'venue_id'];
+            foreignKeyName: 'tournaments_venue_id_fkey';
+            columns: ['venue_id'];
             isOneToOne: false;
             referencedRelation: 'venues';
-            referencedColumns: ['owner_id', 'id'];
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -1051,6 +1051,55 @@ export type Database = {
           },
           {
             foreignKeyName: 'venue_follows_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      venue_permissions: {
+        Row: {
+          created_at: string;
+          dismissed: boolean;
+          id: string;
+          message: string;
+          profile_id: string;
+          responded_at: string | null;
+          status: string;
+          venue_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          dismissed?: boolean;
+          id?: string;
+          message?: string;
+          profile_id: string;
+          responded_at?: string | null;
+          status?: string;
+          venue_id: string;
+        };
+        Update: {
+          created_at?: string;
+          dismissed?: boolean;
+          id?: string;
+          message?: string;
+          profile_id?: string;
+          responded_at?: string | null;
+          status?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_permissions_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'venue_permissions_venue_id_fkey';
             columns: ['venue_id'];
             isOneToOne: false;
             referencedRelation: 'venues';
@@ -1201,6 +1250,10 @@ export type Database = {
         Args: { p_accept: boolean; p_nickname: string };
         Returns: boolean;
       };
+      answer_venue_request: {
+        Args: { p_accept: boolean; p_id: string };
+        Returns: boolean;
+      };
       audit_account_label: { Args: { account: string }; Returns: string };
       available_nickname: {
         Args: { base: string; exclude_id?: string };
@@ -1227,6 +1280,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      count_venue_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       create_or_rotate_tournament_join_link: {
         Args: { p_tournament_id: string };
         Returns: string;
@@ -1236,6 +1293,16 @@ export type Database = {
       finalize_idle_tournaments: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      find_similar_venues: {
+        Args: {
+          p_canton: string;
+          p_country: string;
+          p_latitude: number;
+          p_longitude: number;
+          p_name: string;
+        };
+        Returns: Json;
       };
       friend_relation: {
         Args: { p_other: string; p_viewer: string };
@@ -1361,7 +1428,9 @@ export type Database = {
         Args: { p_tournament_id: string };
         Returns: string;
       };
+      get_shared_venues: { Args: { p_owner?: string }; Returns: Json };
       get_venue_followers: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_venue_permissions: { Args: Record<PropertyKey, never>; Returns: Json };
       is_active_player: { Args: { p_id: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_nickname_available: { Args: { candidate: string }; Returns: boolean };
@@ -1392,6 +1461,7 @@ export type Database = {
         Returns: undefined;
       };
       remove_friend: { Args: { p_nickname: string }; Returns: boolean };
+      remove_venue_permission: { Args: { p_id: string }; Returns: undefined };
       report_app_error: {
         Args: {
           p_browser?: string;
@@ -1402,6 +1472,10 @@ export type Database = {
           p_version?: string;
         };
         Returns: undefined;
+      };
+      request_venue_permission: {
+        Args: { p_message: string; p_venue_id: string };
+        Returns: string;
       };
       require_player: { Args: Record<PropertyKey, never>; Returns: string };
       review_table_report: {

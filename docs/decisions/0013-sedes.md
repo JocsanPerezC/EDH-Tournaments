@@ -8,7 +8,7 @@ Una misma tienda puede organizar varias ligas y torneos. Guardar una copia de la
 
 ## Decisión
 
-La migración `20261224120000_sedes.sql` agrupa las ubicaciones idénticas de cada organizador y las convierte en filas de `venues`. Verifica los datos antes de retirar las columnas de ubicación de `events`. La clave compuesta por dueño y sede impide vincular un evento a la sede de otra cuenta.
+La migración `20261224120000_sedes.sql` agrupa las ubicaciones idénticas de cada organizador y las convierte en filas de `venues`. Verifica los datos antes de retirar las columnas de ubicación de `events`. La clave compuesta por dueño y sede impide vincular un evento a la sede de otra cuenta (desde la [decisión 0026](0026-compartir-sedes.md), se puede con permiso).
 
 El organizador puede señalar un punto en un mapa de Leaflet con [mapas de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) o usar la ubicación de su dispositivo. Ambas opciones son voluntarias. No se necesita un servicio de búsqueda de direcciones ni una clave de mapas.
 

@@ -132,6 +132,10 @@
 .app-sidebar__link.is-active svg {
   color: var(--accent);
 }
+/* Cuánto hay por atender en esa opción. */
+.app-sidebar__link .friend-count {
+  margin-left: auto;
+}
 /* «Crear» es un botón con menú: se ve igual que un enlace de la navegación. */
 :is(.app-sidebar__nav, .app-mobile-nav) .app-action-menu {
   display: grid;

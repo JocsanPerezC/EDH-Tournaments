@@ -84,7 +84,7 @@
   display: inline-grid;
   flex: none;
 }
-/* Hay solicitudes de amistad por responder. */
+/* Hay solicitudes por responder: de amistad o para usar una sede. */
 .app-account__photo > i {
   position: absolute;
   top: -1px;

@@ -66,4 +66,5 @@
 - [ ] Foto del torneo en la vista previa del enlace (WhatsApp y redes).
 - [x] Foto de los ganadores: opcional al terminar el torneo, en «Clasificación»; sale sobre el podio, en la página pública y en la imagen para compartir.
 - [x] Seguir sedes: el jugador sigue las públicas, sus eventos y torneos salen primero en Explorar y la última que siguió, en Inicio; su dueño ve cuántos la siguen ([decisión 0022](decisions/0022-seguir-sedes.md)).
-- [ ] Compartir una sede: que otro organizador pida permiso a quien la administra para usarla en sus torneos y eventos, en vez de crearla repetida.
+- [x] Compartir una sede: al agregarla se pregunta si es una que ya existe, y otro organizador pide permiso a quien la administra para usarla en sus torneos y eventos ([decisión 0026](decisions/0026-compartir-sedes.md)).
+- [ ] Unir sedes que ya estaban repetidas, desde la administración (idea, sin decidir).

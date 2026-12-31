@@ -136,6 +136,8 @@ Para seguir sedes, ejecuta `20270119120000_seguir_sedes.sql`. Hasta entonces la 
 
 Para elegir mazo al llegar tarde y guardar mazos sin enlace, ejecuta `20270120120000_mazo_hasta_jugar.sql` **antes** de publicar: sin ella, guardar un mazo sin enlace da error.
 
+Para compartir sedes, ejecuta `20270123120000_compartir_sedes.sql`. Hasta entonces la app funciona igual, sin preguntar si la sede ya existe ni poder pedir permiso ([decisión 0026](decisions/0026-compartir-sedes.md)).
+
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 
 ## Despliegue

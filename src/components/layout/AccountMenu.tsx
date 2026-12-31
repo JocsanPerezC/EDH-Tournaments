@@ -15,7 +15,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useMenu } from '@/components/ui/useMenu';
 import { getUserProfile } from '@/lib/account/userProfile';
 import { useAuth } from '@/state/AuthContext';
-import { useFriendRequests } from '@/state/friendRequests';
+import { usePendingRequests } from '@/state/pendingRequests';
 
 /** Cuenta y su menú: al pie del sidebar en computadora, en la barra inferior en celular. */
 export function AccountMenu({
@@ -33,10 +33,12 @@ export function AccountMenu({
   const profile = getUserProfile(user);
   const { open, setOpen, container, trigger, id, onBlur } = useMenu();
   const [guideOpen, setGuideOpen] = useState(false);
-  const requests = useFriendRequests();
   const roleName = t(`app.profile.roles.${role ?? 'organizer'}`);
   const inBar = placement === 'bar';
   const isOrganizer = !isPlayer && !isAdmin;
+  const pending = usePendingRequests();
+  // En computadora, las de quien organiza se avisan en «Mis sedes», que está en el sidebar.
+  const requests = isPlayer || inBar ? pending : 0;
 
   const links = [
     { to: '/perfil', label: t('app.shell.profile'), icon: CircleUserRound, show: !isAdmin },
@@ -92,7 +94,7 @@ export function AccountMenu({
       </button>
       {requests > 0 && (
         <span id={`${id}-requests`} hidden>
-          {t('app.friends.pending')}
+          {t(isPlayer ? 'app.friends.pending' : 'app.venues.sharing.pending')}
         </span>
       )}
       {open && (
@@ -109,7 +111,9 @@ export function AccountMenu({
             <Link to={to} key={to} onClick={() => setOpen(false)}>
               <Icon aria-hidden="true" />
               {label}
-              {to === '/amigos' && requests > 0 && <b className="friend-count">{requests}</b>}
+              {(to === '/amigos' || to === '/sedes') && requests > 0 && (
+                <b className="friend-count">{requests}</b>
+              )}
             </Link>
           ))}
           {isOrganizer && (

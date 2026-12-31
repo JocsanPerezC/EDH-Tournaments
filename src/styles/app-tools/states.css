@@ -263,6 +263,11 @@
   .authenticated-shell.is-sidebar-collapsed .app-sidebar__link {
     justify-content: center;
   }
+  .authenticated-shell.is-sidebar-collapsed .app-sidebar__link .friend-count {
+    position: absolute;
+    top: 0;
+    right: 0.35rem;
+  }
   .authenticated-shell.is-sidebar-collapsed .app-sidebar__link {
     padding-inline: 0.4rem;
   }

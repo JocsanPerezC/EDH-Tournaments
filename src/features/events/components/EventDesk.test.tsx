@@ -10,6 +10,7 @@ vi.mock('@/data/venueRepository', async (original) => ({
   ...(await original<object>()),
   listVenues: async () => ({ canPublish: false, venues: null }),
 }));
+vi.mock('@/data/venuePermissionRepository', () => ({ loadSharedVenues: async () => [] }));
 
 const onChange = vi.fn(() => Promise.resolve(true));
 const onDelete = vi.fn(() => Promise.resolve());

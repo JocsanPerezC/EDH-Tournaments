@@ -19,4 +19,4 @@ Un jugador suele jugar en una o dos tiendas, pero Explorar le mostraba lo de tod
 - `venue_follows` no tiene permisos directos: se usa por `set_venue_follow`, `get_followed_venues` y `get_venue_followers`. Se borra con la cuenta o con la sede, y sale en «Mis datos».
 - La app funciona con o sin `20270119120000_seguir_sedes.sql`; sin ella no ofrece seguir.
 - No hay avisos cuando una sede publica algo.
-- Que varios organizadores compartan una misma sede queda para otra decisión.
+- Compartir una misma sede entre varios organizadores llegó después ([decisión 0026](0026-compartir-sedes.md)).

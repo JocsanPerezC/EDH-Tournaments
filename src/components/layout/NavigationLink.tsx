@@ -16,6 +16,8 @@ export type NavigationItem = {
   /** Otras rutas que también marcan esta opción como activa. */
   also?: string[];
   end?: boolean;
+  /** Algo por atender ahí: cuánto y cómo se dice. */
+  pending?: { count: number; label: string };
 };
 
 export function NavigationLink({
@@ -28,11 +30,12 @@ export function NavigationLink({
   collapsed?: boolean;
 }) {
   const active = useIsActive(item);
+  const name = item.pending?.count ? `${item.label}. ${item.pending.label}` : item.label;
   return (
     <NavLink
       to={item.to}
       end={item.end}
-      aria-label={collapsed || compact ? item.label : undefined}
+      aria-label={collapsed || compact ? name : undefined}
       title={collapsed ? item.label : undefined}
       className={`app-sidebar__link${active ? ' is-active' : ''}${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`}
     >
@@ -41,6 +44,12 @@ export function NavigationLink({
       <span aria-hidden={collapsed || undefined}>
         {compact ? (item.compactLabel ?? item.label) : item.label}
       </span>
+      {item.pending && item.pending.count > 0 && (
+        <b className="friend-count">
+          {item.pending.count}
+          <span className="sr-only"> {item.pending.label}</span>
+        </b>
+      )}
     </NavLink>
   );
 }

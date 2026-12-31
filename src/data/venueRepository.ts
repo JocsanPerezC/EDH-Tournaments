@@ -61,8 +61,10 @@ export async function listVenues(ownerId?: string) {
   return { venues: legacy.data, canPublish: false };
 }
 
-/** Nombre de las sedes propias, por el id de la sede y por el de cada evento que la usa. */
-export async function listVenueNames(): Promise<Map<string, string>> {
+/** Nombre de las sedes propias y de las `shared`, por su id y por el de cada evento que las usa. */
+export async function listVenueNames(
+  shared: Pick<Venue, 'id' | 'name'>[] = [],
+): Promise<Map<string, string>> {
   const db = await loadSupabase();
   if (!db)
     return new Map([
@@ -74,7 +76,7 @@ export async function listVenueNames(): Promise<Map<string, string>> {
     db.from('events').select('id, venue_id'),
   ]);
   if (venues.error) throw venues.error;
-  const names = new Map(venues.data.map((venue) => [venue.id, venue.name]));
+  const names = new Map([...shared, ...venues.data].map((venue) => [venue.id, venue.name]));
   for (const event of events.data ?? []) {
     const name = names.get(event.venue_id);
     if (name) names.set(event.id, name);
