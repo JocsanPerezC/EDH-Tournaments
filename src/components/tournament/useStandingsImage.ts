@@ -8,6 +8,7 @@ import {
   type Standing,
   type Tournament,
 } from '@/domain/types';
+import { finishedTables } from '@/domain/freeTables';
 import { publicAppUrl } from '@/lib/publicUrl';
 
 /**
@@ -17,8 +18,9 @@ import { publicAppUrl } from '@/lib/publicUrl';
  */
 export function useStandingsImage(tournament: Tournament, rows: Standing[]) {
   const { t } = useTranslation();
-  const { name, isPublic, publicSlug, plannedRounds, status, rounds } = tournament;
+  const { name, isPublic, publicSlug, plannedRounds, freeTables, status, rounds } = tournament;
   const round = rounds.length;
+  const finishedCount = freeTables ? finishedTables(tournament).length : 0;
   const crowned = hasWinners(tournament);
   const cover = winnersImage(tournament) ?? tournamentImage(tournament);
   const draw = useCallback(async () => {
@@ -29,7 +31,12 @@ export function useStandingsImage(tournament: Tournament, rows: Standing[]) {
         status:
           status === 'finalizado'
             ? t('app.tournament.finalStandings')
-            : t('app.tournament.roundOf', { number: round, total: Math.max(plannedRounds, round) }),
+            : freeTables
+              ? t('app.freeTables.finishedCount', { count: finishedCount })
+              : t('app.tournament.roundOf', {
+                  number: round,
+                  total: Math.max(plannedRounds, round),
+                }),
         crowned,
         points: (count) => t('app.common.pointsShort', { count }),
         more: (count) => t('app.common.imageMore', { count }),
@@ -41,7 +48,20 @@ export function useStandingsImage(tournament: Tournament, rows: Standing[]) {
       cover,
     );
     return { blob, notice: coverFailed ? t('app.tournament.imageNotIncluded') : undefined };
-  }, [rows, name, status, round, plannedRounds, isPublic, publicSlug, crowned, cover, t]);
+  }, [
+    rows,
+    name,
+    status,
+    round,
+    plannedRounds,
+    freeTables,
+    finishedCount,
+    isPublic,
+    publicSlug,
+    crowned,
+    cover,
+    t,
+  ]);
   if (!rows.some((row) => row.roundsPlayed)) return undefined;
   return {
     draw,

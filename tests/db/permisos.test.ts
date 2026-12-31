@@ -53,10 +53,8 @@ describe('Permisos generales', () => {
       'generate_tournament_join_code',
       'get_event',
       'get_joinable_tournament',
-      'get_my_player_tournament_results', // Las get_my_* exigen una cuenta de jugador.
-      'get_my_player_win_methods',
+      'get_my_player_win_methods', // Las get_my_* exigen una cuenta de jugador.
       'get_my_player_win_times',
-      'get_my_recent_results',
       'get_public_profile',
       'get_public_tournament',
       'get_public_venue',

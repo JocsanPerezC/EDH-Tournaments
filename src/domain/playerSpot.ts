@@ -1,3 +1,4 @@
+import { playingTables } from '@/domain/freeTables';
 import { standings } from '@/domain/scoring';
 import type { Player, ResultOutcome, RoundStatus, Tournament } from '@/domain/types';
 
@@ -8,6 +9,7 @@ export interface PlayerSpot {
   rank?: number;
   points: number;
   playerCount: number;
+  /** La última ronda; en mesas libres, la de su mesa mientras juega. */
   round?: { number: number; status: RoundStatus };
   /** Su mesa, solo mientras la ronda está en juego. */
   table?: {
@@ -40,7 +42,10 @@ export function playerSpot(
   const hasResults = tournament.rounds.some((round) =>
     round.pods.some((pod) => (pod.results?.length ?? 0) > 0),
   );
-  const round = tournament.rounds.at(-1);
+  // En mesas libres hay varias a la vez: la suya, si está jugando.
+  const round = tournament.freeTables
+    ? playingTables(tournament).find((item) => item.pods[0].playerIds.includes(me.id))
+    : tournament.rounds.at(-1);
   const pod =
     round?.status === 'activa'
       ? round.pods.find((item) => item.playerIds.includes(me.id))

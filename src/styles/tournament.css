@@ -4,6 +4,7 @@
 @import './tournament/players.css';
 @import './tournament/invite.css';
 @import './tournament/rounds.css';
+@import './tournament/free-tables.css';
 @import './tournament/standings.css';
 @import './tournament/winners-photo.css';
 @import './tournament/settings.css';

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar } from '@/components/ui/Avatar';
 import {
   RECORD_ORDER,
+  ROUND_RECORDS,
   recordHolders,
   recordLayout,
   recordPlayers,
@@ -57,7 +58,8 @@ export function BattleLedger({
   const statuses = RECORD_ORDER.filter(
     (key) =>
       (tracksKills || (key !== 'hunter' && key !== 'bloodiestTable')) &&
-      (tracksFirstBlood || key !== 'firstBlood'),
+      (tracksFirstBlood || key !== 'firstBlood') &&
+      (!statistics.freeTables || !ROUND_RECORDS.includes(key)),
   ).map((key) => [key, recordStatus(statistics, key)] as const);
   const notable = statuses.filter(([, status]) => status === 'notable').map(([key]) => key);
   const playerRecords = notable.filter((key) => !TABLE_RECORDS.includes(key));
@@ -103,12 +105,13 @@ export function BattleLedger({
     </div>
   );
 
+  const tableLabel = (table: { tableNumber: number; roundNumber: number }) =>
+    statistics.freeTables
+      ? t('app.common.table', { number: table.tableNumber })
+      : t('app.statistics.tableLabel', { table: table.tableNumber, round: table.roundNumber });
+
   const fastestTables = () =>
-    statistics.fastestWin.tables
-      .map((table) =>
-        t('app.statistics.tableLabel', { table: table.tableNumber, round: table.roundNumber }),
-      )
-      .join(' / ');
+    statistics.fastestWin.tables.map((table) => tableLabel(table)).join(' / ');
 
   /** Un título de la figura como habilidad de su carta: "7 kills.". */
   const abilityText = (key: RecordKey) =>
@@ -178,7 +181,11 @@ export function BattleLedger({
           <strong>
             <CountUp value={statistics.completedRounds} />
           </strong>
-          <span>{t('app.statistics.roundsDone', { count: statistics.completedRounds })}</span>
+          <span>
+            {t(statistics.freeTables ? 'app.freeTables.done' : 'app.statistics.roundsDone', {
+              count: statistics.completedRounds,
+            })}
+          </span>
           <RoundPips count={statistics.completedRounds} />
         </aside>
       </header>
@@ -231,14 +238,7 @@ export function BattleLedger({
                         {stamp(key)} / {t(`app.statistics.${key}`)}
                       </div>
                       <p className="battle-table__label">
-                        {record.tables
-                          .map((entry) =>
-                            t('app.statistics.tableLabel', {
-                              table: entry.tableNumber,
-                              round: entry.roundNumber,
-                            }),
-                          )
-                          .join(' / ')}
+                        {record.tables.map(tableLabel).join(' / ')}
                       </p>
                       <TableBoard
                         seats={table.seats}
@@ -316,10 +316,7 @@ export function BattleLedger({
                             {t('app.statistics.winMethods.rareValue', {
                               by: t(`app.winMethods.by.${entry.method}`),
                               name: list.format(entry.players.map((player) => player.name)),
-                              table: t('app.statistics.tableLabel', {
-                                table: entry.tableNumber,
-                                round: entry.roundNumber,
-                              }),
+                              table: tableLabel(entry),
                             })}
                           </dd>
                         ))}

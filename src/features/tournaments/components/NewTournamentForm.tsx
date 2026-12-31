@@ -1,18 +1,24 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, LoaderCircle, Users } from 'lucide-react';
+import { Check, ListOrdered, LoaderCircle, Shuffle, Users } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { TournamentVenueField, VenueSelect } from '@/components/venues/TournamentVenueField';
+import { SegmentedChoice } from '@/components/ui/SegmentedChoice';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { ImageField, type ImageChange } from '@/components/ui/ImageField';
 import type { Venue } from '@/domain/venues';
 import { showToast } from '@/components/ui/toast';
+import { errorMessage } from '@/lib/errorMessage';
 import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
 import { repeatablePlayers } from '@/domain/repeatTournament';
-import { automaticTableCount, validateTournamentSetup } from '@/domain/tournamentSetup';
+import {
+  automaticTableCount,
+  validateTournamentSetup,
+  validPlayerLimit,
+} from '@/domain/tournamentSetup';
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
@@ -38,8 +44,9 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
+  const [freeTables, setFreeTables] = useState(source?.freeTables === true);
   const [size, setSize] = useState<TournamentSize>({
-    rounds: String(source?.plannedRounds ?? 3),
+    rounds: String(source && !source.freeTables ? source.plannedRounds : 3),
     maxPlayers: String(source?.maxPlayers ?? 32),
     maxTables: String(source?.maxTables ?? automaticTableCount(32)),
   });
@@ -70,23 +77,26 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   if (isAdmin) return <Navigate to="/admin" replace />;
   if (isPlayer) return <Navigate to="/dashboard" replace />;
 
-  const setup = validateTournamentSetup({
-    rounds: Number(size.rounds),
-    players: Number(size.maxPlayers),
-    tables: Number(size.maxTables),
-  });
+  const validSize = freeTables
+    ? validPlayerLimit(Number(size.maxPlayers))
+    : validateTournamentSetup({
+        rounds: Number(size.rounds),
+        players: Number(size.maxPlayers),
+        tables: Number(size.maxTables),
+      }).valid;
 
   /** Lo que ya se eligió en «Más opciones», para verlo con el bloque plegado. */
   const chosen = [
     listed && i18n.t('app.eventFields.public'),
     image && i18n.t('app.createTournament.photo'),
     tracksWinMethod && i18n.t('app.winMethods.title'),
-    i18n.t('app.tieBreakers.summary', {
-      names:
-        activeTieBreakers(rules)
-          .map((item) => i18n.t(`app.tieBreakers.names.${item}`))
-          .join(', ') || i18n.t('app.tieBreakers.shared'),
-    }),
+    !freeTables &&
+      i18n.t('app.tieBreakers.summary', {
+        names:
+          activeTieBreakers(rules)
+            .map((item) => i18n.t(`app.tieBreakers.names.${item}`))
+            .join(', ') || i18n.t('app.tieBreakers.shared'),
+      }),
     ...rules.ruleTags.map((tag) => i18n.t(`app.tournamentRules.${tag}`)),
     rules.maxBracket &&
       i18n.t('app.tournamentRules.upTo', {
@@ -112,7 +122,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
       requestAnimationFrame(() => form.querySelector<HTMLElement>('[name=companionUrl]')?.focus());
       return;
     }
-    if (!setup.valid) return;
+    if (!validSize) return;
     setError('');
     setBusy(true);
     setCreationState('loading');
@@ -122,8 +132,12 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         venueId: String(values.get('venueId') ?? '') || undefined,
         format: String(values.get('format') ?? ''),
         plannedRounds: Number(size.rounds),
+        freeTables,
         maxPlayers: Number(size.maxPlayers),
-        maxTables: Number(size.maxTables),
+        // En mesas libres no se piden: no hay que arrastrar lo escrito en «Por rondas».
+        maxTables: freeTables
+          ? automaticTableCount(Number(size.maxPlayers))
+          : Number(size.maxTables),
         tracksKills,
         tracksFirstBlood,
         tracksWinMethod,
@@ -148,7 +162,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
       else showToast(i18n.t('app.createTournament.imageFailed'), true);
       window.setTimeout(() => navigate(`/tournaments/${tournament.id}`), 1200);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : tournamentLimitMessage());
+      setError(errorMessage(reason, tournamentLimitMessage()));
       setCreationState('idle');
     } finally {
       setBusy(false);
@@ -196,12 +210,33 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
           ) : (
             <TournamentVenueField initial={source?.venueId} disabled={busy} />
           )}
+          <section className="new-tournament-form__section" aria-labelledby="tournament-mode-title">
+            <h2 id="tournament-mode-title">{i18n.t('app.freeTables.mode')}</h2>
+            <SegmentedChoice
+              legend={i18n.t('app.freeTables.mode')}
+              legendHidden
+              value={freeTables ? 'free' : 'rounds'}
+              hint={i18n.t(`app.freeTables.${freeTables ? 'nameHint' : 'byRoundsHint'}`)}
+              disabled={busy}
+              onChange={(mode) => setFreeTables(mode === 'free')}
+              options={[
+                {
+                  value: 'rounds',
+                  label: i18n.t('app.freeTables.byRounds'),
+                  icon: ListOrdered,
+                },
+                { value: 'free', label: i18n.t('app.freeTables.name'), icon: Shuffle },
+              ]}
+            />
+          </section>
           <section
             className="new-tournament-form__section"
             aria-labelledby="tournament-setup-title"
           >
-            <h2 id="tournament-setup-title">{i18n.t('app.tournament.settingsSize')}</h2>
-            <TournamentSizeFields value={size} onChange={setSize} />
+            <h2 id="tournament-setup-title">
+              {i18n.t(freeTables ? 'app.freeTables.size' : 'app.tournament.settingsSize')}
+            </h2>
+            <TournamentSizeFields value={size} onChange={setSize} freeTables={freeTables} />
           </section>
 
           {source && (repeat.manual.length > 0 || repeat.linked.length > 0) && (
@@ -271,7 +306,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
                 aria-labelledby="tournament-rules-title"
               >
                 <h2 id="tournament-rules-title">{i18n.t('app.createTournament.gameRules')}</h2>
-                <HouseRulesFields value={rules} onChange={setRules} />
+                <HouseRulesFields value={rules} onChange={setRules} freeTables={freeTables} />
               </section>
             </div>
           </MoreOptions>
@@ -286,7 +321,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
               {i18n.t('app.common.cancel')}
             </Button>
             <Button
-              disabled={busy || creationState === 'success' || !setup.valid}
+              disabled={busy || creationState === 'success' || !validSize}
               className={primary}
               aria-busy={creationState === 'loading'}
               aria-label={

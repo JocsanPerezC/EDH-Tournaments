@@ -221,7 +221,11 @@ export function organizerStatistics(tournaments: Tournament[]): OrganizerStatist
     active: tournaments.filter((tournament) => tournament.status === 'activo').length,
     finished: tournaments.filter((tournament) => tournament.status === 'finalizado').length,
     players: regulars.size,
-    rounds: completedRounds.length,
+    // En mesas libres cada mesa es una ronda por dentro: solo cuentan como mesas.
+    rounds: tournaments
+      .filter((tournament) => !tournament.freeTables)
+      .flatMap((tournament) => tournament.rounds.filter((round) => round.status === 'completada'))
+      .length,
     tables: completedRounds.reduce((total, round) => total + round.pods.length, 0),
     champions: champions
       .slice(0, CHAMPIONS)

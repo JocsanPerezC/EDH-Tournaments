@@ -25,6 +25,7 @@ import { foreignCountry } from '@/domain/countries';
 import { venueArea } from '@/domain/venues';
 import { tournamentStatistics } from '@/domain/statistics';
 import { winMethodStatistics } from '@/domain/winMethodStatistics';
+import { playingTables } from '@/domain/freeTables';
 import { standings } from '@/domain/scoring';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { ToastViewport } from '@/components/ui/ToastViewport';
@@ -44,6 +45,7 @@ import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 import { backLink } from '@/features/public/backLink';
 import { TableViewButton } from '@/features/public/components/TableViewButton';
+import { PublicTables } from '@/features/public/components/PublicTables';
 import { PublicRound } from '@/features/public/components/PublicRound';
 import { PublicScreen } from '@/features/public/components/PublicScreen';
 import { VenueModal } from '@/features/public/components/VenueModal';
@@ -162,12 +164,14 @@ export function PublicView() {
             names: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(winners),
           })
         : i18n.t('app.public.finished')
-      : tournament.rounds.length
-        ? i18n.t('app.public.roundOf', {
-            round: tournament.rounds.length,
-            total: tournament.plannedRounds,
-          })
-        : i18n.t('app.public.notStarted');
+      : !tournament.rounds.length
+        ? i18n.t('app.public.notStarted')
+        : tournament.freeTables
+          ? i18n.t('app.freeTables.playing', { count: playingTables(tournament).length })
+          : i18n.t('app.public.roundOf', {
+              round: tournament.rounds.length,
+              total: tournament.plannedRounds,
+            });
   return (
     <main className="public-scoreboard">
       <div className="public-scoreboard__wrap">
@@ -274,14 +278,23 @@ export function PublicView() {
               setSearchParams(viewParams(key), { replace: true, state: location.state })
             }
             tabs={[
-              { key: 'round', label: i18n.t('app.public.currentRound'), icon: ClipboardList },
+              {
+                key: 'round',
+                label: i18n.t(
+                  tournament.freeTables ? 'app.freeTables.tables' : 'app.public.currentRound',
+                ),
+                icon: ClipboardList,
+              },
               { key: 'standings', label: i18n.t('app.public.standings'), icon: Trophy },
               { key: 'statistics', label: i18n.t('app.public.statistics'), icon: BarChart3 },
             ]}
           />
         </div>
         <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${view}`}>
-          {view === 'round' && (
+          {view === 'round' && tournament.freeTables && (
+            <PublicTables tournament={tournament} youId={youId} />
+          )}
+          {view === 'round' && !tournament.freeTables && (
             <div className="app-panel round-top">
               <RoundPath
                 rounds={tournament.rounds}
@@ -293,6 +306,7 @@ export function PublicView() {
             </div>
           )}
           {view === 'round' &&
+            !tournament.freeTables &&
             (round ? (
               <PublicRound key={round.id} tournament={tournament} round={round} youId={youId} />
             ) : (
@@ -314,6 +328,7 @@ export function PublicView() {
                   <StandingsPodium
                     rows={rows}
                     tracksKills={tracksKills}
+                    freeTables={tournament.freeTables}
                     crowned={hasWinners(tournament)}
                     tournamentId={tournament.id}
                   />
@@ -322,6 +337,7 @@ export function PublicView() {
                     tracksKills={tracksKills}
                     tracksFirstBlood={tracksFirstBlood}
                     tieBreakers={tournament.tieBreakers}
+                    freeTables={tournament.freeTables}
                     youId={youId}
                     className="public-podium__standings"
                   />

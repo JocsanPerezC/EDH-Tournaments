@@ -11,6 +11,7 @@ import { PageLine } from '@/components/layout/PageLine';
 import { Overview } from '@/features/tournaments/Overview';
 import { StandingsPage } from '@/features/tournaments/StandingsPage';
 import { Players } from '@/features/tournaments/Players';
+import { FreeTables } from '@/features/tournaments/FreeTables';
 import { Rounds } from '@/features/tournaments/Rounds';
 import { Settings } from '@/features/tournaments/Settings';
 
@@ -25,8 +26,10 @@ const titles: Record<string, string> = {
 
 export function TournamentLayout() {
   const { id, '*': path = '' } = useParams();
-  const section = titles[path.split('/')[0]];
   const tournament = useTournament(id);
+  const page = path.split('/')[0];
+  const section =
+    page === 'rounds' && tournament?.freeTables ? 'app.freeTables.tables' : titles[page];
   const { ready, remoteError, refreshTournaments } = useTournaments();
   const { isAdmin, isSuperAdmin, isPlayer, loading } = useAuth();
   if (loading || !ready)
@@ -49,7 +52,14 @@ export function TournamentLayout() {
       </Layout>
     );
   return (
-    <Layout wide tournament={{ id: tournament.id, name: tournament.name }}>
+    <Layout
+      wide
+      tournament={{
+        id: tournament.id,
+        name: tournament.name,
+        freeTables: tournament.freeTables,
+      }}
+    >
       <PageLine
         title={
           section ? (
@@ -92,7 +102,10 @@ export function TournamentLayout() {
       <Routes>
         <Route index element={<Overview />} />
         <Route path="players" element={<Players />} />
-        <Route path="rounds" element={<Rounds />} />
+        <Route
+          path="rounds"
+          element={tournament.freeTables ? <FreeTables tournament={tournament} /> : <Rounds />}
+        />
         <Route path="standings" element={<StandingsPage />} />
         {/* Las estadísticas eran una sección aparte: los enlaces viejos siguen funcionando. */}
         <Route path="statistics" element={<Navigate to="../standings?view=statistics" replace />} />

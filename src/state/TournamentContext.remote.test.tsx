@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
 import type { Pod, Tournament } from '@/domain/types';
+import i18n from '@/i18n';
 
 // Con Supabase: el guardado de cada mesa se sigue hasta que la base lo confirma.
 vi.mock('@/lib/supabase/client', () => ({
@@ -33,10 +34,12 @@ const tournament: Tournament = {
 
 const persistPod = vi.fn();
 const insertPlayers = vi.fn(async () => undefined);
+const deletePlayingTable = vi.fn(async () => true);
 vi.mock('@/data/tournamentRepository', () => ({
   loadOwnerTournaments: async () => [structuredClone(tournament)],
   loadAllTournaments: async () => [],
   persistPod: (...args: unknown[]) => persistPod(...args),
+  deletePlayingTable: () => deletePlayingTable(),
   insertPlayers: (...args: unknown[]) => insertPlayers(...(args as [])),
 }));
 
@@ -88,6 +91,16 @@ describe('TournamentProvider con Supabase', () => {
     });
     await waitFor(() => expect(store().podSaveState('pod')).toBeUndefined());
     expect(store().remoteError).toBeUndefined();
+  });
+
+  it('cancelar una mesa que otra pantalla ya guardó avisa en vez de borrarla', async () => {
+    const store = setup();
+    await waitFor(() => expect(store().tournaments).toHaveLength(1));
+    deletePlayingTable.mockResolvedValueOnce(false);
+    act(() => store().cancelTable('liga', 'r1'));
+    await waitFor(() =>
+      expect(store().remoteError).toBe(i18n.t('app.freeTables.errors.notPlaying')),
+    );
   });
 
   it('al agregar jugadores los guarda una sola vez y responde con los que agregó', async () => {

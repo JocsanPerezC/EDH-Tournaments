@@ -47,6 +47,7 @@ export function Standings() {
           <StandingsPodium
             rows={rows}
             tracksKills={tracksKills}
+            freeTables={tournament?.freeTables}
             crowned={Boolean(tournament && hasWinners(tournament))}
             tournamentId={tournament?.id}
             movedRankIds={movedRankIds}
@@ -57,6 +58,7 @@ export function Standings() {
           tracksKills={tracksKills}
           tracksFirstBlood={tracksFirstBlood}
           tieBreakers={tournament?.tieBreakers}
+          freeTables={tournament?.freeTables}
           movedRankIds={movedRankIds}
         />
       </section>

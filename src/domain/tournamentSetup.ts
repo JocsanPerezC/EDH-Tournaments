@@ -15,6 +15,10 @@ export function automaticTableCount(players: number) {
   return tables;
 }
 
+/** Cuánta gente cabe en un torneo. */
+export const validPlayerLimit = (players: number) =>
+  Number.isInteger(players) && players >= 3 && players <= 256;
+
 export function validateTournamentSetup({
   rounds,
   players,
@@ -24,9 +28,7 @@ export function validateTournamentSetup({
     !Number.isInteger(rounds) ||
     rounds < 1 ||
     rounds > 15 ||
-    !Number.isInteger(players) ||
-    players < 3 ||
-    players > 256 ||
+    !validPlayerLimit(players) ||
     !Number.isInteger(tables) ||
     tables < 1
   )

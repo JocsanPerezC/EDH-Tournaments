@@ -1,4 +1,5 @@
 import { hasCompletePodOutcomes } from '@/domain/scoring';
+import { freePlayers, playingTables } from '@/domain/freeTables';
 import type { Tournament } from '@/domain/types';
 
 /** Mínimo de jugadores activos para generar una ronda (una mesa es de 3 a 5). */
@@ -10,6 +11,8 @@ export type NextStep =
   | { kind: 'generate'; round: number }
   | { kind: 'start'; round: number }
   | { kind: 'results'; round: number; tablesWithResults: number; tables: number }
+  /** Mesas libres: no hay un paso siguiente, sino mesas jugando y personas libres. */
+  | { kind: 'tables'; playing: number; free: number }
   | { kind: 'close' };
 
 /**
@@ -17,6 +20,7 @@ export type NextStep =
  * completar; con todas las rondas planificadas completadas, solo falta cerrar el torneo.
  */
 export function nextStep(tournament: Tournament): NextStep {
+  if (tournament.freeTables) return freeTablesStep(tournament);
   const rounds = [...tournament.rounds].sort((first, second) => first.number - second.number);
   const last = rounds.at(-1);
   if (last?.status === 'activa')
@@ -34,4 +38,12 @@ export function nextStep(tournament: Tournament): NextStep {
   const activePlayers = tournament.players.filter((player) => player.active).length;
   if (activePlayers < MIN_ROUND_PLAYERS) return { kind: 'players', activePlayers };
   return { kind: 'generate', round: (last?.number ?? 0) + 1 };
+}
+
+function freeTablesStep(tournament: Tournament): NextStep {
+  const playing = playingTables(tournament).length;
+  const free = freePlayers(tournament).length;
+  return !tournament.rounds.length && free < MIN_ROUND_PLAYERS
+    ? { kind: 'players', activePlayers: free }
+    : { kind: 'tables', playing, free };
 }

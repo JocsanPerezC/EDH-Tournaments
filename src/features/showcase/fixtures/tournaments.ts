@@ -1,6 +1,7 @@
 import type { TableReport } from '@/domain/tableReport';
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
 import { atraxa, kinnan, krenko, meren, urDragon } from '@/features/showcase/fixtures/decks';
+import { FREE_TABLES_ROUNDS } from '@/domain/freeTables';
 import { standings } from '@/domain/scoring';
 
 export const showcasePlayers: Player[] = [
@@ -194,5 +195,52 @@ export const showcaseBusyTournament: Tournament = {
         },
       ],
     },
+  ],
+};
+
+/** Mesas libres: una terminada hace rato, otra recién, una en juego y tres personas esperando. */
+const freeGame = (
+  number: number,
+  table: number,
+  playerIds: string[],
+  started: number,
+  ended?: number,
+): Round => ({
+  id: `free-${number}`,
+  number,
+  status: ended === undefined ? 'activa' : 'completada',
+  seed: 0,
+  startedAt: minutesAgo(started),
+  endedAt: ended === undefined ? undefined : minutesAgo(ended),
+  pods: [
+    {
+      id: `free-pod-${number}`,
+      number: table,
+      playerIds,
+      ...(ended === undefined
+        ? {}
+        : {
+            finishedAt: minutesAgo(ended),
+            results: playerIds.map((playerId, index) => ({
+              playerId,
+              points: index ? 0 : 3,
+              kills: 0,
+              outcome: index ? ('loss' as const) : ('win' as const),
+            })),
+          }),
+    },
+  ],
+});
+
+export const showcaseFreeTournament: Tournament = {
+  ...showcaseTournament,
+  name: 'Tarde casual',
+  freeTables: true,
+  plannedRounds: FREE_TABLES_ROUNDS,
+  tracksKills: false,
+  rounds: [
+    freeGame(1, 1, ['p-ana', 'p-bruno', 'p-carla'], 120, 62),
+    freeGame(2, 2, ['p-elena', 'p-felipe', 'p-gabi', 'p-diego'], 110, 38),
+    freeGame(3, 1, ['p-bruno', 'p-elena', 'p-diego'], 24),
   ],
 };

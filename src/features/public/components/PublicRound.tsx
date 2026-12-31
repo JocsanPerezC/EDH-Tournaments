@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ParticipantName } from '@/components/player/PlayerLink';
 import { PodBoard } from '@/components/tournament/PodBoard';
+import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { SearchField } from '@/components/ui/FilterControls';
 import { findTables } from '@/domain/findTable';
 import { formatDuration, podDuration } from '@/domain/timing';
@@ -12,10 +13,16 @@ export function PublicRound({
   tournament,
   round,
   youId,
+  title,
+  clockOf,
 }: {
   tournament: Tournament;
   round: Round;
   youId?: string;
+  /** Cómo se llama lo que se ve; por defecto, el número de ronda. */
+  title?: string;
+  /** Mesas libres: la ronda de cada mesa, para mostrar su propio reloj. */
+  clockOf?: (podId: string) => Round | undefined;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
@@ -28,7 +35,7 @@ export function PublicRound({
   const pods = [...round.pods.filter(isMarked), ...round.pods.filter((pod) => !isMarked(pod))];
   return (
     <section className="public-round">
-      <h2 className="sr-only">{t('app.common.round', { number: round.number })}</h2>
+      <h2 className="sr-only">{title ?? t('app.common.round', { number: round.number })}</h2>
       {round.pods.length > 1 && (
         <div className="public-round__find">
           <SearchField value={query} onChange={setQuery} label={t('app.public.findTable')} />
@@ -50,6 +57,7 @@ export function PublicRound({
       <div className="public-round__tables">
         {pods.map((pod) => {
           const duration = podDuration(round, pod);
+          const clock = clockOf?.(pod.id);
           return (
             <article
               key={pod.id}
@@ -63,6 +71,9 @@ export function PublicRound({
                   <small className="public-table__time">
                     {t('app.tournament.finishedIn', { time: formatDuration(duration) })}
                   </small>
+                )}
+                {clock && (
+                  <RoundTimer round={clock} compact label={t('app.tournament.tableTime')} />
                 )}
               </h3>
               <PodBoard

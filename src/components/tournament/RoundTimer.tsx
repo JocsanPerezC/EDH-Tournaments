@@ -5,10 +5,13 @@ import i18n from '@/i18n';
 export function RoundTimer({
   round,
   compact = false,
+  label = i18n.t('app.tournament.roundTime'),
 }: {
   round: Tournament['rounds'][number];
   /** Sin las horas mientras la ronda lleve menos de una. */
   compact?: boolean;
+  /** Qué mide, para quien no lo ve. */
+  label?: string;
 }) {
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -32,7 +35,7 @@ export function RoundTimer({
   return (
     // role="timer" no se anuncia cada segundo; el texto oculto dice qué mide.
     <span className="round-timer" role="timer">
-      <span className="sr-only">{i18n.t('app.tournament.roundTime')}: </span>
+      <span className="sr-only">{label}: </span>
       {clock}
     </span>
   );

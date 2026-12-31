@@ -61,6 +61,8 @@ En `tournaments`, `is_public` deja abrir su página (`/t/:slug`) y `listed` la p
 
 `tie_breakers`, en `tournaments` y en `events`, es el orden de los desempates después de puntos, récord y win rate (`kills`, `opponents`, `time`, `firstBlood`); una jornada nace con el de su evento ([decisión 0021](decisions/0021-orden-de-desempate.md)).
 
+`free_tables`, en `tournaments`, es un torneo de mesas libres, sin rondas: cada mesa es una fila de `rounds` con un solo pod, `pods.number` es la mesa donde se sientan y `planned_rounds` vale 1000 porque no se usa. Un `CHECK` lo exige y no lo permite en jornadas de eventos ([decisión 0024](decisions/0024-mesas-libres.md)).
+
 `companion_url`, en `tournaments` y en `events`, es el enlace de Magic Companion (solo de wizards.com); un torneo sin enlace propio muestra el de su evento.
 
 `hidden_visibility` en `events` y `hidden` en `venues` son la moderación: las cambia un `super_admin`.
@@ -123,6 +125,7 @@ Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los 
 ## Reglas que cuida la base
 
 - **Mesas**: un jugador no se repite en una ronda (`prevent_duplicate_round_assignment`).
+- **Mesas libres**: nadie se sienta en dos mesas en juego del mismo torneo (`event_internal.guard_free_table`, también al reabrir una) ni se arma una en un torneo finalizado.
 - **Jornadas de eventos**: solo se inscriben cuentas y no se mezclan sus jugadores, mesas ni rondas con otro torneo (`event_internal.guard_*`).
 - **Inscripciones**: solo se vinculan cuentas `player`; su nombre y su foto se copian del perfil y no se editan desde el torneo.
 - **Rondas**: no se crean con nombres repetidos sin resolver, y guardar una ya vencida la cierra.

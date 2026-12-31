@@ -51,7 +51,7 @@ export const openTournament = {
     openPublicView: 'Abrir la vista pública',
     viewAsList: 'Ver mesas como lista',
     viewAsCards: 'Ver mesas con cartas',
-    publicLinkDescription: 'Mesas, rondas y clasificación para jugadores y público.',
+    publicLinkDescription: 'Mesas y clasificación para jugadores y público.',
     publicLinkLabel: 'Enlace de la vista pública',
     startRound: 'Iniciar ronda',
     startRoundNumber: 'Iniciar ronda {{number}}',
@@ -115,7 +115,7 @@ export const openTournament = {
     finishHelp:
       'Finalizar bloquea las ediciones. Puede reabrirse mediante confirmación. Si no lo finalizas, se cierra solo 24 horas después de terminar la última ronda planificada.',
     averageWinTime: 'Victoria prom.',
-    averageWinTimeHelp: 'Tiempo promedio de las mesas que ganó, desde el inicio de la ronda.',
+    averageWinTimeHelp: 'Tiempo promedio de las mesas que ganó, desde que empezó la partida.',
     finishedIn: 'Terminó a los {{time}}',
     record: 'Récord',
     recordHelp: 'Victorias, derrotas y empates, en ese orden.',
@@ -131,7 +131,7 @@ export const openTournament = {
     winWithoutPoints: '{{names}} tiene Victoria con 0 puntos. Revisa si faltó anotarlos.',
     tableTime: 'Tiempo de la mesa',
     tableTimeHelp:
-      'Minutos:segundos desde que empezó la ronda (por ejemplo 42:15). Déjalo vacío para que se anote solo.',
+      'Minutos:segundos desde que empezó la partida (por ejemplo 42:15). Déjalo vacío para que se anote solo.',
     tableTimeInvalid: 'Usa minutos:segundos, por ejemplo 42:15, o déjalo vacío.',
     tableTimeFormat: 'mm:ss',
     saveTable: 'Guardar mesa {{number}}',

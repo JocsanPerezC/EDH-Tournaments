@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Round } from '@/domain/types';
 import type { useTournaments } from '@/state/TournamentContext';
 import { setupDemoStore as setup } from '@/state/demoStoreProbe';
 import i18n from '@/i18n';
@@ -14,20 +15,20 @@ vi.mock('@/lib/supabase/client', () => ({
 const storageKey = 'torneos-tcg.tournaments.v1';
 const errorText = (key: string) => i18n.t(`app.tournament.errors.${key}`);
 
+/** Gana el primero de cada mesa; los demás pierden. */
+const results = (playerIds: string[]) =>
+  playerIds.map((playerId, index) => ({
+    playerId,
+    points: index ? 0 : 3,
+    kills: index ? 0 : 1,
+    outcome: index ? ('loss' as const) : ('win' as const),
+  }));
+
 describe('Un torneo completo en modo demo', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
-
-  /** Gana el primero de cada mesa; los demás pierden. */
-  const results = (playerIds: string[]) =>
-    playerIds.map((playerId, index) => ({
-      playerId,
-      points: index ? 0 : 3,
-      kills: index ? 0 : 1,
-      outcome: index ? ('loss' as const) : ('win' as const),
-    }));
 
   it('crea, inscribe, juega todas las rondas sin repetir rivales y finaliza', async () => {
     const store = setup();
@@ -250,6 +251,77 @@ describe('Un torneo completo en modo demo', () => {
     });
     expect(message).toBeUndefined();
     expect(tournament().players[1].name).toBe('Beatriz');
+  });
+
+  it('mesas libres: arma, guarda y vuelve a armar sin esperar a las demás', async () => {
+    const store = setup();
+    let id = '';
+    let message: string | undefined;
+    await act(async () => {
+      id = (
+        await store().createTournament({
+          name: 'Tarde casual',
+          format: 'Commander',
+          freeTables: true,
+          plannedRounds: 1,
+          isPublic: true,
+          players: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+        })
+      ).id;
+    });
+    const tournament = () => store().tournaments.find((item) => item.id === id)!;
+    const arm = async (names: string) => {
+      const players = tournament().players.filter((player) => names.includes(player.name));
+      await act(async () => {
+        message = await store().armTable(
+          id,
+          players.map((player) => player.id),
+        );
+      });
+      return tournament().rounds.at(-1)!;
+    };
+    const save = (round: Round) =>
+      act(() => {
+        const [pod] = round.pods;
+        store().savePod(id, round.id, pod.id, { ...pod, results: results(pod.playerIds) });
+      });
+
+    const first = await arm('ABC');
+    const second = await arm('DEF');
+    expect(message).toBeUndefined();
+    expect(first).toMatchObject({ status: 'activa', pods: [{ number: 1 }] });
+    expect(second).toMatchObject({ status: 'activa', pods: [{ number: 2 }] });
+    // Quien ya juega no se puede sentar en otra.
+    await arm('AG');
+    expect(message).toBe(i18n.t('app.freeTables.errors.size'));
+    await arm('ABG');
+    expect(message).toBe(i18n.t('app.freeTables.errors.busy'));
+    expect(tournament().rounds).toHaveLength(2);
+
+    // Guardar termina la mesa: se desocupa la 1 mientras la 2 sigue.
+    save(first);
+    expect(tournament().rounds[0]).toMatchObject({ status: 'completada' });
+    expect(tournament().rounds[0].endedAt).toBeDefined();
+    expect(tournament().rounds[1].status).toBe('activa');
+    const third = await arm('ABG');
+    expect(message).toBeUndefined();
+    expect(third).toMatchObject({ number: 3, pods: [{ number: 1 }] });
+
+    // Corregir una terminada la deja terminada y a la misma hora.
+    const { endedAt } = tournament().rounds[0];
+    save(tournament().rounds[0]);
+    expect(tournament().rounds[0]).toMatchObject({ status: 'completada', endedAt });
+
+    // Cancelar una del medio no repite números.
+    act(() => store().cancelTable(id, second.id));
+    expect(tournament().rounds.map((round) => round.number)).toEqual([1, 3]);
+    expect(await arm('DEF')).toMatchObject({ number: 4, pods: [{ number: 2 }] });
+
+    // Nada lo da por terminado, y cerrado ya no se arman mesas.
+    expect(sessionStorage.getItem('torneos-tcg.completed-tournament')).toBeNull();
+    act(() => store().updateTournament(id, { status: 'finalizado' }));
+    await arm('ABC');
+    expect(message).toBe(i18n.t('app.freeTables.errors.finished'));
   });
 
   it('los avisos salen en el idioma de la interfaz', async () => {

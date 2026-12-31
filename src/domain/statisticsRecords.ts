@@ -49,6 +49,8 @@ export interface FastestWinHighlight extends PlayerHighlight {
 
 export interface TournamentStatistics {
   completedRounds: number;
+  /** Mesas libres: `completedRounds` son mesas y no hay asistencia ni remontadas. */
+  freeTables?: boolean;
   hunter: PlayerHighlight;
   firstBlood: PlayerHighlight;
   unstoppable: PlayerHighlight;
@@ -103,6 +105,9 @@ export const RECORD_ORDER: RecordKey[] = [
   'closestTable',
   'bloodiestTable',
 ];
+
+/** Los que comparan rondas: en mesas libres no se muestran. */
+export const ROUND_RECORDS: RecordKey[] = ['comeback', 'perfectAttendance'];
 
 export const TABLE_RECORDS: RecordKey[] = ['closestTable', 'bloodiestTable'];
 

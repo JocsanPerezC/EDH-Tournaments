@@ -40,7 +40,7 @@ export const openTournament = {
     openPublicView: 'Open the public view',
     viewAsList: 'Show tables as lists',
     viewAsCards: 'Show tables with cards',
-    publicLinkDescription: 'Tables, rounds and standings for players and spectators.',
+    publicLinkDescription: 'Tables and standings for players and spectators.',
     publicLinkLabel: 'Public view link',
     startRound: 'Start round',
     startRoundNumber: 'Start round {{number}}',
@@ -105,7 +105,7 @@ export const openTournament = {
     finishHelp:
       'Finishing locks edits. It can be reopened after confirmation. If you do not finish it, it closes automatically 24 hours after the last planned round ends.',
     averageWinTime: 'Avg. win',
-    averageWinTimeHelp: 'Average time of the tables this player won, from the start of the round.',
+    averageWinTimeHelp: 'Average time of the tables this player won, from the start of the game.',
     finishedIn: 'Finished at {{time}}',
     record: 'Record',
     recordHelp: 'Wins, losses and draws, in that order.',
@@ -121,7 +121,7 @@ export const openTournament = {
     winWithoutPoints: '{{names}} has a Win with 0 points. Check whether the points are missing.',
     tableTime: 'Table time',
     tableTimeHelp:
-      'Minutes:seconds since the round started (for example 42:15). Leave it empty to record it automatically.',
+      'Minutes:seconds since the game started (for example 42:15). Leave it empty to record it automatically.',
     tableTimeInvalid: 'Use minutes:seconds, for example 42:15, or leave it empty.',
     tableTimeFormat: 'mm:ss',
     saveTable: 'Save table {{number}}',

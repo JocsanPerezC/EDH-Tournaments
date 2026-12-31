@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import {
   automaticTableCount,
   validateTournamentSetup,
+  validPlayerLimit,
   type TournamentSetupValidation,
 } from '@/domain/tournamentSetup';
 import i18n from '@/i18n';
@@ -56,6 +57,7 @@ export function TournamentSizeFields({
   minimum,
   error,
   advisory = false,
+  freeTables = false,
 }: {
   value: TournamentSize;
   onChange: (next: TournamentSize) => void;
@@ -65,13 +67,19 @@ export function TournamentSizeFields({
   error?: string;
   /** Un reparto que no cuadra solo se avisa: no marca error (torneos ya creados). */
   advisory?: boolean;
+  /** Mesas libres: solo se elige cuánta gente cabe. */
+  freeTables?: boolean;
 }) {
   const id = useId();
   const players = Number(value.maxPlayers);
   const tables = Number(value.maxTables);
   const [manualTables, setManualTables] = useState(tables !== automaticTableCount(players));
   const setup = validateTournamentSetup({ rounds: Number(value.rounds), players, tables });
-  const invalid = Boolean(error) || (!setup.valid && !advisory);
+  const valid = freeTables ? validPlayerLimit(players) : setup.valid;
+  const invalid = Boolean(error) || (!valid && !advisory);
+  const help = freeTables
+    ? i18n.t(`app.freeTables.${valid ? 'sizeHelp' : 'sizeInvalid'}`)
+    : setupMessage(setup, tables, players);
 
   const withTables = (next: TournamentSize): TournamentSize => ({
     ...next,
@@ -79,7 +87,7 @@ export function TournamentSizeFields({
   });
   function set(key: SizeField, raw: string) {
     const next = { ...value, [key]: raw.replace(/\D/g, '') };
-    onChange(key === 'maxPlayers' && !manualTables ? withTables(next) : next);
+    onChange(key === 'maxPlayers' && (freeTables || !manualTables) ? withTables(next) : next);
   }
   function step(key: SizeField, change: number) {
     const min = minimum?.[key] ?? limits[key].min;
@@ -129,25 +137,27 @@ export function TournamentSizeFields({
   return (
     <div className="size-fields">
       <div className="size-fields__steppers">
-        {stepper('rounds')}
+        {!freeTables && stepper('rounds')}
         {stepper('maxPlayers')}
-        {manualTables && stepper('maxTables')}
+        {!freeTables && manualTables && stepper('maxTables')}
       </div>
       <div className="size-fields__footer">
         <p id={`${id}-help`} className={invalid ? 'app-field-error' : undefined} aria-live="polite">
           {invalid && <CircleAlert aria-hidden size={16} />}
-          {error ?? setupMessage(setup, tables, players)}
+          {error ?? help}
         </p>
-        <button
-          type="button"
-          className="size-fields__tables"
-          onClick={() => {
-            if (manualTables) onChange(withTables(value));
-            setManualTables(!manualTables);
-          }}
-        >
-          {i18n.t(`app.createTournament.${manualTables ? 'automaticTables' : 'changeTables'}`)}
-        </button>
+        {!freeTables && (
+          <button
+            type="button"
+            className="size-fields__tables"
+            onClick={() => {
+              if (manualTables) onChange(withTables(value));
+              setManualTables(!manualTables);
+            }}
+          >
+            {i18n.t(`app.createTournament.${manualTables ? 'automaticTables' : 'changeTables'}`)}
+          </button>
+        )}
       </div>
     </div>
   );

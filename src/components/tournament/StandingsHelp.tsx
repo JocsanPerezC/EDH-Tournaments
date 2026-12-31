@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Info } from 'lucide-react';
 import { StandingsOrder, type StandingsRules } from '@/components/tournament/StandingsInfo';
+import { standingsDescription } from '@/components/tournament/standingsDescription';
 import { Button } from '@/components/ui/button';
 import { primary } from '@/components/ui/classes';
 import { Modal } from '@/components/ui/modal';
@@ -49,7 +50,7 @@ function StandingsHelpDialog({ rules, onClose }: { rules?: StandingsRules; onClo
       {rules && (
         <section className="standings-help__order">
           <h3>{i18n.t('app.tournament.standingsInfo.title')}</h3>
-          <p>{i18n.t('app.tournament.standingsInfo.description')}</p>
+          <p>{standingsDescription(rules)}</p>
           <StandingsOrder rules={rules} />
           <p>{i18n.t('app.tournament.standingsInfo.outcomes')}</p>
         </section>

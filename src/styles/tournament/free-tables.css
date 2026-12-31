@@ -1,0 +1,159 @@
+/* Mesas libres: quiénes esperan, las mesas en juego y las terminadas. */
+.free-tables {
+  display: grid;
+  gap: 1rem;
+}
+.free-tables > .round-top {
+  margin: 0;
+}
+.free-top__count {
+  display: grid;
+  margin: 0;
+  gap: 0.1rem;
+}
+.free-top__count strong {
+  font-size: var(--app-title-lg);
+  line-height: 1.15;
+}
+.free-top__count span {
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.free-block {
+  display: grid;
+  gap: 0.75rem;
+}
+.free-block > h3 {
+  margin: 0;
+  font-size: var(--app-title-md);
+  font-weight: 700;
+}
+.free-block__note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+}
+.free-list,
+.free-done,
+.arm-table__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.free-list {
+  grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr));
+  gap: 0.5rem;
+}
+.free-person {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: var(--app-radius-sm);
+  padding: 0.5rem 0.6rem;
+  background: var(--secondary);
+}
+.free-list .free-person {
+  gap: 0.5rem;
+  padding: 0.45rem 0.5rem;
+}
+.free-person strong {
+  display: block;
+  overflow: hidden;
+  font-size: var(--app-title-sm);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.free-person small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  line-height: 1.3;
+}
+.free-list small {
+  font-size: var(--app-text-xs);
+  white-space: nowrap;
+}
+.free-table__enter {
+  margin: 0.75rem auto 0;
+}
+.free-done li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+}
+.free-done li + li {
+  border-top: 1px solid var(--border);
+}
+.free-done strong {
+  display: block;
+  font-size: var(--app-title-sm);
+  line-height: 1.25;
+}
+.free-done small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.free-done .player-slip__avatar.is-winner {
+  border-color: var(--gold);
+}
+
+/* Ventana de armar mesa: tocar a alguien lo sienta o lo levanta. */
+.arm-table {
+  display: grid;
+  gap: 1rem;
+}
+.arm-table__list {
+  gap: 0.45rem;
+}
+.arm-table__list label {
+  min-height: 3rem;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+}
+.arm-table__list label.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.arm-table__list label:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.arm-table__check {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--card);
+  color: transparent;
+}
+.is-on .arm-table__check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.arm-table__foot {
+  position: sticky;
+  bottom: -1.25rem;
+  display: flex;
+  margin: 0 -1.25rem -1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding: 0.8rem 1.25rem;
+  background: var(--card);
+}
+.arm-table__foot .app-field-error {
+  width: 100%;
+  margin: 0;
+}
+.arm-table__foot .app-button--primary {
+  flex: 1;
+}

@@ -73,6 +73,7 @@ export function mapPublicProfile(data: Row): PublicProfile {
             {
               tournamentName: String(entry.tournamentName),
               roundNumber: Number(entry.roundNumber),
+              freeTables: entry.freeTables === true,
               outcome: entry.outcome,
               points: Number(entry.points ?? 0),
               kills: Number(entry.kills ?? 0),

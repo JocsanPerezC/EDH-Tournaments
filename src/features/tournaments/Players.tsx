@@ -31,6 +31,7 @@ import { field, primary } from '@/components/ui/classes';
 export function Players() {
   const tournament = Current();
   const { id } = useParams();
+  const texts = tournament.freeTables ? 'freeTables' : 'tournament';
   const { addPlayers, togglePlayer, removePlayer, renamePlayer, refreshTournaments } =
     useTournaments();
   // Cada aviso lleva su propio id para que un mismo texto repetido vuelva a mostrar el toast.
@@ -297,8 +298,8 @@ export function Players() {
           }
           description={
             playerToToggle.active
-              ? i18n.t('app.tournament.retirePlayerDescription', { name: playerToToggle.name })
-              : i18n.t('app.tournament.activatePlayerDescription', { name: playerToToggle.name })
+              ? i18n.t(`app.${texts}.retirePlayerDescription`, { name: playerToToggle.name })
+              : i18n.t(`app.${texts}.activatePlayerDescription`, { name: playerToToggle.name })
           }
           confirmLabel={
             playerToToggle.active
@@ -316,6 +317,7 @@ export function Players() {
         <DeletePlayerModal
           player={playerToDelete}
           inRound={isInRound(tournament, playerToDelete.id)}
+          freeTables={tournament.freeTables}
           onClose={() => setPlayerToDelete(undefined)}
           onDelete={() => {
             const error = removePlayer(id!, playerToDelete.id);

@@ -259,10 +259,12 @@ export function MyDataDocument({ data }: { data: MyData }) {
                       <td>{known('status', entry.status)}</td>
                       <td>{entry.players}</td>
                       <td>
-                        {t('app.myData.organized.roundsValue', {
-                          completed: entry.completedRounds,
-                          planned: entry.plannedRounds,
-                        })}
+                        {entry.freeTables
+                          ? t('app.freeTables.finishedCount', { count: entry.completedRounds })
+                          : t('app.myData.organized.roundsValue', {
+                              completed: entry.completedRounds,
+                              planned: entry.plannedRounds,
+                            })}
                       </td>
                     </tr>
                   ))}

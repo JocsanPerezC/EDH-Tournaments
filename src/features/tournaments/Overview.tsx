@@ -57,13 +57,15 @@ export function OverviewBoard({
       ) : (
         <Now tournament={tournament} />
       )}
-      <div className="app-panel">
-        <RoundPath
-          rounds={tournament.rounds}
-          planned={tournament.plannedRounds}
-          linkTo={(roundId) => ({ to: base + '/rounds', state: { roundId } })}
-        />
-      </div>
+      {!tournament.freeTables && (
+        <div className="app-panel">
+          <RoundPath
+            rounds={tournament.rounds}
+            planned={tournament.plannedRounds}
+            linkTo={(roundId) => ({ to: base + '/rounds', state: { roundId } })}
+          />
+        </div>
+      )}
       <div className={rows.length || shareable ? 'event-top' : 'events-section'}>
         <About tournament={tournament} eventTarget={eventTarget} />
         {(rows.length > 0 || shareable) && (
@@ -84,20 +86,23 @@ export function OverviewBoard({
 /** Lo que toca hacer ahora, con su botón. */
 function Now({ tournament }: { tournament: Tournament }) {
   const step = nextStep(tournament);
+  const playing = step.kind === 'results' || (step.kind === 'tables' && step.playing > 0);
   return (
     <section className="event-moment is-open">
       <div className="event-moment__edition">
         <div className="event-moment__text">
-          <h2>
-            {i18n.t(
-              step.kind === 'results' ? 'app.events.playing' : 'app.organizerDashboard.nextStep',
-            )}
-          </h2>
+          <h2>{i18n.t(playing ? 'app.events.playing' : 'app.organizerDashboard.nextStep')}</h2>
           <strong className="event-moment__big">
-            {i18n.t('app.events.round', {
-              round: 'round' in step ? step.round : Math.max(1, tournament.rounds.length),
-              total: tournament.plannedRounds,
-            })}
+            {step.kind === 'tables'
+              ? i18n.t(playing ? 'app.freeTables.played' : 'app.freeTables.playing', {
+                  count: step.playing,
+                })
+              : tournament.freeTables
+                ? i18n.t('app.freeTables.name')
+                : i18n.t('app.events.round', {
+                    round: 'round' in step ? step.round : Math.max(1, tournament.rounds.length),
+                    total: tournament.plannedRounds,
+                  })}
           </strong>
           <p>{stepDescription(step)}</p>
           {tournament.rounds.length === 0 && (
@@ -181,7 +186,7 @@ function About({
           </div>
           <strong>{tournament.format}</strong>
           <span>
-            {i18n.t('app.tournament.size', {
+            {i18n.t(tournament.freeTables ? 'app.freeTables.summary' : 'app.tournament.size', {
               count: tournament.plannedRounds,
               players: activePlayers(tournament),
               max: tournament.maxPlayers,

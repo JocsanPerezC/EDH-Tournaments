@@ -36,6 +36,7 @@ const mapTournament = (db: Client, row: Row): Tournament => {
     format: String(row.format),
     information: String(row.information ?? ''),
     plannedRounds: Number(row.planned_rounds),
+    freeTables: row.free_tables === true,
     status: row.status as Tournament['status'],
     isPublic: Boolean(row.is_public),
     isListed: row.listed === undefined ? undefined : Boolean(row.listed),
@@ -221,6 +222,8 @@ export async function insertTournament(t: Tournament) {
     format: t.format,
     information: t.information,
     planned_rounds: t.plannedRounds,
+    // No cambia después de crearlo; solo se envía si se eligió (ver winMethodColumns).
+    ...(t.freeTables ? { free_tables: true } : {}),
     status: t.status,
     is_public: t.isPublic,
     public_slug: t.publicSlug,
@@ -370,6 +373,19 @@ export async function persistRoundMembers(pods: Pod[]) {
   );
   const { error: insertError } = await db.from('pod_players').insert(assignments);
   if (insertError) throw insertError;
+}
+/** Cancela una mesa libre. Responde falso si ya no estaba en juego: no borra un resultado guardado. */
+export async function deletePlayingTable(id: string) {
+  const { data, error } = await (
+    await client()
+  )
+    .from('rounds')
+    .delete()
+    .eq('id', id)
+    .eq('status', 'activa')
+    .select('id');
+  if (error) throw error;
+  return data.length > 0;
 }
 export async function deleteRemoteRound(id: string) {
   const { error } = await (await client()).from('rounds').delete().eq('id', id);

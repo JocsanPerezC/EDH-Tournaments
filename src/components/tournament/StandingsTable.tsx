@@ -80,6 +80,7 @@ export function StandingsTable({
   tracksKills,
   tracksFirstBlood,
   tieBreakers,
+  freeTables = false,
   movedRankIds = [],
   youId,
   className = '',
@@ -89,6 +90,8 @@ export function StandingsTable({
   tracksFirstBlood: boolean;
   /** Desempate del torneo o del evento; sin él, el orden de siempre. */
   tieBreakers?: readonly TieBreaker[];
+  /** Mesas libres: solo cuentan los puntos y se ve cuántas mesas jugó cada quien. */
+  freeTables?: boolean;
   movedRankIds?: string[];
   /** Jugador con sesión: su fila se marca con "Tú". */
   youId?: string;
@@ -97,7 +100,7 @@ export function StandingsTable({
   const [expanded, setExpanded] = useState<string[]>([]);
   const baseId = useId();
   const rules = { tracksKills, tracksFirstBlood, tieBreakers };
-  const used = activeTieBreakers(rules);
+  const used = freeTables ? [] : activeTieBreakers(rules);
   const tieColumns = [
     ...used,
     ...TIE_BREAKERS.filter((item) => isTracked(item, rules) && !used.includes(item)),
@@ -106,7 +109,7 @@ export function StandingsTable({
   const extras = (row: Standing) => [
     [i18n.t('app.common.winRate'), percent(row.winRate)],
     ...tieColumns.map((item) => [i18n.t(tieLabels[item]), tieValues[item](row)]),
-    [i18n.t('app.tournament.rounds'), String(row.roundsPlayed)],
+    ...(freeTables ? [] : [[i18n.t('app.tournament.rounds'), String(row.roundsPlayed)]]),
   ];
   // #, jugador, puntos, récord, win rate, rondas y el botón de detalle, más las de desempate.
   const columnCount = 7 + tieColumns.length;
@@ -128,6 +131,7 @@ export function StandingsTable({
             <th scope="col">#</th>
             <th scope="col">{i18n.t('app.common.name')}</th>
             <th scope="col">{i18n.t('app.common.points')}</th>
+            {freeTables && <th scope="col">{i18n.t('app.freeTables.tables')}</th>}
             {extraHead(
               <Heading
                 label={i18n.t('app.tournament.record')}
@@ -151,7 +155,7 @@ export function StandingsTable({
                 item,
               ),
             )}
-            {extraHead(i18n.t('app.tournament.rounds'))}
+            {!freeTables && extraHead(i18n.t('app.tournament.rounds'))}
             <th scope="col" className="standings-table__toggle">
               <span className="sr-only">{i18n.t('app.tournament.details')}</span>
             </th>
@@ -199,10 +203,11 @@ export function StandingsTable({
                   <td>
                     <strong>{row.points}</strong>
                   </td>
+                  {freeTables && <td>{row.roundsPlayed}</td>}
                   {extra(record(row))}
                   {extra(percent(row.winRate))}
                   {tieColumns.map((item) => extra(tieValues[item](row), item))}
-                  {extra(row.roundsPlayed)}
+                  {!freeTables && extra(row.roundsPlayed)}
                   <td className="standings-table__toggle">
                     <button
                       type="button"

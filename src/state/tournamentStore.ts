@@ -7,6 +7,7 @@ export type CreateInput = Pick<
   | 'venueId'
   | 'format'
   | 'plannedRounds'
+  | 'freeTables'
   | 'isPublic'
   | 'isListed'
   | 'tracksKills'
@@ -44,6 +45,10 @@ export type TournamentStore = {
   togglePlayer(id: string, playerId: string): void;
   removePlayer(id: string, playerId: string): string | undefined;
   generateRound(id: string): Promise<string | undefined>;
+  /** Mesas libres: sienta a esas personas en una mesa que empieza ya. */
+  armTable(id: string, playerIds: string[]): Promise<string | undefined>;
+  /** Mesas libres: borra una mesa que se está jugando. */
+  cancelTable(id: string, roundId: string): void;
   startRound(id: string, roundId: string): string | undefined;
   setRoundStatus(id: string, roundId: string, status: 'borrador' | 'activa'): void;
   completeRound(id: string, roundId: string): string | undefined;

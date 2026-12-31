@@ -31,6 +31,7 @@ function demoTournaments(local: Tournament[]): PublicTournament[] {
       publicSlug: t.publicSlug,
       createdAt: t.createdAt,
       plannedRounds: t.plannedRounds,
+      freeTables: t.freeTables,
       maxPlayers: t.maxPlayers,
       maxBracket: t.maxBracket ?? null,
       imageUrl: t.imageUrl,

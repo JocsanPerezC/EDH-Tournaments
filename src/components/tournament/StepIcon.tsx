@@ -1,4 +1,4 @@
-import { ClipboardList, Flag, Play, Shuffle, UserPlus } from 'lucide-react';
+import { ClipboardList, Flag, Play, Plus, Shuffle, UserPlus } from 'lucide-react';
 import type { NextStep } from '@/domain/nextStep';
 
 const icons = {
@@ -6,6 +6,7 @@ const icons = {
   generate: Shuffle,
   start: Play,
   results: ClipboardList,
+  tables: Plus,
   close: Flag,
 };
 

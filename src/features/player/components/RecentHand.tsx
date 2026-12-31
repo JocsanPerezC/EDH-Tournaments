@@ -33,7 +33,11 @@ export function RecentHand({
                   <CardArt image={deck?.commanderImage} />
                 </span>
                 <strong>{t(`app.common.${result.outcome}`)}</strong>
-                <small>{t('app.common.round', { number: result.roundNumber })}</small>
+                <small>
+                  {result.freeTables
+                    ? t('app.freeTables.resultTable')
+                    : t('app.common.round', { number: result.roundNumber })}
+                </small>
               </li>
             ))}
           </ol>

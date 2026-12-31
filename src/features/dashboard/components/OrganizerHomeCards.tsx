@@ -15,6 +15,7 @@ import {
   localDate,
   type EventSeries,
 } from '@/domain/events';
+import { playingTables } from '@/domain/freeTables';
 import { nextStep } from '@/domain/nextStep';
 import { standings } from '@/domain/scoring';
 import type { Tournament } from '@/domain/types';
@@ -63,10 +64,12 @@ export function LiveCard({
         </h2>
         {started ? (
           <p className="home-card__fact">
-            {t('app.events.round', {
-              round: Math.max(1, tournament.rounds.length),
-              total: tournament.plannedRounds,
-            })}
+            {tournament.freeTables
+              ? t('app.freeTables.playing', { count: playingTables(tournament).length })
+              : t('app.events.round', {
+                  round: Math.max(1, tournament.rounds.length),
+                  total: tournament.plannedRounds,
+                })}
           </p>
         ) : (
           event &&

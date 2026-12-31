@@ -63,6 +63,8 @@ export function PodCard({
   onSave,
   onSaved,
   onDirtyChange,
+  startOpen = false,
+  onCancel,
   report,
   onReview,
 }: {
@@ -93,6 +95,10 @@ export function PodCard({
   onSaved?: () => void;
   /** Avisa si la mesa tiene cambios sin guardar (p. ej. para confirmar antes de cambiar de ronda). */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Abre el formulario aunque la mesa ya esté guardada. */
+  startOpen?: boolean;
+  /** Cierra el formulario sin guardar, donde la mesa puede verse sin él. */
+  onCancel?: () => void;
   /** Lo que envió la mesa desde Life Counter, si envió algo. */
   report?: TableReport;
   /** La mesa se guardó con ese envío (`used`) o se descartó. */
@@ -110,7 +116,7 @@ export function PodCard({
   const [errors, setErrors] = useState<Record<string, PodEntryErrors>>({});
   const [timeError, setTimeError] = useState(false);
   const [editingTime, setEditingTime] = useState(false);
-  const [collapsed, setCollapsed] = useState(editable && done);
+  const [collapsed, setCollapsed] = useState(editable && done && !startOpen);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
   // Resultado por jugador, para lo que «¿Quién ganó?» no describe (p. ej. una derrota y tres empates).
   const [perPlayer, setPerPlayer] = useState(false);
@@ -361,6 +367,7 @@ export function PodCard({
               severalWinners={maxWinners > 1}
               onToggleDetailed={togglePerPlayer}
               onEditTime={roundStartedAt ? () => setEditingTime(true) : undefined}
+              onCancel={onCancel}
             />
           )}
         </div>

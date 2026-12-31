@@ -32,6 +32,7 @@ export type MyOrganizedTournament = {
   status: Tournament['status'];
   players: number;
   plannedRounds: number;
+  freeTables?: boolean;
   completedRounds: number;
 };
 
@@ -139,6 +140,7 @@ export async function loadMyData(
               status: tournament.status,
               players: tournament.players.length,
               plannedRounds: tournament.plannedRounds,
+              freeTables: tournament.freeTables,
               completedRounds: tournament.rounds.filter((round) => round.status === 'completada')
                 .length,
             }))

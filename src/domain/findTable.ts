@@ -3,7 +3,7 @@ import type { Pod, Round } from '@/domain/types';
 
 /** Las mesas de la ronda donde juega alguien con ese nombre (basta una parte, sin tildes). */
 export function findTables(
-  round: Round,
+  round: Pick<Round, 'pods'>,
   names: Record<string, string>,
   query: string,
 ): { pod: Pod; playerIds: string[] }[] {

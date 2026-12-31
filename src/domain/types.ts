@@ -68,6 +68,8 @@ export interface Tournament {
   format: string;
   information: string;
   plannedRounds: number;
+  /** Sin rondas: cada mesa empieza y termina por su cuenta (ver src/domain/freeTables.ts). */
+  freeTables?: boolean;
   status: TournamentStatus;
   /** La página `/t/<publicSlug>` abre. No es lo que se ve como «Público»: eso es `isListed`. */
   isPublic: boolean;

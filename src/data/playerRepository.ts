@@ -10,6 +10,8 @@ export type PlayerTournament = {
   status: 'activo' | 'finalizado';
   publicSlug: string;
   plannedRounds: number;
+  /** Sin rondas: la siguiente mesa sale cuando quien organiza la arma. */
+  freeTables?: boolean;
   roundCount: number;
   /** Rondas terminadas. Si faltara (función de Supabase sin actualizar), vale lo mismo que 0. */
   completedRounds: number;
@@ -58,6 +60,7 @@ export async function loadPlayerTournaments(): Promise<PlayerTournament[]> {
     status: row.status === 'finalizado' ? 'finalizado' : 'activo',
     publicSlug: String(row.public_slug),
     plannedRounds: Number(row.planned_rounds),
+    freeTables: row.free_tables === true,
     roundCount: Number(row.round_count),
     completedRounds: Number(row.completed_round_count ?? 0),
     deckId: row.deck_id ? String(row.deck_id) : undefined,
@@ -115,6 +118,8 @@ export type PlayerTournamentResult = {
 export type RecentResult = {
   tournamentName: string;
   roundNumber: number;
+  /** Mesas libres: el número de ronda no le dice nada a nadie. */
+  freeTables?: boolean;
   outcome: 'win' | 'loss' | 'draw';
   points: number;
   kills: number;
@@ -154,6 +159,7 @@ export async function loadRecentResults(limit = 5): Promise<RecentResult[]> {
   return (data ?? []).map((row) => ({
     tournamentName: String(row.tournament_name),
     roundNumber: Number(row.round_number),
+    freeTables: row.free_tables === true,
     outcome: row.outcome === 'win' ? 'win' : row.outcome === 'draw' ? 'draw' : 'loss',
     points: Number(row.points ?? 0),
     kills: Number(row.kills ?? 0),

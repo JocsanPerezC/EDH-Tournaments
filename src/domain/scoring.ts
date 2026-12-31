@@ -91,7 +91,9 @@ export function standings(tournament: Tournament): Standing[] {
     row.winRate = decidedRounds ? ((row.wins + row.draws * 0.5) / decidedRounds) * 100 : 0;
   }
   const tieBreakers = activeTieBreakers(tournament);
-  const compare = (a: RankedValues, b: RankedValues) => compareStandings(a, b, tieBreakers);
+  // En mesas libres cada quien juega las que quiera: solo cuentan los puntos.
+  const compare = (a: RankedValues, b: RankedValues) =>
+    tournament.freeTables ? b.points - a.points : compareStandings(a, b, tieBreakers);
   rows.sort((a, b) => compare(a, b) || a.player.tieBreaker - b.player.tieBreaker);
   // Quien empata en todos los criterios comparte el puesto (1, 2, 2, 4).
   const ranked: Standing[] = [];

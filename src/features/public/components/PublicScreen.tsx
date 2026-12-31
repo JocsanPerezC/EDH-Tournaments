@@ -6,6 +6,7 @@ import { CardArt } from '@/components/decks/CardArt';
 import { PodBoard } from '@/components/tournament/PodBoard';
 import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { playerCommander } from '@/domain/commanders';
+import { playingTables } from '@/domain/freeTables';
 import { standings } from '@/domain/scoring';
 import type { Tournament } from '@/domain/types';
 import { canCloseTab } from '@/lib/appTab';
@@ -40,8 +41,10 @@ export function PublicScreen({
   useWakeLock();
   const [turn, setTurn] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const round = tournament.rounds.at(-1);
-  const pods = round?.pods ?? [];
+  // En mesas libres no hay una ronda que mostrar, sino las mesas que se están jugando.
+  const playing = tournament.freeTables ? playingTables(tournament) : undefined;
+  const round = playing ? undefined : tournament.rounds.at(-1);
+  const pods = playing ? playing.flatMap((item) => item.pods) : (round?.pods ?? []);
   const rows = standings(tournament);
   const pages = Math.max(1, Math.ceil(pods.length / TABLES_PER_PAGE));
   const rankPages = Math.max(1, Math.ceil(rows.length / PLAYERS_PER_PAGE));
@@ -93,6 +96,7 @@ export function PublicScreen({
               })}
             </p>
           )}
+          {playing && <p>{t('app.freeTables.playing', { count: playing.length })}</p>}
           {round && <RoundTimer round={round} />}
           <nav>
             {fullscreen.supported && (
@@ -152,7 +156,7 @@ export function PublicScreen({
                     alwaysCards
                     showWinMethod={tournament.tracksWinMethod === true}
                     pending={
-                      round?.status === 'activa' && !pod.results?.length
+                      (playing || round?.status === 'activa') && !pod.results?.length
                         ? t('app.public.playing')
                         : undefined
                     }
@@ -161,7 +165,15 @@ export function PublicScreen({
               ))}
             </div>
           ) : (
-            <p className="public-screen__empty">{t('app.public.firstRound')}</p>
+            <p className="public-screen__empty">
+              {t(
+                !playing
+                  ? 'app.public.firstRound'
+                  : tournament.rounds.length
+                    ? 'app.freeTables.noneOpen'
+                    : 'app.freeTables.publicEmpty',
+              )}
+            </p>
           )}
           {ranked.length > 0 && (
             <section className="public-screen__ranking" aria-labelledby="screen-standings">

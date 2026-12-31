@@ -166,12 +166,14 @@ export function TournamentResult({ tournament, km }: { tournament: PublicTournam
       image={tournament.imageUrl}
       stamp={iconStamp(<Trophy size={25} aria-hidden />)}
       when={
-        tournament.rounds
-          ? t('app.playerDashboard.progress', {
-              current: tournament.rounds,
-              total: tournament.plannedRounds,
-            })
-          : t('app.playerDashboard.notStarted')
+        !tournament.rounds
+          ? t('app.playerDashboard.notStarted')
+          : tournament.freeTables
+            ? t('app.events.playing')
+            : t('app.playerDashboard.progress', {
+                current: tournament.rounds,
+                total: tournament.plannedRounds,
+              })
       }
       km={km}
       name={tournament.name}
@@ -180,6 +182,7 @@ export function TournamentResult({ tournament, km }: { tournament: PublicTournam
       }
       tags={[
         tournament.format,
+        tournament.freeTables && t('app.freeTables.name'),
         maxBracket && t('app.tournamentRules.bracketLabel', { bracket: maxBracket }),
         t('app.eventFields.seats', { count: tournament.players, max: tournament.maxPlayers }),
       ]}

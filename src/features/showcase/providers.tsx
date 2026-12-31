@@ -74,6 +74,8 @@ const tournamentStore: TournamentStore = {
   togglePlayer: () => undefined,
   removePlayer: () => undefined,
   generateRound: noop,
+  armTable: noop,
+  cancelTable: noop,
   startRound: () => undefined,
   setRoundStatus: () => undefined,
   completeRound: () => undefined,

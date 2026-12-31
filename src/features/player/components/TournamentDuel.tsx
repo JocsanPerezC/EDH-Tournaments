@@ -30,11 +30,14 @@ export function TournamentDuel({
     table?.opponents.map((player) => player.name) ?? [],
   );
   const waiting =
-    spot?.round &&
+    spot &&
     !table &&
-    (spot.round.status === 'borrador'
-      ? t('app.playerDashboard.roundDraft', { round: spot.round.number })
-      : t('app.playerDashboard.waitingRound', { round: spot.round.number + 1 }));
+    (tournament.freeTables
+      ? t('app.freeTables.deckWaiting')
+      : spot.round &&
+        (spot.round.status === 'borrador'
+          ? t('app.playerDashboard.roundDraft', { round: spot.round.number })
+          : t('app.playerDashboard.waitingRound', { round: spot.round.number + 1 })));
   return (
     <section
       className={`duel${table ? '' : ' duel--alone'}${outcome ? ` is-${outcome}` : ''}`}
@@ -51,12 +54,14 @@ export function TournamentDuel({
         <h2 id={`tournament-${tournament.id}-title`}>{tournament.name}</h2>
         <p>
           {tournament.format} ·{' '}
-          {tournament.roundCount
-            ? t('app.playerDashboard.progress', {
-                current: tournament.roundCount,
-                total: tournament.plannedRounds,
-              })
-            : t('app.playerDashboard.notStarted')}
+          {!tournament.roundCount
+            ? t('app.playerDashboard.notStarted')
+            : tournament.freeTables
+              ? t('app.freeTables.name')
+              : t('app.playerDashboard.progress', {
+                  current: tournament.roundCount,
+                  total: tournament.plannedRounds,
+                })}
         </p>
         {table && (
           <p className="duel__table">

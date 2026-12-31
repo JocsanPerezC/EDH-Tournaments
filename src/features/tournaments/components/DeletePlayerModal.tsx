@@ -12,17 +12,20 @@ import i18n from '@/i18n';
 export function DeletePlayerModal({
   player,
   inRound,
+  freeTables,
   onClose,
   onDelete,
   onRetire,
 }: {
   player: Player;
   inRound: boolean;
+  freeTables?: boolean;
   onClose(): void;
   onDelete(): void;
   onRetire(): void;
 }) {
   const { name } = player;
+  const texts = freeTables ? 'freeTables' : 'tournament';
   if (!inRound)
     return (
       <ConfirmModal
@@ -39,7 +42,7 @@ export function DeletePlayerModal({
     return (
       <ConfirmModal
         title={title}
-        description={i18n.t('app.tournament.cannotDeleteRetire', { name })}
+        description={i18n.t(`app.${texts}.cannotDeleteRetire`, { name })}
         confirmLabel={i18n.t('app.tournament.retire')}
         onClose={onClose}
         onConfirm={onRetire}
@@ -48,7 +51,7 @@ export function DeletePlayerModal({
   return (
     <Modal
       title={title}
-      description={i18n.t('app.tournament.cannotDeleteWithdrawn')}
+      description={i18n.t(`app.${texts}.cannotDeleteWithdrawn`)}
       onClose={onClose}
     >
       <div className="flex justify-end">

@@ -1,4 +1,4 @@
-import { Crown, ListChecks, Timer } from 'lucide-react';
+import { Crown, ListChecks, Timer, Undo2 } from 'lucide-react';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import i18n from '@/i18n';
 
@@ -9,6 +9,7 @@ export function PodOptions({
   severalWinners,
   onToggleDetailed,
   onEditTime,
+  onCancel,
 }: {
   number: number;
   detailed: boolean;
@@ -16,6 +17,7 @@ export function PodOptions({
   onToggleDetailed: () => void;
   /** Sin hora de inicio de la ronda no hay tiempo que anotar. */
   onEditTime?: () => void;
+  onCancel?: () => void;
 }) {
   return (
     <ActionMenu
@@ -41,6 +43,9 @@ export function PodOptions({
                 onSelect: onEditTime,
               },
             ]
+          : []),
+        ...(onCancel
+          ? [{ label: i18n.t('app.freeTables.back'), icon: Undo2, onSelect: onCancel }]
           : []),
       ]}
     />

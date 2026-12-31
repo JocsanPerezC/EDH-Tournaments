@@ -7,6 +7,7 @@ import {
   setWinnersImage,
 } from '@/data/tournamentRepository';
 import { removeDemoEdition } from '@/data/demoEvents';
+import { FREE_TABLES_ROUNDS } from '@/domain/freeTables';
 import { DEFAULT_FORMAT } from '@/domain/formats';
 import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
 import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
@@ -52,7 +53,8 @@ export function tournamentActions(
         name: input.name.trim(),
         format: input.format.trim() || DEFAULT_FORMAT,
         information: '',
-        plannedRounds: input.plannedRounds,
+        plannedRounds: input.freeTables ? FREE_TABLES_ROUNDS : input.plannedRounds,
+        ...(input.freeTables ? { freeTables: true } : {}),
         isPublic: true,
         // Privado es el valor de la base: solo se envía si se publicó en Explorar.
         ...(input.isListed ? { isListed: true } : {}),

@@ -23,6 +23,7 @@ import {
   loadAllTournaments,
   loadOwnerTournaments,
   persistPod,
+  persistRound,
   persistTournamentSnapshot,
 } from '@/data/tournamentRepository';
 import { podSaveError, preparePodForSave } from '@/domain/podSave';
@@ -152,6 +153,27 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         const reason = podSaveError(current, pod);
         if (reason) return i18n.t(`app.messages.${reason}`);
         const prepared = preparePodForSave(current, pod);
+        // En mesas libres, guardar el resultado termina la mesa: quienes jugaron quedan libres.
+        const finished =
+          current.freeTables && round.status === 'activa'
+            ? { ...round, status: 'completada' as const, endedAt: prepared.finishedAt }
+            : undefined;
+        const finishTable = () =>
+          setTournaments((items) =>
+            items.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    rounds: item.rounds.map((r) =>
+                      r.id === roundId
+                        ? { ...r, status: finished!.status, endedAt: finished!.endedAt }
+                        : r,
+                    ),
+                  }
+                : item,
+            ),
+          );
+        if (finished && !supabaseConfigured) finishTable();
         setTournaments((items) =>
           items.map((item) => {
             if (item.id !== id) return item;
@@ -168,6 +190,10 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           run(async () => {
             try {
               await persistPod(prepared, current.tracksWinMethod !== undefined);
+              if (finished) {
+                await persistRound(finished);
+                finishTable();
+              }
             } catch (error) {
               failedPods.current.add(podId);
               setPodStatus((status) => ({ ...status, [podId]: 'failed' }));
@@ -178,6 +204,10 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             setPodStatus(({ [podId]: _saved, ...rest }) => rest);
           });
         }
+        if (current.freeTables)
+          return i18n.t(`app.freeTables.${finished ? 'resultSaved' : 'resultCorrected'}`, {
+            table: pod.number,
+          });
         return i18n.t('app.tournament.resultSaved', { round: round.number, table: pod.number });
       },
       podSaveState(podId) {

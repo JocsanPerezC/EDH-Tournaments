@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useTableReports } from '@/features/tournaments/useTableReports';
 import { dealRound } from '@/lib/appearance/screenMotion';
+import { useUnsavedWarning } from '@/lib/useUnsavedWarning';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { showToast } from '@/components/ui/toast';
 import type { Tournament } from '@/domain/types';
@@ -118,12 +119,7 @@ export function Rounds() {
   };
 
   // Recargar o cerrar la pestaña también los perdería: el navegador pregunta antes.
-  useEffect(() => {
-    if (!unsavedTables.length) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsavedTables.length]);
+  useUnsavedWarning(unsavedTables.length > 0);
 
   useEffect(
     () => () => {

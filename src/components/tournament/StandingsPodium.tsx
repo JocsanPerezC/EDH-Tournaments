@@ -13,12 +13,15 @@ import { raisePodium } from '@/lib/appearance/screenMotion';
 export function StandingsPodium({
   rows,
   tracksKills,
+  freeTables = false,
   crowned = false,
   tournamentId,
   movedRankIds = [],
 }: {
   rows: Standing[];
   tracksKills: boolean;
+  /** Mesas libres: en vez del win rate, cuántas mesas jugó. */
+  freeTables?: boolean;
   /** Ya hay ganador: el primer puesto lleva corona. Si empatan, la llevan todos. */
   crowned?: boolean;
   /** Con él, el podio sube la primera vez que se ve al ganador. */
@@ -60,7 +63,9 @@ export function StandingsPodium({
                 {' · '}
               </>
             )}
-            {i18n.t('app.tournament.podiumWinRate', { rate: Math.round(row.winRate) })}
+            {freeTables
+              ? i18n.t('app.freeTables.podiumTables', { count: row.roundsPlayed })
+              : i18n.t('app.tournament.podiumWinRate', { rate: Math.round(row.winRate) })}
           </em>
         </li>
       ))}

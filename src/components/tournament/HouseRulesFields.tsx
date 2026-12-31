@@ -66,6 +66,7 @@ export function HouseRulesFields({
   showTournamentRules = true,
   tieBreakersLocked,
   tieBreakersNote,
+  freeTables = false,
 }: {
   value: HouseRules;
   onChange: (next: HouseRules) => void;
@@ -74,6 +75,8 @@ export function HouseRulesFields({
   /** Por qué ya no se puede cambiar el desempate. */
   tieBreakersLocked?: string;
   tieBreakersNote?: string;
+  /** Mesas libres: no se desempata, así que kills y primera sangre solo se anotan. */
+  freeTables?: boolean;
 }) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -107,21 +110,38 @@ export function HouseRulesFields({
 
   return (
     <div className="house-rules" ref={root}>
-      <TieBreakerField
-        value={value.tieBreakers}
-        tracksKills={value.tracksKills}
-        tracksFirstBlood={value.tracksFirstBlood}
-        locked={tieBreakersLocked}
-        note={tieBreakersNote}
-        onChange={(tieBreakers, change) =>
-          set({
-            tieBreakers,
-            ...(change?.item === 'kills' && { tracksKills: change.used }),
-            ...(change?.item === 'firstBlood' && { tracksFirstBlood: change.used }),
-          })
-        }
-      />
-      {recorded.length > 0 && (
+      {freeTables ? (
+        <fieldset>
+          <legend>{i18n.t('app.freeTables.record')}</legend>
+          <div className="win-method-chips">
+            {(Object.keys(recordable) as Recordable[]).map((item) => (
+              <RuleChip
+                key={item}
+                icon={recordable[item].icon}
+                label={i18n.t(recordable[item].label)}
+                checked={value[recordable[item].rule]}
+                onChange={(on) => set({ [recordable[item].rule]: on })}
+              />
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <TieBreakerField
+          value={value.tieBreakers}
+          tracksKills={value.tracksKills}
+          tracksFirstBlood={value.tracksFirstBlood}
+          locked={tieBreakersLocked}
+          note={tieBreakersNote}
+          onChange={(tieBreakers, change) =>
+            set({
+              tieBreakers,
+              ...(change?.item === 'kills' && { tracksKills: change.used }),
+              ...(change?.item === 'firstBlood' && { tracksFirstBlood: change.used }),
+            })
+          }
+        />
+      )}
+      {!freeTables && recorded.length > 0 && (
         <fieldset className="tie-breakers">
           <legend>{i18n.t('app.houseRules.record')}</legend>
           <ul>

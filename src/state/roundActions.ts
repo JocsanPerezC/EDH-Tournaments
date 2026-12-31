@@ -1,9 +1,11 @@
 import {
+  deletePlayingTable,
   deleteRemoteRound,
   insertRound,
   persistRound,
   persistRoundMembers,
 } from '@/data/tournamentRepository';
+import { armTableError, nextTableNumber } from '@/domain/freeTables';
 import { makePairings } from '@/domain/pairing';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
 import { pendingPods } from '@/domain/podSave';
@@ -34,6 +36,13 @@ function moveCheck(
     return { allowed: false, error: i18n.t('app.tournament.errors.tableMaximum') };
   return { allowed: true };
 }
+/** Un participante manual que se llama igual que una cuenta: hay que renombrarlo antes de sentarlo. */
+function nameConflict(tournament: Tournament) {
+  const names = manualParticipantNameConflicts(tournament.players).map((player) => player.name);
+  return names.length
+    ? i18n.t('app.tournament.resolveManualNameConflict', { names: names.join(', ') })
+    : undefined;
+}
 /** Rondas: generar, iniciar, mover jugadores, terminar, reabrir y borrar. */
 export function roundActions(
   { current: allTournaments, setTournaments, mutate }: TournamentActionsContext,
@@ -49,6 +58,8 @@ export function roundActions(
 ): Pick<
   TournamentStore,
   | 'generateRound'
+  | 'armTable'
+  | 'cancelTable'
   | 'startRound'
   | 'setRoundStatus'
   | 'movePlayer'
@@ -66,11 +77,8 @@ export function roundActions(
         return i18n.t('app.tournament.errors.roundOpen');
       if (next.rounds.length >= next.plannedRounds)
         return i18n.t('app.tournament.errors.allRounds');
-      const duplicateManualPlayers = manualParticipantNameConflicts(next.players);
-      if (duplicateManualPlayers.length)
-        return i18n.t('app.tournament.resolveManualNameConflict', {
-          names: duplicateManualPlayers.map((player) => player.name).join(', '),
-        });
+      const conflict = nameConflict(next);
+      if (conflict) return conflict;
       const players = next.players.filter((player) => player.active);
       if (players.length < 3) return i18n.t('app.tournament.errors.minimumPlayers');
       let created: Tournament['rounds'][number];
@@ -106,6 +114,50 @@ export function roundActions(
         }
       setTournaments((items) => items.map((item) => (item.id === id ? next : item)));
       return undefined;
+    },
+    async armTable(id, playerIds) {
+      const current = allTournaments().find((item) => item.id === id);
+      if (!current) return undefined;
+      const reason = armTableError(current, playerIds);
+      if (reason) return i18n.t(`app.freeTables.errors.${reason}`);
+      const conflict = nameConflict(current);
+      if (conflict) return conflict;
+      const created: Tournament['rounds'][number] = {
+        id: uid(),
+        // Se pueden cancelar mesas del medio: el número sigue al más alto, no a la cantidad.
+        number: Math.max(0, ...current.rounds.map((round) => round.number)) + 1,
+        status: 'activa',
+        seed: 0,
+        startedAt: new Date().toISOString(),
+        pods: [{ id: uid(), number: nextTableNumber(current), playerIds }],
+      };
+      if (supabaseConfigured)
+        try {
+          await insertRound(id, created);
+        } catch {
+          // Pudo quedar a medias: se borra lo que haya llegado y se vuelve a leer quién está libre.
+          await deleteRemoteRound(created.id).catch(() => undefined);
+          await reload();
+          return i18n.t('app.freeTables.armFailed');
+        }
+      setTournaments((items) =>
+        items.map((item) =>
+          item.id === id ? { ...item, rounds: [...item.rounds, created] } : item,
+        ),
+      );
+      return undefined;
+    },
+    cancelTable(id, roundId) {
+      mutate(
+        id,
+        (t) => {
+          t.rounds = t.rounds.filter((round) => round.id !== roundId);
+        },
+        async () => {
+          if (!(await deletePlayingTable(roundId)))
+            throw new Error(i18n.t('app.freeTables.errors.notPlaying'));
+        },
+      );
     },
     startRound(id, roundId) {
       const current = findRound(allTournaments(), id, roundId);

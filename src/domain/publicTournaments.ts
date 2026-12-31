@@ -10,6 +10,7 @@ export type PublicTournament = Pick<
   | 'publicSlug'
   | 'createdAt'
   | 'plannedRounds'
+  | 'freeTables'
   | 'maxPlayers'
   | 'maxBracket'
   | 'imageUrl'

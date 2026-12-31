@@ -122,6 +122,8 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
     }
     for (const player of tournament.players) {
       const outcome = outcomes.get(player.id);
+      // En mesas libres, la mesa de otros no corta la racha de quien no estaba en ella.
+      if (tournament.freeTables && !outcome) continue;
       winStreak[player.id] = outcome === 'win' ? winStreak[player.id] + 1 : 0;
       lossStreak[player.id] = outcome === 'loss' ? lossStreak[player.id] + 1 : 0;
       longestWinStreak[player.id] = Math.max(longestWinStreak[player.id], winStreak[player.id]);
@@ -149,14 +151,16 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
   const currentRanks = Object.fromEntries(
     standings(completedTournament).map((row) => [row.player.id, row.rank]),
   );
-  const firstRanks = completedRounds.length
-    ? Object.fromEntries(
-        standings({ ...tournament, rounds: [completedRounds[0]] }).map((row) => [
-          row.player.id,
-          row.rank,
-        ]),
-      )
-    : {};
+  // Sin rondas no hay una primera foto de la clasificación desde la que remontar.
+  const firstRanks =
+    completedRounds.length && !tournament.freeTables
+      ? Object.fromEntries(
+          standings({ ...tournament, rounds: [completedRounds[0]] }).map((row) => [
+            row.player.id,
+            row.rank,
+          ]),
+        )
+      : {};
   const rankGains = Object.fromEntries(
     tournament.players.map((player) => [
       player.id,
@@ -204,17 +208,19 @@ export function tournamentStatistics(tournament: Tournament): TournamentStatisti
 
   const statistics: TournamentStatistics = {
     completedRounds: completedRounds.length,
+    freeTables: tournament.freeTables,
     hunter: playerHighlight(tournament.players, kills),
     firstBlood: playerHighlight(tournament.players, firstBloods),
     unstoppable: playerHighlight(tournament.players, longestWinStreak),
-    perfectAttendance: completedRounds.length
-      ? {
-          value: completedRounds.length,
-          players: tournament.players.filter(
-            (player) => attendance[player.id] === completedRounds.length,
-          ),
-        }
-      : { value: 0, players: [] },
+    perfectAttendance:
+      completedRounds.length && !tournament.freeTables
+        ? {
+            value: completedRounds.length,
+            players: tournament.players.filter(
+              (player) => attendance[player.id] === completedRounds.length,
+            ),
+          }
+        : { value: 0, players: [] },
     rivals: { value: rivalPairs.length ? rivalryValue : 0, pairs: rivalPairs },
     closestTable: tableStats.length
       ? tableHighlight(tableStats, closestValue, (table) => table.pointDifference === closestValue)

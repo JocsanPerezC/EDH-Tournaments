@@ -908,6 +908,7 @@ export type Database = {
           event_number: number | null;
           event_starts_at: string | null;
           format: string;
+          free_tables: boolean;
           id: string;
           image_path: string | null;
           information: string;
@@ -939,6 +940,7 @@ export type Database = {
           event_number?: number | null;
           event_starts_at?: string | null;
           format?: string;
+          free_tables?: boolean;
           id?: string;
           image_path?: string | null;
           information?: string;
@@ -969,6 +971,7 @@ export type Database = {
           event_number?: number | null;
           event_starts_at?: string | null;
           format?: string;
+          free_tables?: boolean;
           id?: string;
           image_path?: string | null;
           information?: string;
@@ -1294,6 +1297,7 @@ export type Database = {
           deck_locked: boolean;
           deck_name: string;
           format: string;
+          free_tables: boolean;
           name: string;
           participant_name: string;
           planned_rounds: number;
@@ -1322,6 +1326,7 @@ export type Database = {
       get_my_recent_results: {
         Args: { p_limit?: number };
         Returns: {
+          free_tables: boolean;
           kills: number;
           outcome: string;
           points: number;

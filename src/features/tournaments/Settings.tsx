@@ -23,6 +23,7 @@ import {
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
 import { hasStarted } from '@/domain/events';
+import { playingTables } from '@/domain/freeTables';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 import { Current } from '@/features/tournaments/currentTournament';
@@ -114,7 +115,9 @@ export function Settings() {
   }
   const canFinish =
     (!tournament.eventId || tournament.rounds.length > 0) &&
-    !tournament.rounds.some((round) => round.status !== 'completada');
+    (tournament.freeTables
+      ? playingTables(tournament).length === 0
+      : !tournament.rounds.some((round) => round.status !== 'completada'));
   return (
     <section className="settings-desk">
       <div className="min-w-0">
@@ -164,8 +167,13 @@ export function Settings() {
             )}
           </section>
           <section className="settings-desk__section" aria-labelledby="settings-size-title">
-            <h3 id="settings-size-title">{i18n.t('app.tournament.settingsSize')}</h3>
+            <h3 id="settings-size-title">
+              {i18n.t(
+                tournament.freeTables ? 'app.freeTables.size' : 'app.tournament.settingsSize',
+              )}
+            </h3>
             <TournamentSizeFields
+              freeTables={tournament.freeTables}
               value={size}
               onChange={setSize}
               minimum={{
@@ -178,6 +186,7 @@ export function Settings() {
           <fieldset className="settings-desk__rules" disabled={tournament.status === 'finalizado'}>
             <legend>{i18n.t('app.createTournament.gameRules')}</legend>
             <HouseRulesFields
+              freeTables={tournament.freeTables}
               value={rules}
               onChange={setRules}
               tieBreakersLocked={
@@ -222,7 +231,13 @@ export function Settings() {
             </Button>
           )}
           {!canFinish && tournament.status !== 'finalizado' && (
-            <p id="settings-finish-help">{i18n.t('app.tournament.settingsFinishHelp')}</p>
+            <p id="settings-finish-help">
+              {i18n.t(
+                tournament.freeTables
+                  ? 'app.freeTables.finishBlocked'
+                  : 'app.tournament.settingsFinishHelp',
+              )}
+            </p>
           )}
         </div>
         {/* Eliminar vive aquí y no en la tarjeta del panel: es la acción más grave y la menos usada. */}
@@ -243,7 +258,9 @@ export function Settings() {
       {finishing && (
         <ConfirmModal
           title={i18n.t('app.tournament.finishTournament')}
-          description={i18n.t('app.tournament.finishHelp')}
+          description={i18n.t(
+            tournament.freeTables ? 'app.freeTables.finishHelp' : 'app.tournament.finishHelp',
+          )}
           confirmLabel={i18n.t('app.tournament.finishTournament')}
           destructive
           onClose={() => setFinishing(false)}

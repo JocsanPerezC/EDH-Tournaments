@@ -35,6 +35,8 @@ export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> &
 export type TournamentNavigation = {
   id: string;
   name: string;
+  /** Sin rondas: la sección se llama «Mesas». */
+  freeTables?: boolean;
 };
 
 /** El evento abierto; sin `name` mientras carga. */
@@ -190,7 +192,7 @@ export function AuthenticatedShell({
         { to: `/tournaments/${tournament.id}/players`, label: t('app.shell.players'), icon: Users },
         {
           to: `/tournaments/${tournament.id}/rounds`,
-          label: t('app.shell.rounds'),
+          label: t(tournament.freeTables ? 'app.freeTables.tables' : 'app.shell.rounds'),
           icon: ClipboardList,
         },
         {
