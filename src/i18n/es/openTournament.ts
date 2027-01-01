@@ -102,7 +102,7 @@ export const openTournament = {
     winnersPhotoHelp: 'Pide permiso a quienes salen: quien tenga el enlace podrá verla.',
     winnersPhotoAlt: 'Ver completa la foto de los ganadores de {{name}}',
     settingsSize: 'Tamaño y rondas',
-    settingsFinish: 'Cierre del torneo',
+    settingsFinish: 'Finalizar o eliminar',
     settingsFinishHelp: 'Finaliza solo cuando no queden rondas pendientes.',
     deleteTitle: 'Eliminar torneo',
     deleteDescription:
@@ -113,7 +113,7 @@ export const openTournament = {
     finishTournament: 'Finalizar torneo',
     reopenTournament: 'Reabrir torneo',
     finishHelp:
-      'Finalizar bloquea las ediciones. Puede reabrirse mediante confirmación. Si no lo finalizas, se cierra solo 24 horas después de terminar la última ronda planificada.',
+      'Finalizar bloquea las ediciones. Puede reabrirse mediante confirmación. Si no lo finalizas, se finaliza solo 24 horas después de terminar la última ronda planificada.',
     averageWinTime: 'Victoria prom.',
     averageWinTimeHelp: 'Tiempo promedio de las mesas que ganó, desde que empezó la partida.',
     finishedIn: 'Terminó a los {{time}}',

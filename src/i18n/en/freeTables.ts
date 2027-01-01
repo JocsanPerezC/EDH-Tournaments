@@ -68,7 +68,7 @@ export const freeTables = {
     cancelled: 'Table {{number}} canceled.',
     optionsOf: 'Table options',
     finishHelp:
-      'Finishing locks editing. You can reopen it later. If nobody plays for 30 days, it closes by itself.',
+      'Finishing locks editing. You can reopen it later. If nobody plays for 30 days, it finishes by itself.',
     finishBlocked: 'Finish it once no tables are playing.',
     record: 'What else to record',
     deckWaiting: 'Waiting for your next table.',
@@ -123,7 +123,7 @@ export const freeTables = {
       free: 'Once you save the result, those players are free right away.',
       number: 'The number is the table where they sit: once it is empty, it is used again.',
       points: 'Everyone plays as many tables as they like and the standings add up their points.',
-      finish: 'The tournament ends when you close it in Settings.',
+      finish: 'The tournament ends when you finish it in Standings or Settings.',
     },
     standings: {
       points: 'Points: the sum of every table each player has played.',

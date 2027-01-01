@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { startTransition, useState, type FormEvent } from 'react';
 import { useEventState } from '@/features/tournaments/useEventState';
-import { Flag, RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
+import { FinishTournament } from '@/features/tournaments/components/FinishTournament';
 import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
 import { TournamentVenueField } from '@/components/venues/TournamentVenueField';
 import { showToast } from '@/components/ui/toast';
@@ -23,7 +24,7 @@ import {
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
 import { hasStarted } from '@/domain/events';
-import { playingTables } from '@/domain/freeTables';
+import { canFinishTournament } from '@/domain/nextStep';
 import { pairsMode } from '@/domain/pairs';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
@@ -39,7 +40,6 @@ export function Settings() {
   const [message, setMessage] = useState('');
   const [companionError, setCompanionError] = useState(false);
   const [listed, setListed] = useState(tournament.isListed === true);
-  const [finishing, setFinishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const eventId = tournament.eventId;
   const eventState = useEventState(eventId);
@@ -114,11 +114,7 @@ export function Settings() {
     setMessage('');
     showToast(i18n.t('app.tournament.settingsSaved'));
   }
-  const canFinish =
-    (!tournament.eventId || tournament.rounds.length > 0) &&
-    (tournament.freeTables
-      ? playingTables(tournament).length === 0
-      : !tournament.rounds.some((round) => round.status !== 'completada'));
+  const canFinish = canFinishTournament(tournament);
   return (
     <section className="settings-desk">
       <div className="min-w-0">
@@ -228,16 +224,10 @@ export function Settings() {
               {i18n.t('app.tournament.reopenTournament')}
             </Button>
           ) : (
-            <Button
-              disabled={!canFinish}
-              variant="outline"
-              className="app-button app-button--secondary"
-              aria-describedby={canFinish ? undefined : 'settings-finish-help'}
-              onClick={() => setFinishing(true)}
-            >
-              <Flag size={16} aria-hidden />
-              {i18n.t('app.tournament.finishTournament')}
-            </Button>
+            <FinishTournament
+              tournament={tournament}
+              describedBy={canFinish ? undefined : 'settings-finish-help'}
+            />
           )}
           {!canFinish && tournament.status !== 'finalizado' && (
             <p id="settings-finish-help">
@@ -264,22 +254,6 @@ export function Settings() {
           {!canDelete && <p id="settings-delete-help">{i18n.t('app.events.deleteHelp')}</p>}
         </div>
       </aside>
-      {finishing && (
-        <ConfirmModal
-          title={i18n.t('app.tournament.finishTournament')}
-          description={i18n.t(
-            tournament.freeTables ? 'app.freeTables.finishHelp' : 'app.tournament.finishHelp',
-          )}
-          confirmLabel={i18n.t('app.tournament.finishTournament')}
-          destructive
-          onClose={() => setFinishing(false)}
-          onConfirm={() => {
-            updateTournament(id!, { status: 'finalizado' });
-            showToast(i18n.t('app.tournament.tournamentFinished'));
-            setFinishing(false);
-          }}
-        />
-      )}
       {deleting && (
         <ConfirmModal
           title={i18n.t('app.tournament.deleteTitle')}

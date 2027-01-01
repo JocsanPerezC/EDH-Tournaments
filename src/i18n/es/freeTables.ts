@@ -68,7 +68,7 @@ export const freeTables = {
     cancelled: 'Mesa {{number}} cancelada.',
     optionsOf: 'Opciones de las mesas',
     finishHelp:
-      'Finalizar bloquea las ediciones. Puedes reabrirlo después. Si nadie juega en 30 días, se cierra solo.',
+      'Finalizar bloquea las ediciones. Puedes reabrirlo después. Si nadie juega en 30 días, se finaliza solo.',
     finishBlocked: 'Finaliza cuando no quede ninguna mesa jugando.',
     record: 'Qué más se anota',
     deckWaiting: 'Esperando tu próxima mesa.',
@@ -123,7 +123,7 @@ export const freeTables = {
       free: 'Al guardar el resultado, esas personas quedan libres de una vez.',
       number: 'El número es la mesa donde se sientan: al desocuparse, se vuelve a usar.',
       points: 'Cada quien juega las mesas que quiera y la clasificación suma sus puntos.',
-      finish: 'El torneo termina cuando lo cierras en Ajustes.',
+      finish: 'El torneo termina cuando lo finalizas en Clasificación o en Ajustes.',
     },
     standings: {
       points: 'Puntos: la suma de todas las mesas que jugó cada quien.',

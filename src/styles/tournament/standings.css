@@ -13,6 +13,12 @@
   padding: 0;
   list-style: none;
 }
+/* «Finalizar torneo», al pie de la tabla, cuando ya se jugó todo. */
+.standings-finish {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
 .standings-podium__place {
   --medal: var(--medal-gold);
   display: grid;

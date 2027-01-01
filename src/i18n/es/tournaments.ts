@@ -128,14 +128,14 @@ export const tournaments = {
       start: 'la ronda {{round}} está lista para empezar.',
       results: 'ronda {{round}} en juego, {{done}} de {{total}} mesas con resultado.',
       close:
-        'todas las rondas terminaron. Ciérralo, o se cerrará solo 24 horas después de la última.',
+        'todas las rondas terminaron. Finalízalo, o se finalizará solo 24 horas después de la última.',
     },
     actions: {
       players: 'Invitar jugadores',
       generate: 'Generar ronda {{round}}',
       start: 'Iniciar ronda {{round}}',
       results: 'Registrar resultados',
-      close: 'Cerrar torneo',
+      close: 'Finalizar torneo',
     },
     createTournament: 'Crear torneo',
     repeat: 'Repetir torneo',

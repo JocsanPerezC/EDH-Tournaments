@@ -123,11 +123,14 @@ describe('El recorrido de quien organiza', () => {
     expect(firstRound).toHaveAttribute('aria-current', 'step');
     expect(screen.queryByRole('button', { name: t('app.tournament.generateRound') })).toBeNull();
 
-    // Finalizar.
-    visit(`/tournaments/${id}/settings`);
+    // Finalizar: se puede al pie de la clasificación, sin ir a Ajustes.
+    visit(`/tournaments/${id}/standings`);
     await click('app.tournament.finishTournament');
     await confirm('app.tournament.finishTournament');
     await waitFor(() => expect(tournament().status).toBe('finalizado'));
+    expect(
+      screen.queryByRole('button', { name: t('app.tournament.finishTournament') }),
+    ).not.toBeInTheDocument();
 
     // La página pública abre en la clasificación final.
     visit(`/t/${publicSlug}`);

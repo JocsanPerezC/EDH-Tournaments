@@ -22,6 +22,14 @@ export type NextStep =
   | { kind: 'tables'; playing: number; free: number; canArm: boolean; pairs?: boolean }
   | { kind: 'close' };
 
+/** Si ya se puede finalizar: sin rondas ni mesas a medias (y, en un evento, con algo jugado). */
+export const canFinishTournament = (tournament: Tournament) =>
+  tournament.status !== 'finalizado' &&
+  (!tournament.eventId || tournament.rounds.length > 0) &&
+  (tournament.freeTables
+    ? playingTables(tournament).length === 0
+    : tournament.rounds.every((round) => round.status === 'completada'));
+
 /**
  * Sigue el flujo de Rondas: generar (borrador) → iniciar (activa) → registrar resultados →
  * completar; con todas las rondas planificadas completadas, solo falta cerrar el torneo.

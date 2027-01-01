@@ -9,7 +9,7 @@ export const stepTarget = (step: NextStep) =>
     : step.kind === 'pairs'
       ? 'players'
       : step.kind === 'close'
-        ? 'settings'
+        ? 'standings'
         : step.kind === 'tables' && step.canArm
           ? 'rounds?armar'
           : 'rounds';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextStep } from '@/domain/nextStep';
+import { canFinishTournament, nextStep } from '@/domain/nextStep';
 import type { Pod, Round, RoundStatus, Tournament } from '@/domain/types';
 
 const players = (count: number, inactive = 0) =>
@@ -91,5 +91,24 @@ describe('nextStep', () => {
         }),
       ),
     ).toEqual({ kind: 'close' });
+  });
+});
+
+describe('canFinishTournament', () => {
+  const played = { plannedRounds: 3, rounds: [round(1, 'completada')] };
+
+  it('se puede sin rondas a medias, aunque falten planificadas', () => {
+    expect(canFinishTournament(tournament(played))).toBe(true);
+    expect(canFinishTournament(tournament({ ...played, status: 'finalizado' }))).toBe(false);
+    expect(
+      canFinishTournament(
+        tournament({ plannedRounds: 3, rounds: [round(1, 'completada'), round(2, 'activa')] }),
+      ),
+    ).toBe(false);
+  });
+
+  it('en un evento hace falta haber jugado algo', () => {
+    expect(canFinishTournament(tournament({ rounds: [] }))).toBe(true);
+    expect(canFinishTournament(tournament({ rounds: [], eventId: 'liga' }))).toBe(false);
   });
 });

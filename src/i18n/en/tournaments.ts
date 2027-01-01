@@ -131,14 +131,14 @@ export const tournaments = {
       start: 'round {{round}} is ready to start.',
       results: 'round {{round}} in progress, {{done}} of {{total}} tables with results.',
       close:
-        'every round is over. Close it, or it will close on its own 24 hours after the last one.',
+        'every round is over. Finish it, or it will finish on its own 24 hours after the last one.',
     },
     actions: {
       players: 'Invite players',
       generate: 'Generate round {{round}}',
       start: 'Start round {{round}}',
       results: 'Enter results',
-      close: 'Close tournament',
+      close: 'Finish tournament',
     },
     createTournament: 'Create tournament',
     repeat: 'Repeat tournament',

@@ -5,7 +5,9 @@ import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsHelp } from '@/components/tournament/StandingsHelp';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinnersPhoto } from '@/components/tournament/WinnersPhoto';
+import { canFinishTournament } from '@/domain/nextStep';
 import { hasWinners } from '@/domain/types';
+import { FinishTournament } from '@/features/tournaments/components/FinishTournament';
 import i18n from '@/i18n';
 
 export function Standings() {
@@ -15,6 +17,11 @@ export function Standings() {
   const tournament = tournaments.find((item) => item.id === id);
   const tracksKills = tournament?.tracksKills !== false;
   const tracksFirstBlood = tournament?.tracksFirstBlood === true;
+  // Con todo jugado, el torneo se finaliza aquí mismo, al pie de la tabla.
+  const canClose =
+    tournament &&
+    canFinishTournament(tournament) &&
+    (tournament.freeTables ? tournament.rounds.length > 0 : hasWinners(tournament));
   const previousRanks = useRef(new Map<string, number>());
   const [movedRankIds, setMovedRankIds] = useState<string[]>([]);
   const movedRanksTimer = useRef<number | undefined>(undefined);
@@ -61,6 +68,11 @@ export function Standings() {
           freeTables={tournament?.freeTables}
           movedRankIds={movedRankIds}
         />
+        {canClose && (
+          <div className="standings-finish">
+            <FinishTournament tournament={tournament} />
+          </div>
+        )}
       </section>
       {rows.length > 0 && <StandingsHelp />}
     </>

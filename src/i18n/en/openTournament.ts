@@ -92,7 +92,7 @@ export const openTournament = {
     winnersPhotoHelp: 'Ask everyone in it for permission: anyone with the link can see it.',
     winnersPhotoAlt: 'View the full photo of the {{name}} winners',
     settingsSize: 'Size and rounds',
-    settingsFinish: 'Close the tournament',
+    settingsFinish: 'Finish or delete',
     settingsFinishHelp: 'Finish only when there are no pending rounds.',
     deleteTitle: 'Delete tournament',
     deleteDescription:
@@ -103,7 +103,7 @@ export const openTournament = {
     finishTournament: 'Finish tournament',
     reopenTournament: 'Reopen tournament',
     finishHelp:
-      'Finishing locks edits. It can be reopened after confirmation. If you do not finish it, it closes automatically 24 hours after the last planned round ends.',
+      'Finishing locks edits. It can be reopened after confirmation. If you do not finish it, it finishes automatically 24 hours after the last planned round ends.',
     averageWinTime: 'Avg. win',
     averageWinTimeHelp: 'Average time of the tables this player won, from the start of the game.',
     finishedIn: 'Finished at {{time}}',
