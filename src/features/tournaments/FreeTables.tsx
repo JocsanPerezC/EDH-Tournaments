@@ -13,7 +13,7 @@ import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
 import { canArmTable, freeTeams, nextTableNumber, playingTables } from '@/domain/freeTables';
 import { matchPartners, pairsMode, podSides, unpairedPlayers } from '@/domain/pairs';
-import { lastOutcomePoints } from '@/domain/podEntry';
+import { suggestedOutcomePoints } from '@/domain/podEntry';
 import { reportState, type TableReport } from '@/domain/tableReport';
 import type { Round, Tournament } from '@/domain/types';
 import { enabledWinMethods } from '@/domain/winMethods';
@@ -38,7 +38,7 @@ function useNow() {
 
 /** Mesas de un torneo sin rondas: quiénes están libres, las que se juegan y las terminadas. */
 export function FreeTables({ tournament }: { tournament: Tournament }) {
-  const { armTable, cancelTable } = useTournaments();
+  const { tournaments, armTable, cancelTable } = useTournaments();
   const now = useNow();
   // `?armar`: desde el Resumen o el Inicio se llega con la ventana abierta.
   const [search, setSearch] = useSearchParams();
@@ -110,7 +110,7 @@ export function FreeTables({ tournament }: { tournament: Tournament }) {
     winMethods: tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : [],
     format: tournament.format,
     sides: podSides(tournament, round.pods[0]),
-    suggestedPoints: lastOutcomePoints(tournament.rounds.flatMap((item) => item.pods)),
+    suggestedPoints: suggestedOutcomePoints(tournament, tournaments),
     onDirtyChange: (value: boolean) =>
       setDirty((current) =>
         Boolean(current[round.id]) === value ? current : { ...current, [round.id]: value },

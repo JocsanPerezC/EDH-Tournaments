@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   drawOutcomes,
   lastOutcomePoints,
+  suggestedOutcomePoints,
   maxKills,
   podEntryErrors,
   quickResult,
   toggleWinner,
 } from '@/domain/podEntry';
-import type { ResultOutcome } from '@/domain/types';
+import type { ResultOutcome, Tournament } from '@/domain/types';
 
 const players = ['a', 'b', 'c', 'd'];
 
@@ -130,5 +131,83 @@ describe('lastOutcomePoints', () => {
       ]),
     ).toEqual({ win: 4 });
     expect(lastOutcomePoints([])).toEqual({});
+  });
+});
+
+describe('suggestedOutcomePoints', () => {
+  const tournament = (
+    id: string,
+    tables: { at: string; points: [ResultOutcome, number][] }[] = [],
+    ownerId = 'ana',
+  ) =>
+    ({
+      id,
+      ownerId,
+      rounds: tables.map(({ at, points }, index) => ({
+        id: `${id}-${index}`,
+        pods: [
+          {
+            id: `${id}-${index}-pod`,
+            number: 1,
+            playerIds: points.map((_, seat) => `${id}-${seat}`),
+            finishedAt: at,
+            results: points.map(([outcome, given], seat) => ({
+              playerId: `${id}-${seat}`,
+              outcome,
+              points: given,
+              kills: 0,
+            })),
+          },
+        ],
+      })),
+    }) as unknown as Tournament;
+  const won = (at: string, win: number, loss: number) => ({
+    at,
+    points: [
+      ['win', win],
+      ['loss', loss],
+      ['loss', loss],
+    ] as [ResultOutcome, number][],
+  });
+  const before = tournament('viejo', [won('2026-11-01T20:00:00Z', 3, 0)]);
+  const last = tournament('anterior', [won('2026-12-01T20:00:00Z', 5, 1)]);
+
+  it('la primera mesa empieza con los del último torneo de la cuenta', () => {
+    const now = tournament('nuevo');
+    expect(suggestedOutcomePoints(now, [before, last, now])).toEqual({ win: 5, loss: 1 });
+  });
+
+  it('no usa los de otra cuenta ni un descanso', () => {
+    const now = tournament('nuevo');
+    const other = tournament('ajeno', [won('2026-12-20T20:00:00Z', 9, 2)], 'beto');
+    const rest = tournament('descanso', [
+      {
+        at: '2026-12-21T20:00:00Z',
+        points: [
+          ['win', 8],
+          ['win', 8],
+        ],
+      },
+    ]);
+    expect(suggestedOutcomePoints(now, [now, last, other, rest])).toEqual({ win: 5, loss: 1 });
+    expect(suggestedOutcomePoints(now, [now, other])).toEqual({});
+  });
+
+  it('mandan los de este torneo y, si usa otros puntos, no se mezclan', () => {
+    const drawn = tournament('anterior', [
+      won('2026-12-01T20:00:00Z', 5, 1),
+      {
+        at: '2026-12-01T21:00:00Z',
+        points: [
+          ['draw', 2],
+          ['draw', 2],
+          ['draw', 2],
+        ],
+      },
+    ]);
+    const same = tournament('igual', [won('2026-12-30T20:00:00Z', 5, 1)]);
+    const changed = tournament('distinto', [won('2026-12-30T20:00:00Z', 10, 0)]);
+    expect(suggestedOutcomePoints(same, [drawn, same])).toEqual({ win: 5, loss: 1, draw: 2 });
+    expect(suggestedOutcomePoints(changed, [drawn, changed])).toEqual({ win: 10, loss: 0 });
   });
 });

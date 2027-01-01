@@ -1,4 +1,5 @@
-import type { Pod, ResultOutcome } from '@/domain/types';
+import { playedPods } from '@/domain/pairs';
+import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 
 /** Lo que el organizador escribió para un jugador de la mesa, antes de guardarlo. */
 export type PodEntryDraft = {
@@ -72,6 +73,8 @@ export function toggleWinner(
   return Object.fromEntries(playerIds.map((id) => [id, winners.includes(id) ? 'win' : rest]));
 }
 
+const OUTCOMES = ['win', 'loss', 'draw'] as const;
+
 /**
  * Los puntos que se dieron por cada resultado en la última mesa guardada que lo tuvo, para no
  * escribir lo mismo mesa por mesa. Si ahí no recibieron todos lo mismo, no se copia ninguno: la app
@@ -82,7 +85,7 @@ export function lastOutcomePoints(pods: Pod[]): OutcomePoints {
     .filter((pod) => pod.finishedAt && pod.results?.length)
     .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
   const points: OutcomePoints = {};
-  for (const outcome of ['win', 'loss', 'draw'] as const) {
+  for (const outcome of OUTCOMES) {
     const given = saved
       .map((pod) => pod.results!.filter((result) => result.outcome === outcome))
       .find((results) => results.length > 0)
@@ -90,6 +93,40 @@ export function lastOutcomePoints(pods: Pod[]): OutcomePoints {
     if (given && new Set(given).size === 1) points[outcome] = given[0];
   }
   return points;
+}
+
+const podsOf = (tournament: Tournament) =>
+  tournament.rounds.flatMap((round) => playedPods(round.pods));
+const lastSavedAt = (tournament: Tournament) =>
+  podsOf(tournament)
+    .filter((pod) => pod.results?.length)
+    .reduce((last, pod) => (pod.finishedAt && pod.finishedAt > last ? pod.finishedAt : last), '');
+
+/**
+ * Los puntos que propone una mesa: los de este torneo y, para el resultado que aquí todavía no se
+ * dio, los del último torneo de la misma cuenta. Si este ya usa otros puntos, no se mezclan.
+ */
+export function suggestedOutcomePoints(
+  tournament: Tournament,
+  tournaments: Tournament[],
+): OutcomePoints {
+  const pods = podsOf(tournament);
+  const own = lastOutcomePoints(pods);
+  const previous = tournaments
+    .filter((item) => item.ownerId === tournament.ownerId && item.id !== tournament.id)
+    .map((item) => ({ item, savedAt: lastSavedAt(item) }))
+    .filter(({ savedAt }) => savedAt)
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0]?.item;
+  if (!previous) return own;
+  const before = lastOutcomePoints(podsOf(previous));
+  const given = new Set(
+    pods
+      .filter((pod) => pod.finishedAt)
+      .flatMap((pod) => pod.results?.map((result) => result.outcome) ?? []),
+  );
+  if (OUTCOMES.some((outcome) => given.has(outcome) && own[outcome] !== before[outcome]))
+    return own;
+  return { ...before, ...own };
 }
 
 /** Empate de toda la mesa. */

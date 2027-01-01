@@ -1,7 +1,7 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { matchPartners, pairsMode, playedPods, podSides, restingPlayers } from '@/domain/pairs';
-import { lastOutcomePoints } from '@/domain/podEntry';
+import { suggestedOutcomePoints } from '@/domain/podEntry';
 import { pendingPods } from '@/domain/podSave';
 import { reopenRoundError } from '@/domain/roundReopen';
 import { reportState, type TableReport } from '@/domain/tableReport';
@@ -47,6 +47,7 @@ export function Rounds() {
     movePlayer,
     swapPairs,
     reopenRound,
+    tournaments,
   } = useTournaments();
   const [message, setMessage] = useState<Message>();
   const [deletingLast, setDeletingLast] = useState(false);
@@ -78,9 +79,7 @@ export function Rounds() {
   const players = Object.fromEntries(tournament.players.map((player) => [player.id, player]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
-  const suggestedPoints = lastOutcomePoints(
-    tournament.rounds.flatMap((round) => playedPods(round.pods)),
-  );
+  const suggestedPoints = suggestedOutcomePoints(tournament, tournaments);
   const { reports, review } = useTableReports(
     tournament.id,
     supabaseConfigured && !finished && selectedRound?.status === 'activa',
