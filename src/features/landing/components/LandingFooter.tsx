@@ -15,6 +15,7 @@ export function LandingFooter() {
             <Link to="/#como-funciona">{t('landing.navigation.howItWorks')}</Link>
             <Link to="/#preguntas">{t('landing.navigation.faq')}</Link>
             <Link to="/about">{t('landing.footer.about')}</Link>
+            <Link to="/contact">{t('landing.about.contactTitle')}</Link>
             <Link to="/privacy" target="_blank" rel="noreferrer">
               {t('landing.footer.privacy')}
             </Link>

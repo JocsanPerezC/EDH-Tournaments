@@ -8,7 +8,7 @@ La app es una SPA con un solo `index.html`: todas las rutas compartían título,
 
 ## Decisión
 
-- `scripts/paginas-publicas.ts` (plugin de Vite) escribe al compilar un HTML por página pública (`/`, `/en`, `/about`, `/trial`, `/privacy`, `/terms`) con su título, descripción y canónica. Las dos portadas llevan además su texto, tomado de `src/i18n/`; React lo reemplaza cuando el landing está descargado.
+- `scripts/paginas-publicas.ts` (plugin de Vite) escribe al compilar un HTML por página pública (`/`, `/en`, `/about`, `/contact`, `/trial`, `/privacy`, `/terms`) con su título, descripción y canónica. Las dos portadas llevan además su texto, tomado de `src/i18n/`; React lo reemplaza cuando el landing está descargado.
 - `/en` es la portada en inglés y se enlaza con `/` mediante `hreflang`. El idioma guardado de cada persona manda sobre la dirección; a los buscadores, que llegan con el navegador en inglés, se les muestra el de la dirección (`src/i18n/initialLanguage.ts`).
 - Las demás rutas usan `app.html`, con `noindex`. También es el HTML del service worker y el que toma `api/share.ts`.
 - `api/share.ts` responde además `/e/:id` y `/s/:id`. Los torneos, las sedes y los eventos públicos pueden salir en buscadores; los perfiles, las invitaciones y los eventos no listados, no.

@@ -53,6 +53,13 @@ export const PAGES: Page[] = [
     description: es.about.lead,
   },
   {
+    path: '/contact',
+    lang: 'es',
+    title: 'Contacto | EDH Tournaments',
+    description:
+      'Escribe para dudas, ideas, errores o ayuda para usar EDH Tournaments en tu tienda.',
+  },
+  {
     path: '/trial',
     lang: 'es',
     title: 'Prueba sin cuenta: arma un torneo de Commander | EDH Tournaments',
@@ -126,7 +133,7 @@ function siteData() {
 
 /** El mismo texto que dibuja LandingPage, para quien no ejecuta JavaScript. React lo reemplaza. */
 function landingBody(text: Landing, lang: Page['lang']) {
-  const { intro, concept, sides, faq, cta, navigation, trial, footer } = text;
+  const { intro, concept, sides, faq, cta, navigation, trial, about, footer } = text;
   const p = (value: string) => `<p>${escapeHtml(value)}</p>`;
   const h = (level: 2 | 3, value: string) => `<h${level}>${escapeHtml(value)}</h${level}>`;
   const link = (href: string, value: string) => `<a href="${href}">${escapeHtml(value)}</a>`;
@@ -178,6 +185,7 @@ function landingBody(text: Landing, lang: Page['lang']) {
     '<footer>',
     `<nav>${[
       link('/about', footer.about),
+      link('/contact', about.contactTitle),
       link('/privacy', footer.privacy),
       link('/terms', footer.terms),
       lang === 'es' ? link('/en', 'English') : link('/', 'Español'),

@@ -304,8 +304,9 @@
   fill: currentColor;
 }
 
-/* Con cuatro enlaces ya no caben junto a las acciones: pasan al menú, que también los tiene. */
-@media (max-width: 1080px) {
+/* Los cinco enlaces en español necesitan unos 1160 px junto a las acciones: antes de eso pasan al
+   menú, que también los tiene. */
+@media (max-width: 1180px) {
   .landing-header__links {
     display: none;
   }

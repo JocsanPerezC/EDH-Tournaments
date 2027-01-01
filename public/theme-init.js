@@ -3,7 +3,7 @@
 // La misma lógica está en src/lib/appearance/theme.ts: si cambias la clave o las rutas, cámbialas en ambos.
 (function () {
   try {
-    var lightOnly = ['/', '/en', '/about', '/privacy', '/terms'];
+    var lightOnly = ['/', '/en', '/about', '/contact', '/privacy', '/terms'];
     if (
       localStorage.getItem('torneos-tcg.theme') === 'dark' &&
       lightOnly.indexOf(location.pathname) === -1

@@ -32,6 +32,7 @@ const tournaments = () => import('@/features/tournaments/routes');
 const PrivacyPolicyPage = lazyNamed(legal, 'PrivacyPolicyPage');
 const TermsPage = lazyNamed(legal, 'TermsPage');
 const AboutPage = lazyNamed(() => import('@/features/about/AboutPage'), 'AboutPage');
+const PublicContactPage = lazyNamed(() => import('@/features/about/ContactPage'), 'ContactPage');
 const LandingPage = lazyNamed(landing, 'LandingPage');
 const Layout = lazyNamed(() => import('@/components/layout/Layout'), 'Layout');
 const TrialPage = lazyNamed(() => import('@/features/trial/TrialPage'), 'TrialPage');
@@ -57,6 +58,8 @@ const PrivacySettingsPage = lazyNamed(settings, 'PrivacySettingsPage');
 const AccessPage = lazyNamed(settings, 'AccessPage');
 const PreferencesPage = lazyNamed(settings, 'PreferencesPage');
 const HelpPage = lazyNamed(settings, 'HelpPage');
+const ContactPage = lazyNamed(settings, 'ContactPage');
+const AboutAppPage = lazyNamed(settings, 'AboutAppPage');
 const LegalConsent = lazyNamed(() => import('@/features/auth/LegalConsent'), 'LegalConsent');
 const Auth = lazyNamed(auth, 'Auth');
 const ConfirmedAccount = lazyNamed(
@@ -108,6 +111,7 @@ export function AppRouter() {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<PublicContactPage />} />
           <Route
             path="/muestrario"
             element={
@@ -208,6 +212,26 @@ export function AppRouter() {
               <ConsentGuard>
                 <SettingsRoute>
                   <HelpPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/ayuda/contacto"
+            element={
+              <ConsentGuard>
+                <SettingsRoute>
+                  <ContactPage />
+                </SettingsRoute>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/configuracion/ayuda/acerca"
+            element={
+              <ConsentGuard>
+                <SettingsRoute>
+                  <AboutAppPage />
                 </SettingsRoute>
               </ConsentGuard>
             }

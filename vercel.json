@@ -60,6 +60,10 @@
       "destination": "/about/index.html"
     },
     {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
       "source": "/trial",
       "destination": "/trial/index.html"
     },
