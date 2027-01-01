@@ -6,9 +6,13 @@ import { ShowcaseAuthProvider } from '@/features/showcase/providers';
 import i18n from '@/i18n';
 
 const t = (key: string) => i18n.t(key);
-const show = (props: Partial<Parameters<typeof AuthenticatedShell>[0]> = {}, player = false) =>
+const show = (
+  props: Partial<Parameters<typeof AuthenticatedShell>[0]> = {},
+  player = false,
+  path = '/',
+) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <ShowcaseAuthProvider player={player}>
         <AuthenticatedShell {...props}>
           <p>Contenido</p>
@@ -52,72 +56,54 @@ describe('Navegación de quien organiza', () => {
     expect(menu.getByRole('button', { name: t('app.shell.signOut') })).toBeInTheDocument();
   });
 
-  it('conserva el nombre de Crear con el sidebar contraído', () => {
-    show();
-    const sidebar = screen.getByRole('navigation', { name: t('app.shell.navigation') });
-    fireEvent.click(screen.getByRole('button', { name: t('app.shell.collapseNavigation') }));
-    expect(
-      within(sidebar).getByRole('button', { name: t('app.shell.create') }),
-    ).toBeInTheDocument();
-  });
-
   it.each([
     {
       who: 'quien organiza',
       player: false,
-      items: ['create', 'home', 'myTournaments', 'app.events.mine', 'app.venues.title'],
+      items: ['home', 'myTournaments', 'app.events.mine', 'app.venues.title', 'create'],
     },
     {
       who: 'quien juega',
       player: true,
-      items: ['joinTournament', 'home', 'app.events.explore', 'counter'],
+      items: ['home', 'app.events.explore', 'counter', 'joinTournament'],
     },
-  ])('en el sidebar de $who la acción destacada va de primera', ({ player, items }) => {
+  ])('en la cabecera de $who la acción destacada va al final', ({ player, items }) => {
     show({}, player);
-    const sidebar = screen.getByRole('navigation', { name: t('app.shell.navigation') });
-    expect([...sidebar.querySelectorAll('a, button')].map((item) => item.textContent)).toEqual(
+    const menu = screen.getByRole('navigation', { name: t('app.shell.navigation') });
+    expect([...menu.querySelectorAll('a, button')].map((item) => item.textContent)).toEqual(
       items.map((key) => t(key.includes('.') ? key : `app.shell.${key}`)),
     );
   });
 
-  it('no ofrece Crear dentro de un torneo ni a quien juega', () => {
-    show({ tournament: { id: 't1', name: 'Torneo' } });
-    expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
-    cleanup();
+  it('no ofrece Crear a quien juega', () => {
     show({}, true);
     expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
   });
 
   it.each([
-    {
-      props: { event: { id: 'e1', name: 'Sábados' } },
-      nav: 'app.shell.eventNavigation',
-      back: '/eventos',
-      base: '/eventos/e1',
-      paths: ['', '/fechas', '/clasificacion', '/estadisticas', '/configuracion'],
-    },
-    {
-      props: { tournament: { id: 't1', name: 'Sábados' } },
-      nav: 'app.shell.tournamentNavigation',
-      back: '/dashboard/tournaments',
-      base: '/tournaments/t1',
-      paths: ['', '/players', '/rounds', '/standings', '/settings'],
-    },
-  ])(
-    'dentro de $base, volver va arriba de la página; el sidebar y la barra, solo secciones',
-    ({ props, nav, back, base, paths }) => {
-      show(props);
-      const hrefs = (root: Element) =>
-        [...root.querySelectorAll('a')].map((link) => link.getAttribute('href'));
-      const [sidebar, bar] = screen.getAllByRole('navigation', { name: t(nav) }).map(hrefs);
-      const sections = paths.map((path) => base + path);
-      expect(sidebar).toEqual(sections);
-      expect(bar).toEqual(sections);
-      expect(hrefs(screen.getByRole('main'))).toEqual([back]);
-      expect(screen.getByText('Sábados')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: t('app.shell.create') })).toBeNull();
-    },
-  );
+    { inside: 'tournament', path: '/tournaments/t1/rounds', back: '/dashboard/tournaments' },
+    { inside: 'event', path: '/eventos/e1/fechas', back: '/eventos' },
+  ] as const)('dentro de un $inside el menú es el mismo y marca su lista', (props) => {
+    const names = [t('app.shell.navigation'), t('app.shell.mobileNavigation')];
+    const menus = () => names.map((name) => screen.getByRole('navigation', { name }));
+    const options = () => menus().map((menu) => menu.textContent);
+    show();
+    const outside = options();
+    cleanup();
+    show({ inside: props.inside }, false, props.path);
+    expect(options()).toEqual(outside);
+    for (const menu of menus())
+      expect(menu.querySelector('a.is-active')).toHaveAttribute('href', props.back);
+    expect(within(screen.getByRole('main')).getByRole('link')).toHaveAttribute('href', props.back);
+  });
+
+  it('en Administración las secciones van en un sidebar que se contrae', () => {
+    show({ sidebarSections: { title: 'Consola', render: (collapsed) => String(collapsed) } });
+    expect(screen.queryByRole('navigation', { name: t('app.shell.navigation') })).toBeNull();
+    expect(screen.getByText('false')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('app.shell.collapseNavigation') }));
+    expect(screen.getByText('true')).toBeInTheDocument();
+  });
 
   it('abre la guía desde el menú de la cuenta', () => {
     show();

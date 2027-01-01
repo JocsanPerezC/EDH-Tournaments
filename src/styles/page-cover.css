@@ -23,6 +23,7 @@
 .page-cover__more {
   display: grid;
   gap: 0.5rem;
+  align-content: start; /* Sin estirar las etiquetas hasta el alto de la foto. */
   justify-items: start;
 }
 .page-cover__more:empty {

@@ -32,7 +32,7 @@ export function EventOverview({
   const state = eventStatus(event);
   return (
     <>
-      <EventLine event={event}>
+      <EventLine event={event} managing>
         {event.visibility !== 'private' && (
           <Link
             className="app-button app-button--secondary event-preview"

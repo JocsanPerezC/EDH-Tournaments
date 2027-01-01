@@ -21,6 +21,8 @@ export const eventFields = {
   fromFollowed: 'From your venues',
   otherEvents: 'Other events',
   otherTournaments: 'Other tournaments',
+  followed: 'Venues',
+  allVenues: 'All venues',
   onlyFollowed: 'Only the ones I follow',
   noneFollowed: 'You don’t follow any venues yet. Turn off the filter to see them all.',
   locating: 'Finding your location…',

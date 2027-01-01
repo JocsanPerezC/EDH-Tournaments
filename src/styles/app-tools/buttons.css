@@ -85,7 +85,7 @@
 .app-button--danger:hover:not(:disabled) {
   background: var(--danger-soft-strong);
 }
-/* Con sidebar (computadora) o con barra inferior (celular): lo que la otra ya ofrece se oculta. */
+/* Con cabecera (computadora) o con barra inferior (celular): lo que la otra ya ofrece se oculta. */
 @media (max-width: 1023px) {
   .app-button.is-wide-only {
     display: none;

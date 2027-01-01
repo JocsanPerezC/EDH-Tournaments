@@ -3,23 +3,6 @@
 .event-preview {
   min-height: 2.75rem;
 }
-/* En la demo no hay sidebar: las secciones van en una fila arriba de la página. */
-.event-sections {
-  position: relative; /* Sobre la franja del nombre. */
-  z-index: 1;
-  display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--app-radius-md);
-  padding: 0.35rem;
-  background: var(--paper);
-  scrollbar-width: thin;
-}
-.event-sections .app-sidebar__link {
-  flex: 1 0 auto;
-  justify-content: center;
-}
 .event-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));

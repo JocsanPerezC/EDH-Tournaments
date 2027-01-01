@@ -17,13 +17,16 @@ import { getUserProfile } from '@/lib/account/userProfile';
 import { useAuth } from '@/state/AuthContext';
 import { usePendingRequests } from '@/state/pendingRequests';
 
-/** Cuenta y su menú: al pie del sidebar en computadora, en la barra inferior en celular. */
+/**
+ * Cuenta y su menú: en la cabecera en computadora (al pie del sidebar en Administración) y en la
+ * barra inferior en celular.
+ */
 export function AccountMenu({
   placement,
-  collapsed = false,
+  collapsed = placement === 'top',
 }: {
-  placement: 'sidebar' | 'bar';
-  /** Sidebar contraído: solo la foto. */
+  placement: 'top' | 'sidebar' | 'bar';
+  /** Solo la foto: en la cabecera y en el sidebar contraído. */
   collapsed?: boolean;
 }) {
   const { t } = useTranslation();
@@ -37,7 +40,7 @@ export function AccountMenu({
   const inBar = placement === 'bar';
   const isOrganizer = !isPlayer && !isAdmin;
   const pending = usePendingRequests();
-  // En computadora, las de quien organiza se avisan en «Mis sedes», que está en el sidebar.
+  // En computadora, las de quien organiza se avisan en «Mis sedes», que está en la cabecera.
   const requests = isPlayer || inBar ? pending : 0;
 
   const links = [
@@ -47,7 +50,7 @@ export function AccountMenu({
       to: '/sedes',
       label: t('app.venues.title'),
       icon: MapPinned,
-      // En la barra de celular no cabe; en el sidebar ya está.
+      // En la barra de celular no cabe; en la cabecera ya está.
       show: isOrganizer && inBar,
     },
     { to: '/configuracion', label: t('app.shell.settings'), icon: Settings, show: true },
@@ -62,7 +65,7 @@ export function AccountMenu({
         className={
           inBar
             ? `app-sidebar__link is-compact${open || inSection ? ' is-active' : ''}`
-            : `app-account__trigger${open ? ' is-open' : ''}`
+            : `app-account__trigger${open || (placement === 'top' && inSection) ? ' is-open' : ''}`
         }
         aria-controls={open ? id : undefined}
         aria-expanded={open}
@@ -99,7 +102,7 @@ export function AccountMenu({
       )}
       {open && (
         <div id={id} className="app-menu" role="group" aria-label={t('app.shell.account')}>
-          {inBar ? (
+          {placement !== 'sidebar' ? (
             <p className="app-account__text">
               <strong>{profile.nickname}</strong>
               <small>{roleName}</small>

@@ -17,7 +17,6 @@ const onDelete = vi.fn(() => Promise.resolve());
 const desk = (
   section?: Parameters<typeof EventDesk>[0]['section'],
   changes: Partial<EventDetail> = {},
-  sidebar = true,
 ) =>
   render(
     <MemoryRouter>
@@ -25,7 +24,6 @@ const desk = (
         event={{ ...showcaseEventDetail, ...changes }}
         section={section}
         busy={false}
-        sidebar={sidebar}
         onChange={onChange}
         onDelete={onDelete}
       />
@@ -210,9 +208,9 @@ describe('Ajustes del evento', () => {
   });
 });
 
-it('en la demo, sin sidebar, las secciones están en la página', () => {
-  desk('estadisticas', {}, false);
+it('el nombre del evento y sus secciones van juntos en la franja', () => {
+  desk('estadisticas');
   const nav = screen.getByRole('navigation', { name: 'Navegación del evento' });
   expect(within(nav).getAllByRole('link')).toHaveLength(5);
-  expect(screen.getByRole('heading', { name: /^Estadísticas/, level: 1 })).toBeVisible();
+  expect(screen.getByRole('heading', { name: /: Estadísticas$/, level: 1 })).toBeVisible();
 });

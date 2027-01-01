@@ -201,7 +201,7 @@ export function VenueForm({
           onChange={(value) => patch({ isPublic: value === 'public' })}
         />
       )}
-      <div className="venue-form__row">
+      <div className="venue-form__row form-pairs">
         <div className="venue-field">
           <label htmlFor={id + '-country'}>{t('app.venues.form.country')}</label>
           <SearchSelect
@@ -231,7 +231,7 @@ export function VenueForm({
         disabled={busy}
         gps={gps}
       />
-      <div className="venue-form__row">
+      <div className="venue-form__row form-pairs">
         {input('phone', 30, 'tel')}
         {input('website', 300, 'url')}
       </div>

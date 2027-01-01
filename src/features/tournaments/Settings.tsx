@@ -122,28 +122,30 @@ export function Settings() {
           {message && <Notice error>{message}</Notice>}
           <section className="settings-desk__section">
             <div className="settings-desk__fields">
-              <label>
-                {i18n.t('app.common.name')}
-                <input
-                  required
-                  name={eventId ? 'editionName' : 'name'}
-                  maxLength={eventId ? 120 : 80}
-                  defaultValue={tournament.name}
-                  className={field}
-                />
-                {eventId && <span className="venue-hint">{i18n.t('app.events.renameHint')}</span>}
-              </label>
-              <label>
-                {i18n.t('app.createTournament.format')}
-                {tournament.fixedPairs ? (
-                  <>
-                    <input name="format" readOnly value={tournament.format} className={field} />
-                    <span className="venue-hint">{i18n.t('app.pairs.formatLocked')}</span>
-                  </>
-                ) : (
-                  <FormatSelect key={tournament.id} name="format" initial={tournament.format} />
-                )}
-              </label>
+              <div className="form-pairs">
+                <label>
+                  {i18n.t('app.common.name')}
+                  <input
+                    required
+                    name={eventId ? 'editionName' : 'name'}
+                    maxLength={eventId ? 120 : 80}
+                    defaultValue={tournament.name}
+                    className={field}
+                  />
+                  {eventId && <span className="venue-hint">{i18n.t('app.events.renameHint')}</span>}
+                </label>
+                <label>
+                  {i18n.t('app.createTournament.format')}
+                  {tournament.fixedPairs ? (
+                    <>
+                      <input name="format" readOnly value={tournament.format} className={field} />
+                      <span className="venue-hint">{i18n.t('app.pairs.formatLocked')}</span>
+                    </>
+                  ) : (
+                    <FormatSelect key={tournament.id} name="format" initial={tournament.format} />
+                  )}
+                </label>
+              </div>
               {/* Una jornada se publica con su evento. */}
               {!eventId && (
                 <TournamentVisibilityField

@@ -6,6 +6,12 @@
   gap: 0.65rem 0.85rem;
   margin-bottom: 1.25rem;
 }
+/* El buscador ocupa lo que queda: «Filtros» termina en el borde de las tarjetas. */
+div:is(.dashboard-filters, .event-explorer__filters) .app-search {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+}
 .dashboard-filters__end {
   display: flex;
   flex-wrap: wrap;
@@ -20,10 +26,19 @@
   font-weight: 600;
   white-space: nowrap;
 }
+/* Sin nada que decir no ocupa sitio, pero sigue ahí para anunciar el resultado de filtrar. */
+.dashboard-filters__end:has(> .dashboard-filters__total:only-child:empty) {
+  position: absolute;
+}
+/* La cantidad de un grupo, junto a su título. */
+.section-count {
+  margin-left: 0.35rem;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
 @media (max-width: 639px) {
-  .dashboard-filters .app-search {
-    max-width: none;
-    flex-basis: 100%;
+  .dashboard-filters {
+    column-gap: 0.5rem;
   }
   .dashboard-filters__end {
     width: 100%;

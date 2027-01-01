@@ -168,78 +168,135 @@
   background: var(--success-soft);
   color: var(--primary-strong);
 }
-/* Panel de "Filtros": grupos de radios (estado, formato, orden) con el estilo de la lista. */
-.app-filter-menu {
-  position: relative;
+/* El mismo botón en todas las listas: ovalado con su texto y, en celular, un círculo con el ícono. */
+.app-filter-menu > .app-filter-select__button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
 }
-.app-filter-menu__panel {
-  z-index: 40;
-  width: min(17rem, calc(100vw - 1.5rem));
-  overflow-y: auto;
-  border: 1.5px solid var(--foreground);
-  border-radius: var(--app-radius-md);
-  padding: 0.6rem;
-  background: var(--paper);
-  box-shadow: var(--app-shadow-md);
+@media (max-width: 639px) {
+  /* Junto al buscador, «Filtros» queda solo con su ícono, y un punto si hay alguno puesto. */
+  .app-filter-menu > .app-filter-select__button {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+  }
+  .app-filter-menu > .is-active::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+  .app-filter-menu > .app-filter-select__button > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
-.app-filter-menu__panel fieldset {
+.app-filter-menu__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+/* La ventana «Filtros»: cada grupo, con sus opciones a la vista. */
+.app-filter-menu__groups {
+  display: grid;
+  gap: 1.15rem;
+}
+.app-filter-menu__groups fieldset {
+  min-width: 0;
   margin: 0;
   border: 0;
   padding: 0;
 }
-.app-filter-menu__panel fieldset + fieldset {
-  margin-top: 0.75rem;
+.app-filter-menu__groups :is(legend, .event-explorer__date) {
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 600;
 }
-.app-filter-menu__panel legend {
-  margin-bottom: 0.3rem;
-  padding: 0 0.6rem;
-  color: var(--muted-foreground);
-  font-size: var(--app-text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+.app-filter-menu__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
 }
 .app-filter-menu__option {
-  display: flex;
+  display: inline-flex;
+  min-height: 2.5rem;
   align-items: center;
-  gap: 0.5rem;
-  border-radius: var(--app-radius-sm);
-  padding: 0.45rem 0.6rem;
+  gap: 0.35rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.35rem 0.8rem;
+  background: var(--paper);
   color: var(--ink-soft);
   cursor: pointer;
   font-size: var(--app-text-sm);
   font-weight: 600;
 }
-.app-filter-menu__option:hover {
-  background: var(--secondary);
-  color: var(--foreground);
+.app-filter-menu__option small {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
 }
-.app-filter-menu__option:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+.app-filter-menu__option svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  color: var(--accent);
+}
+.app-filter-menu__option:hover {
+  border-color: var(--foreground);
 }
 .app-filter-menu__option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--foreground);
   font-weight: 700;
 }
-.app-filter-menu__option:has(input:checked) .app-filter-select__check {
-  visibility: visible;
-}
-.app-filter-menu__option:has(input:checked) .app-filter-select__count {
-  border-color: var(--primary-strong);
-  background: var(--success-soft);
-  color: var(--primary-strong);
+.app-filter-menu__option:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
 }
 .app-filter-menu__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  margin-top: 0.6rem;
-  border-top: 1px solid var(--border);
-  padding-top: 0.5rem;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .app-filter-menu__panel {
-    animation: app-filter-select-in 140ms ease-out;
+/* En celular sube desde abajo, al alcance del pulgar, y sus botones no se van al deslizar. */
+@media (max-width: 639px) {
+  div:has(> .filter-dialog) {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .filter-dialog {
+    max-width: none;
+    max-height: 85dvh;
+    border-width: 1.5px 0 0;
+    border-radius: 1.35rem 1.35rem 0 0;
+    padding-bottom: 0;
+  }
+  .app-filter-menu__footer {
+    position: sticky;
+    bottom: 0;
+    margin: 1rem -1.25rem 0;
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--card);
+  }
+  .app-filter-menu__footer .app-button {
+    flex: auto;
   }
 }
 .app-filter-select__label {

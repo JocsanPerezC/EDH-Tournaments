@@ -4,12 +4,7 @@ import { useTournament } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Header } from '@/components/layout/PublicHeader';
-import {
-  AuthenticatedShell,
-  type EventNavigation,
-  type SidebarSections,
-  type TournamentNavigation,
-} from '@/components/layout/AuthenticatedShell';
+import { AuthenticatedShell, type SidebarSections } from '@/components/layout/AuthenticatedShell';
 
 function CompletionRedirect() {
   const { id } = useParams();
@@ -32,8 +27,7 @@ export function Layout({
   children,
   wide = false,
   immersive = false,
-  tournament,
-  event,
+  inside,
   showHeader = true,
   hideNavigation = false,
   sidebarSections,
@@ -41,8 +35,8 @@ export function Layout({
   children: React.ReactNode;
   wide?: boolean;
   immersive?: boolean;
-  tournament?: TournamentNavigation;
-  event?: EventNavigation;
+  /** Dentro de un torneo o de un evento propio. */
+  inside?: 'tournament' | 'event';
   showHeader?: boolean;
   /** Para flujos temporales que no deben mostrar la sesión de la cuenta. */
   hideNavigation?: boolean;
@@ -50,15 +44,14 @@ export function Layout({
   sidebarSections?: SidebarSections;
 }) {
   const { configured, requiresLegalConsent, requiresRoleSelection, user } = useAuth();
-  const useSidebar =
+  const signedIn =
     !hideNavigation && configured && user && !requiresLegalConsent && !requiresRoleSelection;
-  return useSidebar ? (
+  return signedIn ? (
     <>
       <AuthenticatedShell
         wide={wide}
         immersive={immersive}
-        tournament={tournament}
-        event={event}
+        inside={inside}
         sidebarSections={sidebarSections}
       >
         <CompletionRedirect />

@@ -110,11 +110,7 @@ export function HostedHistory({ entries }: { entries: HostedEntry[] }) {
       ));
   return (
     <>
-      <ListToolbar
-        list={list}
-        searchLabel={t('app.organizerHistory.search')}
-        totalLabel={t('app.playerHistory.total', { count: entries.length })}
-      />
+      <ListToolbar list={list} searchLabel={t('app.organizerHistory.search')} />
       {!list.visible.length && (
         <NoMatches list={list}>{t('app.playerHistory.noMatches')}</NoMatches>
       )}

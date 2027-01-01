@@ -1,22 +1,25 @@
-/* La franja de arriba, igual en todas las pantallas con volver: la flecha, el nombre y los botones,
-   nada más. Va de lado a lado y pegada al borde superior, sin tarjeta; lo demás va debajo, en
-   tarjetas. El fondo se pinta con `border-image` porque así sale del contenedor sin crear
+/* La franja de arriba, igual en todas las pantallas con volver: la flecha, el nombre, los botones
+   y, en un torneo o evento propio, sus secciones. Va de lado a lado y pegada al borde superior, sin tarjeta; lo demás va
+   debajo, en tarjetas. El fondo se pinta con `border-image` porque así sale del contenedor sin crear
    deslizamiento horizontal. */
 .page-line {
+  --line-gap: 0.7rem;
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  min-height: 3.6rem; /* Un botón y el espacio de abajo, aunque solo haya título. */
+  min-height: calc(
+    2.75rem + var(--line-gap)
+  ); /* Un botón y el espacio de abajo, aunque solo haya título. */
   margin-bottom: 1.25rem;
   border: 0;
   border-image: linear-gradient(to top, var(--foreground) 2px, var(--paper) 0) fill 0 / 0 / 9rem
     100vmax 0 100vmax;
-  padding-bottom: 0.85rem;
+  padding-bottom: var(--line-gap);
 }
 /* `:first-child` para ganarle al tamaño de `.events-page h1`. */
-.page-line > h1:first-child {
+.page-line h1:first-child {
   min-width: 0;
   flex: 1;
   margin: 0;
@@ -65,19 +68,125 @@
 .events-page > .page-line {
   margin-bottom: 0.25rem; /* Ahí las piezas ya van separadas por `gap`. */
 }
+/* Las secciones de un torneo o de un evento (`SectionTabs`), en la franja de su nombre. */
+.section-tabs {
+  display: flex;
+}
+.section-tabs a {
+  position: relative;
+  display: flex;
+  min-height: 2.9rem;
+  flex: none;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  color: var(--ink-soft);
+  font-size: var(--app-title-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.section-tabs a:hover {
+  color: var(--accent-text);
+}
+.section-tabs a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.section-tabs a.is-active {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.section-tabs__mark {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--accent);
+}
+.section-tabs__short {
+  display: none;
+}
+.page-line__row {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem; /* Como volver: si no, el nombre queda más abajo que la flecha. */
+  flex: 1 1 22rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+@media (min-width: 1024px) {
+  /* En la línea del nombre, sobre la raya; si no caben, bajan enteras. */
+  .page-line.has-tabs {
+    flex-wrap: wrap;
+    align-items: flex-end;
+    row-gap: 0;
+  }
+  .page-line.has-tabs .section-tabs {
+    flex: none;
+    margin: 0 -0.8rem calc(-1 * var(--line-gap)) auto;
+  }
+  /* El texto, a la altura del nombre; la marca, sobre la raya. */
+  .page-line.has-tabs .section-tabs a {
+    min-height: calc(2.75rem + var(--line-gap));
+    padding-block: 0 var(--line-gap);
+  }
+}
+@media (max-width: 1023px) {
+  /* El nombre se va al bajar y las secciones se quedan arriba: por eso la franja no es una caja. */
+  .page-line.has-tabs {
+    display: contents;
+  }
+  .page-line.has-tabs .page-line__row {
+    border: 0;
+    border-image: linear-gradient(var(--paper), var(--paper)) fill 0 / 0 / 9rem 100vmax 0 100vmax;
+    padding: 0 0 0.35rem var(--back, 0);
+  }
+  .page-line.has-tabs .section-tabs {
+    position: sticky;
+    z-index: 20;
+    top: var(--tabs-top, 0);
+    justify-content: space-between;
+    margin: 0 -0.5rem 1rem;
+    border: 0;
+    border-image: linear-gradient(to top, var(--foreground) 2px, var(--paper) 0) fill 0 / 0 / 0
+      100vmax;
+  }
+  .events-page > .page-line.has-tabs .section-tabs {
+    margin-block: -1rem 0.25rem; /* Sin el `gap` de la página entre el nombre y las secciones. */
+  }
+  .section-tabs a {
+    padding-inline: 0.25rem;
+    font-size: var(--app-text-md);
+  }
+  /* Sin sesión (modo demo) hay una cabecera fija encima. */
+  .app-header ~ main {
+    --tabs-top: 72px;
+  }
+}
+@media (max-width: 520px) {
+  .section-tabs__full {
+    display: none;
+  }
+  .section-tabs__short {
+    display: inline;
+  }
+}
+@media (max-width: 350px) {
+  .section-tabs a {
+    font-size: var(--app-text-xs);
+  }
+}
 .page-tabs {
   margin-bottom: 1.25rem;
   border-bottom: 1.5px solid var(--border-strong);
 }
 /* Con el menú «⋯» de lo que se ve, a la derecha. */
-.page-tabs.has-menu {
+.tab-switch.has-menu {
   display: flex;
-  align-items: end;
+  margin-bottom: 1.25rem;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-}
-.page-tabs.has-menu .app-action-menu {
-  margin-bottom: 0.4rem;
 }
 .events-page > .page-tabs {
   margin-bottom: 0;
@@ -168,11 +277,9 @@
 @media (max-width: 760px) {
   .page-line {
     gap: 0.5rem;
-    min-height: 3.45rem;
     margin-bottom: 1rem;
-    padding-bottom: 0.7rem;
   }
-  .page-line > h1:first-child {
+  .page-line h1:first-child {
     font-size: 1.4rem;
   }
   /* Un botón con icono y texto queda solo con su icono, para dejarle sitio al nombre. */

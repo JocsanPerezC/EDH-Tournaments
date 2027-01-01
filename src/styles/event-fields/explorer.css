@@ -65,11 +65,9 @@
     padding-inline: 0.5rem;
   }
 }
-/* La fecha va dentro del panel «Filtros», con el título de los demás grupos. */
+/* El lugar y la fecha van dentro de la ventana «Filtros». */
 .event-explorer__date {
   display: block;
-  margin-bottom: 0.75rem;
-  padding: 0.3rem 0.6rem 0;
 }
 .event-explorer__date .app-field {
   margin-top: 0.3rem;

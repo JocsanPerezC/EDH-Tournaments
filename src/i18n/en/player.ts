@@ -41,7 +41,6 @@ export const player = {
     empty:
       "You haven't played a tournament yet. The ones you play with this account will be kept here.",
     loadFailed: 'Your history could not be loaded.',
-    total: '{{count}} in total',
     noMatches: 'Nothing in the history matches your search.',
     filters: {
       kind: 'Show',

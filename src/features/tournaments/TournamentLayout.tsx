@@ -8,6 +8,8 @@ import i18n from '@/i18n';
 
 import { Layout } from '@/components/layout/Layout';
 import { PageLine } from '@/components/layout/PageLine';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+import { tournamentNavigation } from '@/components/layout/tournamentNavigation';
 import { Overview } from '@/features/tournaments/Overview';
 import { StandingsPage } from '@/features/tournaments/StandingsPage';
 import { Players } from '@/features/tournaments/Players';
@@ -15,7 +17,7 @@ import { FreeTables } from '@/features/tournaments/FreeTables';
 import { Rounds } from '@/features/tournaments/Rounds';
 import { Settings } from '@/features/tournaments/Settings';
 
-/** Títulos como en el menú; el Resumen lleva el nombre del torneo. */
+/** La sección abierta, para el título accesible; a la vista la marca su pestaña. */
 const titles: Record<string, string> = {
   players: 'app.shell.players',
   rounds: 'app.shell.rounds',
@@ -52,24 +54,19 @@ export function TournamentLayout() {
       </Layout>
     );
   return (
-    <Layout
-      wide
-      tournament={{
-        id: tournament.id,
-        name: tournament.name,
-        freeTables: tournament.freeTables,
-      }}
-    >
+    <Layout wide inside="tournament">
       <PageLine
         title={
-          section ? (
-            <h1>
-              {i18n.t(section)}
-              <span className="sr-only">: {tournament.name}</span>
-            </h1>
-          ) : (
-            <h1>{tournament.name}</h1>
-          )
+          <h1>
+            {tournament.name}
+            {section && <span className="sr-only">: {i18n.t(section)}</span>}
+          </h1>
+        }
+        tabs={
+          <SectionTabs
+            label={i18n.t('app.shell.tournamentNavigation')}
+            items={tournamentNavigation(tournament)}
+          />
         }
         side={
           tournament.eventId &&

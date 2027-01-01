@@ -198,7 +198,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
         )}
         <form noValidate onSubmit={submit} className={`${panel} new-tournament-form`}>
           {error && <Notice error>{error}</Notice>}
-          <div className="new-tournament-form__details">
+          <div className="new-tournament-form__details form-pairs">
             <label htmlFor="tournament-name">
               {i18n.t('app.common.name')}
               <input

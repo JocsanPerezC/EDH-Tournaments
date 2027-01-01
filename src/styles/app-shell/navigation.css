@@ -1,20 +1,21 @@
-/* Marco autenticado: sidebar, barra inferior en celular y header con la cuenta. */
+/* Marco autenticado: sidebar de Administración, enlaces del menú y barra inferior en celular. */
 
-/* Espacio autenticado: la navegación se adapta al rol y al torneo abierto. */
 .authenticated-shell {
-  display: grid;
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
   /* `hidden` creates a scroll container and prevents the desktop sidebar
      from remaining sticky while the page scrolls. */
   overflow-x: clip;
 }
+.authenticated-shell.has-sidebar {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+}
 .authenticated-shell__main {
   min-width: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip; /* `hidden` dejaría sin efecto lo que se queda fijo al bajar. */
   padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 .authenticated-shell__main > * {
@@ -164,7 +165,7 @@ button.app-sidebar__link {
   display: none;
 }
 @media (max-width: 1023px) {
-  .authenticated-shell {
+  .authenticated-shell.has-sidebar {
     display: block;
   }
   .app-sidebar {
@@ -255,14 +256,6 @@ button.app-sidebar__link {
   .app-mobile-nav .app-sidebar__link.is-accent:is(.is-active, [aria-expanded='true']) svg {
     background: var(--accent);
     color: var(--accent-foreground);
-  }
-  /* En un formulario con sus botones pegados a la barra no sobresale, para no taparlos. */
-  body:has(.new-tournament-form__actions) .app-mobile-nav .app-sidebar__link.is-accent svg {
-    width: 1.75rem;
-    height: 1.75rem;
-    margin-top: 0;
-    padding: 0.3rem;
-    box-shadow: none;
   }
 }
 @media (max-width: 1023px) {

@@ -35,11 +35,7 @@ export function PlayerHistoryLists({
     );
   return (
     <>
-      <ListToolbar
-        list={shown.list}
-        searchLabel={t('app.dashboard.filters.search')}
-        totalLabel={t('app.playerHistory.total', { count: history.length + events.length })}
-      />
+      <ListToolbar list={shown.list} searchLabel={t('app.dashboard.filters.search')} />
       {!shown.list.visible.length && (
         <NoMatches list={shown.list}>{t('app.playerHistory.noMatches')}</NoMatches>
       )}
@@ -125,7 +121,10 @@ export function HistorySection({ title, children }: { title: string; children: R
   if (!children.length) return null;
   return (
     <section className="player-history" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id}>
+        {title}
+        <span className="section-count">{children.length}</span>
+      </h2>
       <ol>{children}</ol>
     </section>
   );

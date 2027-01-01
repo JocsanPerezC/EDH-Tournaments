@@ -86,32 +86,15 @@
   display: grid;
   gap: 0.65rem;
 }
-/* Todo en una fila: qué, dónde y los demás filtros en su menú. */
+/* En una fila: el buscador y todos los filtros en su menú. */
 .event-explorer__filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.65rem;
-}
-.event-explorer__filters .app-search {
-  flex: 2 1 16rem;
-  max-width: none;
-}
-.event-explorer__filters .app-search-select {
-  flex: 1 1 11rem;
-  min-width: 0;
 }
 .event-explorer__filters .app-field {
   margin-top: 0;
-}
-/* A la misma altura y con la misma forma que los campos. */
-.event-explorer__filters .app-filter-select__button {
-  height: 100%;
-  min-height: 2.75rem;
-  border-color: var(--border-strong);
-  border-radius: var(--app-radius-sm);
-}
-.event-explorer__filters .app-filter-select__button.is-active {
-  border-color: var(--accent);
 }
 .event-form__days button[aria-pressed='true'] {
   background: var(--accent-soft);

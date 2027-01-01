@@ -5,11 +5,11 @@ import { AccountMenu } from '@/components/layout/AccountMenu';
 import { ShowcaseAuthProvider } from '@/features/showcase/providers';
 import i18n from '@/i18n';
 
-const setup = (collapsed = false, player = false) =>
+const setup = (player = false) =>
   render(
     <MemoryRouter>
       <ShowcaseAuthProvider player={player}>
-        <AccountMenu placement="sidebar" collapsed={collapsed} />
+        <AccountMenu placement="top" />
         <a href="/fuera">Fuera</a>
       </ShowcaseAuthProvider>
     </MemoryRouter>,
@@ -48,18 +48,18 @@ describe('Menú de la cuenta', () => {
 
   it('cada rol ve lo suyo: Amigos es de quien juega', () => {
     const links = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    const { unmount } = setup(false, true);
+    const { unmount } = setup(true);
     fireEvent.click(screen.getByRole('button'));
     expect(links()).toEqual(['/perfil', '/amigos', '/configuracion', '/fuera']);
     unmount();
     setup();
     fireEvent.click(screen.getByRole('button'));
-    // Sus sedes ya están en el sidebar.
+    // Sus sedes ya están en la cabecera.
     expect(links()).toEqual(['/perfil', '/configuracion', '/fuera']);
   });
 
-  it('contraído conserva un nombre accesible con el rol', () => {
-    setup(true);
+  it('solo con la foto conserva un nombre accesible con el rol', () => {
+    setup();
     expect(screen.getByRole('button')).toHaveAccessibleName(/, Organizador$/);
   });
 });

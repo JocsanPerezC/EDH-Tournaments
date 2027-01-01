@@ -1,50 +1,15 @@
-import {
-  MapPinned,
-  CalendarDays,
-  CalendarPlus,
-  Compass,
-  Heart,
-  ClipboardList,
-  LayoutDashboard,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  Settings,
-  ShieldCheck,
-  Swords,
-  Trophy,
-  Users,
-} from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BackLink, type BackTarget } from '@/components/layout/BackLink';
-import { useAuth } from '@/state/AuthContext';
-import { AccountMenu } from '@/components/layout/AccountMenu';
 import { ShuffleLoader } from '@/components/feedback/ShuffleLoader';
-import { NavigationLink, type NavigationItem } from '@/components/layout/NavigationLink';
+import { AccountMenu } from '@/components/layout/AccountMenu';
+import { AppTopbar } from '@/components/layout/AppTopbar';
+import { BackLink, type BackTarget } from '@/components/layout/BackLink';
+import { ConsoleSidebar } from '@/components/layout/ConsoleSidebar';
+import { NavigationLink } from '@/components/layout/NavigationLink';
+import { NavigationMenuButton } from '@/components/layout/NavigationMenuButton';
+import { useGlobalNavigation } from '@/components/layout/useGlobalNavigation';
 import { PendingScreen, useScreenChange } from '@/components/layout/useScreenChange';
-import { eventNavigation } from '@/components/layout/eventNavigation';
-import { ActionMenu, type MenuAction } from '@/components/ui/ActionMenu';
-import { usePendingRequests } from '@/state/pendingRequests';
-
-/** Opción que abre un menú en vez de llevar a una pantalla. */
-export type NavigationMenu = Pick<NavigationItem, 'label' | 'icon' | 'accent'> & {
-  actions: MenuAction[];
-};
-
-export type TournamentNavigation = {
-  id: string;
-  name: string;
-  /** Sin rondas: la sección se llama «Mesas». */
-  freeTables?: boolean;
-};
-
-/** El evento abierto; sin `name` mientras carga. */
-export type EventNavigation = {
-  id: string;
-  name?: string;
-};
+import { useAuth } from '@/state/AuthContext';
 
 /** Navegación propia de una pantalla (p. ej. las secciones de Administración). */
 export type SidebarSections = {
@@ -55,248 +20,73 @@ export type SidebarSections = {
   renderMobile?: () => React.ReactNode;
 };
 
-function NavigationMenuButton({
-  item,
-  compact = false,
-  collapsed = false,
-}: {
-  item: NavigationMenu;
-  compact?: boolean;
-  collapsed?: boolean;
-}) {
+/** Menú de la app en celular: el mismo en todas las pantallas. Lo que no cabe está en la cuenta. */
+function MobileBar() {
+  const { t } = useTranslation();
+  const { items, create } = useGlobalNavigation();
+  const shown = items.filter((item) => !item.wideOnly);
+  // Quien organiza crea desde el centro de la barra.
+  const middle = create ? Math.ceil(shown.length / 2) : -1;
   return (
-    <ActionMenu
-      label={item.label}
-      actions={item.actions}
-      centered={compact}
-      className={`app-sidebar__link${item.accent ? ' is-accent' : ''}${compact ? ' is-compact' : ''}`}
-      trigger={
-        // Contraído, el texto no se ve y el nombre lo da el ícono.
-        collapsed ? (
-          <item.icon role="img" aria-label={item.label} />
-        ) : (
-          <>
-            <item.icon aria-hidden="true" />
-            <span>{item.label}</span>
-          </>
-        )
-      }
-    />
+    <nav aria-label={t('app.shell.mobileNavigation')} className="app-mobile-nav">
+      {shown.map((item, index) => (
+        <Fragment key={item.to}>
+          {create && index === middle && <NavigationMenuButton item={create} compact />}
+          <NavigationLink item={item} compact />
+        </Fragment>
+      ))}
+      <AccountMenu placement="bar" />
+    </nav>
   );
 }
 
+/**
+ * Marco con sesión: cabecera arriba (barra inferior en celular) y la pantalla. El menú no cambia al
+ * entrar a un torneo o a un evento: sus secciones son pestañas de la página (`SectionTabs`).
+ */
 export function AuthenticatedShell({
   children,
   wide = false,
   immersive = false,
-  tournament,
-  event,
+  inside,
   sidebarSections,
 }: {
   children: React.ReactNode;
   wide?: boolean;
   /** En celular oculta la barra inferior: la pantalla ocupa todo y trae su propio "Volver". */
   immersive?: boolean;
-  tournament?: TournamentNavigation;
-  event?: EventNavigation;
-  /** Reemplaza la navegación global del sidebar y, si trae `renderMobile`, la de celular. */
+  /** Dentro de un torneo o de un evento propio: pone el volver a su lista. */
+  inside?: 'tournament' | 'event';
+  /** Cambia la cabecera por un sidebar y, si trae `renderMobile`, la barra de celular. */
   sidebarSections?: SidebarSections;
 }) {
   const { t } = useTranslation();
-  const { isAdmin, isPlayer } = useAuth();
-  const requests = usePendingRequests();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { isAdmin } = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
   const { main, pending, watch } = useScreenChange(immersive);
 
-  const generalSettingsItem: NavigationItem = {
-    to: '/configuracion',
-    label: t('app.shell.settings'),
-    icon: Settings,
-  };
-  const eventsItem: NavigationItem = {
-    to: '/eventos',
-    label: t(isPlayer ? 'app.events.explore' : 'app.events.mine'),
-    compactLabel: t(isPlayer ? 'app.events.explore' : 'app.events.short'),
-    icon: isPlayer ? Compass : CalendarDays,
-    // Los eventos y sedes públicos se abren desde Explorar.
-    also: isPlayer ? ['/e/', '/s/'] : undefined,
-  };
-  const create: NavigationMenu = {
-    label: t('app.shell.create'),
-    icon: Plus,
-    accent: true,
-    actions: [
-      {
-        label: t('app.shell.createTournament'),
-        help: t('app.shell.createTournamentHelp'),
-        icon: Trophy,
-        to: '/tournaments/new',
-      },
-      {
-        label: t('app.shell.createEvent'),
-        help: t('app.shell.createEventHelp'),
-        icon: CalendarPlus,
-        to: '/eventos/nuevo',
-      },
-    ],
-  };
-  const globalItems: NavigationItem[] = isAdmin
-    ? [
-        {
-          to: '/admin',
-          label: t('app.shell.administration'),
-          icon: ShieldCheck,
-        },
-        generalSettingsItem,
-      ]
-    : isPlayer
-      ? [
-          { to: '/dashboard', label: t('app.shell.home'), icon: LayoutDashboard, end: true },
-          eventsItem,
-          {
-            to: '/unirse',
-            label: t('app.shell.joinTournament'),
-            compactLabel: t('app.shell.joinTournamentShort'),
-            icon: Swords,
-            accent: true,
-          },
-          { to: '/contador', label: t('app.shell.counter'), icon: Heart },
-          generalSettingsItem,
-        ]
-      : [
-          { to: '/dashboard', label: t('app.shell.home'), icon: LayoutDashboard, end: true },
-          {
-            to: '/dashboard/tournaments',
-            label: t('app.shell.myTournaments'),
-            compactLabel: t('app.shell.tournamentsShort'),
-            icon: Trophy,
-            also: ['/tournaments/new'],
-          },
-          eventsItem,
-          {
-            to: '/sedes',
-            label: t('app.venues.title'),
-            icon: MapPinned,
-            sidebarOnly: true,
-            also: ['/s/'],
-            pending: { count: requests, label: t('app.venues.sharing.pending') },
-          },
-          generalSettingsItem,
-        ];
-
-  const tournamentItems: NavigationItem[] = tournament
-    ? [
-        {
-          to: `/tournaments/${tournament.id}`,
-          label: t('app.shell.overview'),
-          icon: LayoutDashboard,
-          end: true,
-        },
-        { to: `/tournaments/${tournament.id}/players`, label: t('app.shell.players'), icon: Users },
-        {
-          to: `/tournaments/${tournament.id}/rounds`,
-          label: t(tournament.freeTables ? 'app.freeTables.tables' : 'app.shell.rounds'),
-          icon: ClipboardList,
-        },
-        {
-          to: `/tournaments/${tournament.id}/standings`,
-          label: t('app.shell.standings'),
-          compactLabel: t('app.shell.standingsShort'),
-          icon: Trophy,
-        },
-        {
-          to: `/tournaments/${tournament.id}/settings`,
-          label: t('app.shell.settings'),
-          icon: Settings,
-        },
-      ]
-    : [];
-  const eventItems = event ? eventNavigation(event.id) : [];
-  // Dentro de un torneo o de un evento, la navegación es la suya.
-  const inside = tournament ?? event;
-  const insideLabel = t(
-    tournament ? 'app.shell.tournamentNavigation' : 'app.shell.eventNavigation',
-  );
-  const sidebarItems = tournament
-    ? tournamentItems
-    : event
-      ? eventItems
-      : // La acción destacada va de primera, como «Crear»; en celular va en el centro de la barra.
-        globalItems
-          .filter((item) => item !== generalSettingsItem)
-          .sort((a, b) => Number(Boolean(b.accent)) - Number(Boolean(a.accent)));
-  const back: BackTarget | undefined = tournament
-    ? isAdmin
-      ? { to: '/dashboard', label: t('app.shell.home') }
-      : { to: '/dashboard/tournaments', label: t('app.shell.myTournaments') }
-    : event && { to: '/eventos', label: t('app.events.mine') };
-  // En celular, lo que no cabe en la barra está en el menú de la cuenta, su última opción.
-  const mobileItems = inside
-    ? sidebarItems
-    : globalItems.filter((item) => item.to !== generalSettingsItem.to && !item.sidebarOnly);
-  // Quien organiza crea desde el centro de la barra en celular y desde arriba en el sidebar.
-  const canCreate = !inside && !isAdmin && !isPlayer;
-  const middle = canCreate ? Math.ceil(mobileItems.length / 2) : -1;
+  const back: BackTarget | undefined =
+    inside === 'tournament'
+      ? isAdmin
+        ? { to: '/dashboard', label: t('app.shell.home') }
+        : { to: '/dashboard/tournaments', label: t('app.shell.myTournaments') }
+      : inside && { to: '/eventos', label: t('app.events.mine') };
 
   return (
     <PendingScreen value={pending}>
       <div
         {...watch}
-        className={`authenticated-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}${immersive ? ' is-immersive' : ''}`}
+        className={`authenticated-shell${sidebarSections ? ' has-sidebar' : ''}${sidebarSections && collapsed ? ' is-sidebar-collapsed' : ''}${immersive ? ' is-immersive' : ''}`}
       >
-        <aside className="app-sidebar">
-          <div className="app-sidebar__header">
-            <Link
-              to={isAdmin ? '/admin' : '/dashboard'}
-              className="app-sidebar__brand"
-              aria-label="EDH Tournaments"
-              title={sidebarCollapsed ? 'EDH Tournaments' : undefined}
-            >
-              <img src="/edh-tournaments-icon.svg" alt="" />
-              <span aria-hidden={sidebarCollapsed || undefined}>
-                EDH <b>Tournaments</b>
-              </span>
-            </Link>
-            <button
-              type="button"
-              className="app-sidebar__toggle"
-              aria-label={t(
-                sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
-              )}
-              aria-pressed={sidebarCollapsed}
-              title={t(
-                sidebarCollapsed ? 'app.shell.expandNavigation' : 'app.shell.collapseNavigation',
-              )}
-              onClick={() => setSidebarCollapsed((value) => !value)}
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen aria-hidden="true" />
-              ) : (
-                <PanelLeftClose aria-hidden="true" />
-              )}
-            </button>
-          </div>
-          <div className="app-sidebar__nav-wrap">
-            {inside && <p className="app-sidebar__context-name">{inside.name || '\u00a0'}</p>}
-            {sidebarSections && !inside ? (
-              <>
-                <p className="app-sidebar__context-name">{sidebarSections.title}</p>
-                {sidebarSections.render(sidebarCollapsed)}
-              </>
-            ) : (
-              <nav
-                aria-label={inside ? insideLabel : t('app.shell.navigation')}
-                className="app-sidebar__nav"
-              >
-                {canCreate && <NavigationMenuButton item={create} collapsed={sidebarCollapsed} />}
-                {sidebarItems.map((item) => (
-                  <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
-                ))}
-              </nav>
-            )}
-          </div>
-          <AccountMenu placement="sidebar" collapsed={sidebarCollapsed} />
-        </aside>
+        {sidebarSections ? (
+          <ConsoleSidebar
+            sections={sidebarSections}
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
+          />
+        ) : (
+          <AppTopbar />
+        )}
         <div className="authenticated-shell__column">
           {pending && (
             <div className="authenticated-shell__wait">
@@ -316,22 +106,7 @@ export function AuthenticatedShell({
           </main>
         </div>
         <div className="app-mobile-account-wrap">
-          {sidebarSections?.renderMobile && !inside ? (
-            sidebarSections.renderMobile()
-          ) : (
-            <nav
-              aria-label={inside ? insideLabel : t('app.shell.mobileNavigation')}
-              className="app-mobile-nav"
-            >
-              {mobileItems.map((item, index) => (
-                <Fragment key={item.to}>
-                  {index === middle && <NavigationMenuButton item={create} compact />}
-                  <NavigationLink item={item} compact />
-                </Fragment>
-              ))}
-              {!inside && <AccountMenu placement="bar" />}
-            </nav>
-          )}
+          {sidebarSections?.renderMobile ? sidebarSections.renderMobile() : <MobileBar />}
         </div>
       </div>
     </PendingScreen>

@@ -161,50 +161,52 @@ export function ProfileDataPage() {
             )}
           </div>
         </div>
-        <div>
-          <label className="block text-sm font-semibold">
-            {t('app.common.nickname')}
-            <input
-              required
-              name="nickname"
-              autoComplete="off"
-              maxLength={NICKNAME_MAX_LENGTH}
-              defaultValue={nickname}
-              {...fieldErrorProps(
-                'profile-nickname-error',
-                errors.nickname,
-                'profile-nickname-help',
-              )}
-              className="app-field"
-            />
-            <span
-              id="profile-nickname-help"
-              className="mt-1 block text-xs font-normal text-muted-foreground"
-            >
-              {t('app.auth.nicknameHelp')}
-            </span>
-          </label>
-          <FieldError id="profile-nickname-error" error={errors.nickname} />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold">
-            {t('app.common.name')}
-            <input
-              required
-              name="displayName"
-              autoComplete="name"
-              defaultValue={name}
-              {...fieldErrorProps('profile-name-error', errors.name, 'profile-name-help')}
-              className="app-field"
-            />
-            <span
-              id="profile-name-help"
-              className="mt-1 block text-xs font-normal text-muted-foreground"
-            >
-              {t('app.profile.nameHelp')}
-            </span>
-          </label>
-          <FieldError id="profile-name-error" error={errors.name} />
+        <div className="form-pairs">
+          <div>
+            <label className="block text-sm font-semibold">
+              {t('app.common.nickname')}
+              <input
+                required
+                name="nickname"
+                autoComplete="off"
+                maxLength={NICKNAME_MAX_LENGTH}
+                defaultValue={nickname}
+                {...fieldErrorProps(
+                  'profile-nickname-error',
+                  errors.nickname,
+                  'profile-nickname-help',
+                )}
+                className="app-field"
+              />
+              <span
+                id="profile-nickname-help"
+                className="mt-1 block text-xs font-normal text-muted-foreground"
+              >
+                {t('app.auth.nicknameHelp')}
+              </span>
+            </label>
+            <FieldError id="profile-nickname-error" error={errors.nickname} />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold">
+              {t('app.common.name')}
+              <input
+                required
+                name="displayName"
+                autoComplete="name"
+                defaultValue={name}
+                {...fieldErrorProps('profile-name-error', errors.name, 'profile-name-help')}
+                className="app-field"
+              />
+              <span
+                id="profile-name-help"
+                className="mt-1 block text-xs font-normal text-muted-foreground"
+              >
+                {t('app.profile.nameHelp')}
+              </span>
+            </label>
+            <FieldError id="profile-name-error" error={errors.name} />
+          </div>
         </div>
         {message && (
           <p role="status" className="text-sm font-semibold text-muted-foreground">

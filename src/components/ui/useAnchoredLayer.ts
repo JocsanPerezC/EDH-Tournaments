@@ -6,7 +6,7 @@ const MARGIN = 12;
 const CENTERED_GAP = 24;
 // Si debajo caben menos de esto y arriba hay más sitio, la capa se abre hacia arriba.
 const MIN_HEIGHT = 220;
-// La capa más ancha (el panel «Filtros», 17rem). En un celular, desde un botón cerca del centro no
+// La capa más ancha (17rem). En un celular, desde un botón cerca del centro no
 // cabe hacia ningún lado: se corre lo necesario.
 const MAX_WIDTH = 272;
 

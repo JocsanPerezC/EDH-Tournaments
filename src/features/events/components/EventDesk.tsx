@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavigationLink } from '@/components/layout/NavigationLink';
-import { eventNavigation } from '@/components/layout/eventNavigation';
 import { OrganizerStatisticsLedger } from '@/components/statistics/OrganizerStatisticsLedger';
 import { eventStandings } from '@/domain/eventStandings';
 import type { EventDetail, EventDraft } from '@/domain/events';
@@ -22,20 +20,17 @@ const titles = {
   configuracion: 'app.shell.settings',
 } as const;
 
-/** Un evento visto por quien lo organiza. Sus secciones están en el sidebar (`eventNavigation`). */
+/** Un evento visto por quien lo organiza. Sus secciones son las pestañas de `EventLine`. */
 export function EventDesk({
   event,
   section,
   busy,
-  sidebar = true,
   onChange,
   onDelete,
 }: {
   event: EventDetail;
   section?: EventSection;
   busy: boolean;
-  /** Sin sidebar (en la demo), las secciones van arriba de la página. */
-  sidebar?: boolean;
   /** Resuelve a `true` si se guardó. */
   onChange: (draft: EventDraft, date?: string, image?: ImageChange) => Promise<boolean>;
   onDelete: () => Promise<void>;
@@ -48,18 +43,11 @@ export function EventDesk({
   );
   return (
     <>
-      {!sidebar && (
-        <nav className="event-sections" aria-label={t('app.shell.eventNavigation')}>
-          {eventNavigation(event.id).map((item) => (
-            <NavigationLink key={item.to} item={item} />
-          ))}
-        </nav>
-      )}
       {!section ? (
         <EventOverview {...{ event, results, busy, format, onChange }} />
       ) : (
         <>
-          <EventLine event={event} section={t(titles[section])}>
+          <EventLine event={event} managing section={t(titles[section])}>
             {section === 'clasificacion' && results.rows.length > 0 && (
               <SharePoints event={event} results={results} link={eventLink(event)} />
             )}

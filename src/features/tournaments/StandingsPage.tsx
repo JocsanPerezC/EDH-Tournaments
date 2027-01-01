@@ -18,7 +18,7 @@ export function StandingsPage() {
   const view = params.get('view') === 'statistics' ? 'statistics' : 'table';
   return (
     <>
-      <div className="page-tabs has-menu">
+      <div className="tab-switch has-menu">
         <TabList
           id={id}
           label={i18n.t('app.tournament.standings')}

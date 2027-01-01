@@ -1,5 +1,7 @@
 .settings-desk {
   display: grid;
+  max-width: 52rem; /* Como el formulario de eventos. */
+  margin-inline: auto;
   gap: 1rem;
 }
 .settings-desk__form,
@@ -47,10 +49,11 @@
   gap: 1rem;
   margin-top: 0.65rem;
 }
-.settings-desk__fields + .tournament-venue {
+.settings-desk__fields + * {
   margin-block: 1rem 0;
 }
-.settings-desk__fields > label {
+.settings-desk__fields > label,
+.settings-desk__fields > .form-pairs > label {
   color: var(--foreground);
   font-size: var(--app-text-md);
   font-weight: 600;

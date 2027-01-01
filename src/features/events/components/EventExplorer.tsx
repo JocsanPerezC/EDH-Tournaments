@@ -1,6 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { FilterMenu, type FilterGroup } from '@/components/ui/FilterMenu';
@@ -84,6 +83,14 @@ export function EventExplorer({
   const [here, setHere] = useState<EventLocation | null>(null);
   const [radius, setRadius] = useState('');
   const [onlyFollowed, setOnlyFollowed] = useState(false);
+  /** Limpia los filtros de la lista abierta; la búsqueda solo si se pide. */
+  const clear = (query = '') => {
+    setFilters({ ...empty, query });
+    setCity('');
+    setHere(null);
+    setRadius('');
+    setOnlyFollowed(false);
+  };
   const nextDate = useNextDate();
   const { locate, state } = useEventLocation();
   const { query, date, format, bracket } = filters;
@@ -188,6 +195,17 @@ export function EventExplorer({
         ...RADII.map((km) => ({ value: km, label: t('app.eventFields.within', { km }) })),
       ],
     });
+  if (canFilterFollowed)
+    groups.push({
+      name: 'followed',
+      label: t('app.eventFields.followed'),
+      value: onlyFollowed ? 'yes' : '',
+      onChange: (value) => setOnlyFollowed(Boolean(value)),
+      options: [
+        { value: '', label: t('app.eventFields.allVenues') },
+        { value: 'yes', label: t('app.eventFields.onlyFollowed') },
+      ],
+    });
   // El formato solo aparece si hay más de uno.
   if (formats.length > 1 || format)
     groups.push({
@@ -214,7 +232,14 @@ export function EventExplorer({
         })),
       ],
     });
-  const applied = [point && radius, format, bracket, date].filter(Boolean).length;
+  const applied = [
+    point,
+    point && radius,
+    onlyFollowed && canFilterFollowed,
+    format,
+    bracket,
+    date,
+  ].filter(Boolean).length;
   const found: Found[] = [
     ...venueMatches.map(({ venue, km }) => ({
       followed: false, // Todas juntas: si cambiara de grupo, la tarjeta se movería al tocar Seguir.
@@ -243,6 +268,21 @@ export function EventExplorer({
   );
   const othersTitle = mine.length > 0 && tab !== 'venues' ? otherTitles[tab] : undefined;
 
+  const placeOptions = [
+    { value: '', label: t('app.eventFields.anywhere') },
+    {
+      value: HERE,
+      label: t(state === 'pending' ? 'app.eventFields.locating' : 'app.eventFields.nearby'),
+    },
+    ...[...cities.values()]
+      .map((item) => ({
+        value: item.key,
+        label: venueArea(item, foreignCountry(item, i18n.language)),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
+  ];
+  const place = here || state === 'pending' ? HERE : city;
+
   return (
     <div className="event-explorer">
       <ExplorerViews id={id} tabs={tabs} tab={tab} />
@@ -262,62 +302,46 @@ export function EventExplorer({
             onChange={(query) => setFilters({ ...filters, query })}
             label={t('app.eventFields.' + searchKey)}
           />
-          <SearchSelect
-            value={here || state === 'pending' ? HERE : city}
-            onChange={(value) => {
-              if (value === HERE)
-                return locate((point) => {
-                  setHere(point);
-                  setCity('');
-                });
-              setCity(value);
-              setHere(null);
-            }}
-            options={[
-              { value: '', label: t('app.eventFields.anywhere') },
-              {
-                value: HERE,
-                label: t(
-                  state === 'pending' ? 'app.eventFields.locating' : 'app.eventFields.nearby',
-                ),
-              },
-              ...[...cities.values()]
-                .map((item) => ({
-                  value: item.key,
-                  label: venueArea(item, foreignCountry(item, i18n.language)),
-                }))
-                .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
-            ]}
-            emptyLabel={t('app.eventFields.noCity')}
-            inputProps={{
-              'aria-label': t('app.eventFields.near'),
-              disabled: state === 'pending',
-            }}
-          />
-          {groups.length > 0 && (
-            <FilterMenu
-              label={t('app.dashboard.filters.menu') + (applied ? ' · ' + applied : '')}
-              groups={groups}
-              active={applied > 0}
-              clearLabel={t('app.dashboard.filters.clear')}
-              onClear={() => {
-                setFilters({ ...empty, query });
-                setRadius('');
-              }}
-            >
-              {tab === 'events' && (
-                <label className="event-explorer__date">
-                  {t('app.eventFields.date')}
-                  <input
-                    className="app-field"
-                    type="date"
-                    value={date}
-                    onChange={(e) => setFilters({ ...filters, date: e.target.value })}
-                  />
-                </label>
-              )}
-            </FilterMenu>
-          )}
+          <FilterMenu
+            groups={groups}
+            active={applied > 0}
+            applied={applied}
+            results={count}
+            onClear={() => clear(query)}
+          >
+            <label className="event-explorer__date">
+              {t('app.eventFields.near')}
+              <SearchSelect
+                value={place}
+                onChange={(value) => {
+                  if (value === HERE)
+                    return locate((point) => {
+                      setHere(point);
+                      setCity('');
+                    });
+                  setCity(value);
+                  setHere(null);
+                }}
+                options={placeOptions}
+                emptyLabel={t('app.eventFields.noCity')}
+                inputProps={{
+                  'aria-label': t('app.eventFields.near'),
+                  disabled: state === 'pending',
+                }}
+              />
+            </label>
+            {tab === 'events' && (
+              <label className="event-explorer__date">
+                {t('app.eventFields.date')}
+                <input
+                  className="app-field"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+                />
+              </label>
+            )}
+          </FilterMenu>
         </div>
         {state === 'unavailable' && (
           <p role="alert" className="app-field-error">
@@ -325,33 +349,15 @@ export function EventExplorer({
           </p>
         )}
         <div className="event-explorer__count">
-          <strong role="status">{t('app.eventFields.' + resultsKey, { count })}</strong>
+          <strong role="status">
+            {t('app.eventFields.' + resultsKey, { count })}
+            {point && ` · ${placeOptions.find(({ value }) => value === place)?.label}`}
+          </strong>
           <div className="event-explorer__tools">
-            {(point || Object.values(filters).some(Boolean)) && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setFilters(empty);
-                  setCity('');
-                  setHere(null);
-                  setRadius('');
-                }}
-              >
+            {!count && (applied > 0 || query) && (
+              <Button type="button" size="sm" variant="ghost" onClick={() => clear()}>
                 {t('app.dashboard.filters.clear')}
               </Button>
-            )}
-            {canFilterFollowed && (
-              <button
-                type="button"
-                className="app-button app-button--secondary follow-button"
-                aria-pressed={onlyFollowed}
-                onClick={() => setOnlyFollowed(!onlyFollowed)}
-              >
-                {onlyFollowed && <Check size={17} aria-hidden="true" />}
-                {t('app.eventFields.onlyFollowed')}
-              </button>
             )}
           </div>
         </div>

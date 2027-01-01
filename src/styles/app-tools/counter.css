@@ -1,7 +1,7 @@
 /* Contador de vidas: un teléfono en el centro de la mesa, cada asiento mira a su jugador. */
 .counter-page {
   display: flex;
-  height: calc(100dvh - clamp(2.5rem, 6vw, 5rem));
+  height: calc(100dvh - clamp(2.5rem, 6vw, 5rem) - var(--app-topbar, 0px) + var(--main-trim, 0px));
   min-height: 30rem;
   flex-direction: column;
 }

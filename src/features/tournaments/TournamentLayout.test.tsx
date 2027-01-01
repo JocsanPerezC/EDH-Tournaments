@@ -27,20 +27,25 @@ const open = (path: string) =>
 const tab = (name: string) => screen.getByRole('tab', { name });
 const address = () => document.querySelector('output')?.textContent;
 
-describe('Título de cada pantalla', () => {
+describe('Franja de cada pantalla', () => {
   beforeAll(() => i18n.changeLanguage('es'));
   afterEach(cleanup);
 
-  it('es la sección abierta, y el nombre del torneo en el Resumen', () => {
+  it('lleva el nombre del torneo y marca la sección abierta', () => {
     const title = () => screen.getByRole('heading', { level: 1 });
+    const marked = () =>
+      screen.getByRole('navigation', { name: 'Navegación del torneo' }).querySelector('.is-active')
+        ?.textContent;
     open('');
     expect(title()).toHaveTextContent(new RegExp('^' + showcaseTournament.name + '$'));
+    expect(marked()).toBe('Resumen');
     cleanup();
     open('/rounds');
-    expect(title()).toHaveTextContent(/^Rondas/);
+    expect(title()).toHaveTextContent(showcaseTournament.name + ': Rondas');
+    expect(marked()).toBe('Rondas');
     cleanup();
     open('/settings');
-    expect(title()).toHaveTextContent(/^Ajustes/);
+    expect(title()).toHaveTextContent(showcaseTournament.name + ': Ajustes');
   });
 });
 

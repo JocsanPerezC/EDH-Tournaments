@@ -94,42 +94,44 @@ export function EventMoreOptions({
       <EventRepeatFields form={form} minTarget={minTarget} />
       <fieldset disabled={busy}>
         <legend>{t('app.eventFields.tournament')}</legend>
-        <label>
-          {t('app.createTournament.format')}
-          <FormatSelect
-            name="event-format"
-            initial={draft.format}
-            onChange={(format) => patch({ format })}
-          />
-        </label>
-        {canPublish && (
+        <div className="event-form__grid form-pairs">
           <label>
-            {t('app.events.naming')}
-            <Select
-              name="event-naming"
-              label={t('app.events.naming')}
-              options={(['date', 'number', 'name'] as const).map((value) => ({
-                value,
-                label: t('app.events.names.' + value),
-              }))}
-              value={draft.naming ?? 'date'}
-              onChange={(naming) => patch({ naming })}
+            {t('app.createTournament.format')}
+            <FormatSelect
+              name="event-format"
+              initial={draft.format}
+              onChange={(format) => patch({ format })}
             />
-            <span className="venue-hint">
-              {t('app.events.example', {
-                name: editionName(
-                  {
-                    ...draft,
-                    language: i18n.language.startsWith('en') ? 'en' : 'es',
-                    name: draft.name.trim() || t('app.createTournament.namePlaceholder'),
-                  },
-                  draft.startsOn || today,
-                  minTarget,
-                ),
-              })}
-            </span>
           </label>
-        )}
+          {canPublish && (
+            <label>
+              {t('app.events.naming')}
+              <Select
+                name="event-naming"
+                label={t('app.events.naming')}
+                options={(['date', 'number', 'name'] as const).map((value) => ({
+                  value,
+                  label: t('app.events.names.' + value),
+                }))}
+                value={draft.naming ?? 'date'}
+                onChange={(naming) => patch({ naming })}
+              />
+              <span className="venue-hint">
+                {t('app.events.example', {
+                  name: editionName(
+                    {
+                      ...draft,
+                      language: i18n.language.startsWith('en') ? 'en' : 'es',
+                      name: draft.name.trim() || t('app.createTournament.namePlaceholder'),
+                    },
+                    draft.startsOn || today,
+                    minTarget,
+                  ),
+                })}
+              </span>
+            </label>
+          )}
+        </div>
         <TournamentSizeFields
           value={{
             rounds: String(draft.plannedRounds || ''),

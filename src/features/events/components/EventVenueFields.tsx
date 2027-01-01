@@ -132,7 +132,7 @@ export function EventVenueFields({
       ) : (
         <>
           {input('venue', t('app.eventFields.venue'), { required: true, maxLength: 120 })}
-          <div className="event-form__grid">
+          <div className="event-form__grid form-pairs">
             {input('province', t('app.eventFields.province'), {
               required: true,
               maxLength: 80,

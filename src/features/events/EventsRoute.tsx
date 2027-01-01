@@ -33,6 +33,7 @@ import { EventForm } from '@/features/events/components/EventForm';
 import { EventBoard } from '@/features/events/components/EventBoard';
 import { EventCards } from '@/features/events/components/EventCards';
 import { EventDesk } from '@/features/events/components/EventDesk';
+import { EventLine } from '@/features/events/components/EventLine';
 import { eventRedirect, eventSection, type EventSection } from '@/features/events/eventSections';
 
 function errorKey(error: unknown, fallback: string) {
@@ -215,13 +216,12 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
   // «Ver como jugador» abre la página pública en su propia pestaña, sin el menú de quien organiza.
   const preview = mode === 'public' && !isPlayer && (user || !configured) && canCloseTab();
 
-  // Quien organiza ve el menú del evento en cuanto entra, mientras se carga.
   const inside = mode === 'manage' && id && !creating && (!failure || detail);
-  // Dentro del evento propio, volver ya lo pone el menú de la app; en la demo no hay menú.
+  // Dentro del evento propio, con cuenta, volver ya va en la franja de su nombre.
   const top = id && !preview && !(inside && configured) ? backLink : undefined;
   return (
     <Layout
-      event={inside ? { id, name: detail?.name } : undefined}
+      inside={inside ? 'event' : undefined}
       hideNavigation={Boolean(preview)}
       showHeader={!preview}
     >
@@ -297,13 +297,16 @@ function EventsPage({ id, section, mode }: { id?: string; section?: EventSection
           )}
           {/* Un fallo al volver a cargar no quita lo que ya se ve. */}
           {failure && !detail ? null : loading || !followsReady ? (
-            <Loading />
+            <>
+              {/* Las secciones salen en cuanto se entra, mientras llega el evento. */}
+              {inside && <EventLine event={{ id, name: '\u00a0' }} managing />}
+              <Loading />
+            </>
           ) : detail && mode === 'manage' ? (
             <EventDesk
               event={detail}
               section={section}
               busy={busy}
-              sidebar={configured}
               onChange={change}
               onDelete={remove}
             />

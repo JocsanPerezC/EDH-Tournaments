@@ -6,7 +6,7 @@ import { SearchField } from '@/components/ui/FilterControls';
 import { FilterMenu } from '@/components/ui/FilterMenu';
 import type { ListFilters } from '@/components/ui/useListFilters';
 
-/** Buscador, cantidad y «Filtros» de una lista (`useListFilters`). `children` son sus acciones. */
+/** Buscador, «Filtros» y cantidad de una lista (`useListFilters`). `children` son sus acciones. */
 export function ListToolbar({
   list,
   searchLabel,
@@ -15,7 +15,8 @@ export function ListToolbar({
 }: {
   list: ListFilters;
   searchLabel: string;
-  totalLabel: string;
+  /** Sin él, la cantidad ya va en el título de cada grupo y aquí solo sale al buscar o filtrar. */
+  totalLabel?: string;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -26,24 +27,21 @@ export function ListToolbar({
   return (
     <div className="dashboard-filters">
       {useful && <SearchField value={query} onChange={list.setQuery} label={searchLabel} />}
+      {useful && groups.length > 0 && (
+        <FilterMenu
+          active={active}
+          results={visible.length}
+          onClear={list.clearFilters}
+          groups={groups}
+        />
+      )}
       <div className="dashboard-filters__end">
         {useful && (
-          <>
-            <span className="dashboard-filters__total" aria-live="polite">
-              {query.trim() || active
-                ? t('app.dashboard.filters.shown', { shown: visible.length, total })
-                : totalLabel}
-            </span>
-            {groups.length > 0 && (
-              <FilterMenu
-                label={t('app.dashboard.filters.menu')}
-                active={active}
-                clearLabel={t('app.dashboard.filters.clear')}
-                onClear={list.clearFilters}
-                groups={groups}
-              />
-            )}
-          </>
+          <span className="dashboard-filters__total" aria-live="polite">
+            {query.trim() || active
+              ? t('app.dashboard.filters.shown', { shown: visible.length, total })
+              : totalLabel}
+          </span>
         )}
         {children}
       </div>

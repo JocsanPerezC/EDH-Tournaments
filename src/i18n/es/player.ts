@@ -41,7 +41,6 @@ export const player = {
     eventDates_other: 'Jugaste {{attended}} de {{count}} fechas',
     empty: 'Todavía no juegas ningún torneo. Los que juegues con esta cuenta quedarán aquí.',
     loadFailed: 'No se pudo cargar tu historial.',
-    total: '{{count}} en total',
     noMatches: 'Nada en el historial coincide con la búsqueda.',
     filters: {
       kind: 'Mostrar',

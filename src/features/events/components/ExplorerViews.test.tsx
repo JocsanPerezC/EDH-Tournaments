@@ -133,7 +133,8 @@ describe('Explorar sedes y eventos', () => {
     render(show('venues'));
     expect(screen.queryByText(i18n.t('app.eventFields.fromFollowed'))).toBeNull();
     expect(screen.getAllByRole('link')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.eventFields.onlyFollowed') }));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
+    fireEvent.click(screen.getByRole('radio', { name: i18n.t('app.eventFields.onlyFollowed') }));
     expect(screen.getByRole('link')).toHaveAttribute('href', '/s/v2');
     fireEvent.click(screen.getByRole('button', { name: /Café Sol/ }));
     expect(follows.toggle).toHaveBeenCalledWith(other);
@@ -157,18 +158,17 @@ describe('Explorar sedes y eventos', () => {
     );
     const order = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(order()).toEqual(['/s/cerca', '/s/v1', '/s/lejos']); // Primero el propio país.
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
     const near = screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') });
     fireEvent.click(near);
     fireEvent.change(near, { target: { value: 'lejana' } });
     fireEvent.keyDown(near, { key: 'Enter' });
     expect(order()[0]).toBe('/s/lejos');
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
     fireEvent.click(
       screen.getByRole('radio', { name: i18n.t('app.eventFields.within', { km: 50 }) }),
     );
     expect(order()).toEqual(['/s/lejos']);
-    // La de la página quita también la ciudad; la del panel, solo sus filtros.
-    fireEvent.click(screen.getAllByText(i18n.t('app.dashboard.filters.clear'))[0]);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.clear') }));
     expect(order()).toHaveLength(3);
   });
 
@@ -185,9 +185,14 @@ describe('Explorar sedes y eventos', () => {
           <EventExplorer events={[{ ...event, venuePublic: false }]} venues={[]} />
         </MemoryRouter>,
       );
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
       fireEvent.click(screen.getByRole('combobox', { name: i18n.t('app.eventFields.near') }));
       fireEvent.click(screen.getByRole('option', { name: i18n.t('app.eventFields.nearby') }));
       expect(screen.getByRole('link')).toHaveAttribute('href', '/e/e1');
+      // Cierra la ventana, que ofrece distancias en km.
+      fireEvent.click(
+        screen.getByRole('button', { name: i18n.t('app.dashboard.filters.show', { count: 1 }) }),
+      );
       expect(screen.queryByText(/km/)).toBeNull();
       fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'calle norte' } });
       expect(screen.queryByRole('link')).toBeNull();

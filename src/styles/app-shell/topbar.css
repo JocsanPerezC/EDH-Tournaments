@@ -1,0 +1,86 @@
+/* Cabecera de la app en computadora: pegada arriba y de lado a lado, con la marca y las letras de la
+   portada. Acompaña al bajar y no cambia de una pantalla a otra. La línea es suave: la oscura es la
+   de la franja del título (`.page-line`). */
+.app-topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  height: var(--app-topbar);
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+.app-topbar .landing-header__bar {
+  /* Los mismos bordes que las pantallas anchas. */
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 0;
+}
+.app-topbar__nav {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.15rem;
+  isolation: isolate;
+  margin-left: 0.4rem;
+}
+/* Enlaces de solo texto, como en la portada; la opción abierta lleva la marca azul de siempre. */
+.app-topbar__nav .app-sidebar__link {
+  width: auto;
+  min-height: 2.4rem;
+  flex: none;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-topbar__nav .app-sidebar__link:not(.is-accent) svg {
+  display: none;
+}
+.app-topbar__nav .app-sidebar__link:not(.is-active):hover {
+  transform: rotate(-1deg);
+}
+.app-topbar__nav :is(.app-action-menu, a.is-accent) {
+  margin-left: auto;
+}
+.app-topbar__nav .app-sidebar__link.is-accent:not(.is-active) {
+  border-radius: var(--app-radius-sm);
+  margin-block: 0;
+}
+.app-account.is-top .app-account__trigger {
+  padding: 0.2rem;
+}
+.app-account.is-top .app-menu {
+  top: calc(100% + 0.65rem);
+  right: 0;
+}
+.is-top .app-menu > .app-account__text {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.is-top .app-menu .app-account__text strong {
+  color: var(--foreground);
+}
+@media (min-width: 1024px) {
+  .authenticated-shell:not(.has-sidebar) {
+    --app-topbar: 60px;
+    --main-trim: calc(clamp(1.25rem, 3vw, 2.5rem) - 1.5rem); /* Lo que se recorta arriba. */
+  }
+  .app-topbar ~ .authenticated-shell__column > .authenticated-shell__main {
+    padding-top: 1.5rem; /* El título, cerca de la cabecera. */
+  }
+  /* Lo que se busca al bajar (una mesa, un campo) no queda debajo de la cabecera. */
+  html:has(.app-topbar) {
+    scroll-padding-top: 4.75rem;
+  }
+}
+@media (max-width: 1023px) {
+  .app-topbar {
+    display: none;
+  }
+  html:has(.section-tabs) {
+    scroll-padding-top: 3.75rem;
+  }
+}

@@ -40,9 +40,9 @@ const names = () =>
     .queryAllByRole('link')
     .map((link) => link.querySelector('.player-history__name strong')!.textContent);
 const choose = (option: RegExp) => {
-  if (!screen.queryByRole('group', { name: 'Filtros' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
   fireEvent.click(screen.getByRole('radio', { name: option }));
+  fireEvent.click(screen.getByRole('button', { name: /^Ver \d+ resultados?$/ })); // Cierra la ventana.
 };
 
 describe('Buscar en el historial y en los mazos', () => {

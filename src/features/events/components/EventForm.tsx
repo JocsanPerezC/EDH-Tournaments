@@ -166,7 +166,7 @@ export function EventForm({
             <Trophy aria-hidden size={20} />
             {t('app.eventFields.details')}
           </legend>
-          <div className="event-form__grid">
+          <div className="event-form__grid form-pairs">
             {input('name', t('app.eventFields.name'), {
               autoComplete: 'off',
               required: true,

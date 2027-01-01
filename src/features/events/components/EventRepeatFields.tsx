@@ -24,7 +24,7 @@ export function EventRepeatFields({
   return (
     <fieldset disabled={busy}>
       <legend>{t('app.eventFields.repeat')}</legend>
-      <div className="event-form__grid">
+      <div className="event-form__grid form-pairs">
         <label>
           {t('app.eventFields.frequency')}
           <Select

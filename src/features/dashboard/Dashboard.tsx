@@ -155,88 +155,86 @@ function TournamentCatalog({
               onChange={(value) => setFilter('q', value)}
               label={i18n.t('app.dashboard.filters.search')}
             />
+            <FilterMenu
+              active={Boolean(status || format || oldestFirst)}
+              results={visibleTournaments.length}
+              onClear={() => setParams(search ? { q: search } : {}, { replace: true })}
+              groups={[
+                {
+                  name: 'estado',
+                  label: i18n.t('app.dashboard.filters.status'),
+                  value: status,
+                  onChange: (value) => setFilter('estado', value),
+                  options: [
+                    {
+                      value: '',
+                      label: i18n.t('app.dashboard.filters.allStatuses'),
+                      count: searched.filter(
+                        (tournament) => !format || formatKey(tournament.format) === format,
+                      ).length,
+                    },
+                    ...(['activo', 'finalizado'] as const).map((value) => ({
+                      value,
+                      label: i18n.t(
+                        value === 'activo' ? 'app.dashboard.active' : 'app.dashboard.finished',
+                      ),
+                      count: searched.filter(
+                        (tournament) =>
+                          tournament.status === value &&
+                          (!format || formatKey(tournament.format) === format),
+                      ).length,
+                    })),
+                  ],
+                },
+                // El formato solo aparece si hay torneos de más de un formato.
+                ...(formats.length > 1
+                  ? [
+                      {
+                        name: 'formato',
+                        label: i18n.t('app.dashboard.filters.format'),
+                        value: format,
+                        onChange: (value: string) => setFilter('formato', value),
+                        options: [
+                          {
+                            value: '',
+                            label: i18n.t('app.dashboard.filters.allFormats'),
+                            count: searched.filter(
+                              (tournament) => !status || tournament.status === status,
+                            ).length,
+                          },
+                          ...formats.map(([key, label]) => ({
+                            value: key,
+                            label,
+                            count: searched.filter(
+                              (tournament) =>
+                                formatKey(tournament.format) === key &&
+                                (!status || tournament.status === status),
+                            ).length,
+                          })),
+                        ],
+                      },
+                    ]
+                  : []),
+                {
+                  name: 'orden',
+                  label: i18n.t('app.dashboard.filters.sort'),
+                  value: oldestFirst ? 'antiguos' : '',
+                  onChange: (value) => setFilter('orden', value),
+                  options: [
+                    { value: '', label: i18n.t('app.dashboard.filters.newest') },
+                    { value: 'antiguos', label: i18n.t('app.dashboard.filters.oldest') },
+                  ],
+                },
+              ]}
+            />
             <div className="dashboard-filters__end">
               <span className="dashboard-filters__total" aria-live="polite">
-                {filtering
-                  ? i18n.t('app.dashboard.filters.shown', {
-                      shown: visibleTournaments.length,
-                      total: ownTournaments.length,
-                    })
-                  : i18n.t('app.dashboard.filters.total', { count: ownTournaments.length })}
+                {filtering &&
+                  i18n.t('app.dashboard.filters.shown', {
+                    shown: visibleTournaments.length,
+                    total: ownTournaments.length,
+                  })}
               </span>
-              <FilterMenu
-                label={i18n.t('app.dashboard.filters.menu')}
-                active={Boolean(status || format || oldestFirst)}
-                clearLabel={i18n.t('app.dashboard.filters.clear')}
-                onClear={() => setParams(search ? { q: search } : {}, { replace: true })}
-                groups={[
-                  {
-                    name: 'estado',
-                    label: i18n.t('app.dashboard.filters.status'),
-                    value: status,
-                    onChange: (value) => setFilter('estado', value),
-                    options: [
-                      {
-                        value: '',
-                        label: i18n.t('app.dashboard.filters.allStatuses'),
-                        count: searched.filter(
-                          (tournament) => !format || formatKey(tournament.format) === format,
-                        ).length,
-                      },
-                      ...(['activo', 'finalizado'] as const).map((value) => ({
-                        value,
-                        label: i18n.t(
-                          value === 'activo' ? 'app.dashboard.active' : 'app.dashboard.finished',
-                        ),
-                        count: searched.filter(
-                          (tournament) =>
-                            tournament.status === value &&
-                            (!format || formatKey(tournament.format) === format),
-                        ).length,
-                      })),
-                    ],
-                  },
-                  // El formato solo aparece si hay torneos de más de un formato.
-                  ...(formats.length > 1
-                    ? [
-                        {
-                          name: 'formato',
-                          label: i18n.t('app.dashboard.filters.format'),
-                          value: format,
-                          onChange: (value: string) => setFilter('formato', value),
-                          options: [
-                            {
-                              value: '',
-                              label: i18n.t('app.dashboard.filters.allFormats'),
-                              count: searched.filter(
-                                (tournament) => !status || tournament.status === status,
-                              ).length,
-                            },
-                            ...formats.map(([key, label]) => ({
-                              value: key,
-                              label,
-                              count: searched.filter(
-                                (tournament) =>
-                                  formatKey(tournament.format) === key &&
-                                  (!status || tournament.status === status),
-                              ).length,
-                            })),
-                          ],
-                        },
-                      ]
-                    : []),
-                  {
-                    name: 'orden',
-                    label: i18n.t('app.dashboard.filters.sort'),
-                    value: oldestFirst ? 'antiguos' : '',
-                    onChange: (value) => setFilter('orden', value),
-                    options: [
-                      { value: '', label: i18n.t('app.dashboard.filters.newest') },
-                      { value: 'antiguos', label: i18n.t('app.dashboard.filters.oldest') },
-                    ],
-                  },
-                ]}
-              />
             </div>
           </div>
         )}
@@ -290,6 +288,7 @@ function TournamentCatalog({
                     {shelfStatus === 'activo'
                       ? i18n.t('app.dashboard.active')
                       : i18n.t('app.dashboard.finished')}
+                    <span className="section-count">{sectionTournaments.length}</span>
                   </h3>
                 </header>
                 <div className="dashboard-shelf__grid">

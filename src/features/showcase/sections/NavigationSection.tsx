@@ -2,6 +2,9 @@ import type { Tournament } from '@/domain/types';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { AuthenticatedShell } from '@/components/layout/AuthenticatedShell';
+import { PageLine } from '@/components/layout/PageLine';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+import { tournamentNavigation } from '@/components/layout/tournamentNavigation';
 import { NavigationLink } from '@/components/layout/NavigationLink';
 import { Header } from '@/components/layout/PublicHeader';
 import { Dashboard } from '@/features/dashboard/Dashboard';
@@ -34,7 +37,7 @@ export function NavigationSection() {
       id="navigation"
       titleKey="app.showcase.navigation"
       sources={[
-        'AuthenticatedShell, NavigationLink · src/components/layout/AuthenticatedShell.tsx',
+        'AuthenticatedShell, AppTopbar, SectionTabs, NavigationLink · src/components/layout/',
         'Header · src/components/layout/PublicHeader.tsx',
         '.landing-menu · src/features/landing/components/LandingHeader.tsx',
       ]}
@@ -59,9 +62,16 @@ export function NavigationSection() {
       <Variant label="AuthenticatedShell">
         <ScaledFrame height={620} scale={0.55}>
           <ShowcaseAuthProvider>
-            <AuthenticatedShell
-              tournament={{ id: showcaseTournament.id, name: showcaseTournament.name }}
-            >
+            <AuthenticatedShell wide inside="tournament">
+              <PageLine
+                title={<h1>{showcaseTournament.name}</h1>}
+                tabs={
+                  <SectionTabs
+                    label={t('app.shell.tournamentNavigation')}
+                    items={tournamentNavigation(showcaseTournament)}
+                  />
+                }
+              />
               <div className="app-panel">{t('app.showcase.shellContent')}</div>
             </AuthenticatedShell>
           </ShowcaseAuthProvider>

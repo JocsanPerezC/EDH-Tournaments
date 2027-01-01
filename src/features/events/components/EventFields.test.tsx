@@ -249,6 +249,7 @@ describe('EventExplorer', () => {
         fireEvent.click(screen.getByRole('option', { name: i18n.t(name) }));
       };
       expect(getCurrentPosition).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('app.dashboard.filters.menu') }));
       choose('app.eventFields.nearby');
       expect(order()).toEqual(['/e/near', '/e/sample', '/e/far']);
       choose('app.eventFields.anywhere');
