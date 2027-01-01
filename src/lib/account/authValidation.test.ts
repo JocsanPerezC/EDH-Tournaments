@@ -12,7 +12,6 @@ const validRegistration = {
   nickname: 'Jocsan',
   email: 'jocsan@gmail.com',
   password: 'Clave123',
-  confirmPassword: 'Clave123',
   legalConsent: true,
   ageConsent: true,
 };
@@ -29,7 +28,6 @@ describe('validateAuth', () => {
         nickname: 'J',
         email: 'jocsan@gmail',
         password: '123',
-        confirmPassword: '124',
         legalConsent: false,
         ageConsent: false,
       }),
@@ -38,7 +36,6 @@ describe('validateAuth', () => {
       nickname: 'app.auth.nicknameInvalid',
       email: 'app.auth.errors.emailInvalid',
       password: 'app.auth.errors.passwordShort',
-      confirmPassword: 'app.auth.passwordsMismatch',
       legalConsent: 'app.auth.legalConsentRequired',
       ageConsent: 'app.auth.ageConsentRequired',
     });

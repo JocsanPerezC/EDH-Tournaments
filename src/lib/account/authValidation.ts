@@ -85,7 +85,6 @@ export function validateAuth(screen: AuthScreen, values: AuthValues): AuthErrors
     name: nameError(values.name),
     nickname: nicknameError(values.nickname),
     password: passwordError(password),
-    confirmPassword: confirmationError(values.confirmPassword, password),
     ...consentErrors(values),
   });
 }

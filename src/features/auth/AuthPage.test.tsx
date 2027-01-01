@@ -40,17 +40,21 @@ describe.each(['login', 'register'] as const)('formulario %s', (page) => {
   });
 });
 
-it('pide confirmar la contraseña al crear una cuenta', () => {
+it('al crear una cuenta pide la contraseña una sola vez y deja verla', () => {
   render(
     <MemoryRouter>
       <Auth screen="register" />
     </MemoryRouter>,
   );
-  expect(screen.getByLabelText('Confirmar contraseña')).toBeInTheDocument();
+  const password = screen.getByLabelText('Contraseña');
+  expect(screen.queryByLabelText('Confirmar contraseña')).not.toBeInTheDocument();
   expect(screen.getByText('Al menos 8 caracteres')).toBeInTheDocument();
+  expect(password).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+  expect(password).toHaveAttribute('type', 'text');
 });
 
-it('exige contraseñas coincidentes antes de enviar el registro', async () => {
+it('no envía el registro hasta que la contraseña es válida', async () => {
   render(
     <MemoryRouter>
       <Auth screen="register" />
@@ -59,17 +63,16 @@ it('exige contraseñas coincidentes antes de enviar el registro', async () => {
   fireEvent.input(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
   fireEvent.input(screen.getByLabelText('Apodo'), { target: { value: 'Anita' } });
   fireEvent.input(screen.getByLabelText('Correo'), { target: { value: 'ana@ejemplo.com' } });
-  fireEvent.input(screen.getByLabelText('Contraseña'), { target: { value: 'clave123' } });
-  fireEvent.input(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'distinta' } });
+  fireEvent.input(screen.getByLabelText('Contraseña'), { target: { value: 'corta' } });
   const [legal, age] = screen.getAllByRole('checkbox');
   fireEvent.click(legal);
   fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
   expect(age).toHaveAccessibleDescription(/Confirma tu edad/);
   fireEvent.click(age);
   expect(age).toBeValid();
-  expect(screen.getByText('Las contraseñas no coinciden.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Contraseña')).toBeInvalid();
   expect(authMocks.signUp).not.toHaveBeenCalled();
-  fireEvent.input(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'clave123' } });
+  fireEvent.input(screen.getByLabelText('Contraseña'), { target: { value: 'clave123' } });
   fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
   await waitFor(() => expect(authMocks.signUp).toHaveBeenCalledOnce());
   expect(authMocks.signUp).toHaveBeenCalledWith(

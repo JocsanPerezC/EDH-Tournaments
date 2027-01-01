@@ -304,7 +304,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                         {i18n.t('app.auth.forgotPassword')}
                       </Link>
                     )}
-                    {(register || reset) && (
+                    {reset && (
                       <PasswordField
                         name="confirmPassword"
                         label={i18n.t('app.auth.confirmPassword')}
