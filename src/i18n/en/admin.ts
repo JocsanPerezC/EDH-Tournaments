@@ -248,11 +248,6 @@ export const admin = {
     },
     table: {
       sortBy: 'Sort by {{column}}',
-      pagination: 'Pagination',
-      range: '{{from}}–{{to}} of {{total}}',
-      previous: 'Previous page',
-      next: 'Next page',
-      page: 'Page {{page}} of {{pages}}',
     },
     home: {
       trends: 'Trends',

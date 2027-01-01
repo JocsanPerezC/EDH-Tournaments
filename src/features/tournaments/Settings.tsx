@@ -7,6 +7,7 @@ import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { FinishTournament } from '@/features/tournaments/components/FinishTournament';
 import { TournamentImageSettings } from '@/features/tournaments/components/TournamentImageSettings';
+import { validRounds } from '@/domain/tournamentSetup';
 import { TournamentVenueField } from '@/components/venues/TournamentVenueField';
 import { showToast } from '@/components/ui/toast';
 import { Notice } from '@/components/feedback/Notice';
@@ -65,9 +66,8 @@ export function Settings() {
     const maxPlayers = Number(size.maxPlayers);
     const maxTables = Number(size.maxTables);
     if (
-      !Number.isInteger(plannedRounds) ||
       plannedRounds < tournament.rounds.length ||
-      plannedRounds < 1
+      (!tournament.freeTables && !validRounds(plannedRounds, tournament.plannedRounds))
     )
       return setMessage(i18n.t('app.createTournament.invalidLimits'));
     if (
@@ -187,6 +187,7 @@ export function Settings() {
                 rounds: Math.max(1, tournament.rounds.length),
                 maxPlayers: Math.max(3, tournament.players.length),
               }}
+              savedRounds={tournament.plannedRounds}
               advisory
             />
           </section>

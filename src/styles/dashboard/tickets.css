@@ -48,6 +48,25 @@ div:is(.dashboard-filters, .event-explorer__filters) .app-search {
     margin-right: auto;
   }
 }
+/* Queda poco espacio para torneos nuevos. */
+.tournament-limit-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  background: var(--card);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.tournament-limit-note svg {
+  flex: none;
+}
+.organizer-dashboard__catalog > .app-pagination {
+  margin-top: 1.25rem;
+}
 .dashboard-shelf {
   margin-top: 1.7rem;
 }

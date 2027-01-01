@@ -1,16 +1,23 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { useEventNames } from '@/features/dashboard/useEventNames';
 import { useVenueNames } from '@/features/dashboard/useVenueNames';
 import { tournamentImage, type Tournament } from '@/domain/types';
-import { Archive, CalendarDays, Inbox, MapPin, Play, Plus, Trophy } from 'lucide-react';
+import { Archive, CalendarDays, Inbox, Info, MapPin, Play, Plus, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { TicketGridSkeleton } from '@/components/feedback/Skeleton';
+import { Pagination } from '@/components/ui/Pagination';
+import { paginate } from '@/lib/paginate';
+import {
+  maxTournamentsPerOrganizer,
+  standaloneCount,
+  tournamentsWarning,
+} from '@/domain/tournamentLimits';
 import { FilterMenu } from '@/components/ui/FilterMenu';
 import { SearchField } from '@/components/ui/FilterControls';
 import { OrganizerHome } from '@/features/dashboard/components/OrganizerHome';
@@ -35,6 +42,9 @@ export function Dashboard({ view = 'home' }: { view?: 'home' | 'tournaments' }) 
     </Layout>
   );
 }
+
+/** Torneos por página en «Mis torneos». */
+const PAGE_SIZE = 10;
 
 /** Fecha de creación del torneo, con el día de la semana (p. ej. "sáb, 24 oct 2026"). */
 const createdOn = (tournament: Tournament) =>
@@ -92,6 +102,8 @@ function TournamentCatalog({
         const next = new URLSearchParams(current);
         if (value) next.set(name, value);
         else next.delete(name);
+        // Otro filtro es otra lista: vuelve a la primera página.
+        if (name !== 'pagina') next.delete('pagina');
         return next;
       },
       { replace: true },
@@ -119,6 +131,17 @@ function TournamentCatalog({
     .sort((a, b) =>
       oldestFirst ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt),
     );
+  // Primero los que están en juego; cada estado conserva su propia sección.
+  const catalog = useRef<HTMLElement>(null);
+  const shelves = (['activo', 'finalizado'] as const).map((shelfStatus) =>
+    visibleTournaments.filter((tournament) => tournament.status === shelfStatus),
+  );
+  const current = paginate(shelves.flat(), Number(params.get('pagina')), PAGE_SIZE);
+  const changePage = (page: number) => {
+    setFilter('pagina', page > 1 ? String(page) : '');
+    catalog.current?.scrollIntoView({ block: 'start' });
+  };
+  const used = standaloneCount(ownTournaments, ownTournaments[0]?.ownerId);
   const filtering = Boolean(search || status || format);
   return (
     <div className="dashboard-board organizer-dashboard">
@@ -145,7 +168,13 @@ function TournamentCatalog({
           <Notice error>{remoteError}</Notice>
         </div>
       )}
-      <section className="dashboard-shelf organizer-dashboard__catalog">
+      {used >= tournamentsWarning && (
+        <p className="tournament-limit-note">
+          <Info size={18} aria-hidden="true" />
+          {i18n.t('app.tournamentLimit.near', { used, total: maxTournamentsPerOrganizer })}
+        </p>
+      )}
+      <section ref={catalog} className="dashboard-shelf organizer-dashboard__catalog">
         {/* El título visible ya es el h1; el h2 queda para la estructura de encabezados. */}
         <h2 className="sr-only">{i18n.t('app.dashboard.title')}</h2>
         {ownTournaments.length > 0 && (
@@ -272,8 +301,8 @@ function TournamentCatalog({
             </Button>
           </div>
         ) : (
-          (['activo', 'finalizado'] as const).map((shelfStatus) => {
-            const sectionTournaments = visibleTournaments.filter(
+          (['activo', 'finalizado'] as const).map((shelfStatus, index) => {
+            const sectionTournaments = current.rows.filter(
               (tournament) => tournament.status === shelfStatus,
             );
             if (!sectionTournaments.length) return null;
@@ -288,7 +317,7 @@ function TournamentCatalog({
                     {shelfStatus === 'activo'
                       ? i18n.t('app.dashboard.active')
                       : i18n.t('app.dashboard.finished')}
-                    <span className="section-count">{sectionTournaments.length}</span>
+                    <span className="section-count">{shelves[index].length}</span>
                   </h3>
                 </header>
                 <div className="dashboard-shelf__grid">
@@ -335,6 +364,9 @@ function TournamentCatalog({
               </section>
             );
           })
+        )}
+        {ready && current.pages > 1 && (
+          <Pagination {...current} total={visibleTournaments.length} onPage={changePage} />
         )}
       </section>
     </div>

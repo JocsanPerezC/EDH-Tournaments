@@ -6,6 +6,7 @@ import { VenuePermissionForm } from '@/components/venues/VenuePermissionForm';
 import type { ImageChange } from '@/components/ui/ImageField';
 import { showToast } from '@/components/ui/toast';
 import { saveVenue, setVenueImage } from '@/data/venueRepository';
+import { maxVenuesPerOrganizer } from '@/domain/tournamentLimits';
 import type { SimilarVenue, Venue, VenueDraft } from '@/domain/venues';
 
 type Props = {
@@ -39,10 +40,13 @@ export function VenueDialog({ initial, venues, canPublish, onClose, onSaved, onR
         }
       onSaved({ ...saved, imageUrl });
     } catch (error) {
+      const reason = error instanceof Error ? error.message : '';
       setFailure(
-        error instanceof Error && error.message === 'venue_hidden'
+        reason === 'venue_hidden'
           ? 'app.venues.hiddenByAdmin'
-          : 'app.venues.saveFailed',
+          : reason === 'venue_limit'
+            ? 'app.venues.limitReached'
+            : 'app.venues.saveFailed',
       );
       setBusy(false);
     }
@@ -79,7 +83,7 @@ export function VenueDialog({ initial, venues, canPublish, onClose, onSaved, onR
       )}
       {failure && (
         <p className="app-inline-error" role="alert">
-          {t(failure)}
+          {t(failure, { count: maxVenuesPerOrganizer })}
         </p>
       )}
     </Modal>

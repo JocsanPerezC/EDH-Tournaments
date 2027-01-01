@@ -20,7 +20,7 @@ export const common = {
     nameMax: 'The name can have a maximum of 80 characters.',
     emailMax: 'The email can have a maximum of 254 characters.',
     passwordMax: 'The password can have a maximum of 128 characters.',
-    roundsRange: 'Rounds must be between 1 and 30.',
+    roundsRange: 'Rounds must be between 1 and 12.',
     maxPlayersRange: 'The maximum number of players must be between 3 and 50.',
     maxTablesRange: 'The maximum number of tables must be between 1 and 25.',
     scoringRange: 'Scoring must be between 0 and 100.',
@@ -32,6 +32,13 @@ export const common = {
     description: 'This screen hit an unexpected error. Reload the page or go back home.',
     reload: 'Reload page',
     home: 'Go home',
+  },
+  pagination: {
+    label: 'Pagination',
+    range: '{{from}}–{{to}} of {{total}}',
+    previous: 'Previous page',
+    next: 'Next page',
+    page: 'Page {{page}} of {{pages}}',
   },
   common: {
     backTo: 'Back to {{place}}',

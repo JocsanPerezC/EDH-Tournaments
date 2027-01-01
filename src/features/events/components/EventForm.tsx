@@ -82,6 +82,7 @@ export function EventForm({
       isNew: !initial,
       choosesVenue: Boolean(venues),
       hasVenue: Boolean(selected),
+      savedRounds: initial?.plannedRounds,
     });
   const errors: EventDraftErrors = submitted ? validate() : {};
   const described = (key: keyof EventDraftErrors) => ({
@@ -202,6 +203,7 @@ export function EventForm({
           minTarget={minTarget}
           canPublish={canPublish}
           savedImage={initial?.imageUrl}
+          savedRounds={initial?.plannedRounds}
           image={image}
           onImageChange={setImage}
         />

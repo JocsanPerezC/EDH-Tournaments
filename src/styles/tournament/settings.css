@@ -113,3 +113,21 @@
   grid-template-columns: minmax(0, 1fr);
   margin-top: 0;
 }
+/* En lugar de «Nuevo torneo», al llegar al máximo. */
+.tournament-limit {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+  line-height: 1.5;
+}
+.tournament-limit h1 {
+  font-size: var(--app-title-lg);
+}
+.tournament-limit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

@@ -9,7 +9,7 @@ import {
 import { removeDemoEdition } from '@/data/demoEvents';
 import { FREE_TABLES_ROUNDS } from '@/domain/freeTables';
 import { DEFAULT_FORMAT } from '@/domain/formats';
-import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
+import { maxTournamentsPerOrganizer, standaloneCount } from '@/domain/tournamentLimits';
 import { cleanTieBreakers, isDefaultTieBreakers } from '@/domain/tieBreakers';
 import { cleanRuleTags } from '@/domain/tournamentRules';
 import { uid, type Tournament } from '@/domain/types';
@@ -41,10 +41,7 @@ export function tournamentActions(
   return {
     async createTournament(input) {
       const tournamentOwnerId = ownerId ?? 'local-organizer';
-      if (
-        allTournaments().filter((item) => item.ownerId === tournamentOwnerId && !item.eventId)
-          .length >= maxTournamentsPerOrganizer
-      )
+      if (standaloneCount(allTournaments(), tournamentOwnerId) >= maxTournamentsPerOrganizer)
         throw new Error(tournamentLimitMessage());
       const t: Tournament = {
         id: uid(),

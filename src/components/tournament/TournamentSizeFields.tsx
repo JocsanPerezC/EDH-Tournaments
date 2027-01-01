@@ -8,13 +8,14 @@ import {
   type TournamentSetupValidation,
 } from '@/domain/tournamentSetup';
 import type { PairsMode } from '@/domain/pairs';
+import { maxRounds } from '@/domain/tournamentLimits';
 import i18n from '@/i18n';
 
 export type TournamentSize = { rounds: string; maxPlayers: string; maxTables: string };
 type SizeField = keyof TournamentSize;
 
 const limits: Record<SizeField, { min: number; max: number }> = {
-  rounds: { min: 1, max: 15 },
+  rounds: { min: 1, max: maxRounds },
   maxPlayers: { min: 3, max: 256 },
   maxTables: { min: 1, max: 64 },
 };
@@ -56,6 +57,7 @@ export function TournamentSizeFields({
   value,
   onChange,
   minimum,
+  savedRounds,
   error,
   advisory = false,
   freeTables = false,
@@ -65,6 +67,8 @@ export function TournamentSizeFields({
   onChange: (next: TournamentSize) => void;
   /** Mínimos propios del torneo, p. ej. las rondas ya creadas. */
   minimum?: Partial<Record<SizeField, number>>;
+  /** Rondas ya guardadas: se conservan aunque pasen del máximo de hoy. */
+  savedRounds?: number;
   /** Mensaje de quien valida el formulario; tiene prioridad sobre el propio. */
   error?: string;
   /** Un reparto que no cuadra solo se avisa: no marca error (torneos ya creados). */
@@ -78,7 +82,12 @@ export function TournamentSizeFields({
   const players = Number(value.maxPlayers);
   const tables = Number(value.maxTables);
   const [manualTables, setManualTables] = useState(tables !== automaticTableCount(players));
-  const setup = validateTournamentSetup({ rounds: Number(value.rounds), players, tables });
+  const setup = validateTournamentSetup({
+    rounds: Number(value.rounds),
+    players,
+    tables,
+    savedRounds,
+  });
   const valid = freeTables ? validPlayerLimit(players) : setup.valid;
   const invalid = Boolean(error) || (!valid && !advisory);
   const help = freeTables
@@ -104,7 +113,9 @@ export function TournamentSizeFields({
   function step(key: SizeField, change: number) {
     const min = minimum?.[key] ?? limits[key].min;
     const next = Math.max(min, (Number(value[key]) || min) + change);
-    set(key, String(change > 0 ? Math.min(Math.max(limits[key].max, min), next) : next));
+    // Un valor que ya pasaba del máximo no baja de golpe al pulsar «+».
+    const max = Math.max(limits[key].max, min, Number(value[key]) || 0);
+    set(key, String(change > 0 ? Math.min(max, next) : next));
   }
 
   const stepper = (key: SizeField) => {

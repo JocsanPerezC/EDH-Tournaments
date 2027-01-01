@@ -14,6 +14,7 @@ import {
   type Deck,
   type DeckInput,
 } from '@/data/deckRepository';
+import { maxDecksPerPlayer } from '@/domain/tournamentLimits';
 import { deckSource } from '@/lib/decks/deckValidation';
 import { DeckForm } from '@/features/decks/DeckForm';
 import { DeckCard } from '@/components/decks/DeckCard';
@@ -62,8 +63,15 @@ export function DecksPanel() {
     };
   }, [t]);
 
+  const limitReached = () => t('app.decks.errors.limit', { count: maxDecksPerPlayer });
   const save = async (input: DeckInput) => {
-    if (editing === 'new') await createDeck(user!.id, input);
+    if (editing === 'new')
+      await createDeck(user!.id, input).catch((reason: unknown) => {
+        // Agregó los que faltaban desde otro dispositivo.
+        if (reason instanceof Error && reason.message === 'deck_limit')
+          throw new Error(limitReached());
+        throw reason;
+      });
     else if (editing) await updateDeck(editing.id, input);
     setEditing(undefined);
     showToast(t('app.decks.saved'));
@@ -94,7 +102,11 @@ export function DecksPanel() {
         <Button
           type="button"
           className="app-button app-button--primary"
-          onClick={() => setEditing('new')}
+          onClick={() =>
+            decks && decks.length >= maxDecksPerPlayer
+              ? showToast(limitReached(), true)
+              : setEditing('new')
+          }
         >
           <Plus aria-hidden="true" />
           {t('app.decks.add')}

@@ -1,8 +1,16 @@
+import { maxRounds } from '@/domain/tournamentLimits';
+
 export type TournamentSetup = {
   rounds: number;
   players: number;
   tables: number;
+  /** Rondas ya guardadas: si pasaban del máximo de hoy, se conservan. */
+  savedRounds?: number;
 };
+
+/** Si son las rondas que ya tenía, valen aunque pasen del máximo. */
+export const validRounds = (rounds: number, saved?: number) =>
+  Number.isInteger(rounds) && rounds >= 1 && (rounds <= maxRounds || rounds === saved);
 
 export type TournamentSetupValidation =
   | { valid: false; reason: 'limits' | 'fewPlayers' | 'manyPlayers'; minimumTables?: number }
@@ -23,11 +31,10 @@ export function validateTournamentSetup({
   rounds,
   players,
   tables,
+  savedRounds,
 }: TournamentSetup): TournamentSetupValidation {
   if (
-    !Number.isInteger(rounds) ||
-    rounds < 1 ||
-    rounds > 15 ||
+    !validRounds(rounds, savedRounds) ||
     !validPlayerLimit(players) ||
     !Number.isInteger(tables) ||
     tables < 1

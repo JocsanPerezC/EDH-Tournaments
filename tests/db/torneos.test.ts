@@ -87,7 +87,7 @@ describe('Torneos', () => {
       ).rejects.toThrow('row-level security');
   });
 
-  it('se limita a 10 torneos por cuenta', async () => {
+  it('se limita a 50 torneos por cuenta', async () => {
     const busy = await db.account('organizer');
     const create = () =>
       db.as(
@@ -95,13 +95,13 @@ describe('Torneos', () => {
         "insert into tournaments(owner_id, name, format, planned_rounds) values ($1, 'X', 'Commander', 3)",
         [busy],
       );
-    for (let index = 0; index < 10; index += 1) await create();
-    await expect(create()).rejects.toThrow('máximo de 10');
+    for (let index = 0; index < 50; index += 1) await create();
+    await expect(create()).rejects.toThrow('máximo de 50');
   });
 });
 
 describe('Torneos en Explorar', () => {
-  // Cada cuenta organiza hasta 10 torneos: desde aquí, otra.
+  // Cada cuenta organiza hasta 50 torneos: desde aquí, otra.
   beforeAll(async () => {
     owner = await db.account('organizer');
   });

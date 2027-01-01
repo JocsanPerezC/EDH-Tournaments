@@ -56,7 +56,7 @@ const nickname = async (account: string) =>
 
 // Cada prueba empieza con un torneo privado y su mesa 1 en juego.
 beforeEach(async () => {
-  organizer = await db.account('organizer'); // Cada cuenta organiza hasta 10 torneos.
+  organizer = await db.account('organizer'); // Cada cuenta organiza hasta 50 torneos.
   [tournament, round, pod] = [randomUUID(), randomUUID(), randomUUID()];
   seats = { ana: randomUUID(), beto: randomUUID(), carla: randomUUID() };
   await db.admin(

@@ -22,6 +22,8 @@ import {
   validateTournamentSetup,
   validPlayerLimit,
 } from '@/domain/tournamentSetup';
+import { maxRounds, maxTournamentsPerOrganizer, standaloneCount } from '@/domain/tournamentLimits';
+import { TournamentLimitReached } from '@/features/tournaments/components/TournamentLimitReached';
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
@@ -43,8 +45,8 @@ type ActionFeedbackState = 'idle' | 'loading' | 'success';
 
 /** Formulario de nuevo torneo; exportado también para el muestrario. */
 export function NewTournamentForm({ source, venues }: { source?: Tournament; venues?: Venue[] }) {
-  const { createTournament, setTournamentImage } = useTournaments();
-  const { isAdmin, isPlayer } = useAuth();
+  const { createTournament, setTournamentImage, tournaments } = useTournaments();
+  const { isAdmin, isPlayer, configured, user } = useAuth();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
   const [freeTables, setFreeTables] = useState(source?.freeTables === true);
@@ -58,7 +60,7 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
   }, [inPairs]);
   const offersPairs = inPairs && pairsReady;
   const [size, setSize] = useState<TournamentSize>({
-    rounds: String(source && !source.freeTables ? source.plannedRounds : 3),
+    rounds: String(source && !source.freeTables ? Math.min(source.plannedRounds, maxRounds) : 3),
     maxPlayers: String(source?.maxPlayers ?? 32),
     maxTables: String(source?.maxTables ?? automaticTableCount(32)),
   });
@@ -88,6 +90,13 @@ export function NewTournamentForm({ source, venues }: { source?: Tournament; ven
 
   if (isAdmin) return <Navigate to="/admin" replace />;
   if (isPlayer) return <Navigate to="/dashboard" replace />;
+  // Al crear el último que cabe, el aviso no tapa «Torneo creado».
+  const ownerId = configured ? user?.id : 'local-organizer';
+  if (
+    creationState === 'idle' &&
+    standaloneCount(tournaments, ownerId) >= maxTournamentsPerOrganizer
+  )
+    return <TournamentLimitReached />;
 
   const validSize = freeTables
     ? validPlayerLimit(Number(size.maxPlayers))

@@ -22,7 +22,7 @@ export const common = {
     nameMax: 'El nombre admite un máximo de 80 caracteres.',
     emailMax: 'El correo admite un máximo de 254 caracteres.',
     passwordMax: 'La contraseña admite un máximo de 128 caracteres.',
-    roundsRange: 'Las rondas deben estar entre 1 y 30.',
+    roundsRange: 'Las rondas deben estar entre 1 y 12.',
     maxPlayersRange: 'El máximo de jugadores debe estar entre 3 y 50.',
     maxTablesRange: 'El máximo de mesas debe estar entre 1 y 25.',
     scoringRange: 'La puntuación debe estar entre 0 y 100.',
@@ -34,6 +34,13 @@ export const common = {
     description: 'Esta pantalla tuvo un error inesperado. Recarga la página o vuelve al inicio.',
     reload: 'Recargar página',
     home: 'Ir al inicio',
+  },
+  pagination: {
+    label: 'Paginación',
+    range: '{{from}}–{{to}} de {{total}}',
+    previous: 'Página anterior',
+    next: 'Página siguiente',
+    page: 'Página {{page}} de {{pages}}',
   },
   common: {
     backTo: 'Volver a {{place}}',

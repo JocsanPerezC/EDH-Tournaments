@@ -1,3 +1,4 @@
+import { paginate as paginateRows } from '@/lib/paginate';
 import type { AdminOverview, AdminProfile, AdminTournament } from '@/data/adminRepository';
 
 export type TrendPeriod = 'week' | 'month';
@@ -143,18 +144,9 @@ export function sortRows<T, K extends string>(
 
 export const ADMIN_PAGE_SIZE = 25;
 
-/** Página pedida (desde 1), ajustada al rango válido, y sus filas. */
-export function paginate<T>(rows: T[], page: number, size = ADMIN_PAGE_SIZE) {
-  const pages = Math.max(1, Math.ceil(rows.length / size));
-  const current = Math.min(Math.max(1, Math.floor(page) || 1), pages);
-  return {
-    page: current,
-    pages,
-    from: rows.length ? (current - 1) * size + 1 : 0,
-    to: Math.min(current * size, rows.length),
-    rows: rows.slice((current - 1) * size, current * size),
-  };
-}
+/** Las tablas de administración, de 25 en 25. */
+export const paginate = <T>(rows: T[], page: number, size = ADMIN_PAGE_SIZE) =>
+  paginateRows(rows, page, size);
 
 /** Al pulsar otra columna se usa su orden natural; la misma columna invierte el orden. */
 export function nextSort<K extends string>(

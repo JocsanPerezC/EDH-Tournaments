@@ -57,6 +57,7 @@ export async function createDeck(profileId: string, input: DeckInput) {
   )
     .from('decks')
     .insert({ ...toRow(input), profile_id: profileId });
+  if (error?.message === 'deck_limit') throw new Error('deck_limit');
   if (error) throw error;
 }
 

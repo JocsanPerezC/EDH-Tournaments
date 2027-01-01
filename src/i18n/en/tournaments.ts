@@ -6,7 +6,7 @@ export const tournaments = {
     newTournament: 'New tournament',
     loading: 'Shuffling your tournaments…',
     active: 'At the table',
-    finished: 'Table archive',
+    finished: 'Finished',
     noTournaments: 'Nothing here yet. When a table appears, we will keep it tidy.',
     filters: {
       search: 'Search by name or format',
@@ -26,6 +26,14 @@ export const tournaments = {
     },
     playersAndRounds: '{{players}} players · {{rounds}} rounds',
     createdOn: 'Created {{date}}',
+  },
+  tournamentLimit: {
+    near: 'You have {{used}} of {{total}} tournaments. Your event dates don’t count.',
+    title: 'You already have {{count}} tournaments',
+    text: 'That’s the maximum per account, including finished ones. To create another, delete one you no longer need.',
+    warning: 'Deleting it also removes it from its players’ history and statistics.',
+    finished: 'See finished tournaments',
+    events: 'Go to my events',
   },
   createTournament: {
     repeating: 'We copied the settings from “{{name}}”. Give the new tournament a name.',
@@ -59,7 +67,7 @@ export const tournaments = {
       '{{players}} players at {{tables}} tables ({{low}} and {{high}} per table).',
     create: 'Create tournament',
     invalidLimits:
-      'Check the numbers: rounds from 1 to 15, players from 3 to 256, and at least 1 table.',
+      'Check the numbers: rounds from 1 to 12, players from 3 to 256, and at least 1 table.',
     tooFewPlayersForTables:
       '{{tables}} tables need at least {{minimum}} players. Reduce the tables or add players.',
     tooManyPlayersForTables:

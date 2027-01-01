@@ -138,7 +138,8 @@ Lo interno de eventos (calendario, resúmenes, auditoría) y el cálculo de los 
 - **Jornadas de eventos**: solo se inscriben cuentas y no se mezclan sus jugadores, mesas ni rondas con otro torneo (`event_internal.guard_*`).
 - **Inscripciones**: solo se vinculan cuentas `player`; su nombre y su foto se copian del perfil y no se editan desde el torneo.
 - **Rondas**: no se crean con nombres repetidos sin resolver, y guardar una ya vencida la cierra.
-- **Torneos**: hay un máximo de torneos sueltos por organizador; las jornadas de eventos no cuentan.
+- **Torneos**: hasta 50 sueltos por organizador, contando los terminados; las jornadas de eventos no cuentan. Hasta 12 rondas (también cada evento; mesas libres no tiene máximo), 120 caracteres de nombre y 50 de formato, y nunca más jugadores que su cupo. Lo que ya pasaba un límite se conserva (`event_internal.guard_*`, migración `20270126120000_limites.sql`).
+- **Cuentas**: hasta 10 sedes por organizador, 10 eventos activos y 20 mazos por jugador. Los topes de la web están en `src/domain/tournamentLimits.ts`: si cambia uno, cambia los dos.
 - **Actividad**: altas, bajas y cambios de rol, torneos, eventos y sedes se anotan con triggers.
 
 ## Tareas programadas (`pg_cron`)

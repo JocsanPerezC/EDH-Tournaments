@@ -27,6 +27,7 @@ export function EventMoreOptions({
   minTarget,
   canPublish,
   savedImage,
+  savedRounds,
   image,
   onImageChange,
 }: {
@@ -38,6 +39,7 @@ export function EventMoreOptions({
   minTarget: number;
   canPublish: boolean;
   savedImage?: string;
+  savedRounds?: number;
   image?: ImageChange;
   onImageChange: (image?: ImageChange) => void;
 }) {
@@ -138,6 +140,7 @@ export function EventMoreOptions({
             maxPlayers: String(draft.maxPlayers || ''),
             maxTables: String(draft.maxTables || ''),
           }}
+          savedRounds={savedRounds}
           error={errors.plannedRounds ?? errors.maxPlayers ?? errors.maxTables}
           onChange={({ rounds, maxPlayers, maxTables }) =>
             patch({

@@ -108,6 +108,8 @@ export const player = {
         'Paste a Moxfield (moxfield.com/decks/…) or Archidekt (archidekt.com/decks/…) deck link.',
       nameTooLong: 'The name can be up to 60 characters long.',
       loadFailed: 'Your decks could not be loaded.',
+      limit:
+        'You already have {{count}} decks, the maximum per account. Delete one to add another.',
       saveFailed: 'The deck could not be saved.',
       deleteFailed: 'The deck could not be deleted.',
     },

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import i18n from '@/i18n';
+import { maxRounds } from '@/domain/tournamentLimits';
 
 const textLimits: Record<string, { max: number; messageKey: string }> = {
   name: { max: 80, messageKey: 'nameMax' },
@@ -10,7 +11,7 @@ const textLimits: Record<string, { max: number; messageKey: string }> = {
 };
 
 function numericLimit(input: HTMLInputElement) {
-  if (input.name === 'rounds') return { min: 1, max: 30, messageKey: 'roundsRange' };
+  if (input.name === 'rounds') return { min: 1, max: maxRounds, messageKey: 'roundsRange' };
   if (input.name === 'maxPlayers') return { min: 3, max: 50, messageKey: 'maxPlayersRange' };
   if (input.name === 'maxTables') return { min: 1, max: 25, messageKey: 'maxTablesRange' };
   if (['first', 'second', 'third', 'fourth', 'tie'].includes(input.name))

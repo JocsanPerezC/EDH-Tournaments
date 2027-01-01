@@ -1,3 +1,4 @@
+import { maxVenuesPerOrganizer } from '@/domain/tournamentLimits';
 import {
   editionName,
   eventStatus,
@@ -54,6 +55,7 @@ export function demoVenues() {
 export function saveDemoVenue(draft: VenueDraft, id?: string) {
   const venues = demoVenues();
   if (id && !venues.some((v) => v.id === id)) throw new Error('venue_missing');
+  if (!id && venues.length >= maxVenuesPerOrganizer) throw new Error('venue_limit');
   // La foto se guarda aparte: cambiar los demás datos no la quita.
   const saved = { ...venues.find((v) => v.id === id), ...draft, id: id ?? uid() };
   storeVenues([...venues.filter((v) => v.id !== id), saved]);

@@ -70,3 +70,5 @@
 - [x] Seguir sedes: el jugador sigue las públicas, sus eventos y torneos salen primero en Explorar y la última que siguió, en Inicio; su dueño ve cuántos la siguen ([decisión 0022](decisions/0022-seguir-sedes.md)).
 - [x] Compartir una sede: al agregarla se pregunta si es una que ya existe, y otro organizador pide permiso a quien la administra para usarla en sus torneos y eventos ([decisión 0026](decisions/0026-compartir-sedes.md)).
 - [ ] Unir sedes que ya estaban repetidas, desde la administración (idea, sin decidir).
+- [x] Límites: 50 torneos sueltos, 12 rondas, 10 sedes y 20 mazos, y «Mis torneos» de 10 en 10.
+- [ ] Borrado de torneos que conserve el historial de sus jugadores (idea, sin decidir).

@@ -250,11 +250,6 @@ export const admin = {
     },
     table: {
       sortBy: 'Ordenar por {{column}}',
-      pagination: 'Paginación',
-      range: '{{from}}–{{to}} de {{total}}',
-      previous: 'Página anterior',
-      next: 'Página siguiente',
-      page: 'Página {{page}} de {{pages}}',
     },
     home: {
       trends: 'Tendencias',

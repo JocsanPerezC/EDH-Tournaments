@@ -107,6 +107,7 @@ export const player = {
         'Pega el enlace de un mazo de Moxfield (moxfield.com/decks/…) o Archidekt (archidekt.com/decks/…).',
       nameTooLong: 'El nombre puede tener hasta 60 caracteres.',
       loadFailed: 'No se pudieron cargar tus mazos.',
+      limit: 'Ya tienes {{count}} mazos, el máximo por cuenta. Elimina uno para agregar otro.',
       saveFailed: 'No se pudo guardar el mazo.',
       deleteFailed: 'No se pudo eliminar el mazo.',
     },

@@ -110,6 +110,8 @@ export const venues = {
   imageFailed: 'La sede se guardó, pero la foto no. Edítala para volver a intentarlo.',
   imageAlt: 'Ver la foto de {{name}} completa',
   saveFailed: 'No pudimos guardar la sede. Vuelve a intentarlo.',
+  limitReached:
+    'Ya tienes {{count}} sedes, el máximo por cuenta. Elimina una que no uses para agregar otra.',
   hiddenByAdmin:
     'Administración ocultó esta sede. Solo puedes guardarla como privada; escríbenos si crees que es un error.',
   deleteFailed: 'No pudimos eliminar la sede. Vuelve a intentarlo.',

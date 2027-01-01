@@ -6,7 +6,7 @@ export const tournaments = {
     newTournament: 'Nuevo torneo',
     loading: 'Barajando tus torneos…',
     active: 'En juego',
-    finished: 'Archivo de mesa',
+    finished: 'Terminados',
     noTournaments: 'Todavía no hay nada por aquí. Cuando aparezca una mesa, la dejamos lista.',
     filters: {
       search: 'Buscar por nombre o formato',
@@ -26,6 +26,14 @@ export const tournaments = {
     },
     playersAndRounds: '{{players}} jugadores · {{rounds}} rondas',
     createdOn: 'Creado el {{date}}',
+  },
+  tournamentLimit: {
+    near: 'Llevas {{used}} de {{total}} torneos. Las fechas de tus eventos no cuentan.',
+    title: 'Ya tienes {{count}} torneos',
+    text: 'Es el máximo por cuenta, contando los terminados. Para crear otro, borra uno que ya no necesites.',
+    warning: 'Al borrarlo, también sale del historial y las estadísticas de sus jugadores.',
+    finished: 'Ver torneos terminados',
+    events: 'Ir a mis eventos',
   },
   createTournament: {
     repeating: 'Copiamos los ajustes de «{{name}}». Ponle un nombre al nuevo torneo.',
@@ -58,7 +66,7 @@ export const tournaments = {
     tableSummaryMixed_other:
       '{{players}} jugadores en {{tables}} mesas ({{low}} y {{high}} por mesa).',
     create: 'Crear torneo',
-    invalidLimits: 'Revisa los números: rondas de 1 a 15, jugadores de 3 a 256 y al menos 1 mesa.',
+    invalidLimits: 'Revisa los números: rondas de 1 a 12, jugadores de 3 a 256 y al menos 1 mesa.',
     tooFewPlayersForTables:
       'Con {{tables}} mesas necesitas al menos {{minimum}} jugadores. Reduce las mesas o suma jugadores.',
     tooManyPlayersForTables:

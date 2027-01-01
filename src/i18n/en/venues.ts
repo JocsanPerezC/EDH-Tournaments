@@ -111,6 +111,8 @@ export const venues = {
   imageFailed: 'The venue was saved, but the photo wasn’t. Edit it to try again.',
   imageAlt: 'View the full {{name}} photo',
   saveFailed: 'We couldn’t save the venue. Please try again.',
+  limitReached:
+    'You already have {{count}} venues, the maximum per account. Delete one you don’t use to add another.',
   hiddenByAdmin:
     'An administrator hid this venue. You can only save it as private; write to us if you think this is a mistake.',
   deleteFailed: 'We couldn’t delete the venue. Please try again.',

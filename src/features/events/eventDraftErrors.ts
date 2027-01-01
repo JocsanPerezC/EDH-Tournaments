@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next';
 import { companionLink } from '@/domain/companion';
 import type { EventDraft } from '@/domain/events';
-import { validateTournamentSetup } from '@/domain/tournamentSetup';
+import { maxRounds } from '@/domain/tournamentLimits';
+import { validateTournamentSetup, validRounds } from '@/domain/tournamentSetup';
 
 export type EventInputName =
   | 'name'
@@ -30,6 +31,7 @@ export function eventDraftErrors(
     isNew,
     choosesVenue,
     hasVenue,
+    savedRounds,
   }: {
     t: TFunction;
     today: string;
@@ -38,6 +40,8 @@ export function eventDraftErrors(
     /** Se elige una sede guardada en vez de escribir el lugar. */
     choosesVenue: boolean;
     hasVenue: boolean;
+    /** Rondas ya guardadas: se conservan aunque pasen del máximo de hoy. */
+    savedRounds?: number;
   },
 ) {
   const errors: EventDraftErrors = {};
@@ -59,21 +63,18 @@ export function eventDraftErrors(
     errors.weekdays = t('app.eventFields.chooseDays');
   if (draft.endsOn !== null && (!draft.endsOn || draft.endsOn < draft.startsOn))
     errors.endsOn = t('app.eventFields.endError');
-  const integer = (
-    name: 'plannedRounds' | 'maxPlayers' | 'maxTables' | 'target',
-    min: number,
-    max: number,
-  ) => {
+  const integer = (name: 'maxPlayers' | 'maxTables' | 'target', min: number, max: number) => {
     const value = draft[name];
     if (value !== null && (!Number.isInteger(value) || value < min || value > max))
       errors[name] = t('app.eventFields.range', { min, max });
   };
-  integer('plannedRounds', 1, 15);
+  if (!validRounds(draft.plannedRounds, savedRounds))
+    errors.plannedRounds = t('app.eventFields.range', { min: 1, max: maxRounds });
   integer('maxPlayers', 3, 256);
   integer('maxTables', 1, 64);
   integer('target', minTarget, 500);
   const { maxPlayers: players, maxTables: tables, plannedRounds: rounds } = draft;
-  const setup = validateTournamentSetup({ players, tables, rounds });
+  const setup = validateTournamentSetup({ players, tables, rounds, savedRounds });
   if (!setup.valid && !errors.maxPlayers && !errors.maxTables) {
     if (setup.reason === 'fewPlayers')
       errors.maxTables = t('app.createTournament.tooFewPlayersForTables', {

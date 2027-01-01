@@ -8,6 +8,7 @@ import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { VenueDialog } from '@/components/venues/VenueDialog';
 import { deleteVenue } from '@/data/venueRepository';
 import { loadVenueFollowers } from '@/data/venueFollowRepository';
+import { maxVenuesPerOrganizer } from '@/domain/tournamentLimits';
 import type { Venue } from '@/domain/venues';
 import { SharedVenues } from '@/features/venues/components/SharedVenues';
 import { VenueList } from '@/features/venues/components/VenueList';
@@ -85,6 +86,7 @@ export function VenuesPage({ venues, canPublish, update, remove, reload }: Props
           className={primary}
           disabled={busy}
           onClick={() => {
+            if (own.length >= maxVenuesPerOrganizer) return setFailure('app.venues.limitReached');
             setFailure('');
             edit('new');
           }}
@@ -96,7 +98,7 @@ export function VenuesPage({ venues, canPublish, update, remove, reload }: Props
       {!supabaseConfigured && <p className="events-note">{t('app.events.demo')}</p>}
       {failure && (
         <p role="alert" className="app-inline-error">
-          {t(failure)}
+          {t(failure, { count: maxVenuesPerOrganizer })}
         </p>
       )}
       <VenueRequests
